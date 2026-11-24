@@ -43,6 +43,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [Flexible Grid Connections for EV Chargers: LA Lessons](https://shaffercon.com/industry-insights/flexible-grid-connections-ev-chargers-wattev-oakland-sce-los-angeles-lessons/): WattEV's new Oakland truck depot used a flexible utility connection. See what Edison's filings and the CPUC mean for Los Angeles EV charger projects.
 * [California EV Charger Reliability Study: Lessons for LA](https://shaffercon.com/industry-insights/california-ev-charger-reliability-study-los-angeles-property-owner-lessons/): A new CEC field study finds public EV chargers work more often than expected. See what the results mean for Los Angeles property owners planning charging.
 * [Torrance Truck Charging Hub Breaks Ground: LA Lessons](https://shaffercon.com/industry-insights/torrance-truck-charging-hub-ev-realty-groundbreaking-los-angeles-lessons/): EV Realty broke ground on a 9 MW Torrance truck charging hub. See what its redesign, utility clearances and permit delays mean for Los Angeles owners.
 * [Blink Energy Rebrand Signals Smarter EV Charging for LA](https://shaffercon.com/industry-insights/blink-energy-rebrand-cpuc-flexible-load-ev-charging-los-angeles/): Blink's rebrand to Blink Energy, a CPUC load flexibility decision, and new CEC charging data show how Los Angeles owners should plan EV power.
@@ -54,7 +55,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [WattEV Tesla Semi Order Leads May 2026 EV Charging News](https://shaffercon.com/industry-insights/wattev-370-tesla-semis-port-oakland-lexus-tz-3-row-ev-suv-vw-id-cross-byd-datang-30k-orders-ansi-fire-safety-standards/): May 6 2026 EV news: WattEV's 370 Tesla Semi order, Lexus TZ 3-row reveal, VW ID Cross spotted, BYD Datang 30K orders, ANSI fire-safety EV charger standards.
 * [Commercial EV Charger Installation Cost in Los Angeles](https://shaffercon.com/industry-insights/commercial-ev-charger-installation-cost-los-angeles/): Learn what affects commercial EV charger installation cost in Los Angeles for Level 2, DC fast charging, permits, load studies, and utility work.
 * [Electrical Load Study Cost in Los Angeles](https://shaffercon.com/industry-insights/electrical-load-study-cost-los-angeles/): See what affects electrical load study cost in Los Angeles for EV chargers, panel upgrades, permits, and commercial capacity planning.
-* [Ford Employee Pricing and Free Chargers, Kia EV6 $5K Cut with Plug & Charge, Volvo Plug & Charge, Tesla FSD 10 Billion Miles, Municipal Rate Reset](https://shaffercon.com/industry-insights/ford-employee-pricing-free-chargers-kia-ev6-5k-cut-plug-charge-volvo-plug-charge-tesla-fsd-10-billion-miles-municipal-rate-reset/): May 5 2026 EV news: Ford employee pricing and free chargers, Kia EV6 $5K cut + Plug & Charge, Volvo Plug & Charge, Tesla FSD 10B miles, municipal rate reset.
 
 ## Service Area Pages
 
@@ -87,7 +87,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 358 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 359 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 

@@ -942,6 +942,7 @@ Shaffer Construction, Inc. is a Los Angeles electrical and general contractor sp
 
 ## Industry Insight Articles
 
+* [Flexible Grid Connections for EV Chargers: LA Lessons](https://shaffercon.com/industry-insights/flexible-grid-connections-ev-chargers-wattev-oakland-sce-los-angeles-lessons/): WattEV's new Oakland truck depot used a flexible utility connection. See what Edison's filings and the CPUC mean for Los Angeles EV charger projects.
 * [California EV Charger Reliability Study: Lessons for LA](https://shaffercon.com/industry-insights/california-ev-charger-reliability-study-los-angeles-property-owner-lessons/): A new CEC field study finds public EV chargers work more often than expected. See what the results mean for Los Angeles property owners planning charging.
 * [Torrance Truck Charging Hub Breaks Ground: LA Lessons](https://shaffercon.com/industry-insights/torrance-truck-charging-hub-ev-realty-groundbreaking-los-angeles-lessons/): EV Realty broke ground on a 9 MW Torrance truck charging hub. See what its redesign, utility clearances and permit delays mean for Los Angeles owners.
 * [Blink Energy Rebrand Signals Smarter EV Charging for LA](https://shaffercon.com/industry-insights/blink-energy-rebrand-cpuc-flexible-load-ev-charging-los-angeles/): Blink's rebrand to Blink Energy, a CPUC load flexibility decision, and new CEC charging data show how Los Angeles owners should plan EV power.
