@@ -43,6 +43,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [Electric Coaches Arrive: Charging Plans for LA Fleets](https://shaffercon.com/industry-insights/electric-motorcoach-prevost-mcs-charging-energy-budget-los-angeles-fleets/): Prevost unveiled an electric highway coach with MCS charging. See what its energy budget means for Los Angeles fleet yards, apartments, and homes.
 * [Thanksgiving Charging Peaks: What LA Owners Should Plan](https://shaffercon.com/industry-insights/thanksgiving-ev-charging-peak-demand-tesla-mobile-superchargers-los-angeles-planning/): Tesla added mobile Supercharger stalls for Thanksgiving. See what peak demand, depot capacity and smart charging mean for Los Angeles property owners.
 * [Flexible Grid Connections for EV Chargers: LA Lessons](https://shaffercon.com/industry-insights/flexible-grid-connections-ev-chargers-wattev-oakland-sce-los-angeles-lessons/): WattEV's new Oakland truck depot used a flexible utility connection. See what Edison's filings and the CPUC mean for Los Angeles EV charger projects.
 * [California EV Charger Reliability Study: Lessons for LA](https://shaffercon.com/industry-insights/california-ev-charger-reliability-study-los-angeles-property-owner-lessons/): A new CEC field study finds public EV chargers work more often than expected. See what the results mean for Los Angeles property owners planning charging.
@@ -54,7 +55,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Venetian Plaster vs. Limewash: Choosing a Wall Finish](https://shaffercon.com/industry-insights/venetian-plaster-vs-limewash-los-angeles/): Compare the look, texture, preparation, and maintenance of Venetian plaster and limewash before choosing a finish for your Los Angeles home.
 * [BMW iX3 Preorders at $61,500 with 434-Mile Range, Greenlane Texas I-45 Truck Charging, Blink-Emobi Roaming Deal, Soda Mountain Solar Approved, Cybercab Ramp](https://shaffercon.com/industry-insights/bmw-ix3-preorders-61500-434-mile-range-greenlane-texas-i-45-truck-charging-blink-emobi-roaming-soda-mountain-solar-cybercab-ramp/): May 7 2026 EV news: BMW iX3 US preorders at $61,500 with 434 mi range, Greenlane Texas truck charging, Blink-Emobi roaming, Soda Mountain solar, Cybercab ramp.
 * [WattEV Tesla Semi Order Leads May 2026 EV Charging News](https://shaffercon.com/industry-insights/wattev-370-tesla-semis-port-oakland-lexus-tz-3-row-ev-suv-vw-id-cross-byd-datang-30k-orders-ansi-fire-safety-standards/): May 6 2026 EV news: WattEV's 370 Tesla Semi order, Lexus TZ 3-row reveal, VW ID Cross spotted, BYD Datang 30K orders, ANSI fire-safety EV charger standards.
-* [Commercial EV Charger Installation Cost in Los Angeles](https://shaffercon.com/industry-insights/commercial-ev-charger-installation-cost-los-angeles/): Learn what affects commercial EV charger installation cost in Los Angeles for Level 2, DC fast charging, permits, load studies, and utility work.
 
 ## Service Area Pages
 
@@ -87,7 +87,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 360 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 361 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 
