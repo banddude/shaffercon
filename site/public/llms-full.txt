@@ -942,6 +942,7 @@ Shaffer Construction, Inc. is a Los Angeles electrical and general contractor sp
 
 ## Industry Insight Articles
 
+* [Charger Interoperability Test in Sacramento: LA Lessons](https://shaffercon.com/industry-insights/charger-interoperability-testival-sacramento-plug-and-charge-los-angeles-lessons/): Sacramento tested EV charger interoperability and Plug and Charge. See what open software and electrical planning mean for Los Angeles property owners.
 * [Electric Coaches Arrive: Charging Plans for LA Fleets](https://shaffercon.com/industry-insights/electric-motorcoach-prevost-mcs-charging-energy-budget-los-angeles-fleets/): Prevost unveiled an electric highway coach with MCS charging. See what its energy budget means for Los Angeles fleet yards, apartments, and homes.
 * [Thanksgiving Charging Peaks: What LA Owners Should Plan](https://shaffercon.com/industry-insights/thanksgiving-ev-charging-peak-demand-tesla-mobile-superchargers-los-angeles-planning/): Tesla added mobile Supercharger stalls for Thanksgiving. See what peak demand, depot capacity and smart charging mean for Los Angeles property owners.
 * [Flexible Grid Connections for EV Chargers: LA Lessons](https://shaffercon.com/industry-insights/flexible-grid-connections-ev-chargers-wattev-oakland-sce-los-angeles-lessons/): WattEV's new Oakland truck depot used a flexible utility connection. See what Edison's filings and the CPUC mean for Los Angeles EV charger projects.
