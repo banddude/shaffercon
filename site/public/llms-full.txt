@@ -942,6 +942,7 @@ Shaffer Construction, Inc. is a Los Angeles electrical and general contractor sp
 
 ## Industry Insight Articles
 
+* [Buy, Schedule, Size: Three EV Charger Decisions for LA](https://shaffercon.com/industry-insights/ev-charger-procurement-off-peak-charging-800-kw-planning-los-angeles-fleets/): A fleet charging contract, a utility off-peak program, and 800 kW chargers show Los Angeles owners how to plan purchasing, scheduling, and electrical capacity.
 * [bp pulse Charger Exit: Open Software Lessons for LA](https://shaffercon.com/industry-insights/bp-pulse-fleet-charger-support-exit-open-software-los-angeles-lessons/): bp pulse is ending support for 14,000 fleet chargers in the UK. See what open software, contracts, and electrical planning mean for Los Angeles owners.
 * [Charger Interoperability Test in Sacramento: LA Lessons](https://shaffercon.com/industry-insights/charger-interoperability-testival-sacramento-plug-and-charge-los-angeles-lessons/): Sacramento tested EV charger interoperability and Plug and Charge. See what open software and electrical planning mean for Los Angeles property owners.
 * [Electric Coaches Arrive: Charging Plans for LA Fleets](https://shaffercon.com/industry-insights/electric-motorcoach-prevost-mcs-charging-energy-budget-los-angeles-fleets/): Prevost unveiled an electric highway coach with MCS charging. See what its energy budget means for Los Angeles fleet yards, apartments, and homes.
