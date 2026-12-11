@@ -43,6 +43,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [Rideshare Fast Charging Reaches the Uber App in Los Angeles](https://shaffercon.com/industry-insights/charge-with-uber-electrify-america-los-angeles-rideshare-charging-property-owner-planning/): Uber and Electrify America launched in-app charging in Los Angeles. See what rideshare charging demand means for property owners planning EV chargers.
 * [Michigan's 71 NEVI Sites: Charger Sizing Lessons for LA](https://shaffercon.com/industry-insights/michigan-nevi-round-3-71-sites-eve-100c-battery-charger-sizing-los-angeles-planning/): Michigan funded 71 NEVI fast-charging sites as a 36-second battery claim made news. See what real charger sizing means for Los Angeles property owners.
 * [EV Charger Fees and Apartment Access: LA Lessons](https://shaffercon.com/industry-insights/salt-lake-county-ev-charger-fees-multifamily-access-los-angeles-apartment-lessons/): Salt Lake County is ending free EV charging while Utah studies apartment access. See what California reports mean for Los Angeles owners planning chargers.
 * [CPUC Grid Ruling and LADWP Rebate Window: LA Plans](https://shaffercon.com/industry-insights/cpuc-flexible-service-connections-ruling-ladwp-rebate-enrollment-los-angeles-planning/): California regulators expanded flexible grid connections on Dec. 3, and LADWP opened its EV charger rebate window. See what both mean for Los Angeles owners.
@@ -54,7 +55,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Flexible Grid Connections for EV Chargers: LA Lessons](https://shaffercon.com/industry-insights/flexible-grid-connections-ev-chargers-wattev-oakland-sce-los-angeles-lessons/): WattEV's new Oakland truck depot used a flexible utility connection. See what Edison's filings and the CPUC mean for Los Angeles EV charger projects.
 * [California EV Charger Reliability Study: Lessons for LA](https://shaffercon.com/industry-insights/california-ev-charger-reliability-study-los-angeles-property-owner-lessons/): A new CEC field study finds public EV chargers work more often than expected. See what the results mean for Los Angeles property owners planning charging.
 * [Torrance Truck Charging Hub Breaks Ground: LA Lessons](https://shaffercon.com/industry-insights/torrance-truck-charging-hub-ev-realty-groundbreaking-los-angeles-lessons/): EV Realty broke ground on a 9 MW Torrance truck charging hub. See what its redesign, utility clearances and permit delays mean for Los Angeles owners.
-* [Blink Energy Rebrand Signals Smarter EV Charging for LA](https://shaffercon.com/industry-insights/blink-energy-rebrand-cpuc-flexible-load-ev-charging-los-angeles/): Blink's rebrand to Blink Energy, a CPUC load flexibility decision, and new CEC charging data show how Los Angeles owners should plan EV power.
 
 ## Service Area Pages
 
@@ -87,7 +87,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 367 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 368 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 
