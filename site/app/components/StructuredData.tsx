@@ -1,3 +1,4 @@
+import { COMPANY_SHARE_IMAGE } from "@/app/config";
 interface LocalBusinessSchemaProps {
   name?: string;
   description?: string;
@@ -28,7 +29,7 @@ export function LocalBusinessSchema({
 }: LocalBusinessSchemaProps = {}) {
   const siteUrl = "https://shaffercon.com";
   const logo = `${siteUrl}/images/shaffer-logo-mini.png`;
-  const image = `${siteUrl}/og-image.jpg`;
+  const image = COMPANY_SHARE_IMAGE.url;
 
   const postalAddress = {
     "@type": "PostalAddress",

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { ASSET_PATH } from "./config";
+import { ASSET_PATH, COMPANY_SHARE_IMAGE } from "./config";
 import HeaderWrapper from "@/app/components/HeaderWrapper";
 import FooterWrapper from "@/app/components/FooterWrapper";
 import { LocalBusinessSchema } from "@/app/components/StructuredData";
@@ -57,21 +57,14 @@ export const metadata: Metadata = {
     url: "https://shaffercon.com",
     siteName: "Shaffer Construction",
     locale: "en_US",
-    images: [
-      {
-        url: "https://shaffercon.com/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Shaffer Construction: Licensed Los Angeles Electrical & General Contractor",
-      },
-    ],
+    images: [COMPANY_SHARE_IMAGE],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Los Angeles Electrical Contractor | Shaffer Construction",
     description,
-    images: ["https://shaffercon.com/og-image.jpg"],
+    images: [COMPANY_SHARE_IMAGE],
   },
   robots: {
     index: true,

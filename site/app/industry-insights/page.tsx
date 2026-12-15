@@ -1,3 +1,4 @@
+import { COMPANY_SHARE_IMAGE } from "@/app/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { classNames } from "@/app/styles/theme";
@@ -18,9 +19,9 @@ export const metadata: Metadata = {
   alternates: { canonical: url },
   openGraph: {
     title, description, url, siteName: "Shaffer Construction",
-    type: "website", locale: "en_US", images: ["/og-image.jpg"],
+    type: "website", locale: "en_US", images: [COMPANY_SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/og-image.jpg"] },
+  twitter: { card: "summary_large_image", title, description, images: [COMPANY_SHARE_IMAGE] },
 };
 
 // Page component - shows first POSTS_PER_PAGE posts

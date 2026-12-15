@@ -45,7 +45,15 @@ function mainLink(doc, href) {
   return link;
 }
 
+const license = 'https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx';
 const home = readPage('/');
+assert.ok(home.querySelector(`footer a[href="${license}"]`));
+mainLink(home, license);
+const about = readPage('/about-us/');
+mainLink(about, engineers);
+assert.ok(mainLink(about, '/resources/shaffer-load-studies.vcf').hasAttribute('download'));
+assert.ok(about.getElementById('contractor-details')?.contains(mainLink(about, license)));
+
 mainLink(home, study);
 mainLink(home, engineers);
 mainLink(home, quote);
@@ -60,6 +68,12 @@ function checkShareImage(doc, filename) {
   }
   assert.ok(doc.querySelector('meta[property="og:image:alt"]')?.content);
 }
+checkShareImage(home, 'shaffer-construction');
+checkShareImage(about, 'shaffer-construction');
+checkShareImage(readPage('/commercial-service/'), 'commercial-electrical');
+checkShareImage(readPage('/commercial-electric-vehicle-chargers/'), 'ev-charging');
+checkShareImage(readPage('/residential-ev-charger/'), 'home-ev-charging');
+mainLink(team, '/about-us/#contractor-details');
 checkShareImage(landing, 'la-electrical-load-study');
 checkShareImage(team, 'load-monitoring-engineers');
 mainLink(team, study);
@@ -105,6 +119,8 @@ assert.equal(Math.max(...values), 86);
 assert.equal(values.indexOf(86), 16 * 96 + 58);
 assert.match(team.querySelector('figure').textContent, /86 kW.*14:30/);
 const form = readPage(contact);
+checkShareImage(form, 'shaffer-construction');
+mainLink(form, license);
 assert.ok(form.querySelector('form #service option[value="electrical_load_studies"]'));
 assert.ok(form.querySelector('main a[href="mailto:hello@shaffercon.com"]'));
 assert.ok(form.querySelector('main a[href="tel:+13236428509"]'));

@@ -1,3 +1,4 @@
+import { COMPANY_SHARE_IMAGE } from "@/app/config";
 /**
  * LocalBusiness Schema (JSON-LD) for location-specific pages
  *
@@ -42,7 +43,7 @@ export function LocalBusinessSchema({
     "telephone": "+1-323-642-8509",
     "email": "hello@shaffercon.com",
     "priceRange": "$$",
-    "image": "https://shaffercon.com/og-image.jpg",
+    "image": COMPANY_SHARE_IMAGE.url,
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "325 N Larchmont Blvd #202",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
+import { CSLB_LOOKUP, ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
 import type { SiteConfig } from "@/lib/db";
 import { Mail, Phone } from "lucide-react";
 import styles from "./Footer.module.css";
@@ -67,6 +67,7 @@ export default function Footer({ siteConfig }: { siteConfig: SiteConfig }) {
           <div>
             <h2>Licenses</h2>
             {business.licenses.map(license => <p key={license}>{license}</p>)}
+            <a className="underline underline-offset-4" href={CSLB_LOOKUP}>Look up CSLB #994593</a>
           </div>
         </div>
         <details className={styles.areas}>

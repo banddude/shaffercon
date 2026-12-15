@@ -5,7 +5,7 @@ import Link from "next/link";
 import { classNames } from "@/app/styles/theme";
 import { PageTitle } from "@/app/components/UI";
 import { ArticleSchema } from "@/app/components/schemas/ArticleSchema";
-import { ENGINEER_URL, STUDY_QUOTE, STUDY_URL } from "@/app/config";
+import { COMPANY_SHARE_IMAGE, ENGINEER_URL, STUDY_QUOTE, STUDY_URL } from "@/app/config";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { ArrowLeft, ArrowRight, CalendarDays, Phone } from "lucide-react";
@@ -248,10 +248,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const url = `${baseUrl}/industry-insights/${slug}/`;
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || '';
-  const images = [{
-    url: post.ogImage || `${baseUrl}/og-image.jpg`,
-    alt: post.ogImageAlt || undefined,
-  }];
+  const images = post.ogImage
+    ? [{ url: post.ogImage, alt: post.ogImageAlt || undefined }]
+    : [COMPANY_SHARE_IMAGE];
 
   return {
     title: { absolute: title },
@@ -309,7 +308,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         dateModified={post.dateModified}
         authorType={post.authorType}
         authorName={post.authorName}
-        image={new URL(post.ogImage || "/og-image.jpg", baseUrl).href}
+        image={new URL(post.ogImage || COMPANY_SHARE_IMAGE.url, baseUrl).href}
         url={articleUrl}
       />
       {post.topic === "plaster" && (

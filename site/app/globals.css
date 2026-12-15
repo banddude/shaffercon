@@ -398,7 +398,7 @@
   text-transform: uppercase;
 }
 .sc-display { font-size: clamp(3.1rem, 6.1vw, 5.85rem); }
-.sc-heading { font-size: clamp(2.35rem, 4vw, 3.85rem); line-height: 1.02; }
+.sc-heading { font-size: clamp(2.35rem, 4vw, 3.85rem); line-height: 1.02; text-wrap: balance; }
 .sc-eyebrow {
   display: flex;
   align-items: center;

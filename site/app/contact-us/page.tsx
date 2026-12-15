@@ -4,7 +4,7 @@ import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
 import ContactForm from "@/app/components/ContactForm";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
-import { ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
+import { COMPANY_SHARE_IMAGE, CSLB_LOOKUP, ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
 import styles from "./Contact.module.css";
 
 const title = "Request an Electrical Quote | Shaffer Construction";
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact-us/" },
   openGraph: {
     title, description, url: "/contact-us/", siteName: "Shaffer Construction",
-    locale: "en_US", type: "website", images: ["/og-image.jpg"],
+    locale: "en_US", type: "website", images: [COMPANY_SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/og-image.jpg"] },
+  twitter: { card: "summary_large_image", title, description, images: [COMPANY_SHARE_IMAGE] },
 };
 
 export default function ContactPage() {
@@ -49,7 +49,7 @@ export default function ContactPage() {
             <Link prefetch={false} href={ENGINEER_URL} className="sc-link">Load study resources for engineers <ArrowUpRight size={16} /></Link>
             <h2>Los Angeles office</h2>
             <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office)}`}>{office}</a>
-            <p>CSLB #994593 · A, B &amp; C-10</p>
+            <p><a href={CSLB_LOOKUP}>CSLB #994593</a> · A, B &amp; C-10</p>
           </div>
         </div>
       </div>

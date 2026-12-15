@@ -46,3 +46,11 @@ export const SCOPE_SHEET = "/resources/shaffer-load-study-scope.pdf";
 export const STUDY_VCARD = "/resources/shaffer-load-studies.vcf";
 export const SAMPLE_REPORT = "/resources/sample-load-study-report.pdf";
 export const SAMPLE_CSV = "/resources/sample-load-study-15min.csv";
+
+export const CSLB_LOOKUP = "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx";
+export const COMPANY_SHARE_IMAGE = {
+  url: new URL(ASSET_PATH("/images/services/shaffer-construction.jpg"), "https://shaffercon.com").href,
+  width: 1200,
+  height: 630,
+  alt: "Shaffer Construction, Los Angeles electrical contractor for load studies, EV charging and service upgrades",
+};

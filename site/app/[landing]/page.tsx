@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ASSET_PATH, COMPANY_SHARE_IMAGE } from "@/app/config";
 import { getDb } from "@/lib/db";
 import type { Metadata } from "next";
 import { Section, Container, SectionHeading, Subheading, ContentBox } from "@/app/components/UI";
@@ -15,15 +16,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-const serviceSummaries: Record<string, { heading: string; icons: LucideIcon[]; category: string }> = {
+const serviceSummaries: Record<string, { heading: string; icons: LucideIcon[]; category: string; shareImage?: string }> = {
   "commercial-service": {
     heading: "Electrical services for businesses", icons: [Building2, Factory, Activity, Wrench], category: "commercial_electrical",
+    shareImage: "commercial-electrical",
   },
   "commercial-electric-vehicle-chargers": {
     heading: "Commercial charging options", icons: [Activity, PlugZap, Zap, FileCheck2], category: "commercial_ev_charging",
+    shareImage: "ev-charging",
   },
   "residential-ev-charger": {
     heading: "Charging at home", icons: [Battery, FileCheck2, Car, Cable], category: "residential_ev_charging",
+    shareImage: "home-ev-charging",
   },
   "led-retrofit-services": {
     heading: "Planning an LED retrofit", icons: [Lamp, SlidersHorizontal, FileCheck2, CalendarCheck], category: "led_retrofit",
@@ -350,8 +354,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const baseUrl = 'https://shaffercon.com';
   const url = `${baseUrl}/${landing}/`;
-  const ogImage = page.og_image && !page.og_image.includes('/wp-content/')
-    ? page.og_image : `${baseUrl}/og-image.jpg`;
+  const shareImage = serviceSummaries[landing].shareImage;
+  const fallback = page.og_image && !page.og_image.includes('/wp-content/')
+    ? page.og_image : COMPANY_SHARE_IMAGE.url;
+  const ogImage = shareImage
+    ? new URL(ASSET_PATH(`/images/services/${shareImage}.jpg`), baseUrl).href : fallback;
 
   return {
     title: { absolute: page.meta_title || page.title },

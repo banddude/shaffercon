@@ -104,8 +104,9 @@ export default function EngineersPage() {
           <ScopeRequest email={contact.email} />
         </div>
       </section>
-      <div className={`sc-shell ${styles.back}`}>
+      <div className={`sc-shell flex flex-wrap items-center justify-between gap-4 ${styles.back}`}>
         <Link href={STUDY_URL} prefetch={false} className="sc-link"><ArrowLeft size={18} /> Electrical load studies in Los Angeles</Link>
+        <Link href="/about-us/#contractor-details" prefetch={false} className="sc-link">License and contractor details <ArrowRight size={18} /></Link>
       </div>
     </main>
   );

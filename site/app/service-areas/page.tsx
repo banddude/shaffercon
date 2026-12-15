@@ -1,3 +1,4 @@
+import { COMPANY_SHARE_IMAGE } from "@/app/config";
 import { getDb } from "@/lib/db";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -45,13 +46,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Shaffer Construction',
       locale: 'en_US',
       type: 'website',
-      images: [`${baseUrl}/og-image.jpg`],
+      images: [COMPANY_SHARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [`${baseUrl}/og-image.jpg`],
+      images: [COMPANY_SHARE_IMAGE],
     },
   };
 }

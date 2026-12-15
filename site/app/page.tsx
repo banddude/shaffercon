@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, Building2, House, PlugZap, ShieldCheck } from "lucide-react";
-import { ASSET_PATH, telHref } from "@/app/config";
+import { ASSET_PATH, COMPANY_SHARE_IMAGE, CSLB_LOOKUP, telHref } from "@/app/config";
 import { getSiteConfig } from "@/lib/db";
 import { DemandProfile } from "@/app/components/DemandProfile";
 import styles from "./Home.module.css";
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title, description, url: "/", siteName: "Shaffer Construction",
-    type: "website", locale: "en_US", images: ["/og-image.jpg"],
+    type: "website", locale: "en_US", images: [COMPANY_SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/og-image.jpg"] },
+  twitter: { card: "summary_large_image", title, description, images: [COMPANY_SHARE_IMAGE] },
 };
 
 const shortcuts = [
@@ -141,7 +141,7 @@ export default function Home() {
             <p className="sc-eyebrow">Shaffer Construction, Inc.</p>
             <h2 className="sc-heading">Talk to our LA office</h2>
             <p className="sc-intro">Tell us where the job is and what you’re adding or changing. We’ll help you decide whether to start with a load study, a site visit or an installation estimate.</p>
-            <p className={styles.license}><ShieldCheck size={22} /> CSLB #994593 · A, B &amp; C-10</p>
+            <p className={styles.license}><ShieldCheck size={22} aria-hidden="true" /> <a className="text-inherit underline underline-offset-4" href={CSLB_LOOKUP}>CSLB #994593</a> · A, B &amp; C-10</p>
             <div className="sc-actions">
               <a className="sc-button" href={telHref(contact.phone)}>Call {contact.phone}</a>
               <Link href="/about-us/" prefetch={false} className="sc-link">About Shaffer <ArrowRight size={17} /></Link>

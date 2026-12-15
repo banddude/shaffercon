@@ -16,7 +16,7 @@ function sortPriorityFirst<T extends { service_type: string; service_name: strin
 }
 import type { Metadata } from "next";
 import { SectionHeading } from "@/app/components/UI";
-import { ASSET_PATH } from "@/app/config";
+import { ASSET_PATH, COMPANY_SHARE_IMAGE } from "@/app/config";
 import CTA from "@/app/components/CTA";
 import ServiceHero from "@/app/components/ServiceHero";
 import LinkCardGrid from "@/app/components/LinkCardGrid";
@@ -172,13 +172,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: 'Shaffer Construction',
       locale: 'en_US',
       type: 'website',
-      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
+      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [COMPANY_SHARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
+      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [COMPANY_SHARE_IMAGE],
     },
   };
 }
