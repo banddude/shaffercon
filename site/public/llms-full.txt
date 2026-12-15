@@ -943,6 +943,7 @@ Shaffer Construction, Inc. is a Los Angeles electrical and general contractor sp
 
 ## Industry Insight Articles
 
+* [Voltera's Coliseum EV Hub: Site Power Lessons for LA](https://shaffercon.com/industry-insights/voltera-los-angeles-coliseum-ev-fleet-hub-power-site-lessons-property-owners/): Voltera opened a 59-stall fleet charging hub near the LA Coliseum. See what its site rules teach Los Angeles owners about power, permits, and load studies.
 * [Rideshare Fast Charging Reaches the Uber App in Los Angeles](https://shaffercon.com/industry-insights/charge-with-uber-electrify-america-los-angeles-rideshare-charging-property-owner-planning/): Uber and Electrify America launched in-app charging in Los Angeles. See what rideshare charging demand means for property owners planning EV chargers.
 * [Michigan's 71 NEVI Sites: Charger Sizing Lessons for LA](https://shaffercon.com/industry-insights/michigan-nevi-round-3-71-sites-eve-100c-battery-charger-sizing-los-angeles-planning/): Michigan funded 71 NEVI fast-charging sites as a 36-second battery claim made news. See what real charger sizing means for Los Angeles property owners.
 * [EV Charger Fees and Apartment Access: LA Lessons](https://shaffercon.com/industry-insights/salt-lake-county-ev-charger-fees-multifamily-access-los-angeles-apartment-lessons/): Salt Lake County is ending free EV charging while Utah studies apartment access. See what California reports mean for Los Angeles owners planning chargers.
