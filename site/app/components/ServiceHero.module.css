@@ -1,0 +1,20 @@
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.hero img, .hero::after { position: absolute; inset: 0 0 0 auto; width: 56%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, var(--sc-ink), color-mix(in srgb, var(--sc-ink) 93%, transparent) 17%, transparent 75%);
+}
+.inner { padding-block: clamp(3.3rem, 5.3vw, 5rem); }
+.inner h1 { max-width: 61%; text-wrap: balance; font-size: clamp(2.8rem, 4.5vw, 4.5rem); }
+.inner h1 + p { max-width: min(56%, 58ch); font-size: clamp(1rem, 1.2vw, 1.125rem); }
+@media (max-width: 900px) {
+  .hero::after { width: 100%; background: color-mix(in srgb, var(--sc-ink) 84%, transparent); }
+  .hero img { width: 100%; }
+  .inner h1, .inner h1 + p { max-width: 100%; }
+  .inner h1 { font-size: clamp(2.25rem, 8vw, 3.75rem); }
+}
+@media (max-width: 525px) {
+  .inner :global(.sc-button) { flex-grow: 1; }
+  .inner { padding-block: 2.5rem; }
+}

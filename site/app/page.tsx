@@ -1,265 +1,154 @@
 import type { Metadata } from "next";
-import { ASSET_PATH } from "@/app/config";
-import {
-  AppleHero,
-  AppleSection,
-  AppleCard,
-  AppleGrid,
-  AppleButton,
-} from "@/app/components/UI/AppleStyle";
-import { Paragraph } from "@/app/components/UI";
-import { HomeStatsSection } from "@/app/components/HomeStatsSection";
-import { SlowMotionVideo } from "@/app/components/SlowMotionVideo";
-import CTA from "@/app/components/CTA";
-import { WebSiteSchema } from "@/app/components/schemas/WebSiteSchema";
-import { Zap, Home as HomeIcon, Lightbulb, Leaf, CheckCircle, Settings, Cable, Battery, Shield, Car, ClipboardList } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowRight, ArrowUpRight, Building2, House, PlugZap, ShieldCheck } from "lucide-react";
+import { ASSET_PATH, telHref } from "@/app/config";
+import { getSiteConfig } from "@/lib/db";
+import { DemandProfile } from "@/app/components/DemandProfile";
+import styles from "./Home.module.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = 'https://shaffercon.com';
-  const title = "Los Angeles Electrical Contractor - EV Charging & Electrical Installations";
-  const description = "LA electrical contractor: EV chargers, panel upgrades, residential & commercial electrical, fire rebuilds. 25+ years, 1,000+ projects. Free quote: (323) 642-8509.";
+const title = "Los Angeles Electrical Contractor | Shaffer Construction";
+const description = "Electrical load studies, EV charging and service upgrades in Los Angeles. Licensed C-10 contractor for businesses, industrial sites, HOAs and homes.";
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: baseUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: baseUrl,
-      siteName: 'Shaffer Construction',
-      locale: 'en_US',
-      type: 'website',
-      images: [`${baseUrl}/og-image.jpg`],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [`${baseUrl}/og-image.jpg`],
-    },
-  };
-}
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title, description, url: "/", siteName: "Shaffer Construction",
+    type: "website", locale: "en_US", images: ["/og-image.jpg"],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/og-image.jpg"] },
+};
+
+const shortcuts = [
+  { title: "Electrical load studies", Icon: Activity, href: "/electrical-load-studies/" },
+  { title: "Commercial electrical", Icon: Building2, href: "/commercial-service/" },
+  { title: "EV charger installation", Icon: PlugZap, href: "/commercial-electric-vehicle-chargers/" },
+  { title: "Residential electrical", Icon: House, href: "#residential" },
+];
+
+const services = [
+  {
+    title: "Commercial & industrial",
+    image: "commercial-power", alt: "A row of power inverters at a commercial site", height: 480,
+    text: "Plan power for a tenant build-out, new equipment or a service upgrade. We also handle lighting and maintenance for existing facilities.",
+    links: [
+      ["/commercial-service/", "Commercial electrical"],
+      ["/led-retrofit-services/", "LED retrofits"],
+      ["/statewide-facilities-maintenance/", "Facilities maintenance"],
+    ],
+  },
+  {
+    title: "EV charging",
+    image: "ev-canopy", alt: "Outdoor EV charging stations under a solar canopy", height: 540,
+    text: "From a home charger to a fleet depot, we check available capacity, plan the wiring and install the charging equipment.",
+    links: [
+      ["/commercial-electric-vehicle-chargers/", "Commercial & HOA charging"],
+      ["/residential-ev-charger/", "Home EV chargers"],
+      ["/electrical-load-studies/#projects", "Charger capacity studies"],
+    ],
+  },
+  {
+    title: "Residential electrical",
+    id: "residential",
+    image: "home-power", alt: "Wall-mounted home batteries and electrical equipment", height: 526,
+    text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
+    links: [
+      ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
+      ["/service-areas/", "Find your neighborhood"],
+      ["/contact-us/", "Request a home estimate"],
+    ],
+  },
+];
 
 export default function Home() {
-  // Why Choose reasons
-  const whyChooseReasons = [
-    {
-      title: "Energy Efficiency Solutions",
-      description: "Maximize efficiency with cutting-edge EV technology, delivering cost-effective, eco-friendly energy solutions.",
-      icon: <Leaf className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-    {
-      title: "Electrical Health Check",
-      description: "Meticulous inspections ensure your EV infrastructure operates flawlessly for peak performance.",
-      icon: <CheckCircle className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-    {
-      title: "Customized Electrical Strategy",
-      description: "Tailored consultations define a strategic electrical roadmap aligned with your business objectives.",
-      icon: <ClipboardList className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-    {
-      title: "Professional Wiring Services",
-      description: "Precision wiring by expert contractors guarantees your power systems meet advanced EV technology demands.",
-      icon: <Cable className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-    {
-      title: "EV Charger Installation Expertise",
-      description: "Comprehensive installation services from planning to execution, ensuring optimal functionality.",
-      icon: <Car className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-    {
-      title: "Electrical System Assurance",
-      description: "Rigorous testing protocols confirm the reliability and efficiency of your EV systems.",
-      icon: <Shield className="w-12 h-12" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-    },
-  ];
-
-  // Get unique service types for features
-  const serviceTypes = [
-    {
-      title: "Commercial EV Charging",
-      description: "Enterprise-grade charging solutions for business fleets and commercial properties.",
-      icon: <Zap className="w-16 h-16" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-      href: "/commercial-electric-vehicle-chargers",
-    },
-    {
-      title: "Residential EV Charging",
-      description: "Home charging stations for electric vehicles with expert installation.",
-      icon: <HomeIcon className="w-16 h-16" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-      href: "/residential-ev-charger",
-    },
-    {
-      title: "LED Retrofit",
-      description: "Modern, energy-efficient LED lighting upgrades for homes and businesses.",
-      icon: <Lightbulb className="w-16 h-16" style={{ color: "var(--primary)" }} strokeWidth={2} />,
-      href: "/led-retrofit-services",
-    },
-  ];
-
+  const { contact } = getSiteConfig();
+  const photo = ASSET_PATH("/images/services/los-angeles-electrical-contractor");
   return (
-    <main className="w-full overflow-hidden">
-      <WebSiteSchema />
-      {/* Hero Section */}
-      <AppleHero
-        title="Los Angeles Electrical Contractor Specializing in EV Charging & Electrical Installations"
-        subtitle=""
-        image={ASSET_PATH("/hero-background-optimized.mp4")}
-        poster={ASSET_PATH("/images/posters/hero-background-optimized.webp")}
-        imageAlt="Electrical contractor installing EV charging station in Los Angeles"
-        showLogo={true}
-      >
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <AppleButton href="/contact-us/" variant="primary" size="lg">
-            Get a Free Quote
-          </AppleButton>
-          <AppleButton href="/service-areas/" variant="secondary" size="lg">
-            View Our Services
-          </AppleButton>
-        </div>
-      </AppleHero>
-
-      {/* Why Choose Section - no video */}
-      <AppleSection
-        title="Why Choose Shaffer Construction?"
-        padding="lg"
-      >
-        <div className="max-w-7xl mx-auto">
-          <AppleGrid columns={3} gap="lg">
-            {whyChooseReasons.map((reason, idx) => (
-              <AppleCard
-                key={idx}
-                title={reason.title}
-                description={reason.description}
-                icon={reason.icon}
-              />
-            ))}
-          </AppleGrid>
-          <div className="mt-16">
-            <HomeStatsSection />
-          </div>
-        </div>
-      </AppleSection>
-
-      {/* Services Showcase Section - with video background */}
-      <section className="relative w-full overflow-hidden" style={{ minHeight: "80vh" }}>
-        {/* Video Background */}
-        <div className="absolute inset-0 z-0">
-          <SlowMotionVideo
-            src={ASSET_PATH("/ev-charging.mp4")}
-            poster={ASSET_PATH("/images/posters/ev-charging.webp")}
-            ariaLabel="Electric vehicle charging at modern charging station"
-            playbackRate={0.8}
-            brightness={0.4}
-          />
-        </div>
-
-        {/* Overlay */}
-        <div className="absolute inset-0 z-1" style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} />
-
-        {/* Content */}
-        <div className="relative z-10 w-full py-12 sm:py-20 lg:py-28">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-            {/* Section Header */}
-            <div className="text-center mb-16">
-              <h2
-                className="text-2xl sm:text-3xl font-bold tracking-tight mb-4"
-                style={{ color: "#ffffff" }}
-              >
-                Our Services
-              </h2>
-              <p
-                className="text-base leading-relaxed max-w-3xl mx-auto"
-                style={{ color: "#d1d5db" }}
-              >
-                Industry-leading electrical solutions for residential and commercial properties
-              </p>
-            </div>
-
-            {/* Grid */}
-            <AppleGrid columns={3} gap="lg">
-              {serviceTypes.map((service, idx) => (
-                <AppleCard
-                  key={idx}
-                  title={service.title}
-                  description={service.description}
-                  icon={service.icon}
-                  href={service.href}
-                  cta="Explore"
-                />
-              ))}
-            </AppleGrid>
+    <main className="sc-light">
+      <section className={`sc-dark ${styles.hero}`}>
+        <img className={styles.heroImage} alt="" width={1920} height={800} fetchPriority="high"
+          src={`${photo}-1440.webp`}
+          srcSet={`${photo}-960.webp 960w, ${photo}-1440.webp 1440w, ${photo}-1920.webp 1920w`}
+          sizes="(max-width: 690px) 100vw, (max-width: 1100px) 125vw, 100vw" />
+        <div className={`sc-shell ${styles.heroCopy}`}>
+          <p className="sc-eyebrow">Licensed &amp; insured <span aria-hidden="true">/</span> CSLB #994593</p>
+          <h1 className="sc-display">Los Angeles<br />Electrical Contractor</h1>
+          <p className="sc-intro">
+            Electrical load studies, EV charging and power upgrades for businesses, industrial facilities, HOAs and homes across Greater LA.
+          </p>
+          <div className="sc-actions">
+            <Link className="sc-button" prefetch={false} href="/electrical-load-studies/">Explore load studies <ArrowRight size={19} /></Link>
+            <Link className="sc-button sc-button--outline" prefetch={false} href="/contact-us/">Get a quote <ArrowUpRight size={18} /></Link>
           </div>
         </div>
       </section>
 
-      {/* Professional Electrical Services Section - no video (FIRST) */}
-      <AppleSection
-        title="Professional Electrical Services"
-        padding="lg"
-      >
-        <div className="max-w-4xl mx-auto">
-          <Paragraph>At Shaffer Construction, we deliver comprehensive electrical services for both residential and commercial clients in Los Angeles. Our expert team handles everything from straightforward installations to complex upgrades, ensuring your spaces are safe, efficient, and up-to-date. We prioritize quality and safety, meticulously managing every project to guarantee that your electrical systems are not only operational but also conform to the latest safety standards. Rely on Shaffer Construction for dependable and skilled electrical services.</Paragraph>
-        </div>
-      </AppleSection>
+      <nav className={`sc-shell ${styles.shortcuts}`} aria-label="Popular electrical services">
+        {shortcuts.map(({ title, Icon, href }) => (
+          <Link key={href} href={href} prefetch={false}>
+            <Icon size={40} strokeWidth={1.65} aria-hidden="true" />
+            <span>{title}</span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
 
-      {/* Commercial EV Charging Solutions - with video (SECOND) */}
-      <section className="relative w-full overflow-hidden" style={{ minHeight: "60vh" }}>
-        {/* Video Background */}
-        <div className="absolute inset-0 z-0">
-          <SlowMotionVideo
-            src={ASSET_PATH("/commercial-ev-hero.mp4")}
-            poster={ASSET_PATH("/images/posters/commercial-ev-hero.webp")}
-            ariaLabel="Commercial EV charging infrastructure installation in progress"
-            playbackRate={0.8}
-            brightness={0.4}
-          />
-        </div>
-
-        {/* Overlay */}
-        <div className="absolute inset-0 z-1" style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} />
-
-        {/* Content */}
-        <div className="relative z-10 w-full py-12 sm:py-20 lg:py-28">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-            {/* Section Header */}
-            <div className="text-center mb-8">
-              <h2
-                className="text-2xl sm:text-3xl font-bold tracking-tight mb-4"
-                style={{ color: "#ffffff" }}
-              >
-                Commercial EV Charging Solutions
-              </h2>
+      <section className={`sc-section ${styles.study}`}>
+        <div className={`sc-shell ${styles.feature}`}>
+          <div>
+            <p className="sc-eyebrow">Electrical load studies</p>
+            <h2 className="sc-heading">Can your building handle the new load?</h2>
+            <p className="sc-intro">Before you commit to a bigger service, find out when your building draws the most power. We monitor demand at your site and report what we measured so you and your engineer can plan the next step.</p>
+            <div className="sc-actions">
+              <Link className="sc-button" prefetch={false} href="/contact-us/?service=load-study">Request a load study <ArrowRight size={18} /></Link>
+              <Link className="sc-link" prefetch={false} href="/electrical-load-studies/for-engineers/">For engineers <ArrowUpRight size={17} /></Link>
             </div>
+          </div>
+          <DemandProfile />
+        </div>
+      </section>
 
-            {/* Content */}
-            <div className="max-w-4xl mx-auto">
-              <p className="text-lg leading-relaxed mb-6" style={{ color: "#d1d5db" }}>Shaffer Construction, Inc. leads in commercial EV charging solutions in Los Angeles. We provide custom installations and advanced electrical upgrades for all business types. This ensures your business stays at the forefront of the electric vehicle revolution. Our services as a Los Angeles Electrical Contractor include thorough site analysis and strategic planning for smart-charging technology integration. This positions your business as a leader in EV infrastructure. From initial consultation to ongoing support, we guarantee reliable, high-performance EV charging stations. This enhances efficiency and customer experience, making your commercial property a model of sustainable investment.</p>
+      <section id="services" className="sc-shell sc-section">
+        <p className="sc-eyebrow">Our services</p>
+        <h2 className="sc-heading">Electrical work in Los Angeles</h2>
+        <div className={styles.services}>
+          {services.map(service => (
+            <article key={service.title} id={service.id}>
+              <img width={720} height={service.height} loading="lazy" decoding="async"
+                sizes="(max-width: 720px) 92vw, (max-width: 1440px) 29vw, 420px"
+                srcSet={`${ASSET_PATH(`/images/services/${service.image}-420.webp`)} 420w, ${ASSET_PATH(`/images/services/${service.image}-720.webp`)} 720w`}
+                src={ASSET_PATH(`/images/services/${service.image}-720.webp`)} alt={service.alt} />
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+              <ul>
+                {service.links.map(([href, label]) => (
+                  <li key={href}><Link href={href} prefetch={false}>{label} <ArrowUpRight size={17} /></Link></li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={`sc-dark ${styles.local}`}>
+        <div className={`sc-shell ${styles.feature}`}>
+          <img src={ASSET_PATH("/images/services/shaffer-van-800.webp")} width={800} height={500}
+            sizes="(max-width: 900px) 92vw, (max-width: 1440px) 43vw, 620px"
+            srcSet={`${ASSET_PATH("/images/services/shaffer-van-480.webp")} 480w, ${ASSET_PATH("/images/services/shaffer-van-800.webp")} 800w`}
+            alt="Shaffer Construction service van outside a Los Angeles home" loading="lazy" decoding="async" />
+          <div className="sc-section">
+            <p className="sc-eyebrow">Shaffer Construction, Inc.</p>
+            <h2 className="sc-heading">Talk to our LA office</h2>
+            <p className="sc-intro">Tell us where the job is and what you’re adding or changing. We’ll help you decide whether to start with a load study, a site visit or an installation estimate.</p>
+            <p className={styles.license}><ShieldCheck size={22} /> CSLB #994593 · A, B &amp; C-10</p>
+            <div className="sc-actions">
+              <a className="sc-button" href={telHref(contact.phone)}>Call {contact.phone}</a>
+              <Link href="/about-us/" prefetch={false} className="sc-link">About Shaffer <ArrowRight size={17} /></Link>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Residential EV Chargers - no video (THIRD) */}
-      <AppleSection
-        title="Residential EV Chargers"
-        padding="lg"
-      >
-        <div className="max-w-4xl mx-auto">
-          <Paragraph>At Shaffer Construction, Inc., we specialize in installing residential EV chargers in Los Angeles, making the switch to electric vehicles effortless for homeowners. We tailor each installation to your home's unique energy needs and vehicle requirements. Our team ensures efficient, reliable charging solutions compatible with various electric vehicles. We focus on installations that blend seamlessly with your home's design and power systems, ensuring durability and convenience. Beyond installation, we provide continuous support, ensuring your EV charging station remains efficient and effective. Count on us for an easy, efficient home EV charging experience.</Paragraph>
-        </div>
-      </AppleSection>
-
-      {/* CTA Section */}
-      <CTA
-        heading="Ready to Get Started?"
-        text="Contact us today for a free consultation and quote on your electrical project"
-        buttonText="Schedule Your Free Consultation"
-        buttonHref="/contact-us"
-      />
     </main>
   );
 }

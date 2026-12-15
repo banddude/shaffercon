@@ -18,7 +18,7 @@ import Script from 'next/script';
 export function Analytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
-  if (!gaId) {
+  if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId)) {
     // No GA ID configured, skip analytics in development
     return null;
   }
@@ -27,7 +27,7 @@ export function Analytics() {
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
       <Script id="google-analytics" strategy="afterInteractive">
         {`

@@ -11,6 +11,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 const React = require('react');
 const { createRoot } = require('react-dom/client');
 let analyticsThrows = false;
+const leads = [];
 const filename = path.join(__dirname, '../app/components/ContactForm.tsx');
 const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
@@ -20,11 +21,12 @@ component.filename = filename;
 component.paths = Module._nodeModulePaths(path.dirname(filename));
 const originalRequire = component.require.bind(component);
 component.require = name => {
-  if (name === '@/app/styles/theme') return { classNames: new Proxy({}, { get: () => 'test-style' }) };
+  if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams(window.location.search) };
   if (name === '@/app/lib/analytics') return {
     serviceCategoryForPath: () => 'general',
     trackFormSubmit: () => { if (analyticsThrows) throw Error('analytics unavailable'); },
-    trackGenerateLead: () => {}, trackQualifiedLead: () => {},
+    trackGenerateLead: (...args) => leads.push(['generate_lead', ...args]),
+    trackStudyInquiry: (...args) => leads.push(['load_study_inquiry', ...args]),
   };
   return originalRequire(name);
 };
@@ -32,8 +34,8 @@ component._compile(compiled, filename);
 const ContactForm = component.exports.default;
 const root = createRoot(document.getElementById('root'));
 let sends = 0;
-let resolveFetch;
-global.fetch = () => { sends++; return new Promise(resolve => { resolveFetch = resolve; }); };
+let resolveFetch, lastPayload;
+global.fetch = (_url, opts) => { lastPayload = JSON.parse(opts.body); sends++; return new Promise(resolve => { resolveFetch = resolve; }); };
 const config = { contact: { email: 'hello@shaffercon.com' } };
 async function fill(id, value) {
   const input = document.getElementById(id);
@@ -60,22 +62,45 @@ async function respond(body, status = 200) {
   assert.equal(document.querySelector('button[type="submit"]').disabled, true);
   await submit(); assert.equal(sends, 1, 'pending submission must not duplicate');
   await respond('not json');
-  assert.match(document.querySelector('[role="alert"]').textContent, /has not been sent/);
+  assert.match(document.querySelector('[role="alert"]').textContent, /couldn’t confirm delivery/);
   assert.equal(document.getElementById('message').value, 'Fixture inquiry');
   assert.equal(document.querySelector('button[type="submit"]').disabled, false);
   assert.doesNotMatch(document.body.textContent, /Thank you for your submission/);
   await submit(); await respond(JSON.stringify({ success: true, accepted: false }));
-  assert.match(document.querySelector('[role="alert"]').textContent, /has not been sent/);
+  assert.match(document.querySelector('[role="alert"]').textContent, /couldn’t confirm delivery/);
   await submit(); await respond(JSON.stringify({ error: 'synthetic delivery failure' }), 502);
   assert.equal(document.getElementById('email').value, 'customer@example.com');
   assert.ok(document.querySelector('[role="alert"] a').href.startsWith('mailto:hello@shaffercon.com'));
+  assert.equal(leads.length, 0, 'failed attempts must not generate leads');
   analyticsThrows = true;
   await submit(); await respond(JSON.stringify({ success: true, accepted: true }));
   assert.match(document.body.textContent, /Thank you for your submission/);
   assert.equal(document.querySelector('[role="alert"]'), null, 'analytics failure is not a delivery failure');
   assert.equal(document.getElementById('message').value, '');
   assert.equal(sends, 4);
+  analyticsThrows = false;
+  window.history.pushState(null, '', '/contact-us/?service=load-study');
+  window.sessionStorage.setItem('shaffercon_landing_page', 'https://shaffercon.com/electrical-load-studies/for-engineers/?utm_source=scope_sheet&utm_medium=qr');
+  await React.act(async () => { root.render(React.createElement(ContactForm, { siteConfig: config })); });
+  assert.equal(document.getElementById('service').value, 'electrical_load_studies');
+  assert.ok(document.getElementById('propertyType'));
+  await fill('firstName', 'Synthetic'); await fill('lastName', 'Customer'); await fill('email', 'customer@example.com');
+  await fill('message', 'Two panels'); await fill('newLoadType', 'Refrigeration');
+  await submit();
+  assert.equal(lastPayload.attribution.serviceCategory, 'electrical_load_studies');
+  assert.equal(lastPayload.attribution.utmSource, 'scope_sheet');
+  assert.equal(lastPayload.attribution.utmMedium, 'qr');
+  assert.equal(lastPayload.loadStudyIntake.newLoadType, 'Refrigeration');
+  assert.equal(lastPayload.message, 'Electrical load study\nTwo panels');
+  await respond(JSON.stringify({ success: true, accepted: true }));
+  assert.equal(document.activeElement.getAttribute('role'), 'status');
+  assert.equal(document.getElementById('service').value, 'electrical_load_studies');
+  assert.equal(document.getElementById('newLoadType').value, '');
+  assert.deepEqual(leads, [
+    ['generate_lead', 'contact_form', '/contact-us/', 'electrical_load_studies'],
+    ['load_study_inquiry', '/contact-us/'],
+  ]);
   await React.act(async () => root.unmount());
   dom.window.close();
-  console.log('Contact form behavior: fast submit, duplicate guard, malformed response, rejected receipt, provider failure, retained draft and analytics isolation passed.');
+  console.log('Contact form behavior: fast submit, duplicate guard, malformed response, rejected receipt, provider failure, retained draft, analytics isolation and study attribution passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; dom.window.close(); });

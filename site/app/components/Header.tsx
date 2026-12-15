@@ -1,256 +1,126 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { classNames, theme } from "@/app/styles/theme";
-import CTAButton from "@/app/components/CTAButton";
-import { ASSET_PATH, telHref } from "@/app/config";
-import type { MenuStructure, SiteConfig } from "@/lib/db";
+import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ASSET_PATH, ENGINEER_URL, STUDY_QUOTE, STUDY_URL, telHref } from "@/app/config";
+import { serviceCategoryForPath } from "@/app/lib/analytics";
+import type { MenuItem } from "@/lib/db";
+import styles from "./Header.module.css";
 
 interface HeaderProps {
-  menuData: MenuStructure;
-  siteConfig: SiteConfig;
+  phone: string;
+  services: MenuItem[];
+  areas: MenuItem[];
 }
 
-export default function Header({ menuData, siteConfig }: HeaderProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
-  const [isDark, setIsDark] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const companyLinks = [
+  { label: "About Shaffer", href: "/about-us/" },
+  { label: "Industry insights", href: "/industry-insights/" },
+  { label: "For realtors", href: "/realtors/" },
+  { label: "Contact us", href: "/contact-us/" },
+];
+
+export default function Header({ phone, services, areas }: HeaderProps) {
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const isHomePage = pathname === '/';
-  const isCommercialEVPage = pathname === '/commercial-electric-vehicle-chargers' || pathname === '/commercial-electric-vehicle-chargers/';
-  const isVideoOverlayPage = isHomePage || isCommercialEVPage;
-  const showWhiteText = isVideoOverlayPage && !scrolled;
+  const category = serviceCategoryForPath(pathname);
+  const quote = category === "electrical_load_studies" ? STUDY_QUOTE
+    : category === "general_electrical" ? "/contact-us/" : `/contact-us/?service=${category}`;
+
+  function closeMenus(except?: HTMLDetailsElement) {
+    header.current?.querySelectorAll("details[open]").forEach(menu => {
+      if (menu !== except) menu.removeAttribute("open");
+    });
+    if (!except) setMobileOpen(false);
+  }
 
   useEffect(() => {
-    const checkDarkMode = () => {
-      const dark = document.documentElement.classList.contains('dark');
-      setIsDark(dark);
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) closeMenus();
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const dropdown = header.current?.querySelector<HTMLDetailsElement>("details[open]");
+      if (dropdown) {
+        dropdown.open = false;
+        dropdown.querySelector("summary")?.focus();
+      } else if (mobileOpen) {
+        closeMenus();
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [mobileOpen]);
 
-    checkDarkMode();
-
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-    return () => observer.disconnect();
-  }, []);
+  useEffect(() => { closeMenus(); }, [pathname]);
 
   useEffect(() => {
-    if (!isVideoOverlayPage) return;
-    const handleScroll = () => setScrolled(window.scrollY > 0);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isVideoOverlayPage]);
+    if (mobileOpen) header.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true });
+  }, [mobileOpen]);
 
-  useEffect(() => {
-    // Close mobile menu when pathname changes
-    setIsOpen(false);
-  }, [pathname]);
+  const serviceLinks = [
+    { label: "Commercial electrical", href: "/commercial-service/" },
+    ...services.filter(item => !item.href.includes("electrical-load-studies")),
+  ];
+
+  function dropdown(label: string, items: MenuItem[], wide = false) {
+    return (
+      <details className={styles.dropdown}
+        onToggle={e => { if (e.currentTarget.open) closeMenus(e.currentTarget); }}
+        onBlur={e => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+        }}
+      >
+        <summary>{label} <ChevronDown size={15} aria-hidden="true" /></summary>
+        <div className={wide ? styles.areaLinks : styles.links}>
+          {items.map(item => (
+            <Link key={item.href} href={item.href} prefetch={false}>{item.label}</Link>
+          ))}
+        </div>
+      </details>
+    );
+  }
 
   return (
-    <header
-      className={isVideoOverlayPage ? "fixed top-0 left-0 right-0 z-50" : "sticky top-0 z-50"}
-      style={{
-        backdropFilter: (!isVideoOverlayPage || scrolled) ? "blur(20px)" : "none",
-        backgroundColor: (!isVideoOverlayPage || scrolled) ? "rgba(0, 0, 0, 0.3)" : "transparent",
-        borderBottom: "none",
-      }}
-    >
-      <div className={classNames.container}>
-        <div className="flex justify-between lg:justify-center items-center" style={{ height: "80px" }}>
-          {/* Logo on mobile/tablet */}
-          <Link href="/" className="lg:hidden flex-shrink-0">
-            <Image
-              src={ASSET_PATH("/images/shaffer-logo-mini.png")}
-              alt="Shaffer Construction"
-              width={27}
-              height={27}
-              className="h-auto"
-            />
-          </Link>
-
-          {/* Desktop Navigation and Phone */}
-          <div className="hidden lg:flex items-center space-x-0">
-            {/* Logo (always visible) */}
-            <Link href="/" className="flex-shrink-0 mr-4">
-              <Image
-                src={ASSET_PATH("/images/shaffer-logo-mini.png")}
-                alt="Shaffer Construction"
-                width={27}
-                height={27}
-                className="h-auto"
-              />
-            </Link>
-            <nav className="flex items-center space-x-0 whitespace-nowrap">
-              {menuData.primaryMenu.map((item) => (
-                <div key={item.label} className="relative group">
-                  {item.children && item.label === 'Services' ? (
-                    <span
-                      className="px-3 py-2 font-medium flex items-center transition-colors whitespace-nowrap cursor-default"
-                      style={{ color: showWhiteText ? "#ffffff" : "var(--text)" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--primary)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = showWhiteText ? "#ffffff" : "var(--text)")}
-                    >
-                      {item.label}
-                      <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                      </svg>
-                    </span>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="px-3 py-2 font-medium flex items-center transition-colors whitespace-nowrap"
-                      style={{ color: showWhiteText ? "#ffffff" : "var(--text)" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--primary)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = showWhiteText ? "#ffffff" : "var(--text)")}
-                    >
-                      {item.label}
-                      {item.children && (
-                        <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                        </svg>
-                      )}
-                    </Link>
-                  )}
-
-                  {/* Dropdown Menu */}
-                  {item.children && (
-                    <div
-                      className="absolute left-0 -mt-1 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 rounded-md pt-1"
-                      style={{
-                        background: "var(--background)",
-                        border: "1px solid var(--secondary)",
-                        boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)",
-                      }}
-                    >
-                      <div className="py-2">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.label}
-                            href={child.href}
-                            className="block px-4 py-3 text-sm transition-colors"
-                            style={{
-                              color: "var(--text)",
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.color = "var(--primary)";
-                              e.currentTarget.style.background = "var(--background)";
-                              e.currentTarget.style.opacity = "0.8";
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.color = "var(--text)";
-                              e.currentTarget.style.background = "transparent";
-                              e.currentTarget.style.opacity = "1";
-                            }}
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-            <div className="ml-4">
-              <CTAButton phone={menuData.phone} />
-            </div>
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden p-2 transition-colors"
-            style={{ color: showWhiteText ? "#ffffff" : "var(--text)" }}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+    <header ref={header} className={`sc-light ${styles.header}`}
+      onClick={e => { if ((e.target as Element).closest("a")) closeMenus(); }}>
+      <div className={`sc-shell ${styles.inner}`}>
+        <Link href="/" prefetch={false} aria-label="Shaffer Construction home" className={styles.logo}>
+          <img src={ASSET_PATH("/images/services/shaffer-440.webp")} width={440} height={147}
+            alt="Shaffer Construction" decoding="async" />
+        </Link>
+        <nav aria-label="Main" id="main-nav" className={styles.nav} data-open={mobileOpen}>
+          <Link href={STUDY_URL} prefetch={false}
+            aria-current={pathname === "/electrical-load-studies/" ? "page" : undefined}>Load Studies</Link>
+          {dropdown("Services", serviceLinks)}
+          <Link href={ENGINEER_URL} prefetch={false}
+            aria-current={pathname.includes("/for-engineers") ? "page" : undefined}>For Engineers</Link>
+          {dropdown("Service Areas", [{ label: "All service areas", href: "/service-areas/" }, ...areas], true)}
+          {dropdown("Company", companyLinks)}
+          <Link href={quote} className={`sc-button ${styles.mobileQuote}`} prefetch={false}>Get a quote <ArrowUpRight size={18} /></Link>
+        </nav>
+        <div className={styles.actions}>
+          <a className={styles.call} href={telHref(phone)} aria-label={`Call ${phone}`}>
+            <Phone size={19} strokeWidth={2.2} aria-hidden="true" /> <span>{phone}</span>
+          </a>
+          <Link href={quote} className={`sc-button ${styles.quote}`} prefetch={false}>Get a quote <ArrowUpRight size={18} /></Link>
+          <button ref={toggle} type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className={styles.toggle} aria-expanded={mobileOpen} aria-controls="main-nav"
+            onClick={() => { if (mobileOpen) closeMenus(); else setMobileOpen(true); }}>
+            {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
-
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div
-            className="lg:hidden py-4 overflow-y-auto absolute top-20 left-0 right-0 z-40"
-            style={{
-              borderTop: "1px solid var(--secondary)",
-              background: "var(--background)",
-            }}
-          >
-            <div className="flex items-center justify-between px-3 py-2">
-              <a
-                href={telHref(menuData.phone)}
-                className="font-medium transition-colors whitespace-nowrap"
-                style={{
-                  color: "var(--primary)",
-                }}
-              >
-                {menuData.phone}
-              </a>
-            </div>
-            {/* Top-level items except Service Areas and Games */}
-            {menuData.primaryMenu
-              .filter((item) => item.label !== 'Service Areas' && item.label !== 'Games' && !item.children)
-              .map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="block px-3 py-2 font-medium transition-colors"
-                style={{ color: "var(--text)" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {/* Services children (expanded) */}
-            {menuData.primaryMenu
-              .filter((item) => item.label === 'Services' && item.children)
-              .flatMap((item) => item.children || [])
-              .map((child) => (
-              <Link
-                key={child.label}
-                href={child.href}
-                className="block px-3 py-2 font-medium transition-colors"
-                style={{ color: "var(--text)" }}
-              >
-                {child.label}
-              </Link>
-            ))}
-            {/* Service Areas */}
-            {menuData.primaryMenu
-              .filter((item) => item.label === 'Service Areas')
-              .map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="block px-3 py-2 font-medium transition-colors"
-                style={{ color: "var(--text)" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {/* Games at the end */}
-            {menuData.primaryMenu
-              .filter((item) => item.label === 'Games')
-              .map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="block px-3 py-2 font-medium transition-colors"
-                style={{ color: "var(--text)" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        )}
       </div>
     </header>
   );

@@ -38,3 +38,11 @@ export const telHref = (phone: string): string => {
   const e164 = digits.length === 10 ? `1${digits}` : digits;
   return `tel:+${e164}`;
 };
+
+export const STUDY_URL = "/electrical-load-studies/";
+export const ENGINEER_URL = "/electrical-load-studies/for-engineers/";
+export const STUDY_QUOTE = "/contact-us/?service=load-study";
+export const SCOPE_SHEET = "/resources/shaffer-load-study-scope.pdf";
+export const STUDY_VCARD = "/resources/shaffer-load-studies.vcf";
+export const SAMPLE_REPORT = "/resources/sample-load-study-report.pdf";
+export const SAMPLE_CSV = "/resources/sample-load-study-15min.csv";

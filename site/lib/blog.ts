@@ -5,6 +5,7 @@ export interface BlogPost {
   title: string;
   slug: string;
   date: string;
+  dateModified?: string;
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
@@ -28,7 +29,20 @@ const contentDirectory = path.join(process.cwd(), '..', 'content', 'industry-ins
  * untouched and future imports with the same legacy encoding are safe.
  */
 export function normalizeLegacyBlogHtml(content: string): string {
-  return content.replace(/\b(href|target|rel)=\\"([^"]*)\\"/gi, '$1="$2"');
+  const html = content.replace(/\b(href|target|rel)=\\"([^"]*)\\"/gi, '$1="$2"');
+
+  // Some migrated references contain both a Markdown link and the resolved
+  // HTML link. Only remove the repeated tail when it matches the linked URL.
+  return html
+    .replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
+    .replace(/<a href="(?:https?:\/\/[^"<>\[]*|mailto:)\[[^\]]+\]\(((?:https?:\/\/|mailto:)[^"<>]+)">([^<]*)<\/a>([^()<]*)\)/gi,
+      (raw, url: string, label: string, suffix: string) =>
+        url.endsWith(suffix) ? `<a href="${url}">${label}</a>` : raw)
+    .replace(/<a href="(https?:\/\/[^"<>]+)">\[([^<]+)<\/a>: (?:<a href="\1">)?([^<\]]+)(?:<\/a>)?\]\(https?:\/\/(?:www\.)?<a href="\1">[^<]*<\/a>([^()<]*)\)/gi,
+      (raw, url: string, source: string, label: string, suffix: string) =>
+        url.endsWith(suffix) ? `<a href="${url}">${source} — ${label}</a>` : raw)
+    .replace(/<a href="(https?:\/\/[^"<>]+)">\[([^<]+)<\/a>([^<\]]*)\]\(\1\)/gi,
+      '<a href="$1">$2$3</a>');
 }
 
 function normalizePost(post: BlogPost): BlogPost {
@@ -38,62 +52,32 @@ function normalizePost(post: BlogPost): BlogPost {
   };
 }
 
-/**
- * Get all blog post slugs for static generation
- */
-export function getAllPostSlugs(): string[] {
-  const files = fs.readdirSync(contentDirectory);
-  return files
-    .filter(file => file.endsWith('.json'))
-    .map(file => {
-      const content = fs.readFileSync(path.join(contentDirectory, file), 'utf8');
-      const post = JSON.parse(content) as BlogPost;
-      return post.slug;
-    });
-}
+// Share a normalized index across static page generation and metadata in
+// each build worker. Development still reads edits from disk on every call.
+let buildIndex: Map<string, BlogPost> | undefined;
 
-/**
- * Get a blog post by slug
- */
-export function getPostBySlug(slug: string): BlogPost | null {
-  const files = fs.readdirSync(contentDirectory);
-
-  for (const file of files) {
+function postIndex() {
+  if (buildIndex) return buildIndex;
+  const index = new Map<string, BlogPost>();
+  for (const file of fs.readdirSync(contentDirectory)) {
     if (!file.endsWith('.json')) continue;
-
-    const content = fs.readFileSync(path.join(contentDirectory, file), 'utf8');
-    const post = JSON.parse(content) as BlogPost;
-
-    if (post.slug === slug) {
-      return normalizePost({
-        ...post,
-        filename: file,
-      });
-    }
+    const post = JSON.parse(fs.readFileSync(path.join(contentDirectory, file), 'utf8')) as BlogPost;
+    index.set(post.slug, normalizePost({ ...post, filename: file }));
   }
-
-  return null;
+  if (process.env.NODE_ENV === 'production') buildIndex = index;
+  return index;
 }
 
-/**
- * Get all blog posts sorted by date (newest first)
- */
+export function getAllPostSlugs(): string[] {
+  return Array.from(postIndex().keys());
+}
+
+export function getPostBySlug(slug: string): BlogPost | null {
+  return postIndex().get(slug) ?? null;
+}
+
 export function getAllPosts(): BlogPost[] {
-  const files = fs.readdirSync(contentDirectory);
-
-  const posts = files
-    .filter(file => file.endsWith('.json'))
-    .map(file => {
-      const content = fs.readFileSync(path.join(contentDirectory, file), 'utf8');
-      const post = JSON.parse(content) as BlogPost;
-      return normalizePost({
-        ...post,
-        filename: file,
-      });
-    });
-
-  // Sort by date, newest first
-  return posts.sort((a, b) => {
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+  return Array.from(postIndex().values()).sort((a, b) =>
+    new Date(b.date).getTime() - new Date(a.date).getTime()
+  );
 }

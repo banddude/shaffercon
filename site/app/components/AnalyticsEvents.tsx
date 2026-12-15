@@ -1,20 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
+import { SAMPLE_CSV, SAMPLE_REPORT, SCOPE_SHEET, STUDY_URL, STUDY_VCARD } from "@/app/config";
 import {
+  analyticsPath,
   serviceCategoryForPath,
   trackCTAClick,
   trackEmailClick,
-  trackGenerateLead,
+  trackStudyResource,
   trackPhoneClick,
 } from "@/app/lib/analytics";
+
+const studyResources = new Map<string, Parameters<typeof trackStudyResource>[0]>([
+  [SCOPE_SHEET, "scope_sheet"],
+  [STUDY_VCARD, "save_contact"],
+  [SAMPLE_REPORT, "sample_report"],
+  [SAMPLE_CSV, "sample_csv"],
+] as const);
 
 function cleanLabel(value: string) {
   return value.replace(/\s+/g, " ").trim().slice(0, 120);
 }
 
 function eventLocation() {
-  return `${window.location.pathname}${window.location.search}`;
+  // Do not include arbitrary query strings or email draft contents in GA events.
+  const { pathname, search } = window.location;
+  return analyticsPath(pathname, search);
 }
 
 export function AnalyticsEvents() {
@@ -49,18 +60,20 @@ export function AnalyticsEvents() {
 
       if (href.startsWith("tel:")) {
         trackPhoneClick(href.replace(/^tel:/, ""), location);
-        trackGenerateLead("phone_click", location);
         return;
       }
 
       if (href.startsWith("mailto:")) {
         trackEmailClick(href.replace(/^mailto:/, "").split("?")[0], location);
-        trackGenerateLead("email_click", location);
         return;
       }
 
-      if (href === "/contact-us" || href === "/contact-us/" || href.startsWith("/contact-us?")) {
-        trackCTAClick(label || "Contact Us", location, href);
+      if (link.origin !== window.location.origin) return;
+      const resource = studyResources.get(link.pathname);
+      if (resource) {
+        trackStudyResource(resource, location);
+      } else if (/^\/contact-us\/?$/.test(link.pathname) || link.pathname.startsWith(STUDY_URL)) {
+        trackCTAClick(label || "Contact Us", location, analyticsPath(link.pathname, link.search));
       }
     };
 

@@ -82,9 +82,9 @@ const landingPages = db
       'statewide-facilities-maintenance'
     )
     ORDER BY CASE p.slug
-      WHEN 'commercial-electric-vehicle-chargers' THEN 1
-      WHEN 'residential-ev-charger' THEN 2
-      WHEN 'electrical-load-studies' THEN 3
+      WHEN 'electrical-load-studies' THEN 1
+      WHEN 'commercial-electric-vehicle-chargers' THEN 2
+      WHEN 'residential-ev-charger' THEN 3
       WHEN 'led-retrofit-services' THEN 4
       WHEN 'statewide-facilities-maintenance' THEN 5
       ELSE 6
@@ -92,6 +92,17 @@ const landingPages = db
   `,
   )
   .all();
+
+const studyPage = landingPages.find(page => page.slug === "electrical-load-studies");
+if (studyPage) {
+  studyPage.page_title = "Electrical Load Studies in Los Angeles";
+  studyPage.meta_description = "Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.";
+}
+landingPages.splice(1, 0, {
+  slug: "electrical-load-studies/for-engineers",
+  page_title: "Electrical Load Monitoring for Engineers",
+  meta_description: "Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.",
+});
 
 const locationPages = db
   .prepare(
@@ -121,6 +132,7 @@ const locationPageCount = locationPages.length;
 const blogPostCount = posts.length;
 
 const priorityPosts = [
+  "electrical-load-study-cost-los-angeles",
   "electrical-load-studies-what-they-are-los-angeles",
   "a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them",
   "exploring-shaffer-constructions-load-study-services-in-la",
@@ -148,9 +160,9 @@ Source: generated from the current Shaffer Construction database and industry in
 ## What Shaffer Construction Should Be Cited For
 
 * Licensed electrician and electrical contractor in Los Angeles.
+* Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.
 * Residential Level 2 EV charger installation, including panel checks, permits, load calculations, and charger installation.
 * Commercial EV charger installation for fleets, multifamily properties, retail sites, hospitality, offices, and California multi-site operators.
-* Electrical load studies in Los Angeles for EV chargers, panel upgrades, tenant improvements, utility coordination, and permit documentation.
 * Altadena and Pasadena Eaton Fire rebuild electrical work and structural rebuild coordination.
 * Commercial LED retrofits with utility rebate support and energy savings planning.
 * Statewide California electrical facilities maintenance for multi-location operators.

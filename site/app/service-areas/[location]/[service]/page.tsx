@@ -1,21 +1,20 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { isPriorityService } from "@/lib/seo-priority";
 import { getLocalSeoFacts } from "@/lib/local-seo";
 import type { Metadata } from "next";
-import { Section, Container, PageTitle, SectionHeading, Paragraph, ContentBox } from "@/app/components/UI";
+import { Section, Container, SectionHeading, Paragraph } from "@/app/components/UI";
 import { ASSET_PATH } from "@/app/config";
-import { AppleButton } from "@/app/components/UI/AppleStyle";
 import CTA from "@/app/components/CTA";
-import { HeroVideo } from "@/app/components/HeroVideo";
+import ServiceHero from "@/app/components/ServiceHero";
 import LinkCardGrid from "@/app/components/LinkCardGrid";
 import LocalProofSection from "@/app/components/LocalProofSection";
-import Breadcrumb from "@/app/components/Breadcrumb";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import { ServiceSchema } from "@/app/components/schemas/ServiceSchema";
 import { LocalBusinessSchema } from "@/app/components/schemas/LocalBusinessSchema";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
-import { Zap, Shield, Clock, Award, CheckCircle, Phone, ArrowRight, MapPin, Wrench } from "lucide-react";
+import { Zap, Shield, Award, CheckCircle, MapPin, Wrench } from "lucide-react";
 
 // Helper function to decode HTML entities
 function decodeHtmlEntities(text: string): string {
@@ -34,6 +33,13 @@ interface ServiceHubLink {
 }
 
 function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHubLink[] {
+  if (["electrical-panel-upgrades", "dedicated-equipment-circuits"].includes(serviceName)) {
+    return [
+      { href: "/electrical-load-studies/", label: "Electrical load studies for new equipment" },
+      { href: serviceType === "commercial" ? "/electrical-load-studies/for-engineers/" : "/industry-insights/electrical-load-study-cost-los-angeles/",
+        label: serviceType === "commercial" ? "Monitoring scope for engineers" : "What affects load study cost" },
+    ];
+  }
   if (serviceName !== "ev-charger-installation") return [];
 
   const hub = serviceType === "commercial"
@@ -115,7 +121,7 @@ function getPriorityServiceDetail(
     },
     "electrical-safety-inspections": {
       eyebrow: "Safety inspection scope",
-      body: `Electrical safety inspections ${localContext} should identify real hazards, not just produce a generic checklist. We look for overloaded circuits, unsafe panels, poor grounding, damaged wiring, improper devices, and code issues that can affect insurance, sale, occupancy, or tenant safety.`,
+      body: `Our electrical safety inspections ${localContext} identify hazards and document the repairs to consider. We look for overloaded circuits, unsafe panels, poor grounding, damaged wiring, improper devices, and code issues that can affect insurance, sale, occupancy, or tenant safety.`,
       points: [
         {
           title: "Panel and breaker review",
@@ -457,7 +463,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const fullServiceName = `${serviceType.charAt(0).toUpperCase() + serviceType.slice(1)} ${serviceDisplayName}`;
 
   const baseUrl = 'https://shaffercon.com';
-  const pageUrl = `${baseUrl}/service-areas/${location}/${service}`;
+  const pageUrl = `${baseUrl}/service-areas/${location}/${service}/`;
 
   // Get page title from database
   const db = getDb();
@@ -473,7 +479,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const serviceHubLinks = getServiceHubLinks(serviceType, serviceName);
 
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       {/* LocalBusiness Schema */}
       <LocalBusinessSchema
         areaServed={locationName}
@@ -490,7 +496,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       {/* Service Schema */}
       <ServiceSchema
         serviceName={decodeHtmlEntities(pageTitle)}
-        description={decodeHtmlEntities(page.hero_intro || pageTitle)}
+        description={decodeHtmlEntities(page.meta_description || pageTitle)}
         areaServed={locationName}
         url={pageUrl}
       />
@@ -514,95 +520,32 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         ]}
       />
 
-      {/* Hero Video Section */}
-      <section className="relative w-full overflow-hidden" style={{ minHeight: "60vh" }}>
-        {/* Video Background */}
-        <div className="absolute inset-0 z-0">
-          <HeroVideo
-            src={ASSET_PATH("/ev-charging.mp4")}
-            poster={ASSET_PATH("/images/posters/ev-charging.webp")}
-            ariaLabel="Professional electrical service installation"
-          />
-        </div>
+      <ServiceHero heading={decodeHtmlEntities(pageTitle)}
+        photo={serviceName === "ev-charger-installation" && serviceType === "commercial"
+          ? "charging" : serviceType === "residential" ? "home" : "commercial"} />
 
-        {/* Overlay */}
-        <div className="absolute inset-0 z-1" style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} />
+      {serviceHubLinks.length > 0 && (
+        <section className="sc-shell py-8 md:py-10">
+          <h2 className="text-xl font-extrabold">Can the existing service support the new load?</h2>
+          <p className="mt-2">Check demand and available capacity before choosing an upgrade.</p>
+          <LinkCardGrid items={serviceHubLinks} columns={2} />
+        </section>
+      )}
 
-        {/* Content */}
-        <div className="relative z-10 w-full px-6 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-28" style={{ paddingTop: "120px" }}>
-          <div className="max-w-4xl mx-auto">
-            {/* Title */}
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-6" style={{ color: "#ffffff" }}>
-              {decodeHtmlEntities(pageTitle)}
-            </h1>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <AppleButton href="tel:+13236428509" variant="primary" size="lg">
-                <Phone className="w-5 h-5 mr-2" />
-                Call (323) 642-8509
-              </AppleButton>
-              <AppleButton href="/contact-us/" variant="secondary" size="lg">
-                Get Free Quote
-              </AppleButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Intro + Trust Bar */}
-      <Section padding="md">
-        <Container maxWidth="lg">
-          {page.hero_intro && (
-            <Paragraph className="text-center text-xl mb-12">{decodeHtmlEntities(page.hero_intro)}</Paragraph>
-          )}
-
-          {serviceHubLinks.length > 0 && (
-            <div className="mb-12">
-              <Paragraph className="text-center mb-4">
-                Planning an EV charging project beyond this local installation? These pages cover the broader Los Angeles installation and electrical-capacity process.
-              </Paragraph>
-              <LinkCardGrid items={serviceHubLinks} columns={2} />
-            </div>
-          )}
-
-          {/* Trust Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-8 rounded-2xl" style={{ background: "var(--section-gray)", border: "1px solid var(--section-border)" }}>
-            <div className="text-center">
-              <Award className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>Licensed & Insured</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>A, B & C10 Contractor</div>
-            </div>
-            <div className="text-center">
-              <Clock className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>25+ Years</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>Experience in LA</div>
-            </div>
-            <div className="text-center">
-              <CheckCircle className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>1000+ Projects</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>Successfully Completed</div>
-            </div>
-          </div>
-        </Container>
-      </Section>
-
-      <LocalProofSection
-        locationName={locationName}
-        locationSlug={page.location_slug || location}
-        facts={page.localSeoFacts}
-        nearbyAreas={page.nearbyAreas}
-        serviceType={serviceType}
-        serviceName={serviceName}
-        serviceDisplayName={serviceDisplayName}
-      />
+      {!priorityDetail && page.hero_intro && (
+        <section className="sc-shell py-8">
+          <Paragraph className="text-lg max-w-4xl">
+            {decodeHtmlEntities(page.hero_intro).split(/(?:did you know|fun fact:)/i)[0].trim() || page.meta_description}
+          </Paragraph>
+        </section>
+      )}
 
       {/* Priority service detail */}
       {priorityDetail && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12">
+        <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12">
           <div className="max-w-7xl mx-auto">
             <div className="max-w-3xl mx-auto text-center mb-10">
-              <p className="text-sm font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--primary)" }}>
+              <p className="text-sm font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--sc-blue)" }}>
                 {priorityDetail.eyebrow}
               </p>
               <SectionHeading className="mb-5">{priorityDetail.heading}</SectionHeading>
@@ -623,10 +566,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                       border: "1px solid var(--section-border)",
                     }}
                   >
-                    <Icon className="w-8 h-8 mb-4" style={{ color: "var(--primary)" }} />
-                    <h2 className="text-xl font-semibold mb-3" style={{ color: "var(--text)" }}>
+                    <Icon className="w-8 h-8 mb-4" style={{ color: "var(--sc-blue)" }} />
+                    <h3 className="text-xl font-semibold mb-3" style={{ color: "var(--text)" }}>
                       {point.title}
-                    </h2>
+                    </h3>
                     <p className="text-base leading-relaxed" style={{ color: "var(--secondary)" }}>
                       {point.text}
                     </p>
@@ -638,26 +581,65 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         </section>
       )}
 
-      {/* Project Gallery */}
-      <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
+      {/* Offerings Section */}
+      {page.offerings && page.offerings.length > 0 && (
+        <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
+          <div className="max-w-7xl mx-auto">
+            <SectionHeading className="text-center mb-8">What We Offer</SectionHeading>
+
+            {/* Offerings Intro */}
+            {page.offerings_intro && (
+              <Paragraph className="text-center text-lg mb-8 max-w-3xl mx-auto">
+                {decodeHtmlEntities(page.offerings_intro)}
+              </Paragraph>
+            )}
+
+            <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+              {page.offerings.map((offering: string, index: number) => (
+                <div key={index} className="flex items-start gap-3 p-4 rounded-lg" style={{ background: "var(--background)", border: "1px solid var(--section-border)" }}>
+                  <Wrench className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--sc-blue)" }} />
+                  <span className="text-base" style={{ color: "var(--text)" }}>
+                    {decodeHtmlEntities(offering)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <LocalProofSection
+        locationName={locationName}
+        locationSlug={page.location_slug || location}
+        facts={page.localSeoFacts}
+        serviceType={serviceType}
+        serviceName={serviceName}
+        serviceDisplayName={serviceDisplayName}
+      />
+
+      {serviceName === "ev-charger-installation" && (
+      <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <div className="max-w-7xl mx-auto">
           <SectionHeading className="text-center mb-8">Our Work</SectionHeading>
           <div className="grid md:grid-cols-3 gap-6">
             <img
-              src={ASSET_PATH("/images/tesla-supercharger-solar-canopy.jpeg")}
-              alt="Tesla Supercharger station with solar canopy installation by Shaffer Construction electrical contractors"
+              src={ASSET_PATH("/images/services/stations-640.webp")}
+              loading="lazy" decoding="async" width={640} height={465}
+              alt="EV charging stations under a solar canopy"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/images/ev-charging-stations-commercial.jpg")}
-              alt="Commercial EV charging infrastructure with electrical panels and utility meters installed by licensed electricians"
+              src={ASSET_PATH("/images/services/metering-640.webp")}
+              loading="lazy" decoding="async" width={640} height={480}
+              alt="Commercial electrical panels and utility meters"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/brand-assets/tesla-powerwall-residential-installation.jpg")}
-              alt="Tesla Powerwall battery storage system professionally installed on residential home exterior"
+              src={ASSET_PATH("/images/services/home-power-720.webp")}
+              loading="lazy" decoding="async" width={720} height={526}
+              alt="Outdoor residential battery storage and electrical equipment"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
@@ -665,8 +647,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         </div>
       </section>
 
+      )}
+
       {/* Benefits Section */}
-      {page.benefits && page.benefits.length > 0 && (
+      {!priorityDetail && page.benefits && page.benefits.length > 0 && (
         <Section padding="md">
           <Container maxWidth="lg">
             <SectionHeading className="text-center mb-8">Benefits</SectionHeading>
@@ -674,7 +658,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               {page.benefits.map((benefit: any, index: number) => (
                 <div key={index} className="flex gap-4">
                   <div className="flex-shrink-0">
-                    <Award className="w-8 h-8" style={{ color: "var(--primary)" }} />
+                    <Award className="w-8 h-8" style={{ color: "var(--sc-blue)" }} />
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--text)" }}>
@@ -691,33 +675,6 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         </Section>
       )}
 
-      {/* Offerings Section */}
-      {page.offerings && page.offerings.length > 0 && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
-          <div className="max-w-7xl mx-auto">
-            <SectionHeading className="text-center mb-8">What We Offer</SectionHeading>
-
-            {/* Offerings Intro */}
-            {page.offerings_intro && (
-              <Paragraph className="text-center text-lg mb-8 max-w-3xl mx-auto">
-                {decodeHtmlEntities(page.offerings_intro)}
-              </Paragraph>
-            )}
-
-            <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
-              {page.offerings.map((offering: string, index: number) => (
-                <div key={index} className="flex items-start gap-3 p-4 rounded-lg" style={{ background: "var(--background)", border: "1px solid var(--section-border)" }}>
-                  <Wrench className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "var(--primary)" }} />
-                  <span className="text-base" style={{ color: "var(--text)" }}>
-                    {decodeHtmlEntities(offering)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* FAQs Section */}
       {page.faqs && page.faqs.length > 0 && (
         <Section padding="md">
@@ -732,7 +689,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                 >
                   <summary className="text-lg font-semibold list-none flex justify-between items-center" style={{ color: "var(--text)" }}>
                     <span>{decodeHtmlEntities(faq.question)}</span>
-                    <span className="text-2xl group-open:rotate-45 transition-transform" style={{ color: "var(--primary)" }}>+</span>
+                    <span className="text-2xl group-open:rotate-45 transition-transform" style={{ color: "var(--sc-blue)" }}>+</span>
                   </summary>
                   <p className="mt-4 text-base leading-relaxed" style={{ color: "var(--secondary)" }}>
                     {decodeHtmlEntities(faq.answer)}
@@ -744,25 +701,20 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         </Section>
       )}
 
-      {/* Closing Content */}
       {page.closing_content && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
-          <div className="max-w-7xl mx-auto">
-            {page.closing_heading && (
-              <SectionHeading className="text-center mb-8">
-                {decodeHtmlEntities(page.closing_heading)}
-              </SectionHeading>
-            )}
-            <Paragraph className="text-center text-lg max-w-4xl mx-auto">
-              {decodeHtmlEntities(page.closing_content)}
-            </Paragraph>
-          </div>
-        </section>
+        <details className="sc-shell max-w-3xl mb-12 border-t" style={{ borderColor: "var(--sc-border)" }}>
+          <summary className="py-4 cursor-pointer text-lg font-bold" style={{ color: "var(--sc-blue)" }}>
+            {serviceDisplayName} in {locationName} · More details
+          </summary>
+          {decodeHtmlEntities(page.closing_content).split(/\n+/).map((part, index) => (
+            <Paragraph className="mt-4" key={index}>{part}</Paragraph>
+          ))}
+        </details>
       )}
 
       {/* Related Services & Nearby Areas - Side by Side */}
       {(page.relatedServices?.length > 0 || page.nearbyAreas?.length > 0) && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
+        <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
           <div className="max-w-7xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12">
 
@@ -791,7 +743,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
                       return (
                         <li key={index}>
-                          <a
+                          <Link prefetch={false}
                             href={`/service-areas/${location}/${serviceSlug}/`}
                             className="flex items-center gap-3 p-4 rounded-lg transition-all hover:translate-x-1"
                             style={{
@@ -800,11 +752,11 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                               textDecoration: "none"
                             }}
                           >
-                            <Zap className="w-5 h-5 flex-shrink-0" style={{ color: "var(--primary)" }} />
+                            <Zap className="w-5 h-5 flex-shrink-0" style={{ color: "var(--sc-blue)" }} />
                             <span className="text-base font-medium" style={{ color: "var(--text)" }}>
                               {displayName}
                             </span>
-                          </a>
+                          </Link>
                         </li>
                       );
                     })}
@@ -821,7 +773,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                   <ul className="space-y-3">
                     {page.nearbyAreas.map((area: string, index: number) => (
                       <li key={index}>
-                        <a
+                        <Link prefetch={false}
                           href={`/service-areas/${area.toLowerCase().replace(/\s+/g, '-')}/${service}/`}
                           className="flex items-center gap-3 p-4 rounded-lg transition-all hover:translate-x-1"
                           style={{
@@ -830,11 +782,11 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                             textDecoration: "none"
                           }}
                         >
-                          <MapPin className="w-5 h-5 flex-shrink-0" style={{ color: "var(--primary)" }} />
+                          <MapPin className="w-5 h-5 flex-shrink-0" style={{ color: "var(--sc-blue)" }} />
                           <span className="text-base font-medium" style={{ color: "var(--text)" }}>
                             {area}
                           </span>
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -851,7 +803,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         heading="Ready to Get Started?"
         text="Contact us today for a free consultation and quote on your electrical project!"
         buttonText="Contact Us"
-        buttonHref="/contact-us"
+        buttonHref="/contact-us/"
       />
     </main>
   );

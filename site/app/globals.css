@@ -4,7 +4,7 @@
 
 @layer base {
   /* Light mode (default) - 4 colors */
-  :root {
+  :root, .sc-light {
     --primary: #2b7fbd;
     --secondary: #000000;
     --background: #ffffff;
@@ -28,6 +28,9 @@
   }
 
   html {
+    --sc-gutter: clamp(1.2rem, 5.25vw, 6rem);
+    --sc-header: 82px;
+    scroll-padding-top: calc(var(--sc-header) + 1rem);
     scroll-behavior: smooth;
     color-scheme: light;
   }
@@ -40,6 +43,23 @@
     background-color: var(--background);
     color: var(--text);
     transition: background-color 300ms ease-in-out, color 300ms ease-in-out;
+  }
+
+  @media (max-width: 1120px) {
+    html { --sc-header: 72px; }
+  }
+
+  @media (max-width: 690px) {
+    html { --sc-header: 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 
   .dark {
@@ -332,4 +352,152 @@
   video::-webkit-media-controls-picture-in-picture-button {
     display: none !important;
   }
+}
+
+/* Shared site navigation, service and quote pages. Latin subsets, hosted locally. */
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-bold-latin.woff2") format("woff2");
+}
+
+.sc-light {
+  --sc-ink: color-mix(in srgb, var(--primary) 29%, var(--text));
+  --sc-blue: color-mix(in srgb, var(--primary) 84%, var(--text));
+  --sc-muted: color-mix(in srgb, var(--sc-ink) 76%, var(--background));
+  --sc-border: color-mix(in srgb, var(--sc-ink) 16%, var(--background));
+  --sc-pale: color-mix(in srgb, var(--primary) 6%, var(--background));
+  --sc-accent: color-mix(in srgb, var(--primary) 52%, var(--background));
+  color-scheme: light;
+  background: var(--background);
+  color: var(--sc-ink);
+  font-family: Manrope, Arial, sans-serif;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.sc-light :where(h1, h2, h3, h4) { color: inherit; }
+.sc-shell {
+  width: min(calc(100% - 2 * var(--sc-gutter)), 1296px);
+  margin-inline: auto;
+}
+.sc-section { padding-block: clamp(3rem, 5.6vw, 5.5rem); }
+.sc-display, .sc-heading {
+  font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  font-weight: 700;
+  line-height: .98;
+  letter-spacing: -.017em;
+  text-transform: uppercase;
+}
+.sc-display { font-size: clamp(3.1rem, 6.1vw, 5.85rem); }
+.sc-heading { font-size: clamp(2.35rem, 4vw, 3.85rem); line-height: 1.02; }
+.sc-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  color: var(--sc-blue);
+  font-size: .79rem;
+  line-height: 1.5;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  margin-bottom: 1.1rem;
+}
+.sc-eyebrow::before {
+  content: "";
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 3px;
+  background-color: var(--primary);
+}
+.sc-intro {
+  color: var(--sc-muted);
+  max-width: 53ch;
+  font-size: clamp(1.025rem, 1.36vw, 1.25rem);
+  line-height: 1.6;
+  margin-top: 1.35rem;
+}
+.sc-dark {
+  color: var(--background);
+  background: var(--sc-ink);
+}
+.sc-dark .sc-eyebrow { color: var(--sc-accent); }
+.sc-dark .sc-eyebrow::before { background: var(--sc-accent); }
+.sc-dark .sc-intro { color: color-mix(in srgb, var(--background) 88%, var(--primary)); }
+.sc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem; margin-top: 1.85rem; }
+.sc-button, .sc-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  font-weight: 800;
+  line-height: 1.35;
+  transition: background .18s, color .18s, border-color .18s;
+}
+.sc-button {
+  padding: .9rem 1.45rem;
+  min-height: 52px;
+  border-radius: 5px;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--background);
+  background: var(--sc-blue);
+}
+.sc-button:hover { color: var(--background); background: color-mix(in srgb, var(--primary) 68%, var(--text)); }
+.sc-button--outline { color: currentColor; border: 1px solid currentColor; background: transparent; }
+.sc-button--outline:hover { border-color: var(--sc-ink); background: var(--sc-ink); }
+.sc-dark .sc-button--outline { border-color: color-mix(in srgb, currentColor 64%, transparent); }
+.sc-dark .sc-button--outline:hover { background: var(--background); color: var(--sc-ink); }
+.sc-link { color: var(--sc-blue); min-height: 44px; }
+.sc-link:hover { color: var(--sc-ink); }
+.sc-dark .sc-link { color: var(--sc-accent); }
+.sc-dark .sc-link:hover { color: var(--background); }
+.sc-link:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.sc-light :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.sc-dark :where(a, button, summary):focus-visible { outline-color: var(--sc-accent); }
+.sc-light svg { flex-shrink: 0; }
+
+@media (max-width: 690px) {
+  .sc-eyebrow { font-size: .72rem; gap: .6rem; letter-spacing: .09em; }
+  .sc-eyebrow::before { width: 1.75rem; }
+  .sc-actions { gap: .65rem; margin-top: 1.5rem; }
+  .sc-actions .sc-button { font-size: .94rem; padding: .82rem 1.15rem; min-height: 48px; }
+}
+
+.sc-legacy { --secondary: var(--sc-muted); --section-border: var(--sc-border); }
+.sc-legacy .sc-dark h1, .sc-legacy .sc-dark h2 { color: inherit; }
+.sc-copy { line-height: 1.7; white-space: pre-line; }
+.sc-copy p + p { margin-top: 1rem; }
+.sc-copy a, .sc-legacy .industry-article a { color: var(--sc-blue); text-decoration: underline; text-underline-offset: .18em; }
+
+.sc-skip {
+  position: fixed;
+  z-index: 120;
+  top: .5rem;
+  left: .5rem;
+  padding: .75rem 1.25rem;
+  transform: translateY(-160%);
+}
+.sc-skip:focus { transform: translateY(0); color: var(--sc-blue); outline: 3px solid var(--primary); }
+#site-content:focus { outline: none; }
+.sc-legacy .industry-article { overflow-wrap: anywhere; }
+.sc-legacy .industry-article table { display: block; max-width: 100%; overflow-x: auto; }
+.sc-legacy .industry-article a + a { margin-inline-start: .35em; }
+
+.sc-legacy a.underline { color: var(--sc-blue); }
+.sc-legacy .sc-display { overflow-wrap: anywhere; }
+.sc-legacy [role="region"][tabindex="0"]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
 }

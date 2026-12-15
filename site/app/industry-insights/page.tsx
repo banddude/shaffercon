@@ -9,14 +9,19 @@ import { ArrowRight } from "lucide-react";
 
 const POSTS_PER_PAGE = 24;
 
-// Generate metadata
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "Industry Insights, Electrical & EV Charging in LA",
-    alternates: { canonical: "https://shaffercon.com/industry-insights/" },
-    description: "Stay informed with the latest news, trends, and insights in electrical services, EV charging, and construction industry from Shaffer Construction.",
-  };
-}
+const title = "Industry Insights, Electrical & EV Charging in LA";
+const description = "Los Angeles guides for electrical load studies, EV charging, service upgrades and permits from Shaffer Construction.";
+const url = "https://shaffercon.com/industry-insights/";
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: {
+    title, description, url, siteName: "Shaffer Construction",
+    type: "website", locale: "en_US", images: ["/og-image.jpg"],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/og-image.jpg"] },
+};
 
 // Page component - shows first POSTS_PER_PAGE posts
 export default async function IndustryInsightsPage() {
@@ -25,7 +30,7 @@ export default async function IndustryInsightsPage() {
   const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
 
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       <BreadcrumbSchema items={[
         { label: "Home", href: "/" },
         { label: "Industry Insights" }
@@ -35,8 +40,13 @@ export default async function IndustryInsightsPage() {
         <Container maxWidth="lg">
           <PageTitle>Industry Insights</PageTitle>
           <p className="text-lg mt-4" style={{ color: "var(--secondary)" }}>
-            Stay informed with the latest news, trends, and insights in electrical services, EV charging, and the construction industry.
+            Guides to electrical work, EV charging and construction in Los Angeles.
           </p>
+          <nav className="mt-5 flex flex-wrap gap-x-6" aria-label="Load study guides">
+            <Link prefetch={false} className="sc-link" href="/electrical-load-studies/">Electrical load studies <ArrowRight size={17} /></Link>
+            <Link prefetch={false} className="sc-link" href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost factors <ArrowRight size={17} /></Link>
+            <Link prefetch={false} className="sc-link" href="/electrical-load-studies/for-engineers/">For engineers <ArrowRight size={17} /></Link>
+          </nav>
         </Container>
       </Section>
 
@@ -52,7 +62,7 @@ export default async function IndustryInsightsPage() {
               });
 
               return (
-                <Link
+                <Link prefetch={false}
                   key={post.slug}
                   href={`/industry-insights/${post.slug}/`}
                   className={classNames.blogCard}
@@ -94,11 +104,11 @@ export default async function IndustryInsightsPage() {
           {totalPages > 1 && (
             <nav aria-label="Blog pagination" className="mt-12 flex items-center justify-center gap-2 flex-wrap">
               <span className="text-sm opacity-70">Page 1 of {totalPages}</span>
-              <Link
+              <Link prefetch={false}
                 href="/industry-insights/page/2/"
                 className="ml-4 px-4 py-2 rounded-full font-semibold transition-colors"
                 style={{
-                  background: "var(--primary)",
+                  background: "var(--sc-blue)",
                   color: "var(--background)",
                   border: "2px solid var(--background)",
                 }}

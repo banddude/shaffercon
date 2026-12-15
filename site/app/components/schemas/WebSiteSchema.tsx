@@ -17,7 +17,7 @@ export function WebSiteSchema() {
       "name": "Shaffer Construction, Inc.",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://shaffercon.com/images/logo.png"
+        "url": "https://shaffercon.com/images/shaffer-logo-mini.png"
       }
     },
     "potentialAction": {

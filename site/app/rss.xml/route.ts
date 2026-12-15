@@ -1,53 +1,39 @@
-import { getDb } from '@/lib/db';
+import { getAllPosts } from "@/lib/blog";
 
-export const dynamic = 'force-static';
+export const dynamic = "force-static";
 
-export async function GET() {
-  const db = getDb();
-  const baseUrl = 'https://shaffercon.com';
+// The blog is published from JSON. The previous SQLite feed ended in 2025.
+function escapeXML(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
 
-  // Get all blog posts
-  const posts = db.prepare(`
-    SELECT slug, title, date, meta_description
-    FROM posts
-    ORDER BY date DESC
-    LIMIT 50
-  `).all() as Array<{
-    slug: string;
-    title: string;
-    date: string;
-    meta_description: string | null;
-  }>;
+export function GET() {
+  const baseUrl = "https://shaffercon.com";
+  const posts = getAllPosts().slice(0, 50);
+  const items = posts.map(post => {
+    const url = escapeXML(`${baseUrl}/industry-insights/${post.slug}/`);
+    return `    <item>
+      <title>${escapeXML(post.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${new Date(post.date).toUTCString()}</pubDate>
+      <description>${escapeXML(post.metaDescription || post.title)}</description>
+    </item>`;
+  });
 
-  // Generate RSS feed
-  const rss = `<?xml version="1.0" encoding="UTF-8" ?>
+  const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Shaffer Construction - Industry Insights</title>
-    <link>${baseUrl}/industry-insights</link>
-    <description>Expert insights on electrical services, EV charging infrastructure, and construction in Los Angeles</description>
+    <title>Shaffer Construction Industry Insights</title>
+    <link>${baseUrl}/industry-insights/</link>
+    <description>Los Angeles electrical load studies, EV charging and construction guides.</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />
-    ${posts
-      .map(
-        (post) => `
-    <item>
-      <title><![CDATA[${post.title}]]></title>
-      <link>${baseUrl}/industry-insights/${post.slug}</link>
-      <guid isPermaLink="true">${baseUrl}/industry-insights/${post.slug}</guid>
-      <pubDate>${new Date(post.date).toUTCString()}</pubDate>
-      <description><![CDATA[${post.meta_description || post.title}]]></description>
-    </item>`
-      )
-      .join('')}
+${items.join("\n")}
   </channel>
 </rss>`;
 
   return new Response(rss, {
-    headers: {
-      'Content-Type': 'application/xml',
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
-    },
+    headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
   });
 }

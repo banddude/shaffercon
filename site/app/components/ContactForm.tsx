@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { classNames } from "@/app/styles/theme";
-import { serviceCategoryForPath, trackFormSubmit, trackGenerateLead, trackQualifiedLead } from "@/app/lib/analytics";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { serviceCategoryForPath, trackFormSubmit, trackGenerateLead, trackStudyInquiry } from "@/app/lib/analytics";
 import type { SiteConfig } from "@/lib/db";
 
 interface ContactFormProps {
@@ -30,612 +30,237 @@ interface LeadAttribution {
   landingServiceCategory: string;
 }
 
-interface ContactFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address: string;
-  message: string;
-  propertyType: string;
-  studyReason: string;
-  newLoadType: string;
-  chargerCount: string;
-  utilityProvider: string;
-  permitDeadline: string;
-  stampedReport: string;
-  plansAvailable: string;
-  website: string;
-}
-
-const emptyFormData: ContactFormData = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  address: "",
-  message: "",
-  propertyType: "",
-  studyReason: "",
-  newLoadType: "",
-  chargerCount: "",
-  utilityProvider: "",
-  permitDeadline: "",
-  stampedReport: "",
-  plansAvailable: "",
-  website: "",
+const services = {
+  general_electrical: "General electrical / not sure",
+  electrical_load_studies: "Electrical load study",
+  commercial_electrical: "Commercial electrical work",
+  commercial_ev_charging: "Commercial EV charging",
+  residential_ev_charging: "Home EV charger",
+  panel_upgrades: "Panel or service upgrade",
+  led_retrofit: "LED retrofit",
+  facilities_maintenance: "Facilities maintenance",
+  venetian_plaster: "Venetian plaster",
+  general_construction: "General construction / rebuild",
 };
+type Service = keyof typeof services;
 
-function searchValue(params: URLSearchParams, key: string) {
-  return params.get(key) || "";
+// Read query and session state only after hydration. The rest of the form is
+// rendered in the static HTML, including on direct visits with ?service=...
+function ServiceFromURL({ select }: { select: (service: Service) => void }) {
+  const params = useSearchParams();
+  const requested = params.get("service");
+  useEffect(() => {
+    if (requested === "load-study") {
+      select("electrical_load_studies");
+      return;
+    }
+    if (requested && Object.hasOwn(services, requested)) {
+      select(requested as Service);
+      return;
+    }
+    try {
+      const category = window.sessionStorage.getItem("shaffercon_landing_service_category");
+      if (category && Object.hasOwn(services, category)) select(category as Service);
+    } catch { /* Browsers that block storage can still request a quote. */ }
+  }, [requested, select]);
+  return null;
 }
 
-function isLoadStudyPath(value: string) {
-  const normalized = value.toLowerCase();
-  return normalized.includes("electrical-load-studies") ||
-    normalized.includes("load-study") ||
-    normalized.includes("service=load-study") ||
-    normalized.includes("electrical_load_studies");
-}
-
-function readIsLoadStudyContext() {
-  if (typeof window === "undefined") return false;
-
-  const current = `${window.location.pathname}${window.location.search}`;
-  if (isLoadStudyPath(current)) return true;
-
-  try {
-    const landingPage = window.sessionStorage.getItem("shaffercon_landing_page") || "";
-    const landingService = window.sessionStorage.getItem("shaffercon_landing_service_category") || "";
-    return isLoadStudyPath(landingPage) || isLoadStudyPath(landingService);
-  } catch (error) {
-    return false;
-  }
-}
-
-function readLeadAttribution(): LeadAttribution {
-  const params = new URLSearchParams(window.location.search);
-  const storageKey = "shaffercon_landing_page";
+function readLeadAttribution(serviceCategory: Service): LeadAttribution {
   const pageUrl = window.location.href;
-
+  const pagePath = window.location.pathname + window.location.search;
   let landingPage = pageUrl;
-  let landingServiceCategory = serviceCategoryForPath(`${window.location.pathname}${window.location.search}`);
+  let landingServiceCategory = serviceCategoryForPath(pagePath);
+  let original = new URLSearchParams();
   try {
-    const storedLandingPage = window.sessionStorage.getItem(storageKey);
-    const storedServiceCategory = window.sessionStorage.getItem("shaffercon_landing_service_category");
-    if (storedLandingPage) {
-      landingPage = storedLandingPage;
-    } else {
-      window.sessionStorage.setItem(storageKey, pageUrl);
-    }
-
-    if (storedServiceCategory) {
-      landingServiceCategory = storedServiceCategory;
-    }
-  } catch (error) {
-    landingPage = pageUrl;
-  }
-
+    const storage = window.sessionStorage;
+    landingPage = storage.getItem("shaffercon_landing_page") || pageUrl;
+    landingServiceCategory = storage.getItem("shaffercon_landing_service_category") || landingServiceCategory;
+    original = new URL(landingPage, pageUrl).searchParams;
+  } catch { /* Attribution is optional. */ }
+  const current = new URLSearchParams(window.location.search);
+  const field = (key: string) => current.get(key) || original.get(key) || "";
   return {
-    pageUrl,
-    pagePath: `${window.location.pathname}${window.location.search}`,
-    pageTitle: document.title,
-    referrer: document.referrer || "",
-    landingPage,
-    utmSource: searchValue(params, "utm_source"),
-    utmMedium: searchValue(params, "utm_medium"),
-    utmCampaign: searchValue(params, "utm_campaign"),
-    utmTerm: searchValue(params, "utm_term"),
-    utmContent: searchValue(params, "utm_content"),
-    gclid: searchValue(params, "gclid"),
-    gbraid: searchValue(params, "gbraid"),
-    wbraid: searchValue(params, "wbraid"),
-    msclkid: searchValue(params, "msclkid"),
-    fbclid: searchValue(params, "fbclid"),
-    serviceCategory: serviceCategoryForPath(`${window.location.pathname}${window.location.search}`),
-    landingServiceCategory,
+    pageUrl, pagePath, pageTitle: document.title,
+    referrer: document.referrer || "", landingPage,
+    utmSource: field("utm_source"), utmMedium: field("utm_medium"),
+    utmCampaign: field("utm_campaign"), utmTerm: field("utm_term"),
+    utmContent: field("utm_content"), gclid: field("gclid"),
+    gbraid: field("gbraid"), wbraid: field("wbraid"),
+    msclkid: field("msclkid"), fbclid: field("fbclid"),
+    serviceCategory, landingServiceCategory,
   };
 }
+
+const studyFields = [
+  { name: "propertyType", label: "Property type", options: ["Commercial building", "Industrial or warehouse", "HOA or multifamily", "Residential property", "Retail or restaurant", "Other"] },
+  { name: "studyReason", label: "Reason for study", options: ["Engineer’s request", "30-day demand study", "Tenant improvement", "New equipment load", "EV charger planning", "Panel or service upgrade", "Permit or plan check", "Utility coordination"] },
+  { name: "newLoadType", label: "New equipment", placeholder: "HVAC, machinery, etc." },
+  { name: "chargerCount", label: "Charger count, if any", placeholder: "4 Level 2 chargers" },
+  { name: "utilityProvider", label: "Utility", options: ["LADWP", "SCE", "Other or not sure"] },
+  { name: "permitDeadline", label: "Report deadline", placeholder: "Date or timeframe" },
+  { name: "stampedReport", label: "Engineer’s stamp required?", options: ["Yes", "No", "Not sure"] },
+  { name: "plansAvailable", label: "Available documents", options: ["Photos", "Plans or one-line diagram", "Equipment specifications", "Utility demand data", "None yet"] },
+];
 
 export default function ContactForm({ title, siteConfig }: ContactFormProps) {
-  const config = siteConfig;
-  const [isLoadStudyContext] = useState<boolean>(() => readIsLoadStudyContext());
-  const [formData, setFormData] = useState<ContactFormData>(emptyFormData);
-
+  const [service, setService] = useState<Service>("general_electrical");
+  const isStudy = service === "electrical_load_studies";
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const [submitted, setSubmitted] = useState(false);
-
-  const sending = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fallbackEmail, setFallbackEmail] = useState<string | null>(null);
+  const sending = useRef(false);
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // A phone keyboard can leave the receipt below the fold after submitting.
+    const notice = feedback.current;
+    if (!notice) return;
+    notice.focus({ preventScroll: true });
+    const { top, bottom } = notice.getBoundingClientRect();
+    if (top < 85 || bottom > window.innerHeight) notice.scrollIntoView?.({ block: "center" });
+  }, [submitted, fallbackEmail]);
+  const { email } = siteConfig.contact;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    // Honeypot check: only bots fill this hidden field
-    if (formData.website) {
-      // Pretend we succeeded so the bot moves on.
+    if (sending.current) return;
+    const form = e.currentTarget;
+    // Read native form values, including browser/password-manager autofill.
+    const data = new window.FormData(form);
+    const value = (name: string) => String(data.get(name) || "").trim();
+    if (value("website")) {
       setSubmitted(true);
       return;
     }
-
-    // Autofill can complete a real inquiry immediately. Never pretend a fast
-    // submission was delivered, and never send a second request while pending.
-    if (sending.current) return;
     sending.current = true;
     setIsSubmitting(true);
     setSubmitted(false);
     setFallbackEmail(null);
 
-    const attribution = readLeadAttribution();
-    const loadStudyIntake = isLoadStudyContext ? {
-      propertyType: formData.propertyType,
-      studyReason: formData.studyReason,
-      newLoadType: formData.newLoadType,
-      chargerCount: formData.chargerCount,
-      utilityProvider: formData.utilityProvider,
-      permitDeadline: formData.permitDeadline,
-      stampedReport: formData.stampedReport,
-      plansAvailable: formData.plansAvailable,
-    } : null;
-
+    const attribution = readLeadAttribution(service);
+    const details = isStudy ? Object.fromEntries(studyFields.map(({ name }) => [name, value(name)])) : null;
+    const fields = {
+      firstName: value("firstName"), lastName: value("lastName"), email: value("email"),
+      phone: value("phone"), address: value("address"),
+      // The existing delivery Worker also reads plain text to route the subject.
+      message: [service === "general_electrical" ? "" : services[service], value("message")].filter(Boolean).join("\n"),
+      attribution, loadStudyIntake: details,
+    };
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 25000);
     try {
-      // Submit privately through the restricted email Worker.
-      // Keep the workers.dev endpoint until api.shaffercon.com resolves.
-      const response = await fetch('https://shaffercon-contact-form.mikejshaffer.workers.dev', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
-          message: formData.message,
-          attribution,
-          loadStudyIntake,
-        }),
+      const response = await fetch("https://shaffercon-contact-form.mikejshaffer.workers.dev", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        signal: controller.signal, body: JSON.stringify(fields),
       });
-
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.success !== true || result?.accepted !== true) {
-        throw new Error('Email delivery not accepted');
+        throw new Error("Email delivery not accepted");
       }
+      form.reset();
+      // reset() also restores the static default on a controlled select in some browsers.
+      const selected = form.elements.namedItem("service");
+      if (selected instanceof window.HTMLSelectElement) selected.value = service;
       setSubmitted(true);
-      setFormData(emptyFormData);
-      // Analytics failure must never turn a delivered inquiry into a retry.
       try {
-        trackFormSubmit("Contact form", window.location.pathname);
-        trackGenerateLead("contact_form", window.location.pathname);
-        trackQualifiedLead("contact_form", window.location.pathname);
-      } catch { /* Delivery has already succeeded. */ }
+        // Send only a known category and path. Never forward form text to GA.
+        const location = window.location.pathname;
+        trackFormSubmit("Contact form", location, service);
+        trackGenerateLead("contact_form", location, service);
+        if (isStudy) trackStudyInquiry(location);
+      } catch { /* Analytics must never turn an accepted request into a retry. */ }
     } catch {
-      // Fallback to mailto on error
-      const intakeLines = loadStudyIntake ? `\nProperty type: ${loadStudyIntake.propertyType}\nStudy reason: ${loadStudyIntake.studyReason}\nNew load type: ${loadStudyIntake.newLoadType}\nCharger count: ${loadStudyIntake.chargerCount}\nUtility: ${loadStudyIntake.utilityProvider}\nPermit deadline: ${loadStudyIntake.permitDeadline}\nStamped report needed: ${loadStudyIntake.stampedReport}\nPhotos or plans available: ${loadStudyIntake.plansAvailable}\n` : "";
-      const mailtoLink = `mailto:${config.contact.email}?subject=Service Request&body=${encodeURIComponent(
-        `Name: ${formData.firstName} ${formData.lastName}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nAddress: ${formData.address}${intakeLines}\nSource page: ${attribution.pageUrl}\nLanding page: ${attribution.landingPage}\nReferrer: ${attribution.referrer}\n\nMessage:\n${formData.message}`
-      )}`;
-      setFallbackEmail(mailtoLink);
+      const info = studyFields.flatMap(({ name, label }) => details?.[name] ? [`${label}: ${details[name]}`] : []);
+      const body = [
+        `${fields.firstName} ${fields.lastName}`, fields.email, fields.phone, fields.address,
+        ...info, fields.message,
+      ].filter(Boolean).join("\n");
+      setFallbackEmail(`mailto:${email}?subject=${encodeURIComponent(services[service] + " request")}&body=${encodeURIComponent(body)}`);
     } finally {
+      window.clearTimeout(timer);
       sending.current = false;
       setIsSubmitting(false);
     }
-  };
+  }
 
   return (
-    <div
-      className="rounded-2xl p-8"
-      style={{
-        background: "var(--section-gray)",
-        border: "1px solid var(--section-border)",
-      }}
-    >
-      {title && (
-        <h2 className={classNames.heading2 + " mb-2"} style={{ color: "var(--text)" }}>
-          {title}
-        </h2>
-      )}
-      {!title && (
-        <p className="text-lg mb-8 text-center" style={{ color: "var(--secondary)" }}>
-          Fill out the form below and we'll get back to you as soon as possible.
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Honeypot — hidden from humans, autofilled by bots. tabindex=-1
-            and aria-hidden keep accessible tools from interacting with it. */}
-        <div style={{ position: "absolute", left: "-10000px", width: "1px", height: "1px", overflow: "hidden" }} aria-hidden="true">
-          <label htmlFor="website">Website (leave blank)</label>
-          <input
-            type="text"
-            id="website"
-            name="website"
-            value={formData.website}
-            onChange={handleChange}
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="firstName" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-              First Name
-            </label>
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 rounded-lg border transition-colors"
-              style={{
-                borderColor: "var(--secondary)",
-                background: "var(--background)",
-                color: "var(--text)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--primary)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--secondary)";
-              }}
-            />
+    <>
+      <Suspense fallback={null}><ServiceFromURL select={setService} /></Suspense>
+      {title && <h2>{title}</h2>}
+      <noscript>Call the office or email {email} to request a quote without JavaScript.</noscript>
+      <form onSubmit={handleSubmit} method="post" aria-label="Request a quote" onInput={() => {
+        if (submitted) setSubmitted(false);
+        if (fallbackEmail) setFallbackEmail(null);
+      }}>
+        <fieldset disabled={isSubmitting}>
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="website">Website (leave blank)</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
-
-          <div>
-            <label htmlFor="lastName" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-              Last Name
-            </label>
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 rounded-lg border transition-colors"
-              style={{
-                borderColor: "var(--secondary)",
-                background: "var(--background)",
-                color: "var(--text)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--primary)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--secondary)";
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="email" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-              Email Address
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 rounded-lg border transition-colors"
-              style={{
-                borderColor: "var(--secondary)",
-                background: "var(--background)",
-                color: "var(--text)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--primary)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--secondary)";
-              }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="phone" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-              Phone Number
-            </label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-lg border transition-colors"
-              style={{
-                borderColor: "var(--secondary)",
-                background: "var(--background)",
-                color: "var(--text)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--primary)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--secondary)";
-              }}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="address" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-            Address
+          <label htmlFor="service">What do you need?
+            <select name="service" id="service" value={service} onChange={event => setService(event.target.value as Service)}>
+              {Object.entries(services).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
           </label>
-          <input
-            type="text"
-            id="address"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            className="w-full px-4 py-2 rounded-lg border transition-colors"
-            style={{
-              borderColor: "var(--secondary)",
-              background: "var(--background)",
-              color: "var(--text)",
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "var(--primary)";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "var(--secondary)";
-            }}
-          />
-        </div>
-
-        {isLoadStudyContext && (
-          <div
-            className="rounded-lg border p-5 space-y-5"
-            style={{
-              background: "var(--background)",
-              borderColor: "var(--section-border)",
-            }}
-          >
-            <div>
-              <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--text)" }}>
-                Load Study Details
-              </h3>
-              <p className="text-base leading-relaxed" style={{ color: "var(--secondary)" }}>
-                These details help us tell whether the next step is monitoring, a permit report, load management, or an upgrade plan.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="propertyType" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Property Type
-                </label>
-                <select
-                  id="propertyType"
-                  name="propertyType"
-                  value={formData.propertyType}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                >
-                  <option value="">Select one</option>
-                  <option value="Commercial building">Commercial building</option>
-                  <option value="Multifamily property">Multifamily property</option>
-                  <option value="Retail or restaurant">Retail or restaurant</option>
-                  <option value="Industrial or warehouse">Industrial or warehouse</option>
-                  <option value="Residential property">Residential property</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="studyReason" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Reason for Study
-                </label>
-                <select
-                  id="studyReason"
-                  name="studyReason"
-                  value={formData.studyReason}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                >
-                  <option value="">Select one</option>
-                  <option value="EV charger planning">EV charger planning</option>
-                  <option value="LADBS permit or plan check">LADBS permit or plan check</option>
-                  <option value="Tenant improvement">Tenant improvement</option>
-                  <option value="Panel or service upgrade">Panel or service upgrade</option>
-                  <option value="New equipment load">New equipment load</option>
-                  <option value="Utility coordination">Utility coordination</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="newLoadType" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  New Load Type
-                </label>
-                <input
-                  type="text"
-                  id="newLoadType"
-                  name="newLoadType"
-                  value={formData.newLoadType}
-                  onChange={handleChange}
-                  placeholder="EV chargers, HVAC, kitchen equipment, tenant loads"
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="chargerCount" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Charger Count, if EV
-                </label>
-                <input
-                  type="text"
-                  id="chargerCount"
-                  name="chargerCount"
-                  value={formData.chargerCount}
-                  onChange={handleChange}
-                  placeholder="Example, 4 Level 2 chargers"
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="utilityProvider" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Utility
-                </label>
-                <select
-                  id="utilityProvider"
-                  name="utilityProvider"
-                  value={formData.utilityProvider}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                >
-                  <option value="">Select one</option>
-                  <option value="LADWP">LADWP</option>
-                  <option value="SCE">SCE</option>
-                  <option value="Other or not sure">Other or not sure</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="permitDeadline" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Permit or Decision Deadline
-                </label>
-                <input
-                  type="text"
-                  id="permitDeadline"
-                  name="permitDeadline"
-                  value={formData.permitDeadline}
-                  onChange={handleChange}
-                  placeholder="No deadline, ASAP, or a date"
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="stampedReport" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Stamped Report Needed?
-                </label>
-                <select
-                  id="stampedReport"
-                  name="stampedReport"
-                  value={formData.stampedReport}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                >
-                  <option value="">Select one</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                  <option value="Not sure">Not sure</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="plansAvailable" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-                  Photos, Plans, or Cutsheets Available?
-                </label>
-                <select
-                  id="plansAvailable"
-                  name="plansAvailable"
-                  value={formData.plansAvailable}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded-lg border transition-colors"
-                  style={{ borderColor: "var(--secondary)", background: "var(--background)", color: "var(--text)" }}
-                >
-                  <option value="">Select one</option>
-                  <option value="Photos available">Photos available</option>
-                  <option value="Plans or drawings available">Plans or drawings available</option>
-                  <option value="Charger or equipment cutsheets available">Charger or equipment cutsheets available</option>
-                  <option value="Not yet">Not yet</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div>
-          <label htmlFor="message" className="block text-sm font-semibold mb-2" style={{ color: "var(--text)" }}>
-            Message
+          <label htmlFor="firstName" data-half="name">First name *
+            <input id="firstName" name="firstName" autoComplete="given-name" maxLength={128} pattern=".*\S.*" required />
           </label>
-          <textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            rows={5}
-            className="w-full px-4 py-2 rounded-lg border transition-colors"
-            style={{
-              borderColor: "var(--secondary)",
-              background: "var(--background)",
-              color: "var(--text)",
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "var(--primary)";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "var(--secondary)";
-            }}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
-          className={classNames.buttonPrimary}
-          style={{
-            background: "var(--primary)",
-            color: "var(--background)",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--primary)";
-            e.currentTarget.style.opacity = '0.9';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "var(--primary)";
-            e.currentTarget.style.opacity = '1';
-          }}
-        >
-          {isSubmitting ? "Sending…" : "Send Request"}
-        </button>
+          <label htmlFor="lastName" data-half="name">Last name *
+            <input id="lastName" name="lastName" autoComplete="family-name" maxLength={128} pattern=".*\S.*" required />
+          </label>
+          <label htmlFor="email" data-half="wide">Email *
+            <input id="email" name="email" type="email" autoComplete="email" maxLength={254} pattern=".+@.+\..+" required />
+          </label>
+          <label htmlFor="phone" data-half="wide">Phone
+            <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={80} />
+          </label>
+          <label htmlFor="address">Job address or city
+            <input id="address" name="address" autoComplete="street-address" maxLength={500} />
+          </label>
+          <label htmlFor="message">Project details
+            <textarea id="message" name="message" rows={3} maxLength={5000}
+              placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : "What work do you need and when?"} />
+          </label>
+          {isStudy && (
+            <details>
+              <summary>Load study details <small>(optional)</small></summary>
+              <fieldset>
+                {studyFields.map(field => (
+                  <label key={field.name} htmlFor={field.name} data-half="wide">
+                    {field.label}
+                    {field.options ? (
+                      <select id={field.name} name={field.name} defaultValue="">
+                        <option value="">Select if known</option>
+                        {field.options.map(option => <option key={option}>{option}</option>)}
+                      </select>
+                    ) : (
+                      <input id={field.name} name={field.name} placeholder={field.placeholder} maxLength={180} />
+                    )}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+          )}
+          <button type="submit" disabled={!ready || isSubmitting} aria-busy={isSubmitting} className="sc-button">
+            {isSubmitting ? "Sending…" : isStudy ? "Request a load study" : "Send quote request"}
+          </button>
+          <p>* Only your name and email are required.</p>
+        </fieldset>
       </form>
 
       {fallbackEmail && (
-        <div role="alert" className="mt-6 p-4 rounded-lg border" style={{ borderColor: "var(--primary)", color: "var(--text)" }}>
-          Your inquiry has not been sent. Please try again or{' '}
-          <a href={fallbackEmail} className="underline" style={{ color: "var(--primary)" }}>email us directly</a>.
-          Your form details are still here.
+        <div role="alert" ref={feedback} tabIndex={-1}>
+          We couldn’t confirm delivery. Please try again or{" "}
+          <a href={fallbackEmail}>email us directly</a>. Your form details are still here.
         </div>
       )}
-
       {submitted && (
-        <div
-          className="mt-6 p-4 rounded-lg border"
-          style={{
-            background: "var(--background)",
-            borderColor: "var(--primary)",
-          }}
-        >
-          <p className="text-lg font-semibold" style={{ color: "var(--primary)" }}>
-            Thank you for your submission! We'll get back to you soon.
-          </p>
+        <div role="status" ref={feedback} tabIndex={-1}>
+          <strong>Thank you for your submission!</strong> Our office will follow up about your project.
         </div>
       )}
-    </div>
+    </>
   );
 }

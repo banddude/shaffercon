@@ -1,13 +1,27 @@
-"use client";
-
 import Link from "next/link";
-import { telHref } from "@/app/config";
+import { ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
 import type { SiteConfig } from "@/lib/db";
-import { Home, Phone, Mail, Clock, MapPin, FileCheck, Facebook, Instagram } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
+import styles from "./Footer.module.css";
 
-interface FooterProps {
-  siteConfig: SiteConfig;
-}
+const services = [
+  { label: "Electrical load studies", href: STUDY_URL },
+  { label: "Commercial electrical", href: "/commercial-service/" },
+  { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },
+  { label: "Home EV charging", href: "/residential-ev-charger/" },
+  { label: "LED retrofits", href: "/led-retrofit-services/" },
+  { label: "Facilities maintenance", href: "/statewide-facilities-maintenance/" },
+  { label: "Venetian plaster", href: "/venetian-plaster-los-angeles/" },
+];
+
+const resources = [
+  { label: "For engineers", href: ENGINEER_URL },
+  { label: "For realtors", href: "/realtors/" },
+  { label: "Service areas", href: "/service-areas/" },
+  { label: "Industry insights", href: "/industry-insights/" },
+  { label: "About Shaffer", href: "/about-us/" },
+  { label: "Request a quote", href: "/contact-us/" },
+];
 
 const POPULAR_AREA_SERVICES: { href: string; label: string }[] = [
   { href: "/service-areas/silver-lake/residential-ev-charger-installation/", label: "EV Charger Installation in Silver Lake" },
@@ -24,149 +38,45 @@ const POPULAR_AREA_SERVICES: { href: string; label: string }[] = [
   { href: "/service-areas/venice/residential-lighting-installation-retrofitting/", label: "Lighting Installation in Venice" },
 ];
 
-export default function Footer({ siteConfig }: FooterProps) {
-  const config = siteConfig;
-
+function FooterLinks({ items }: { items: { label: string, href: string }[] }) {
   return (
-    <footer className="py-6 sm:py-8 mt-8 sm:mt-12 border-t w-full" style={{ background: "var(--background)", color: "var(--text)", borderColor: "var(--secondary)" }}>
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        {/* Popular Service Areas - sitewide deep links into the location/service grid */}
-        <div className="mb-4 sm:mb-6 pb-4 sm:pb-6 border-b" style={{ borderColor: "var(--secondary)" }}>
-          <h3 className="text-sm sm:text-base font-bold mb-2 sm:mb-3">Popular Service Areas</h3>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm">
-            {POPULAR_AREA_SERVICES.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="flex items-center gap-1.5 hover:opacity-70 transition-opacity py-1">
-                  <MapPin className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>{item.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* Footer Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 md:gap-8 mb-4 sm:mb-6 pb-4 sm:pb-6 border-b" style={{ borderColor: "var(--secondary)" }}>
-          {/* Quick Links */}
-          <div>
-            <h3 className="text-sm sm:text-base font-bold mb-2 sm:mb-3">Quick Links</h3>
-            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm">
-              <li>
-                <Link href="/" className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5">
-                  <Home className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Home</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/about-us/" className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5">
-                  <FileCheck className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>About Us</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/industry-insights/" className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5">
-                  <FileCheck className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Industry Insights</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/venetian-plaster-los-angeles/" className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5">
-                  <FileCheck className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Venetian Plaster</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact-us/" className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5">
-                  <Mail className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Contact</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
+    <ul>
+      {items.map(item => (
+        <li key={item.href}><Link prefetch={false} href={item.href}>{item.label}</Link></li>
+      ))}
+    </ul>
+  );
+}
 
-          {/* Contact Info */}
-          <div>
-            <h3 className="text-sm sm:text-base font-bold mb-2 sm:mb-3">Contact</h3>
-            <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm">
-              <li>
-                <a
-                  href={telHref(config.contact.phone)}
-                  className="flex items-center gap-2 hover:opacity-70 transition-opacity py-1.5"
-                >
-                  <Phone className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>{config.contact.phone}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${config.contact.email}`}
-                  className="flex items-center gap-2 hover:opacity-70 transition-opacity break-all py-1.5"
-                >
-                  <Mail className="w-3 h-3 flex-shrink-0" style={{ color: "var(--primary)" }} />
-                  <span>{config.contact.email}</span>
-                </a>
-              </li>
-              <li className="flex items-center gap-2 text-xs">
-                <Clock className="w-3 h-3 flex-shrink-0" style={{ color: "var(--primary)" }} />
-                <span>{config.contact.workingHours}</span>
-              </li>
-            </ul>
+export default function Footer({ siteConfig }: { siteConfig: SiteConfig }) {
+  const { siteName, contact, business, social } = siteConfig;
+  const { phone, email, address, workingHours } = contact;
+  return (
+    <footer className={`sc-light sc-dark ${styles.footer}`}>
+      <div className="sc-shell">
+        <div className={styles.grid}>
+          <div className={styles.office}>
+            <Link prefetch={false} href="/" className={styles.name}>{siteName}</Link>
+            <a href={telHref(phone)}><Phone size={17} />{phone}</a>
+            <a href={`mailto:${email}`}><Mail size={17} />{email}</a>
+            <p>{workingHours}</p>
+            <address>{address.street}<br />{address.city}, {address.state} {address.zip}</address>
           </div>
-
-          {/* Location */}
+          <div><h2>Services</h2><FooterLinks items={services} /></div>
+          <div><h2>Company</h2><FooterLinks items={resources} /></div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold mb-2 sm:mb-3">Location</h3>
-            <div className="flex items-start gap-2 text-xs sm:text-sm">
-              <MapPin className="w-3 h-3 mt-0.5 flex-shrink-0" style={{ color: "var(--primary)" }} />
-              <div>
-                <span className="block">{config.contact.address.street}</span>
-                <span className="block">{config.contact.address.city}, {config.contact.address.state} {config.contact.address.zip}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Licenses */}
-          <div>
-            <h3 className="text-sm sm:text-base font-bold mb-2 sm:mb-3">Licenses</h3>
-            <ul className="space-y-1 text-xs">
-              {config.business.licenses.map((license, index) => (
-                <li key={index} className="flex items-center gap-2">
-                  <FileCheck className="w-3 h-3 flex-shrink-0" style={{ color: "var(--primary)" }} />
-                  <span>{license}</span>
-                </li>
-              ))}
-            </ul>
+            <h2>Licenses</h2>
+            {business.licenses.map(license => <p key={license}>{license}</p>)}
           </div>
         </div>
-
-        {/* Copyright and Social Links */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-3 sm:pt-4 gap-2 sm:gap-4">
-          <p className="text-xs text-center sm:text-left">&copy; {new Date().getFullYear()} {config.siteName}. All rights reserved.</p>
-          {(config.social.facebook || config.social.instagram) && (
-            <div className="flex gap-3 sm:gap-4">
-              {config.social.facebook && (
-                <a
-                  href={config.social.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs hover:opacity-70 transition-opacity"
-                >
-                  <Facebook className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Facebook</span>
-                </a>
-              )}
-              {config.social.instagram && (
-                <a
-                  href={config.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs hover:opacity-70 transition-opacity"
-                >
-                  <Instagram className="w-3 h-3" style={{ color: "var(--primary)" }} />
-                  <span>Instagram</span>
-                </a>
-              )}
-            </div>
-          )}
+        <details className={styles.areas}>
+          <summary>Popular services by neighborhood</summary>
+          <FooterLinks items={POPULAR_AREA_SERVICES} />
+        </details>
+        <div className={styles.legal}>
+          <span>© {new Date().getFullYear()} {siteName}</span>
+          {social.facebook && <a href={social.facebook} rel="me">Facebook</a>}
+          {social.instagram && <a href={social.instagram} rel="me">Instagram</a>}
         </div>
       </div>
     </footer>

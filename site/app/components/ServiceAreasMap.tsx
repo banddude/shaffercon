@@ -2,9 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMapEvents } from "react-leaflet";
-import { Icon } from "leaflet";
-import { MapPin } from "lucide-react";
+import { MapContainer, SVGOverlay, ZoomControl, Marker, Popup, Tooltip, useMapEvents } from "react-leaflet";
+import { DivIcon, type LatLngBoundsExpression, type Map as LeafletMap } from "leaflet";
+import basemap from "./la-basemap.json";
 import "leaflet/dist/leaflet.css";
 
 interface Location {
@@ -44,226 +44,161 @@ interface ServiceAreasMapProps {
   locations: Array<{ location_name: string; location_slug: string }>;
 }
 
-// Component to handle zoom-based label visibility
-function ZoomHandler({
-  locations,
-  onVisibilityChange
-}: {
-  locations: Location[],
-  onVisibilityChange: (visible: Set<string>) => void
-}) {
-  const updateLabels = (map: any) => {
-    // Calculate based on pixel distance (screen proximity)
-    const pixelThreshold = 80; // pixels - minimum distance between label centers
-    const visible = getVisibleLabelsPixelBased(locations, map, pixelThreshold);
-    onVisibilityChange(visible);
-  };
+// Geographic context from public-domain U.S. Census Bureau cartographic
+// boundaries and TIGER/Line roads. See scripts/generate_la_basemap.py.
+// The paths live in this on-demand chunk, with no third-party tile requests.
+const bounds = basemap.bounds as LatLngBoundsExpression;
+const attributes = { viewBox: basemap.viewBox, preserveAspectRatio: "none", "aria-hidden": "true" };
+const customIcon = new DivIcon({
+  className: "area-marker",
+  html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+    <path stroke="var(--background)" fill="var(--sc-blue)" d="M12 22s8-7.6 8-13a8 8 0 1 0-16 0c0 5.4 8 13 8 13Z"/>
+    <circle fill="var(--background)" cx="12" cy="9" r="3"/>
+  </svg>`,
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+  popupAnchor: [0, -26],
+});
 
-  const map = useMapEvents({
-    zoomend: () => {
-      updateLabels(map);
-    },
-    moveend: () => {
-      updateLabels(map);
-    },
-  });
+const offsets = { bottom: [0, 0], top: [0, -28], left: [-13, -15], right: [13, -15] } as const;
+type Direction = keyof typeof offsets;
+type Box = { x: number; y: number; halfWidth: number; halfHeight: number };
 
-  // Update on mount
-  React.useEffect(() => {
-    updateLabels(map);
-  }, []);
-
-  return null;
+// Try each side of the pin. Avoid covering other markers or clipping labels
+// as the visitor zooms. Crowded pins still show their name on hover or focus.
+function visibleLabels(map: LeafletMap, locations: Location[]) {
+  const size = map.getSize();
+  const pins = locations.map(loc => ({
+    loc, point: map.latLngToContainerPoint([loc.latitude, loc.longitude]),
+  }));
+  const blocked: Box[] = pins.map(({ point }) => ({
+    x: point.x, y: point.y - 14, halfWidth: 11, halfHeight: 13,
+  }));
+  const labels = new Map<string, Direction>();
+  for (const { loc, point: { x, y } } of pins) {
+    if (x < 0 || x > size.x || y < 20 || y > size.y) continue;
+    const halfWidth = loc.location_name.length * 4 + 8;
+    const candidates: [Direction, number, number][] = [
+      ["bottom", x, y + 11],
+      ["top", x, y - 39],
+      ["left", x - halfWidth - 13, y - 15],
+      ["right", x + halfWidth + 13, y - 15],
+    ];
+    for (const [direction, cx, cy] of candidates) {
+      if (cx < halfWidth || cx + halfWidth > size.x || cy < 12 || cy > size.y - 38) continue;
+      if (blocked.some(box => Math.abs(box.x - cx) < box.halfWidth + halfWidth
+        && Math.abs(box.y - cy) < box.halfHeight + 11)) continue;
+      labels.set(loc.location_slug, direction);
+      blocked.push({ x: cx, y: cy, halfWidth, halfHeight: 12 });
+      break;
+    }
+  }
+  return labels;
 }
 
-function getVisibleLabelsPixelBased(locs: Location[], map: any, pixelThreshold: number): Set<string> {
-  const visible = new Set<string>();
-  const bounds = map.getBounds();
-
-  // Calculate all positions and filter to only those in viewport
-  const positions = locs
-    .filter(loc => bounds.contains([loc.latitude, loc.longitude])) // Only consider visible pins
-    .map(loc => ({
-      loc,
-      point: map.latLngToContainerPoint([loc.latitude, loc.longitude]),
-      isVisible: false
-    }));
-
-  // Sort by how isolated each location is (prefer showing isolated ones first)
-  positions.sort((a, b) => {
-    const aMinDist = Math.min(...positions.map(p =>
-      p === a ? Infinity : Math.sqrt(Math.pow(a.point.x - p.point.x, 2) + Math.pow(a.point.y - p.point.y, 2))
-    ));
-    const bMinDist = Math.min(...positions.map(p =>
-      p === b ? Infinity : Math.sqrt(Math.pow(b.point.x - p.point.x, 2) + Math.pow(b.point.y - p.point.y, 2))
-    ));
-    return bMinDist - aMinDist; // Most isolated first
+function LocationPins({ locations }: { locations: Location[] }) {
+  const [labels, setLabels] = React.useState<Map<string, Direction>>(new Map());
+  const map = useMapEvents({
+    moveend: () => setLabels(visibleLabels(map, locations)),
+    resize: () => setLabels(visibleLabels(map, locations)),
   });
+  React.useEffect(() => {
+    setLabels(visibleLabels(map, locations));
+  }, [map, locations]);
 
-  // Now assign visibility with tighter threshold
-  positions.forEach((pos) => {
-    let tooClose = false;
-    for (const other of positions) {
-      if (other.isVisible && other !== pos) {
-        const pixelDist = Math.sqrt(
-          Math.pow(pos.point.x - other.point.x, 2) +
-          Math.pow(pos.point.y - other.point.y, 2)
-        );
-
-        if (pixelDist < pixelThreshold) {
-          tooClose = true;
-          break;
-        }
-      }
-    }
-    if (!tooClose) {
-      pos.isVisible = true;
-      visible.add(pos.loc.location_slug);
-    }
+  return locations.map(loc => {
+    const direction = labels.get(loc.location_slug);
+    return (
+      <Marker key={loc.location_slug} position={[loc.latitude, loc.longitude]}
+        title={loc.location_name} icon={customIcon} riseOnHover>
+        <Tooltip key={direction || "hover"} permanent={!!direction} direction={direction || "top"}
+          offset={[...offsets[direction || "top"]]} className="location-label">
+          {loc.location_name}
+        </Tooltip>
+        <Popup>
+          <div className="p-2">
+            <strong className="block text-lg mb-2">{loc.location_name}</strong>
+            <Link prefetch={false} href={`/service-areas/${loc.location_slug}/`} className="text-base font-bold">
+              View services →
+            </Link>
+          </div>
+        </Popup>
+      </Marker>
+    );
   });
-
-  return visible;
 }
 
 export default function ServiceAreasMap({ locations }: ServiceAreasMapProps) {
-  // Map locations with coordinates
-  const mappedLocations: Location[] = locations.map(loc => ({
+  // Locations without coordinates still appear in the list below the map.
+  const mapped = locations.filter(loc => LOCATION_COORDINATES[loc.location_slug]).map(loc => ({
     ...loc,
-    latitude: LOCATION_COORDINATES[loc.location_slug]?.lat || 34.0522,
-    longitude: LOCATION_COORDINATES[loc.location_slug]?.lng || -118.2437,
+    latitude: LOCATION_COORDINATES[loc.location_slug].lat,
+    longitude: LOCATION_COORDINATES[loc.location_slug].lng,
   }));
 
-  const [visibleLabels, setVisibleLabels] = React.useState<Set<string>>(
-    new Set<string>()
-  );
-
-  // Custom marker icon (blue pin)
-  const customIcon = new Icon({
-    iconUrl: "data:image/svg+xml;base64," + btoa(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
-        <path fill="#0284c7" stroke="#ffffff" stroke-width="1" d="M20.2,15.7L20.2,15.7c1.1-1.6,1.8-3.6,1.8-5.7c0-5.6-4.5-10-10-10S2,4.5,2,10c0,2,0.6,3.9,1.6,5.4c0,0.1,0.1,0.2,0.2,0.3c0,0,0.1,0.1,0.1,0.2c0.2,0.3,0.4,0.6,0.7,0.9c2.6,3.1,7.4,7.6,7.4,7.6s4.8-4.5,7.4-7.5c0.2-0.3,0.5-0.6,0.7-0.9C20.1,15.8,20.2,15.8,20.2,15.7z"/>
-        <circle fill="#ffffff" cx="12" cy="10" r="3"/>
-      </svg>
-    `),
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32],
-  });
-
   return (
-    <div className="w-full h-[600px] rounded-2xl overflow-hidden" style={{ border: "2px solid var(--section-border)" }}>
+    <div className="relative w-full h-full rounded-2xl overflow-hidden"
+      role="region" aria-label="Interactive map of service areas"
+      style={{ border: "1px solid var(--sc-border)" }}>
       <MapContainer
-        center={[34.0522, -118.2437]}
-        zoom={9.5}
+        bounds={mapped.map(loc => [loc.latitude, loc.longitude])}
+        boundsOptions={{ paddingTopLeft: [40, 50], paddingBottomRight: [40, 48] }}
+        minZoom={9} maxZoom={13} zoomSnap={0.25}
+        maxBounds={bounds} maxBoundsViscosity={1}
         style={{ height: "100%", width: "100%" }}
-        scrollWheelZoom={true}
-        zoomControl={true}
-        zoomAnimation={true}
-        fadeAnimation={true}
+        scrollWheelZoom={false} attributionControl={false} zoomControl={false}
       >
-        <ZoomHandler
-          locations={mappedLocations}
-          onVisibilityChange={setVisibleLabels}
-        />
-        <TileLayer
-          attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          maxZoom={20}
-        />
-
-        {mappedLocations.map((location) => {
-          const showLabel = visibleLabels.has(location.location_slug);
-
-          return (
-            <Marker
-              key={location.location_slug}
-              position={[location.latitude, location.longitude]}
-              icon={customIcon}
-            >
-              {showLabel && (
-                <Tooltip
-                  permanent
-                  direction="bottom"
-                  offset={[0, 0]}
-                  className="location-label"
-                >
-                  {location.location_name}
-                </Tooltip>
-              )}
-              <Popup>
-                <div className="p-2" style={{ minWidth: "200px" }}>
-                  <h3 className="text-lg font-bold mb-2" style={{ color: "var(--text)" }}>
-                    {location.location_name}
-                  </h3>
-                  <Link
-                    href={`/service-areas/${location.location_slug}/`}
-                    className="text-base font-semibold inline-flex items-center"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    View Services →
-                  </Link>
-                </div>
-              </Popup>
-            </Marker>
-          );
-        })}
+        <ZoomControl position="bottomleft" />
+        <SVGOverlay bounds={bounds} attributes={attributes}>
+          <path d={basemap.land} fill="var(--sc-pale)" />
+          <path d={basemap.urban} fill="var(--section-gray)" />
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d={basemap.streets} stroke="var(--sc-border)" vectorEffect="non-scaling-stroke" />
+            <path d={basemap.highways} stroke="var(--sc-accent)" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+          </g>
+        </SVGOverlay>
+        <LocationPins locations={mapped} />
       </MapContainer>
+      <span className="absolute bottom-0 right-0 px-2 py-1 text-xs z-[500] bg-[var(--background)]">
+        Map data · U.S. Census Bureau
+      </span>
 
       <style jsx global>{`
         .leaflet-popup-content-wrapper {
           background: var(--background);
           border: 1px solid var(--section-border);
           border-radius: 8px;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--text) 10%, transparent);
         }
         .leaflet-popup-tip {
           background: var(--background);
           border: 1px solid var(--section-border);
         }
-        .leaflet-container {
+        #area-map .leaflet-container {
           font-family: inherit;
-          background: var(--section-gray);
+          color: var(--sc-ink);
+          background: color-mix(in srgb, var(--primary) 24%, var(--background));
         }
-        .leaflet-popup-close-button {
-          color: var(--text) !important;
-          font-size: 20px !important;
+        #area-map .leaflet-container a { color: var(--sc-blue); }
+        #area-map .leaflet-popup-content { margin: 14px; }
+        #area-map .leaflet-popup-close-button { color: var(--sc-ink); font-size: 21px; }
+        #area-map .area-marker:focus-visible,
+        #area-map .leaflet-container a:focus-visible {
+          outline: 3px solid var(--sc-ink);
+          outline-offset: 2px;
         }
-        .leaflet-popup-close-button:hover {
-          color: var(--primary) !important;
+        #area-map .area-marker:hover path, #area-map .area-marker:focus path { fill: var(--sc-ink); }
+        #area-map .location-label.leaflet-tooltip {
+          background: var(--background);
+          color: var(--sc-ink);
+          border: none;
+          border-radius: 4px;
+          font: 750 12px/1.35 Manrope, sans-serif;
+          padding: 1px 5px;
+          margin: 0;
+          box-shadow: 0 1px 5px var(--sc-border);
         }
-        /* Clean up controls */
-        .leaflet-control-zoom a {
-          background: var(--background) !important;
-          color: var(--text) !important;
-          border: 1px solid var(--section-border) !important;
-        }
-        .leaflet-control-zoom a:hover {
-          background: var(--section-gray) !important;
-        }
-        .leaflet-control-attribution {
-          display: none !important;
-        }
-        /* Permanent tooltip labels */
-        .location-label.leaflet-tooltip {
-          background: transparent !important;
-          border: none !important;
-          color: #ffffff !important;
-          font-size: 13px !important;
-          font-weight: 600 !important;
-          padding: 0 !important;
-          margin: 0 !important;
-          border-radius: 0 !important;
-          box-shadow: none !important;
-          white-space: nowrap !important;
-          text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6) !important;
-        }
-        .location-label.leaflet-tooltip::before {
-          display: none !important;
-        }
-        .location-label.leaflet-tooltip-bottom {
-          margin-top: 0 !important;
-        }
+        #area-map .location-label::before { display: none; }
       `}</style>
     </div>
   );

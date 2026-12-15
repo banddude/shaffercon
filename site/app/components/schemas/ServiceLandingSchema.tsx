@@ -49,17 +49,16 @@ const serviceProfiles: Record<string, ServiceProfile> = {
   },
   "electrical-load-studies": {
     serviceType: "Electrical load study",
-    category: "Electrical engineering support",
-    audience: ["Property owners", "EV charging developers", "Architects", "Engineers", "Permit applicants"],
+    category: "Electrical load monitoring",
+    audience: ["Commercial building owners", "Industrial facility managers", "Electrical engineers", "HOAs", "Homeowners"],
     offers: [
-      "Panel load studies",
+      "30-day electrical demand monitoring",
+      "Main service, feeder and panel monitoring",
       "EV charger capacity studies",
-      "Service capacity review",
-      "Permit documentation",
-      "Utility coordination support",
-      "Capacity recommendations",
+      "Peak demand reports in PDF format",
+      "Timestamped CSV readings",
     ],
-    areaServed: defaultAreaServed,
+    areaServed: defaultAreaServed.filter(area => area["@type"] !== "State"),
   },
   "led-retrofit-services": {
     serviceType: "LED retrofit services",
@@ -141,47 +140,10 @@ export function ServiceLandingSchema({ name, description, url }: ServiceLandingS
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": "https://shaffercon.com/#organization",
-        "name": "Shaffer Construction, Inc.",
-        "legalName": "Shaffer Construction, Inc.",
-        "url": "https://shaffercon.com",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://shaffercon.com/images/shaffer-logo-mini.png"
-        },
-        "description": "Licensed electrical contractor specializing in EV charger installation, panel upgrades, and electrical services in Los Angeles, CA.",
-        "telephone": "+1-323-642-8509",
-        "email": "hello@shaffercon.com"
-      },
-      {
-        "@type": ["LocalBusiness", "Electrician", "GeneralContractor"],
-        "@id": "https://shaffercon.com/#localbusiness",
-        "name": "Shaffer Construction, Inc.",
-        "url": "https://shaffercon.com",
-        "image": "https://shaffercon.com/og-image.jpg",
-        "description": "Licensed electrical and general contractor serving Los Angeles and California facilities.",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "325 N Larchmont Blvd. #202",
-          "addressLocality": "Los Angeles",
-          "addressRegion": "CA",
-          "postalCode": "90004",
-          "addressCountry": "US"
-        },
-        "telephone": "+1-323-642-8509",
-        "email": "hello@shaffercon.com",
-        "priceRange": "$$",
-        "parentOrganization": {
-          "@id": "https://shaffercon.com/#organization"
-        },
-        "areaServed": profile.areaServed
-      },
-      {
         "@type": "Service",
         "@id": serviceId,
         "name": name,
-        "serviceType": name,
+        "serviceType": profile.serviceType,
         "category": profile.category,
         "description": description,
         "provider": {
@@ -195,10 +157,8 @@ export function ServiceLandingSchema({ name, description, url }: ServiceLandingS
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
           "name": `${profile.serviceType} services`,
-          "itemListElement": profile.offers.map((offer, index) => ({
+          "itemListElement": profile.offers.map(offer => ({
             "@type": "Offer",
-            "position": index + 1,
-            "availability": "https://schema.org/InStock",
             "itemOffered": {
               "@type": "Service",
               "name": offer,
@@ -212,8 +172,7 @@ export function ServiceLandingSchema({ name, description, url }: ServiceLandingS
           "@type": "WebPage",
           "@id": url
         },
-        "url": url,
-        "telephone": "+1-323-642-8509"
+        "url": url
       }
     ]
   };

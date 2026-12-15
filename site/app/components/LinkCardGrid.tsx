@@ -25,28 +25,28 @@ export default function LinkCardGrid({
     4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-4",
   };
 
-  const gapClass = "gap-6";
+  const gapClass = "gap-3 md:gap-4";
 
   return (
     <div className={`grid ${columnClasses[columns]} ${gapClass} ${className} mt-8`}>
       {items.map(item => (
-        <Link key={item.href} href={item.href} className="block h-full group">
+        <Link key={item.href} href={item.href} prefetch={false} className="block h-full group">
           <div
-            className="h-full rounded-lg p-3 transition-all duration-300 hover:translate-x-1 flex items-center justify-between"
+            className="h-full rounded-md p-3 transition-all duration-300 hover:translate-x-1 flex items-center justify-between"
             style={{
               background: "var(--background)",
               border: "1px solid var(--section-border)",
             }}
           >
-            <h3
+            <span
               className="text-base font-medium leading-snug"
               style={{ color: "var(--text)" }}
             >
               {item.label}
-            </h3>
+            </span>
             <ArrowRight
               className="w-5 h-5 flex-shrink-0 ml-3 transition-transform duration-300 group-hover:translate-x-1"
-              style={{ color: "var(--primary)" }}
+              style={{ color: "var(--sc-blue, var(--primary))" }}
             />
           </div>
         </Link>

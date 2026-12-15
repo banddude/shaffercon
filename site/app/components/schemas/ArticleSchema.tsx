@@ -78,9 +78,9 @@ export function ArticleSchema({
       "url": "https://shaffercon.com",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://shaffercon.com/shaffercon-logo.png",
-        "width": 512,
-        "height": 512,
+        "url": "https://shaffercon.com/images/shaffer-logo-mini.png",
+        "width": 171,
+        "height": 180,
       },
     },
     "mainEntityOfPage": {

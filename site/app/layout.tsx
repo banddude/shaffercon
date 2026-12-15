@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ASSET_PATH } from "./config";
 import HeaderWrapper from "@/app/components/HeaderWrapper";
 import FooterWrapper from "@/app/components/FooterWrapper";
-import { theme } from "@/app/styles/theme";
 import { LocalBusinessSchema } from "@/app/components/StructuredData";
 import { Analytics } from "@/app/components/Analytics";
 import { AnalyticsEvents } from "@/app/components/AnalyticsEvents";
@@ -14,14 +14,15 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+const description = "Los Angeles electrical contractor for load studies, EV charging, panel upgrades and facilities work. Call Shaffer Construction at (323) 642-8509.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://shaffercon.com"),
   title: {
-    default: "Shaffer Construction | Licensed Los Angeles Electrical & General Contractor",
+    default: "Los Angeles Electrical Contractor | Shaffer Construction",
     template: "%s | Shaffer Construction",
   },
-  description:
-    "Shaffer Construction is the premier licensed electrical and general contractor in Los Angeles. 15+ years, CSLB #994593. EV charging installation, Altadena & Pasadena fire rebuilds, residential & commercial electrical, load studies, LED retrofits, and statewide facilities service. Call (323) 642-8509.",
+  description,
   applicationName: "Shaffer Construction",
   authors: [{ name: "Mike Shaffer", url: "https://shaffercon.com/about-us/" }],
   creator: "Mike Shaffer",
@@ -45,20 +46,14 @@ export const metadata: Metadata = {
   category: "Electrical & General Contracting",
   alternates: {
     canonical: "https://shaffercon.com",
-    types: {
-      "application/rss+xml": [
-        { url: "/rss.xml", title: "Shaffer Construction: Industry Insights" },
-      ],
-    },
   },
   icons: {
     icon: "/images/shaffer-logo-mini.png",
     apple: "/images/shaffer-logo-mini.png",
   },
   openGraph: {
-    title: "Shaffer Construction | Licensed Los Angeles Electrical & General Contractor",
-    description:
-      "Premier licensed electrical and general contractor serving Los Angeles for 15+ years. CSLB #994593. EV charging, fire rebuilds, load studies, LED retrofits, statewide facilities.",
+    title: "Los Angeles Electrical Contractor | Shaffer Construction",
+    description,
     url: "https://shaffercon.com",
     siteName: "Shaffer Construction",
     locale: "en_US",
@@ -74,9 +69,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shaffer Construction | Licensed Los Angeles Electrical & General Contractor",
-    description:
-      "Premier licensed electrical & general contractor in Los Angeles. 15+ years, CSLB #994593. EV charging, fire rebuilds, load studies, LED retrofits.",
+    title: "Los Angeles Electrical Contractor | Shaffer Construction",
+    description,
     images: ["https://shaffercon.com/og-image.jpg"],
   },
   robots: {
@@ -108,14 +102,11 @@ export default function RootLayout({
   return (
     <html lang="en-US" className="dark">
       <head>
-        {/* Preconnect to external domains for performance */}
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://www.google-analytics.com" />
+        <link rel="preload" href={ASSET_PATH("/fonts/manrope-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={ASSET_PATH("/fonts/barlow-condensed-bold-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="alternate" type="application/rss+xml" href={ASSET_PATH("/rss.xml")} title="Shaffer Construction Industry Insights" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-
-        {/* RSS Feed */}
-        <link rel="alternate" type="application/rss+xml" title="Shaffer Construction - Industry Insights" href="/rss.xml" />
 
         <LocalBusinessSchema />
         <SearchConsoleVerification />
@@ -127,8 +118,9 @@ export default function RootLayout({
           color: "var(--text)",
         }}
       >
+        <a className="sc-light sc-skip" href="#site-content">Skip to content</a>
         <HeaderWrapper />
-        {children}
+        <div id="site-content" className="flex-1" tabIndex={-1}>{children}</div>
         <FooterWrapper />
         <Analytics />
         <AnalyticsEvents />

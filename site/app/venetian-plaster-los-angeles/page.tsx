@@ -138,7 +138,7 @@ export default function VenetianPlasterPage() {
           <AppleButton href="/contact-us/" variant="primary" size="lg">
             Request a Plaster Quote
           </AppleButton>
-          <AppleButton href="tel:3236428509" variant="secondary" size="lg">
+          <AppleButton href="tel:+13236428509" variant="secondary" size="lg">
             Call (323) 642-8509
           </AppleButton>
         </div>

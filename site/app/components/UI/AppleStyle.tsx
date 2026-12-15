@@ -405,7 +405,7 @@ export function AppleButton({
 
   const getVariantStyles = () => {
     const primary = {
-      background: "var(--primary)",
+      background: "color-mix(in srgb, var(--primary) 88%, var(--background))",
       color: "var(--text)",
       border: "2px solid var(--background)",
       shadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
@@ -449,7 +449,7 @@ export function AppleButton({
 
   if (href) {
     return (
-      <Link href={href} onClick={onClick} className={baseClasses} style={getStyles()}>
+      <Link prefetch={false} href={href} onClick={onClick} className={baseClasses} style={getStyles()}>
         {children}
       </Link>
     );

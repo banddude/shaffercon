@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { ASSET_PATH } from "@/app/config";
+import ServiceHero from "@/app/components/ServiceHero";
 import CTA from "@/app/components/CTA";
 import { Section, Container, SectionHeading, Paragraph } from "@/app/components/UI";
-import { AppleHero, AppleButton, AppleCard, AppleGrid } from "@/app/components/UI/AppleStyle";
+import { AppleCard, AppleGrid } from "@/app/components/UI/AppleStyle";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { Zap, Droplets, Home, Layers, PaintBucket, DoorOpen, CloudRain } from "lucide-react";
 
 // Generate metadata
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = "https://shaffercon.com";
-  const url = `${baseUrl}/realtors`;
-  const title = "Repair Estimates for Real Estate Agents | Shaffer Construction";
+  const url = `${baseUrl}/realtors/`;
+  const title = "Repair Estimates for LA Realtors";
   const description =
     "Licensed LA electricians for escrow repair estimates. Honest numbers, fast turnaround for realtors and clients. Free quote: (323) 642-8509.";
 
@@ -79,7 +79,7 @@ const coveredItems = [
 // Page component
 export default function RealtorsPage() {
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       <BreadcrumbSchema
         items={[
           { label: "Home", href: "/" },
@@ -88,22 +88,7 @@ export default function RealtorsPage() {
       />
 
       {/* Hero Section */}
-      <AppleHero
-        title="Repair Estimates for Real Estate Agents"
-        subtitle="Honest numbers during escrow. No padding, no upselling."
-        image={ASSET_PATH("/hero-background-optimized.mp4")}
-        poster={ASSET_PATH("/images/posters/hero-background-optimized.webp")}
-        imageAlt="Shaffer Construction repair estimates for real estate agents"
-      >
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <AppleButton href="/contact-us/" variant="primary" size="lg">
-            Request an Estimate
-          </AppleButton>
-          <AppleButton href="tel:3236428509" variant="secondary" size="lg">
-            Call (323) 642-8509
-          </AppleButton>
-        </div>
-      </AppleHero>
+      <ServiceHero heading="Repair estimates for real estate agents" intro="Share your inspection report, escrow deadline and property address so we can scope repairs for your buyer or seller." />
 
       {/* Who We Help Section */}
       <Section padding="lg">
@@ -124,7 +109,7 @@ export default function RealtorsPage() {
       </Section>
 
       {/* What's Covered Section */}
-      <section className="py-12 sm:py-20 lg:py-28" style={{ background: "var(--section-gray)" }}>
+      <section className="py-10 sm:py-14 lg:py-16" style={{ background: "var(--section-gray)" }}>
         <Container maxWidth="xl">
           <SectionHeading className="text-center mb-12">What&apos;s Covered</SectionHeading>
           <AppleGrid columns={3} gap="lg">
@@ -145,7 +130,7 @@ export default function RealtorsPage() {
         heading="Get an Estimate"
         text="Call or text (323) 642-8509, or reach out through the contact form."
         buttonText="Contact Us"
-        buttonHref="/contact-us"
+        buttonHref="/contact-us/"
       />
     </main>
   );

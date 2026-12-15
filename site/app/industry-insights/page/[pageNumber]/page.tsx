@@ -61,7 +61,7 @@ export default async function IndustryInsightsPaginatedPage({ params }: PageProp
   const nextHref = `/industry-insights/page/${n + 1}/`;
 
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       <BreadcrumbSchema items={[
         { label: "Home", href: "/" },
         { label: "Industry Insights", href: "/industry-insights" },
@@ -90,7 +90,7 @@ export default async function IndustryInsightsPaginatedPage({ params }: PageProp
               });
 
               return (
-                <Link
+                <Link prefetch={false}
                   key={post.slug}
                   href={`/industry-insights/${post.slug}/`}
                   className={classNames.blogCard}
@@ -129,13 +129,13 @@ export default async function IndustryInsightsPaginatedPage({ params }: PageProp
           {/* Pagination */}
           <nav aria-label="Blog pagination" className="mt-12 flex items-center justify-center gap-2 flex-wrap">
             {!isFirst && (
-              <Link
+              <Link prefetch={false}
                 href={prevHref}
                 className="px-4 py-2 rounded-full font-semibold transition-colors"
                 style={{
                   background: "var(--background)",
                   color: "var(--text)",
-                  border: "2px solid var(--primary)",
+                  border: "2px solid var(--sc-blue)",
                 }}
               >
                 <span className="inline-flex items-center gap-2">
@@ -146,11 +146,11 @@ export default async function IndustryInsightsPaginatedPage({ params }: PageProp
             )}
             <span className="px-4 text-sm opacity-70">Page {n} of {totalPages}</span>
             {!isLast && (
-              <Link
+              <Link prefetch={false}
                 href={nextHref}
                 className="px-4 py-2 rounded-full font-semibold transition-colors"
                 style={{
-                  background: "var(--primary)",
+                  background: "var(--sc-blue)",
                   color: "var(--background)",
                   border: "2px solid var(--background)",
                 }}

@@ -1,0 +1,2 @@
+site/public/resources/*.vcf -text -diff
+site/public/resources/*.pdf binary

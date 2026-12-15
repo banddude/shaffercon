@@ -1,9 +1,10 @@
 import Header from "./Header";
-import { getSiteConfig, getMenuStructure } from "@/lib/db";
+import { getMenuStructure } from "@/lib/db";
 
 export default function HeaderWrapper() {
-  const siteConfig = getSiteConfig();
-  const menuData = getMenuStructure();
+  const { primaryMenu, phone } = getMenuStructure();
+  const services = primaryMenu.find(item => item.label === "Services")?.children ?? [];
+  const areas = primaryMenu.find(item => item.label === "Service Areas")?.children ?? [];
 
-  return <Header menuData={menuData} siteConfig={siteConfig} />;
+  return <Header phone={phone} areas={areas} services={services} />;
 }

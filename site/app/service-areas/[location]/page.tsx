@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { getLocalSeoFacts } from "@/lib/local-seo";
+import { getLocalSeoFacts, serviceDisplayFromSlug } from "@/lib/local-seo";
 import { isPriorityService } from "@/lib/seo-priority";
 
 // Show ALL services on the hub (not just priority) so every nested service
@@ -14,17 +15,15 @@ function sortPriorityFirst<T extends { service_type: string; service_name: strin
   );
 }
 import type { Metadata } from "next";
-import { Section, Container, PageTitle, SectionHeading, Paragraph, Grid, GridItem } from "@/app/components/UI";
+import { SectionHeading } from "@/app/components/UI";
 import { ASSET_PATH } from "@/app/config";
-import { AppleButton } from "@/app/components/UI/AppleStyle";
 import CTA from "@/app/components/CTA";
-import { HeroVideo } from "@/app/components/HeroVideo";
+import ServiceHero from "@/app/components/ServiceHero";
 import LinkCardGrid from "@/app/components/LinkCardGrid";
 import LocalProofSection from "@/app/components/LocalProofSection";
-import Breadcrumb from "@/app/components/Breadcrumb";
 import { LocalBusinessSchema } from "@/app/components/schemas/LocalBusinessSchema";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
-import { Award, Clock, CheckCircle, Phone, Zap, MapPin } from "lucide-react";
+import { Zap, MapPin } from "lucide-react";
 
 // Helper function to decode HTML entities
 function decodeHtmlEntities(text: string): string {
@@ -156,7 +155,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const baseUrl = 'https://shaffercon.com';
-  const url = `${baseUrl}/service-areas/${location}`;
+  const url = `${baseUrl}/service-areas/${location}/`;
   const title = page.meta_title || page.title;
   const description = page.meta_description || page.tagline || '';
 
@@ -164,22 +163,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: { absolute: title },
     description,
     alternates: {
-      canonical: page.canonical_url || url,
+      canonical: url,
     },
     openGraph: {
       title,
       description,
-      url: page.canonical_url || url,
+      url: url,
       siteName: 'Shaffer Construction',
       locale: 'en_US',
       type: 'website',
-      images: page.og_image ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
+      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: page.og_image ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
+      images: page.og_image && !page.og_image.includes('/wp-content/') ? [page.og_image] : [`${baseUrl}/og-image.jpg`],
     },
   };
 }
@@ -194,21 +193,22 @@ export default async function LocationPage({ params }: PageProps) {
   }
 
   const baseUrl = 'https://shaffercon.com';
-  const pageUrl = `${baseUrl}/service-areas/${location}`;
+  const pageUrl = `${baseUrl}/service-areas/${location}/`;
 
   // Get all service names for this location
   const allServices = [
-    ...page.residentialServices.map((s: any) => `Residential ${s.service_name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`),
-    ...page.commercialServices.map((s: any) => `Commercial ${s.service_name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`)
+    "Electrical load studies",
+    ...[...page.commercialServices, ...page.residentialServices].map(service =>
+      `${service.service_type === "commercial" ? "Commercial" : "Residential"} ${serviceDisplayFromSlug(service.service_name)}`),
   ];
 
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       {/* LocalBusiness Schema */}
       <LocalBusinessSchema
         areaServed={page.location_name}
         serviceUrl={pageUrl}
-        services={allServices.slice(0, 10)} // Include top 10 services
+        services={allServices}
         city={page.city}
         zipCode={page.zip_code}
         latitude={page.latitude}
@@ -225,107 +225,61 @@ export default async function LocationPage({ params }: PageProps) {
         ]}
       />
 
-      {/* Hero Video Section */}
-      <section className="relative w-full overflow-hidden" style={{ minHeight: "60vh" }}>
-        {/* Video Background */}
-        <div className="absolute inset-0 z-0">
-          <HeroVideo
-            src={ASSET_PATH("/ev-charging.mp4")}
-            poster={ASSET_PATH("/images/posters/ev-charging.webp")}
-            ariaLabel="Professional electrical services"
-          />
-        </div>
-
-        {/* Overlay */}
-        <div className="absolute inset-0 z-1" style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} />
-
-        {/* Content */}
-        <div className="relative z-10 w-full px-6 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-28" style={{ paddingTop: "120px" }}>
-          <div className="max-w-4xl mx-auto">
-            {/* Title */}
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-6" style={{ color: "#ffffff" }}>
-              Electrical Services in {page.location_name}
-            </h1>
-
-            {/* Tagline */}
-            {page.tagline && (
-              <p className="text-xl mb-8" style={{ color: "#d1d5db" }}>
-                {page.tagline}
-              </p>
-            )}
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <AppleButton href="tel:+13236428509" variant="primary" size="lg">
-                <Phone className="w-5 h-5 mr-2" />
-                Call (323) 642-8509
-              </AppleButton>
-              <AppleButton href="/contact-us/" variant="secondary" size="lg">
-                Get Free Quote
-              </AppleButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* About Section + Trust Bar */}
-      <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12">
-        <div className="max-w-7xl mx-auto">
-          {page.about_paragraph_1 && (
-            <Paragraph className="text-center text-xl mb-12">{page.about_paragraph_1}</Paragraph>
-          )}
-          {page.about_paragraph_2 && (
-            <Paragraph className="text-center text-xl mb-12">{page.about_paragraph_2}</Paragraph>
-          )}
-
-          {/* Trust Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-8 rounded-2xl" style={{ background: "var(--section-gray)", border: "1px solid var(--section-border)" }}>
-            <div className="text-center">
-              <Award className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>Licensed & Insured</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>A, B & C10 Contractor</div>
-            </div>
-            <div className="text-center">
-              <Clock className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>25+ Years</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>Experience in LA</div>
-            </div>
-            <div className="text-center">
-              <CheckCircle className="w-12 h-12 mx-auto mb-3" style={{ color: "var(--primary)" }} />
-              <div className="text-lg font-bold mb-1" style={{ color: "var(--text)" }}>1000+ Projects</div>
-              <div className="text-sm" style={{ color: "var(--secondary)" }}>Successfully Completed</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero heading={`Electrical services in ${page.location_name}`}
+        intro={`Plan a tenant improvement, EV installation, service upgrade or repair with a licensed contractor serving ${page.location_name}.`} />
+      <nav className="sc-shell py-6 flex flex-wrap gap-x-8 gap-y-1" aria-label="Find electrical services">
+        <Link prefetch={false} href="/electrical-load-studies/" className="sc-link">Electrical load studies</Link>
+        <Link prefetch={false} href="#commercial" className="sc-link">Commercial services</Link>
+        <Link prefetch={false} href="#residential" className="sc-link">Residential services</Link>
+        <Link prefetch={false} href="/electrical-load-studies/for-engineers/" className="sc-link">For engineers</Link>
+      </nav>
 
       <LocalProofSection
         locationName={page.location_name}
         locationSlug={page.location_slug}
         facts={page.localSeoFacts}
-        nearbyAreas={page.nearbyAreas}
       />
 
+      {(["commercial", "residential"] as const).map(type => {
+        const services = type === "commercial" ? page.commercialServices : page.residentialServices;
+        if (!services?.length) return null;
+        return (
+          <section id={type} key={type} className="sc-shell py-10 md:py-14">
+            <h2 className="sc-heading">{type} electrical services</h2>
+            <LinkCardGrid
+              items={services.map((service: { service_name: string }) => ({
+                label: serviceDisplayFromSlug(service.service_name),
+                href: `/service-areas/${location}/${type}-${service.service_name}/`,
+              }))}
+              columns={4}
+            />
+          </section>
+        );
+      })}
+
       {/* Project Gallery */}
-      <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
+      <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <div className="max-w-7xl mx-auto">
           <SectionHeading className="text-center mb-8">Our Work</SectionHeading>
           <div className="grid md:grid-cols-3 gap-6">
             <img
-              src={ASSET_PATH("/images/tesla-supercharger-solar-canopy.jpeg")}
-              alt="Tesla Supercharger station with solar canopy installation by Shaffer Construction electrical contractors"
+              src={ASSET_PATH("/images/services/stations-640.webp")}
+              loading="lazy" decoding="async" width={640} height={465}
+              alt="EV charging stations under a solar canopy"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/images/ev-charging-stations-commercial.jpg")}
-              alt="Commercial EV charging infrastructure with electrical panels and utility meters installed by licensed electricians"
+              src={ASSET_PATH("/images/services/metering-640.webp")}
+              loading="lazy" decoding="async" width={640} height={480}
+              alt="Commercial electrical panels and utility meters"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/brand-assets/tesla-powerwall-residential-installation.jpg")}
-              alt="Tesla Powerwall battery storage system professionally installed on residential home exterior"
+              src={ASSET_PATH("/images/services/home-power-720.webp")}
+              loading="lazy" decoding="async" width={720} height={526}
+              alt="Outdoor residential battery storage and electrical equipment"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
@@ -333,69 +287,9 @@ export default async function LocationPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Residential Services */}
-      {page.residentialServices && page.residentialServices.length > 0 && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12">
-          <div className="max-w-7xl mx-auto">
-            <SectionHeading className="text-center mb-8">Most Requested Residential Electrical Services</SectionHeading>
-            {page.residential_intro && (
-              <Paragraph className="text-center text-lg mb-8 max-w-3xl mx-auto">{page.residential_intro}</Paragraph>
-            )}
-            <LinkCardGrid
-              items={page.residentialServices.map((service: any) => {
-                // Map slugs to proper display names
-                const displayNames: { [key: string]: string } = {
-                  'electrical-troubleshooting-repairs': 'Electrical Troubleshooting & Repairs',
-                  'pool-hot-tub-spa-electrical': 'Pool, Hot Tub & Spa Electrical',
-                  'data-network-av-wiring': 'Data, Network & AV Wiring',
-                };
-
-                const defaultLabel = service.service_name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-
-                return {
-                  label: displayNames[service.service_name] || defaultLabel,
-                  href: `/service-areas/${location}/residential-${service.service_name}/`,
-                };
-              })}
-              columns={4}
-            />
-          </div>
-        </section>
-      )}
-
-      {/* Commercial Services */}
-      {page.commercialServices && page.commercialServices.length > 0 && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
-          <div className="max-w-7xl mx-auto">
-            <SectionHeading className="text-center mb-8">Most Requested Commercial Electrical Services</SectionHeading>
-            {page.commercial_intro && (
-              <Paragraph className="text-center text-lg mb-8 max-w-3xl mx-auto">{page.commercial_intro}</Paragraph>
-            )}
-            <LinkCardGrid
-              items={page.commercialServices.map((service: any) => {
-                // Map slugs to proper display names
-                const displayNames: { [key: string]: string } = {
-                  'electrical-troubleshooting-repairs': 'Electrical Troubleshooting & Repairs',
-                  'pool-hot-tub-spa-electrical': 'Pool, Hot Tub & Spa Electrical',
-                  'data-network-av-wiring': 'Data, Network & AV Wiring',
-                };
-
-                const defaultLabel = service.service_name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-
-                return {
-                  label: displayNames[service.service_name] || defaultLabel,
-                  href: `/service-areas/${location}/commercial-${service.service_name}/`,
-                };
-              })}
-              columns={4}
-            />
-          </div>
-        </section>
-      )}
-
       {/* Featured Services & Nearby Areas - Side by Side */}
       {(page.relatedServices?.length > 0 || page.nearbyAreas?.length > 0) && (
-        <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12">
+        <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12">
           <div className="max-w-7xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12">
 
@@ -442,7 +336,7 @@ export default async function LocationPage({ params }: PageProps) {
 
                       return (
                         <li key={index}>
-                          <a
+                          <Link prefetch={false}
                             href={`/service-areas/${location}/${serviceType}-${serviceName}/`}
                             className="flex items-center gap-3 p-4 rounded-lg transition-all hover:translate-x-1"
                             style={{
@@ -451,11 +345,11 @@ export default async function LocationPage({ params }: PageProps) {
                               textDecoration: "none"
                             }}
                           >
-                            <Zap className="w-5 h-5 flex-shrink-0" style={{ color: "var(--primary)" }} />
+                            <Zap className="w-5 h-5 flex-shrink-0" style={{ color: "var(--sc-blue)" }} />
                             <span className="text-base font-medium" style={{ color: "var(--text)" }}>
                               {service}
                             </span>
-                          </a>
+                          </Link>
                         </li>
                       );
                     })}
@@ -472,7 +366,7 @@ export default async function LocationPage({ params }: PageProps) {
                   <ul className="space-y-3">
                     {page.nearbyAreas.map((area: any, index: number) => (
                       <li key={index}>
-                        <a
+                        <Link prefetch={false}
                           href={`/service-areas/${area.area_slug}/`}
                           className="flex items-center gap-3 p-4 rounded-lg transition-all hover:translate-x-1"
                           style={{
@@ -481,11 +375,11 @@ export default async function LocationPage({ params }: PageProps) {
                             textDecoration: "none"
                           }}
                         >
-                          <MapPin className="w-5 h-5 flex-shrink-0" style={{ color: "var(--primary)" }} />
+                          <MapPin className="w-5 h-5 flex-shrink-0" style={{ color: "var(--sc-blue)" }} />
                           <span className="text-base font-medium" style={{ color: "var(--text)" }}>
                             {area.area_name}
                           </span>
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -502,7 +396,7 @@ export default async function LocationPage({ params }: PageProps) {
         heading={`Need Electrical Services in ${page.location_name}?`}
         text="Contact us today for a free estimate!"
         buttonText="Get Free Estimate"
-        buttonHref="/contact-us"
+        buttonHref="/contact-us/"
       />
     </main>
   );

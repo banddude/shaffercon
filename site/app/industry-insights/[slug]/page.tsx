@@ -5,7 +5,7 @@ import Link from "next/link";
 import { classNames } from "@/app/styles/theme";
 import { PageTitle } from "@/app/components/UI";
 import { ArticleSchema } from "@/app/components/schemas/ArticleSchema";
-import { LocalBusinessSchema } from "@/app/components/schemas/LocalBusinessSchema";
+import { ENGINEER_URL, STUDY_QUOTE, STUDY_URL } from "@/app/config";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { ArrowLeft, ArrowRight, CalendarDays, Phone } from "lucide-react";
@@ -53,6 +53,22 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
 
   const text = `${post.slug} ${post.title}`.toLowerCase();
 
+  if (/load[- ]stud(?:y|ies)/.test(text)) {
+    const costGuide = "/industry-insights/electrical-load-study-cost-los-angeles/";
+    return {
+      heading: "Need a load study in Los Angeles?",
+      body: "Send your site address, proposed equipment and deadline. We’ll confirm the monitoring points, report format and price.",
+      href: STUDY_QUOTE,
+      label: "Request a load study",
+      links: [
+        { href: STUDY_URL, label: "Electrical load studies" },
+        { href: ENGINEER_URL, label: "Scope sheet for engineers" },
+        { href: costGuide, label: "Load study cost factors" },
+      ].filter(link => link.href !== `/industry-insights/${post.slug}/`),
+      localLinks: [],
+    };
+  }
+
   if (post.topic === "plaster") {
     return {
       heading: "Plan your decorative plaster finish",
@@ -98,7 +114,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
-  if (/(lighting|recessed|led|retrofit)/.test(text)) {
+  if (/(lighting|recessed|\bled\b|retrofit)/.test(text)) {
     return {
       heading: "Planning lighting or LED retrofit work?",
       body: "Shaffer Construction installs recessed lighting, commercial lighting upgrades, LED retrofits, controls, and code compliant wiring across Los Angeles.",
@@ -113,7 +129,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
-  if (/(ev|charger|charging|load study|load-study)/.test(text)) {
+  if (/(\bevs?\b|charger|charging|electric[- ]vehicle)/.test(text)) {
     return {
       heading: "Need EV charger installation or a load study?",
       body: "We plan, permit, and install residential and commercial EV charging systems with panel checks, load studies, and inspection support.",
@@ -152,57 +168,41 @@ function PostCTABox({
   className?: string;
 }) {
   return (
-    <aside
+    <section
       className={`rounded-lg ${compact ? "p-5 sm:p-6" : "p-6 sm:p-8"} ${className || (compact ? "mb-8" : "mb-12")}`}
       style={{
         background: "var(--section-gray)",
         border: "1px solid var(--section-border)",
       }}
     >
-      <h2 className={`${compact ? "text-xl" : "text-2xl"} font-bold mb-3`} style={{ color: "var(--text)" }}>
+      <h2 className={`${compact ? "text-xl" : "text-2xl"} font-bold mb-3`} style={{ color: "var(--sc-ink)" }}>
         {cta.heading}
       </h2>
       <p className={`${compact ? "text-base" : "text-lg"} leading-relaxed mb-6`} style={{ color: "var(--secondary)" }}>
         {cta.body}
       </p>
-      <div className="flex flex-col sm:flex-row gap-3">
-        <a
-          href="tel:+13236428509"
-          className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-opacity"
-          style={{
-            borderColor: "var(--primary)",
-            color: "var(--primary)",
-          }}
-        >
-          <Phone className="h-4 w-4" />
-          Call (323) 642-8509
-        </a>
-        <Link
-          href={cta.href}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-opacity"
-          style={{
-            borderColor: "var(--section-border)",
-            color: "var(--text)",
-          }}
-        >
-          {cta.label}
-          <ArrowRight className="h-4 w-4" />
+      <div className={compact ? "flex flex-col gap-3" : "flex flex-wrap gap-3"}>
+        <Link prefetch={false} href={cta.href} className="sc-button text-center">
+          {cta.label}<ArrowRight size={17} aria-hidden="true" />
         </Link>
+        <a className="sc-link px-2" href="tel:+13236428509">
+          <Phone size={17} aria-hidden="true" /> (323) 642-8509
+        </a>
       </div>
       {cta.links.length > 0 && (
         <div
           className={`mt-6 text-sm ${compact ? "flex flex-col gap-2" : "flex flex-wrap gap-x-4 gap-y-2"}`}
           style={{ color: "var(--secondary)" }}
         >
-          <span className="font-semibold" style={{ color: "var(--text)" }}>
-            Related services:
+          <span className="font-semibold" style={{ color: "var(--sc-ink)" }}>
+            Related resources
           </span>
           {cta.links.map((link) => (
-            <Link
+            <Link prefetch={false}
               key={link.href}
               href={link.href}
               className="underline-offset-4 hover:underline"
-              style={{ color: "var(--primary)" }}
+              style={{ color: "var(--sc-blue)" }}
             >
               {link.label}
             </Link>
@@ -214,22 +214,22 @@ function PostCTABox({
           className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm"
           style={{ color: "var(--secondary)" }}
         >
-          <span className="font-semibold" style={{ color: "var(--text)" }}>
-            Available in your area:
+          <span className="font-semibold" style={{ color: "var(--sc-ink)" }}>
+            Local services
           </span>
           {cta.localLinks.map((link) => (
-            <Link
+            <Link prefetch={false}
               key={link.href}
               href={link.href}
               className="underline-offset-4 hover:underline"
-              style={{ color: "var(--primary)" }}
+              style={{ color: "var(--sc-blue)" }}
             >
               {link.label}
             </Link>
           ))}
         </div>
       )}
-    </aside>
+    </section>
   );
 }
 
@@ -248,6 +248,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const url = `${baseUrl}/industry-insights/${slug}/`;
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || '';
+  const images = [{
+    url: post.ogImage || `${baseUrl}/og-image.jpg`,
+    alt: post.ogImageAlt || undefined,
+  }];
 
   return {
     title: { absolute: title },
@@ -263,13 +267,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale: 'en_US',
       type: 'article',
       publishedTime: post.date,
-      images: post.ogImage ? [post.ogImage] : [`${baseUrl}/og-image.jpg`],
+      modifiedTime: post.dateModified,
+      images,
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: post.ogImage ? [post.ogImage] : [`${baseUrl}/og-image.jpg`],
+      images,
     },
   };
 }
@@ -283,34 +288,34 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const postDate = new Date(post.date).toLocaleDateString('en-US', {
+  const postDate = new Date(post.dateModified || post.date).toLocaleDateString('en-US', {
+    timeZone: post.dateModified ? 'America/Los_Angeles' : undefined,
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
 
   const baseUrl = 'https://shaffercon.com';
-  const articleUrl = `${baseUrl}/industry-insights/${slug}`;
+  const articleUrl = `${baseUrl}/industry-insights/${slug}/`;
   const cta = getPostCTA(post);
+  const studyGuide = cta?.href === STUDY_QUOTE;
 
   return (
-    <div className={classNames.container + " py-10 sm:py-12 lg:py-16"}>
+    <main className="sc-light sc-legacy py-10 sm:py-12 lg:py-16">
       <ArticleSchema
         title={post.title}
         description={post.metaDescription || post.title}
         datePublished={post.date}
+        dateModified={post.dateModified}
         authorType={post.authorType}
         authorName={post.authorName}
-        image={post.ogImage}
+        image={new URL(post.ogImage || "/og-image.jpg", baseUrl).href}
         url={articleUrl}
       />
-      {post.topic === "plaster" ? (
+      {post.topic === "plaster" && (
         <ServiceLandingSchema name="Venetian Plaster and Decorative Wall Finishes in Los Angeles"
           description="Hand-applied decorative plaster for feature walls and specialty interiors."
           url={`${baseUrl}/venetian-plaster-los-angeles/`} />
-      ) : (
-        <LocalBusinessSchema areaServed="Los Angeles" serviceUrl={articleUrl}
-          services={["EV Charger Installation", "Electrical Services", "Load Study Services"]} />
       )}
       <BreadcrumbSchema
         items={[
@@ -319,12 +324,12 @@ export default async function BlogPostPage({ params }: PageProps) {
           { label: post.title }
         ]}
       />
-      <article className="max-w-6xl mx-auto">
-        <header className="mb-10">
-          <Link
+      <article className={classNames.container}>
+        <header className={studyGuide ? "mb-2" : "mb-10"}>
+          <Link prefetch={false}
             href="/industry-insights/"
             className="inline-flex items-center gap-2 text-sm font-semibold mb-6 underline-offset-4 hover:underline"
-            style={{ color: "var(--primary)" }}
+            style={{ color: "var(--sc-blue)" }}
           >
             <ArrowLeft className="h-4 w-4" />
             Industry Insights
@@ -332,10 +337,10 @@ export default async function BlogPostPage({ params }: PageProps) {
           <PageTitle>{post.title}</PageTitle>
           <div className="mt-5 mb-7 inline-flex items-center gap-2 text-sm" style={{ color: "var(--secondary)" }}>
             <CalendarDays className="h-4 w-4" />
-            <time dateTime={post.date}>{postDate}</time>
+            <time dateTime={post.dateModified || post.date}>{post.dateModified && "Updated "}{postDate}</time>
           </div>
 
-          {post.ogImage && (
+          {post.ogImage && !studyGuide && (
             <figure
               className="overflow-hidden rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
@@ -350,9 +355,11 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
         </header>
 
-        <div className="lg:hidden">
-          {cta && <PostCTABox cta={cta} compact />}
-        </div>
+        {cta && (
+          <div className="lg:hidden mb-8">
+            <Link prefetch={false} href={cta.href} className="sc-link">{cta.label} <ArrowRight size={18} /></Link>
+          </div>
+        )}
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:gap-12">
           <div className="min-w-0">
@@ -365,7 +372,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {cta && (
-            <aside className="hidden lg:block">
+            <aside aria-label="Project help" className="hidden lg:block">
               <div className="sticky top-28">
                 <PostCTABox cta={cta} compact className="mb-0" />
               </div>
@@ -373,6 +380,6 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
         </div>
       </article>
-    </div>
+    </main>
   );
 }

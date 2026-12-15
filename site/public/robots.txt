@@ -5,7 +5,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /_next/
+Allow: /_next/static/
 
 # ----- AI / LLM crawlers: explicitly welcomed -----
 User-agent: GPTBot

@@ -1,5 +1,5 @@
 // Behavior test for the client-side legacy-redirect fallback in
-// site/app/not-found.tsx. Renders the actual template with fixture data and
+// site/app/legacy-redirects.js/route.ts. Renders the actual template with fixture data and
 // asserts the worker-equivalent targets, the loop guard and the trailing
 // slash redirect. No network, no build required.
 import { readFileSync } from "node:fs";
@@ -9,14 +9,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const tsx = readFileSync(join(root, "site/app/not-found.tsx"), "utf8");
-const tpl = tsx.match(/const redirectScript = `([\s\S]*?)`;\n/)[1];
+const source = readFileSync(join(root, "site/app/legacy-redirects.js/route.ts"), "utf8");
+const tpl = source.match(/const redirectScript = `([\s\S]*?)`;\n/)[1];
 
-const grab = (name) => tsx.match(new RegExp(`const ${name} = [(\\[]([\\s\\S]*?)[)\\]];`))[1];
+const grab = (name) => source.match(new RegExp(`const ${name} = [(\\[]([\\s\\S]*?)[)\\]];`))[1];
 const locationSlugs = [...grab("locationSlugs").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const serviceSlugs = [...grab("serviceSlugs").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-const aliasBlock = tsx.match(/const serviceAliasRedirects: Record<string, string> = \{([\s\S]*?)\};/)[1];
-const directBlock = tsx.match(/const directRedirects: Record<string, string> = \{([\s\S]*?)\};/)[1];
+const aliasBlock = source.match(/const serviceAliasRedirects: Record<string, string> = \{([\s\S]*?)\};/)[1];
+const directBlock = source.match(/const directRedirects: Record<string, string> = \{([\s\S]*?)\};/)[1];
 
 const fixtures = {
   "JSON.stringify(blogSlugs)": JSON.stringify(["do-i-need-panel-upgrade-install-ev-charger", "stale-post-slug"]),

@@ -29,35 +29,38 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const sitemap: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/about-us/`,
-      lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/contact-us/`,
-      lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/service-areas/`,
-      lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/venetian-plaster-los-angeles/`,
-      lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
   ];
+
+  // The service-area sitemap remains selective. Editorial landing pages and
+  // the scope guide are stable URLs with no artificial build-time lastmod.
+  sitemap.push(
+    { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/electrical-load-studies/for-engineers/`, changeFrequency: 'monthly', priority: 0.9 },
+  );
 
   // Add service landing pages
   const landingPages = [
@@ -72,7 +75,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   landingPages.forEach(slug => {
     sitemap.push({
       url: `${baseUrl}/${slug}/`,
-      lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
     });
@@ -82,7 +84,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   locationPages.forEach(({ location_slug, date }) => {
     sitemap.push({
       url: `${baseUrl}/service-areas/${location_slug}/`,
-      lastModified: date ? new Date(date) : new Date(),
+      lastModified: date ? new Date(date) : undefined,
       changeFrequency: 'monthly',
       priority: 0.7,
     });
@@ -98,7 +100,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const locationSlug = location.replace(/\s+/g, '-').toLowerCase();
     sitemap.push({
       url: `${baseUrl}/service-areas/${locationSlug}/${service_type}-${service_name}/`,
-      lastModified: date ? new Date(date) : new Date(),
+      lastModified: date ? new Date(date) : undefined,
       changeFrequency: 'monthly',
       priority: getServiceSitemapPriority(service_type, service_name),
     });
@@ -108,7 +110,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   posts.forEach((post) => {
     sitemap.push({
       url: `${baseUrl}/industry-insights/${post.slug}/`,
-      lastModified: post.date ? new Date(post.date) : new Date(),
+      lastModified: new Date(post.dateModified || post.date),
       changeFrequency: 'monthly',
       priority: 0.5,
     });

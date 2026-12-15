@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "RevScroll privacy policy. RevScroll collects no personal information, shows no ads, and includes no tracking of any kind.",
   alternates: {
-    canonical: "https://shaffercon.com/privacy-policy",
+    canonical: "https://shaffercon.com/privacy-policy/",
   },
 };
 

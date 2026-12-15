@@ -1,18 +1,18 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import CTA from "@/app/components/CTA";
-import { HeroVideo } from "@/app/components/HeroVideo";
+import ServiceHero from "@/app/components/ServiceHero";
 import { Section, Container, SectionHeading, Paragraph } from "@/app/components/UI";
-import { AppleButton, AppleCard, AppleGrid } from "@/app/components/UI/AppleStyle";
+import { AppleCard, AppleGrid } from "@/app/components/UI/AppleStyle";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
-import { ASSET_PATH } from "@/app/config";
 import { Zap, Award, Users, Target } from "lucide-react";
 
 // Generate metadata
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = 'https://shaffercon.com';
-  const url = `${baseUrl}/about-us`;
-  const title = "About Us - Los Angeles Electrical Contractor";
-  const description = "Shaffer Construction: licensed LA electrical & general contractor. CSLB #994593. 25+ years, 1,000+ projects, owner-operated. Free quote: (323) 642-8509.";
+  const url = `${baseUrl}/about-us/`;
+  const title = "About Our LA Electrical Team";
+  const description = "Meet Shaffer Construction, a licensed Los Angeles electrical and general contractor for load studies, EV charging, service upgrades and rebuilds. CSLB #994593.";
 
   return {
     title,
@@ -64,47 +64,14 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="w-full">
+    <main className="sc-light sc-legacy w-full">
       <BreadcrumbSchema
         items={[
           { label: "Home", href: "/" },
           { label: "About Us" }
         ]}
       />
-      {/* Hero Video Section */}
-      <section className="relative w-full overflow-hidden" style={{ minHeight: "60vh" }}>
-        {/* Video Background */}
-        <div className="absolute inset-0 z-0">
-          <HeroVideo
-            src={ASSET_PATH("/ev-charging.mp4")}
-            poster={ASSET_PATH("/images/posters/ev-charging.webp")}
-            ariaLabel="Professional electrical services in Los Angeles"
-          />
-        </div>
-
-        {/* Overlay */}
-        <div className="absolute inset-0 z-1" style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} />
-
-        {/* Content */}
-        <div className="relative z-10 w-full px-6 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-28" style={{ paddingTop: "120px" }}>
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-6" style={{ color: "#ffffff" }}>
-              About Shaffer Construction
-            </h1>
-            <p className="text-xl mb-8" style={{ color: "#d1d5db" }}>
-              Electricians Servicing Los Angeles County
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <AppleButton href="/contact-us/" variant="primary" size="lg">
-                Get Free Quote
-              </AppleButton>
-              <AppleButton href="/service-areas/" variant="secondary" size="lg">
-                View Services
-              </AppleButton>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceHero heading="About Shaffer Construction" intro="Licensed electrical and general contractors based in Los Angeles. California license #994593 covers C-10 Electrical, A General Engineering and B General Building." />
 
       {/* Who We Are Section */}
       <Section padding="lg">
@@ -112,17 +79,17 @@ export default function AboutPage() {
           <SectionHeading className="text-center mb-8">Who We Are</SectionHeading>
           <div className="max-w-4xl mx-auto space-y-6">
             <Paragraph className="text-center text-lg">
-              At Shaffer Construction, we're not just builders, we're pioneers in the evolving landscape of electrical solutions. Nestled in the heart of Southern California, we've established ourselves as the premier destination for top-tier EV charging and comprehensive electrical installations.
+              Mike Shaffer leads Shaffer Construction, Inc. from our Los Angeles office. Our team works with owners, electrical engineers, general contractors and property managers on building upgrades, EV charging and electrical service.
             </Paragraph>
             <Paragraph className="text-center text-lg">
-              We believe in a future where every home and business is equipped with the best electrical solutions. Our commitment is to bring this vision to life, one project at a time. By consistently updating our skills and technologies, we ensure that our clients always receive the most advanced services available.
+              When a project depends on available power, we can start with an <Link href="/electrical-load-studies/" prefetch={false} className="underline">electrical load study</Link>. We coordinate site access, record demand and share the findings with the people planning the installation.
             </Paragraph>
           </div>
         </Container>
       </Section>
 
       {/* Core Values Section */}
-      <section className="py-12 sm:py-20 lg:py-28" style={{ background: "var(--section-gray)" }}>
+      <section className="py-10 sm:py-14 lg:py-16" style={{ background: "var(--section-gray)" }}>
         <Container maxWidth="xl">
           <SectionHeading className="text-center mb-12">What Sets Us Apart</SectionHeading>
           <AppleGrid columns={2} gap="lg">

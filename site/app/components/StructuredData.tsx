@@ -1,5 +1,3 @@
-'use client';
-
 interface LocalBusinessSchemaProps {
   name?: string;
   description?: string;
@@ -18,7 +16,7 @@ interface LocalBusinessSchemaProps {
 // + WebSite so every page carries full entity/authority signals for LLM/AI search.
 export function LocalBusinessSchema({
   name = "Shaffer Construction, Inc.",
-  description = "Shaffer Construction is the premier licensed electrical and general contractor in Los Angeles. 15+ years of experience under CSLB License #994593, specializing in EV charging installation, Altadena and Pasadena fire rebuilds, residential and commercial electrical, electrical load studies, LED retrofits, and statewide facilities service.",
+  description = "Los Angeles electrical and general contractor providing electrical load studies, EV charging, commercial and residential electrical work, LED retrofits and facilities service. CSLB #994593.",
   address = {
     streetAddress: "325 N Larchmont Blvd #202",
     addressLocality: "Los Angeles",
@@ -29,7 +27,7 @@ export function LocalBusinessSchema({
   priceRange = "$$",
 }: LocalBusinessSchemaProps = {}) {
   const siteUrl = "https://shaffercon.com";
-  const logo = `${siteUrl}/shaffercon-logo.png`;
+  const logo = `${siteUrl}/images/shaffer-logo-mini.png`;
   const image = `${siteUrl}/og-image.jpg`;
 
   const postalAddress = {
@@ -48,8 +46,8 @@ export function LocalBusinessSchema({
   };
 
   const sameAs = [
-    "https://www.facebook.com/shafferconstruction",
-    "https://www.instagram.com/shafferconstruction",
+    "https://www.facebook.com/shaffercon",
+    "https://www.instagram.com/shafferconstructioninc",
     "https://www.linkedin.com/company/shaffer-construction",
     "https://www.yelp.com/biz/shaffer-construction-los-angeles",
     "https://maps.google.com/?cid=10835714058578151631",
@@ -69,7 +67,7 @@ export function LocalBusinessSchema({
     "Hollywood", "Pasadena", "Altadena", "Burbank", "Glendale", "Long Beach",
     "Pacific Palisades", "Malibu", "Venice", "Brentwood", "Silver Lake",
     "Echo Park", "Los Feliz", "Sherman Oaks", "Studio City", "Encino", "California",
-  ].map((n) => ({ "@type": n === "California" ? "State" : "City", name: n }));
+  ].map((n) => ({ "@type": n === "California" ? "State" : "Place", name: n }));
 
   const organization = {
     "@type": "Organization",
@@ -78,7 +76,7 @@ export function LocalBusinessSchema({
     legalName: "Shaffer Construction, Inc.",
     alternateName: "Shaffer Construction",
     url: siteUrl,
-    logo: { "@type": "ImageObject", url: logo, width: 512, height: 512 },
+    logo: { "@type": "ImageObject", url: logo, width: 171, height: 180 },
     image,
     description,
     telephone,
@@ -181,8 +179,9 @@ export function LocalBusinessSchema({
           itemOffered: {
             "@type": "Service",
             name: "Electrical Load Studies",
+            url: `${siteUrl}/electrical-load-studies/`,
             description:
-              "Professional electrical load analysis and engineering reports for EV and facility upgrades.",
+              "Field monitoring of service, feeder and panel demand, including 30-day studies with PDF reports and CSV data.",
           },
         },
         {
@@ -200,7 +199,7 @@ export function LocalBusinessSchema({
             "@type": "Service",
             name: "Statewide Facilities Maintenance",
             description:
-              "24/7 multi-site electrical maintenance and emergency service throughout California.",
+              "Multi-site electrical maintenance and repair service throughout California.",
           },
         },
       ],
