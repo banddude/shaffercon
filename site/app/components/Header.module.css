@@ -9,7 +9,9 @@
   align-items: center;
 }
 .inner { justify-content: space-between; gap: 1rem; min-height: var(--sc-header); }
-.logo { width: clamp(10rem, 14vw, 12.5rem); flex-shrink: 0; }
+/* The logo file is the transparent brand asset trimmed to the artwork, so these widths
+   are about 9% smaller than the old padded image to keep the same visible size. */
+.logo { width: clamp(9.15rem, 12.8vw, 11.4rem); flex-shrink: 0; }
 .logo img { display: block; width: 100%; height: auto; }
 .nav { gap: clamp(1rem, 1.9vw, 2rem); font-size: clamp(.875rem, 1.03vw, 1rem); font-weight: 750; }
 .nav a:not(.mobileQuote), .call { color: var(--sc-ink); }
@@ -43,7 +45,7 @@
 .toggle, .nav .mobileQuote { display: none; }
 
 @media (max-width: 1120px) {
-  .logo { width: 10.75rem; }
+  .logo { width: 9.8rem; }
   .toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; }
   /* The open phone menu fills the screen below the header, so page content never
      shows through under a short menu. */
@@ -73,7 +75,7 @@
 }
 @media (max-width: 690px) {
   .actions .quote { display: none; }
-  .logo { width: clamp(8.3rem, 38vw, 10rem); }
+  .logo { width: clamp(7.6rem, 34.7vw, 9.15rem); }
   .actions { gap: .55rem; }
   .call { font-size: .85rem; gap: .3rem; }
   .call svg { width: 16px; }

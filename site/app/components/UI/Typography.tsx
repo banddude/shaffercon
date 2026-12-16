@@ -27,7 +27,7 @@ interface SectionHeadingProps {
 export function SectionHeading({ children, className = "" }: SectionHeadingProps) {
   return (
     <h2
-      className={`${typographySizes.sectionHeading} font-black tracking-tight leading-tight mb-8 ${className}`}
+      className={`sc-heading mb-8 ${className}`}
       style={{ color: "var(--text)" }}
     >
       {children}

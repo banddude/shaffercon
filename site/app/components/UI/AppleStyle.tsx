@@ -101,7 +101,7 @@ export function AppleHero({
               }}
             >
               <img
-                src={ASSET_PATH("/brand-assets/Shaffer-Construction-Logo-light-mode-cropped.png")}
+                src={ASSET_PATH("/brand-assets/Shaffer-Construction-Logo-dark-mode.png")}
                 alt="Shaffer Construction"
                 className="mx-auto"
                 style={{

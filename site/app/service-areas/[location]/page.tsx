@@ -15,7 +15,6 @@ function sortPriorityFirst<T extends { service_type: string; service_name: strin
   );
 }
 import type { Metadata } from "next";
-import { SectionHeading } from "@/app/components/UI";
 import { ASSET_PATH, COMPANY_SHARE_IMAGE } from "@/app/config";
 import CTA from "@/app/components/CTA";
 import ServiceHero from "@/app/components/ServiceHero";
@@ -258,9 +257,9 @@ export default async function LocationPage({ params }: PageProps) {
       })}
 
       {/* Project Gallery */}
-      <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
-        <div className="max-w-7xl mx-auto">
-          <SectionHeading className="text-center mb-8">Our Work</SectionHeading>
+      <section className="py-10 md:py-14" style={{ background: "var(--section-gray)" }}>
+        <div className="sc-shell">
+          <h2 className="sc-heading mb-8">Our work</h2>
           <div className="grid md:grid-cols-3 gap-6">
             <img
               src={ASSET_PATH("/images/services/stations-640.webp")}
@@ -289,16 +288,16 @@ export default async function LocationPage({ params }: PageProps) {
 
       {/* Featured Services & Nearby Areas - Side by Side */}
       {(page.relatedServices?.length > 0 || page.nearbyAreas?.length > 0) && (
-        <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12">
-          <div className="max-w-7xl mx-auto">
+        <section className="py-10 md:py-14">
+          <div className="sc-shell">
             <div className="grid md:grid-cols-2 gap-12">
 
               {/* Featured Services */}
               {page.relatedServices && page.relatedServices.length > 0 && (
                 <div>
-                  <SectionHeading className="mb-6">
-                    Featured Services in {page.location_name}
-                  </SectionHeading>
+                  <h2 className="sc-heading mb-6">
+                    Featured services in {page.location_name}
+                  </h2>
                   <ul className="space-y-3">
                     {page.relatedServices.map((service: string, index: number) => {
                       // Extract service type and name from format like "Residential Outlet Switch Dimmer Services"
@@ -347,7 +346,7 @@ export default async function LocationPage({ params }: PageProps) {
                           >
                             <Zap className="w-5 h-5 flex-shrink-0" style={{ color: "var(--sc-blue)" }} />
                             <span className="text-base font-medium" style={{ color: "var(--text)" }}>
-                              {service}
+                              {`${serviceType === "commercial" ? "Commercial" : "Residential"} ${serviceDisplayFromSlug(serviceName)}`}
                             </span>
                           </Link>
                         </li>
@@ -360,9 +359,9 @@ export default async function LocationPage({ params }: PageProps) {
               {/* Nearby Areas */}
               {page.nearbyAreas && page.nearbyAreas.length > 0 && (
                 <div>
-                  <SectionHeading className="mb-6">
-                    We Also Serve
-                  </SectionHeading>
+                  <h2 className="sc-heading mb-6">
+                    We also serve
+                  </h2>
                   <ul className="space-y-3">
                     {page.nearbyAreas.map((area: any, index: number) => (
                       <li key={index}>
@@ -393,9 +392,9 @@ export default async function LocationPage({ params }: PageProps) {
 
       {/* Contact CTA */}
       <CTA
-        heading={`Need Electrical Services in ${page.location_name}?`}
-        text="Contact us today for a free estimate!"
-        buttonText="Get Free Estimate"
+        heading={`Need electrical services in ${page.location_name}?`}
+        text="Share the job location, scope and timing with our Los Angeles office."
+        buttonText="Get a free estimate"
         buttonHref="/contact-us/"
       />
     </main>

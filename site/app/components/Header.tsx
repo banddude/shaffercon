@@ -106,7 +106,7 @@ export default function Header({ phone, services, areas }: HeaderProps) {
       onClick={e => { if ((e.target as Element).closest("a")) closeMenus(); }}>
       <div className={`sc-shell ${styles.inner}`}>
         <Link href="/" prefetch={false} aria-label="Shaffer Construction home" className={styles.logo}>
-          <img src={ASSET_PATH("/images/services/shaffer-440.webp")} width={440} height={147}
+          <img src={ASSET_PATH("/images/shaffer-logo-header.webp")} width={600} height={200}
             alt="Shaffer Construction" decoding="async" />
         </Link>
         <nav aria-label="Main" id="main-nav" className={styles.nav} data-open={mobileOpen}>
