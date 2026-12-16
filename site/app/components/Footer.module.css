@@ -19,7 +19,7 @@
 }
 .footer a { color: inherit; display: inline-flex; align-items: center; gap: .7rem; padding-block: .35rem; }
 .footer a:hover, .footer summary:hover { color: var(--sc-accent); text-decoration: underline; text-underline-offset: .27em; }
-.footer p, .footer address, .legal { color: color-mix(in srgb, var(--background) 80%, var(--primary)); }
+.footer p, .footer address, .legal { color: color-mix(in srgb, var(--background) 80%, var(--text)); }
 .grid p { padding-block: .35rem; }
 .office { display: flex; flex-direction: column; align-items: start; }
 .name { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 800; line-height: 1.35; margin-bottom: .7rem; }

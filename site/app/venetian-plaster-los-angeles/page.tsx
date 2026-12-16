@@ -158,7 +158,7 @@ export default function VenetianPlasterPage() {
         </Container>
       </Section>
 
-      <section className="py-12 sm:py-20 lg:py-28" style={{ background: "var(--section-gray)" }}>
+      <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <Container maxWidth="xl">
           <SectionHeading className="text-center mb-4">Shaffer Construction Plaster Portfolio</SectionHeading>
           <Paragraph className="text-center text-lg max-w-3xl mx-auto mb-12">
@@ -203,7 +203,7 @@ export default function VenetianPlasterPage() {
         </Container>
       </Section>
 
-      <section className="py-12 sm:py-20 lg:py-28" style={{ background: "var(--section-gray)" }}>
+      <section className="py-12 sm:py-20 lg:py-28 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <Container maxWidth="lg">
           <div className="max-w-4xl mx-auto">
             <SectionHeading className="mb-8">How a Decorative Plaster Project Comes Together</SectionHeading>

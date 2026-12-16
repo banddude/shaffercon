@@ -29,7 +29,7 @@
   background: var(--background);
   border-radius: 6px;
   padding: .5rem;
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--sc-ink) 12%, transparent);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--text) 12%, transparent);
   max-height: calc(95dvh - var(--sc-header));
   overflow-y: auto;
 }
@@ -45,17 +45,20 @@
 @media (max-width: 1120px) {
   .logo { width: 10.75rem; }
   .toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; }
+  /* The open phone menu fills the screen below the header, so page content never
+     shows through under a short menu. */
   .nav {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
-    padding: .5rem var(--sc-gutter) 1.25rem;
-    max-height: calc(100dvh - var(--sc-header));
-    max-height: min(calc(100dvh - var(--sc-header)), 48rem);
-    overflow: auto;
+    padding: .5rem var(--sc-gutter) 2rem;
+    height: calc(100vh - var(--sc-header));
+    height: calc(100dvh - var(--sc-header));
+    overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--background);
-    box-shadow: 0 16px 25px color-mix(in srgb, var(--sc-ink) 14%, transparent);
+    border-top: 1px solid var(--section-border);
     font-size: 1rem;
   }
   .nav[data-open="true"] { display: block; }

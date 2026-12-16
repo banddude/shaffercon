@@ -1,6 +1,6 @@
 .split, .questions { display: grid; align-items: center; grid-template-columns: 1.07fr 1fr; gap: clamp(2.4rem, 5.4vw, 5.6rem); }
 .split > * { min-width: 0; }
-.hero { background: linear-gradient(118deg, var(--sc-ink) 48%, color-mix(in srgb, var(--primary) 33%, var(--sc-ink))); }
+.hero { background: var(--sc-ink); }
 .hero h1 { font-size: clamp(3.25rem, 5.15vw, 5.1rem); text-wrap: balance; }
 .hero .engineerLink { margin-top: 1.05rem; text-align: left; font-size: .94rem; }
 .projects { display: grid; grid-template-columns: repeat(4,1fr); gap: clamp(1.5rem, 3.3vw, 3.75rem); margin-top: 2.2rem; }

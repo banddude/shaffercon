@@ -110,7 +110,7 @@ export default function RealtorsPage() {
       </Section>
 
       {/* What's Covered Section */}
-      <section className="py-10 sm:py-14 lg:py-16" style={{ background: "var(--section-gray)" }}>
+      <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <Container maxWidth="xl">
           <SectionHeading className="text-center mb-12">What&apos;s Covered</SectionHeading>
           <AppleGrid columns={3} gap="lg">

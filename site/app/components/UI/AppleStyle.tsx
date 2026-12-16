@@ -405,8 +405,8 @@ export function AppleButton({
 
   const getVariantStyles = () => {
     const primary = {
-      background: "color-mix(in srgb, var(--primary) 88%, var(--background))",
-      color: "var(--text)",
+      background: "var(--primary)",
+      color: "var(--background)",
       border: "2px solid var(--background)",
       shadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
     };

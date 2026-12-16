@@ -103,10 +103,18 @@ public/
 
 The site uses a **4-COLOR SYSTEM ONLY**. These are the ONLY colors you are allowed to use:
 
-1. **primary** - Blue accents/links (`#0284c7` - same in both modes)
-2. **secondary** - Secondary text (black in light mode, grey in dark mode)
-3. **background** - Page background (white in light mode, black in dark mode)
-4. **text** - Main text/headings (black in light mode, white in dark mode)
+1. **primary** - Brand blue from the logo (`#2b7fbd`) for buttons, links and accents
+2. **secondary** - Secondary text
+3. **background** - Page background (white)
+4. **text** - Main text/headings (black)
+
+**THE SITE IS LIGHT. NO DARK BLUE.** (Mike's decision, Dec 2026.) Pages are white with black
+text; dark bands (heroes, the "talk to us" sections, the footer) are black; the brand blue is only
+for buttons, links and accents. Never add navy, dark blue or other tinted blues, and never add a
+new color without asking Mike first. The `--sc-*` tokens in `globals.css` are aliases of the
+colors above (black, white, grey, brand blue), not new colors. Do not put the `dark` class back on
+`<html>`: iPhone Safari (iOS 26) colors the status bar from the page background, so a black page
+behind the white header shows a black strip above it.
 
 **THE COLOR SYSTEM FRAMEWORK:**
 
@@ -114,18 +122,19 @@ The CSS variables are defined in `globals.css` and automatically swap values whe
 
 ```css
 /* globals.css */
-:root {
-  --primary: #0284c7;      /* Blue - same in both modes */
+:root, .sc-light {
+  --primary: #2b7fbd;      /* Brand blue */
   --secondary: #000000;    /* Black text */
   --background: #ffffff;   /* White background */
   --text: #000000;         /* Black headings */
 }
 
+/* Legacy only. Not used on <html> anymore (see above). */
 .dark {
-  --primary: #0284c7;      /* Blue - same */
-  --secondary: #a9a9a9;    /* Grey text */
-  --background: #000000;   /* Black background */
-  --text: #ffffff;         /* White headings */
+  --primary: #2b7fbd;
+  --secondary: #a9a9a9;
+  --background: #000000;
+  --text: #ffffff;
 }
 ```
 

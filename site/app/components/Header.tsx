@@ -15,6 +15,9 @@ interface HeaderProps {
   areas: MenuItem[];
 }
 
+// Must match the phone menu breakpoint in Header.module.css.
+const PHONE_MENU_QUERY = "(max-width: 1120px)";
+
 const companyLinks = [
   { label: "About Shaffer", href: "/about-us/" },
   { label: "Industry insights", href: "/industry-insights/" },
@@ -74,11 +77,17 @@ export default function Header({ phone, services, areas }: HeaderProps) {
     ...services.filter(item => !item.href.includes("electrical-load-studies")),
   ];
 
+  // In the phone menu the sections stack like an accordion. Closing one section while
+  // another is tapped moves the tapped one up before the tap lands, so the tap misses.
+  // Only the desktop pop-up menus close each other.
+  const isPhoneMenu = () => window.matchMedia(PHONE_MENU_QUERY).matches;
+
   function dropdown(label: string, items: MenuItem[], wide = false) {
     return (
       <details className={styles.dropdown}
-        onToggle={e => { if (e.currentTarget.open) closeMenus(e.currentTarget); }}
+        onToggle={e => { if (e.currentTarget.open && !isPhoneMenu()) closeMenus(e.currentTarget); }}
         onBlur={e => {
+          if (isPhoneMenu()) return;
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
         }}
       >

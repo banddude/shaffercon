@@ -370,13 +370,16 @@
   src: url("/fonts/barlow-condensed-bold-latin.woff2") format("woff2");
 }
 
+/* Page tokens are aliases of the 4-color system only: black, white, grey and the
+   brand blue. No extra blues (the navy and tinted blues were removed on purpose). */
 .sc-light {
-  --sc-ink: color-mix(in srgb, var(--primary) 29%, var(--text));
-  --sc-blue: color-mix(in srgb, var(--primary) 84%, var(--text));
-  --sc-muted: color-mix(in srgb, var(--sc-ink) 76%, var(--background));
-  --sc-border: color-mix(in srgb, var(--sc-ink) 16%, var(--background));
-  --sc-pale: color-mix(in srgb, var(--primary) 6%, var(--background));
-  --sc-accent: color-mix(in srgb, var(--primary) 52%, var(--background));
+  --sc-ink: var(--text);
+  --sc-blue: var(--primary);
+  --sc-muted: color-mix(in srgb, var(--text) 72%, var(--background));
+  /* Not var(--section-border): .sc-legacy maps --section-border back to this token. */
+  --sc-border: color-mix(in srgb, var(--text) 12%, var(--background));
+  --sc-pale: var(--section-gray);
+  --sc-accent: var(--primary);
   color-scheme: light;
   background: var(--background);
   color: var(--sc-ink);
@@ -431,7 +434,7 @@
 }
 .sc-dark .sc-eyebrow { color: var(--sc-accent); }
 .sc-dark .sc-eyebrow::before { background: var(--sc-accent); }
-.sc-dark .sc-intro { color: color-mix(in srgb, var(--background) 88%, var(--primary)); }
+.sc-dark .sc-intro { color: color-mix(in srgb, var(--background) 86%, var(--text)); }
 .sc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem; margin-top: 1.85rem; }
 .sc-button, .sc-link {
   display: inline-flex;
@@ -451,7 +454,8 @@
   color: var(--background);
   background: var(--sc-blue);
 }
-.sc-button:hover { color: var(--background); background: color-mix(in srgb, var(--primary) 68%, var(--text)); }
+.sc-button:hover { color: var(--background); background: var(--text); }
+.sc-dark .sc-button:hover { color: var(--text); background: var(--background); }
 .sc-button--outline { color: currentColor; border: 1px solid currentColor; background: transparent; }
 .sc-button--outline:hover { border-color: var(--sc-ink); background: var(--sc-ink); }
 .sc-dark .sc-button--outline { border-color: color-mix(in srgb, currentColor 64%, transparent); }

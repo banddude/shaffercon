@@ -4,7 +4,7 @@
 .split > * { min-width: 0; }
 .files { border-left: 1px solid color-mix(in srgb, var(--background) 24%, transparent); padding-left: clamp(2rem,4.25vw,4.25rem); }
 .files h2, .points h3 { font-weight: 800; font-size: 1.35rem; line-height: 1.25; letter-spacing: -.024em; }
-.files p { color: color-mix(in srgb,var(--background) 84%,var(--primary)); margin: .65rem 0 1.5rem; }
+.files p { color: color-mix(in srgb,var(--background) 84%,var(--text)); margin: .65rem 0 1.5rem; }
 .points { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem 4.25rem; margin: 2.6rem 0; }
 .points > div { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .6rem 1.05rem; }
 .points svg { grid-row: span 2; color: var(--sc-blue); }

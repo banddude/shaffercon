@@ -93,7 +93,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-US" className="dark">
+    <html lang="en-US">
       <head>
         <link rel="preload" href={ASSET_PATH("/fonts/manrope-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={ASSET_PATH("/fonts/barlow-condensed-bold-latin.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
