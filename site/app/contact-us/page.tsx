@@ -4,7 +4,7 @@ import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
 import ContactForm from "@/app/components/ContactForm";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
-import { COMPANY_SHARE_IMAGE, CSLB_LOOKUP, ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
+import { COMPANY_SHARE_IMAGE, CSLB_LOOKUP, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
 import styles from "./Contact.module.css";
 
 const title = "Request an Electrical Quote | Shaffer Construction";
@@ -55,6 +55,7 @@ export default function ContactPage() {
       </div>
       <nav className={`sc-shell ${styles.links}`} aria-label="Project resources">
         <Link prefetch={false} href={STUDY_URL}>Electrical load studies</Link>
+        <Link prefetch={false} href={PRECON_URL}>Pre-construction &amp; CAD</Link>
         <Link prefetch={false} href="/commercial-service/">Commercial services</Link>
         <Link prefetch={false} href="/service-areas/">Service areas</Link>
         <Link prefetch={false} href="/realtors/">For realtors</Link>

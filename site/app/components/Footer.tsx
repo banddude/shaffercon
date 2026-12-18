@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CSLB_LOOKUP, ENGINEER_URL, STUDY_URL, telHref } from "@/app/config";
+import { CSLB_LOOKUP, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
 import type { SiteConfig } from "@/lib/db";
 import { Mail, Phone } from "lucide-react";
 import styles from "./Footer.module.css";
@@ -7,6 +7,7 @@ import styles from "./Footer.module.css";
 const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
+  { label: "Pre-construction & CAD", href: PRECON_URL },
   { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },
   { label: "Home EV charging", href: "/residential-ev-charger/" },
   { label: "LED retrofits", href: "/led-retrofit-services/" },

@@ -60,6 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/electrical-load-studies/for-engineers/`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/precon/`, changeFrequency: 'monthly', priority: 0.9 },
   );
 
   // Add service landing pages

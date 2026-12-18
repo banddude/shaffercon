@@ -33,6 +33,7 @@ interface LeadAttribution {
 const services = {
   general_electrical: "General electrical / not sure",
   electrical_load_studies: "Electrical load study",
+  precon: "Pre-construction & CAD drafting",
   commercial_electrical: "Commercial electrical work",
   commercial_ev_charging: "Commercial EV charging",
   residential_ev_charging: "Home EV charger",
@@ -103,9 +104,17 @@ const studyFields = [
   { name: "plansAvailable", label: "Available documents", options: ["Photos", "Plans or one-line diagram", "Equipment specifications", "Utility demand data", "None yet"] },
 ];
 
+const preconFields = [
+  { name: "preconDeliverable", label: "Primary deliverable", options: ["CAD shop drawings", "3D BIM coordination & clash detection", "Prefabrication & spooling sheets", "Constructability, takeoffs & VE", "Digital field layout / total station (.CSV)", "Multiple deliverables"] },
+  { name: "preconFormat", label: "Required file format", options: ["AutoCAD (.DWG)", "Revit (.RVT) / Navisworks (.NWD)", "PDF submittal sheets (.PDF)", "Point coordinates (.CSV) + layout plan", "Takeoff workbook (.XLSX)", "Multiple formats"] },
+  { name: "preconStage", label: "Current drawing set", options: ["IFC / Permit set", "60-90% CD set", "Bid set", "Design-build / Redlines"] },
+  { name: "preconDeadline", label: "Submittal or bid deadline", placeholder: "Date or timeframe" },
+];
+
 export default function ContactForm({ title, siteConfig }: ContactFormProps) {
   const [service, setService] = useState<Service>("general_electrical");
   const isStudy = service === "electrical_load_studies";
+  const isPrecon = service === "precon";
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
   const [submitted, setSubmitted] = useState(false);
@@ -141,11 +150,12 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
 
     const attribution = readLeadAttribution(service);
     const details = isStudy ? Object.fromEntries(studyFields.map(({ name }) => [name, value(name)])) : null;
+    const preconSummary = isPrecon ? preconFields.flatMap(({ name, label }) => value(name) ? [`${label}: ${value(name)}`] : []) : [];
     const fields = {
       firstName: value("firstName"), lastName: value("lastName"), email: value("email"),
       phone: value("phone"), address: value("address"),
       // The existing delivery Worker also reads plain text to route the subject.
-      message: [service === "general_electrical" ? "" : services[service], value("message")].filter(Boolean).join("\n"),
+      message: [service === "general_electrical" ? "" : services[service], ...preconSummary, value("message")].filter(Boolean).join("\n"),
       attribution, loadStudyIntake: details,
     };
     const controller = new AbortController();
@@ -221,7 +231,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
           </label>
           <label htmlFor="message">Project details
             <textarea id="message" name="message" rows={3} maxLength={5000}
-              placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : "What work do you need and when?"} />
+              placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : isPrecon ? "Which rooms, systems or sheets need drafting, BIM, spooling or takeoffs?" : "What work do you need and when?"} />
           </label>
           {isStudy && (
             <details>
@@ -243,8 +253,28 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
               </fieldset>
             </details>
           )}
+          {isPrecon && (
+            <details>
+              <summary>Pre-construction scope details <small>(optional)</small></summary>
+              <fieldset>
+                {preconFields.map(field => (
+                  <label key={field.name} htmlFor={field.name} data-half="wide">
+                    {field.label}
+                    {field.options ? (
+                      <select id={field.name} name={field.name} defaultValue="">
+                        <option value="">Select if known</option>
+                        {field.options.map(option => <option key={option}>{option}</option>)}
+                      </select>
+                    ) : (
+                      <input id={field.name} name={field.name} placeholder={field.placeholder} maxLength={180} />
+                    )}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+          )}
           <button type="submit" disabled={!ready || isSubmitting} aria-busy={isSubmitting} className="sc-button">
-            {isSubmitting ? "Sending…" : isStudy ? "Request a load study" : "Send quote request"}
+            {isSubmitting ? "Sending…" : isStudy ? "Request a load study" : isPrecon ? "Request pre-con pricing" : "Send quote request"}
           </button>
           <p>* Only your name and email are required.</p>
         </fieldset>

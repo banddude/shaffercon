@@ -42,6 +42,8 @@ export const telHref = (phone: string): string => {
 export const STUDY_URL = "/electrical-load-studies/";
 export const ENGINEER_URL = "/electrical-load-studies/for-engineers/";
 export const STUDY_QUOTE = "/contact-us/?service=load-study";
+export const PRECON_URL = "/precon/";
+export const PRECON_QUOTE = "/contact-us/?service=precon";
 export const SCOPE_SHEET = "/resources/shaffer-load-study-scope.pdf";
 export const STUDY_VCARD = "/resources/shaffer-load-studies.vcf";
 export const SAMPLE_REPORT = "/resources/sample-load-study-report.pdf";

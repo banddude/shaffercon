@@ -33,6 +33,19 @@ const serviceProfiles: Record<string, ServiceProfile> = {
     ],
     areaServed: defaultAreaServed,
   },
+  "precon": {
+    serviceType: "Electrical pre-construction and CAD drafting",
+    category: "Electrical pre-construction and BIM coordination",
+    audience: ["Electrical contractors", "General contractors", "Design-build teams", "Commercial property owners", "Facility managers"],
+    offers: [
+      "CAD drafting and electrical shop drawings",
+      "3D BIM coordination and Navisworks clash detection",
+      "Prefabrication and conduit spooling sheets",
+      "Constructability review, quantity takeoffs and value engineering",
+      "Digital field layout and total station point files",
+    ],
+    areaServed: defaultAreaServed,
+  },
   "commercial-service": {
     serviceType: "Commercial electrical service",
     category: "Commercial electrical contracting",

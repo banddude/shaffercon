@@ -102,6 +102,10 @@ landingPages.splice(1, 0, {
   slug: "electrical-load-studies/for-engineers",
   page_title: "Electrical Load Monitoring for Engineers",
   meta_description: "Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.",
+}, {
+  slug: "precon",
+  page_title: "Electrical Pre-Construction, CAD Drafting & BIM Coordination",
+  meta_description: "Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.",
 });
 
 const locationPages = db

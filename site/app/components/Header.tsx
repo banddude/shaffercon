@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
-import { ASSET_PATH, ENGINEER_URL, STUDY_QUOTE, STUDY_URL, telHref } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PRECON_URL, STUDY_QUOTE, STUDY_URL, telHref } from "@/app/config";
 import { serviceCategoryForPath } from "@/app/lib/analytics";
 import type { MenuItem } from "@/lib/db";
 import styles from "./Header.module.css";
@@ -74,6 +74,7 @@ export default function Header({ phone, services, areas }: HeaderProps) {
 
   const serviceLinks = [
     { label: "Commercial electrical", href: "/commercial-service/" },
+    { label: "Pre-construction & CAD", href: PRECON_URL },
     ...services.filter(item => !item.href.includes("electrical-load-studies")),
   ];
 

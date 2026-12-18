@@ -188,3 +188,18 @@ for (const [path, service] of [
   }
 }
 console.log('PASS: all five service pages link to the corresponding quote request.');
+
+const precon = readPage('/precon/');
+checkShareImage(precon, 'commercial-electrical');
+mainLink(precon, '/contact-us/?service=precon');
+mainLink(precon, '/about-us/#contractor-details');
+assert.ok(form.querySelector('form #service option[value="precon"]'));
+assert.equal(precon.querySelector('script[src="/legacy-redirects.js"]'), null);
+const preconSchemas = [...precon.querySelectorAll('script[type="application/ld+json"]')]
+  .flatMap(el => { const schema = JSON.parse(el.textContent); return schema['@graph'] || [schema]; });
+const preconService = preconSchemas.find(o => o['@type'] === 'Service');
+assert.equal(preconService.url, origin + '/precon/');
+const preconFaq = preconSchemas.find(o => o['@type'] === 'FAQPage');
+const preconDetails = precon.querySelectorAll('main details');
+assert.equal(preconFaq.mainEntity.length, preconDetails.length);
+console.log('PASS: /precon/ page, schemas, sitemap target and quote route verified.');

@@ -24,7 +24,7 @@ function trackEvent(eventName: string, eventParams?: Record<string, any>) {
 // Only these public service names can be carried into analytics. Discard
 // other query values (including any user-supplied text).
 const serviceQueries = new Set([
-  "load-study", "electrical_load_studies", "commercial_electrical", "commercial_ev_charging",
+  "load-study", "electrical_load_studies", "precon", "commercial_electrical", "commercial_ev_charging",
   "residential_ev_charging", "panel_upgrades", "led_retrofit", "facilities_maintenance",
   "general_electrical", "venetian_plaster", "general_construction",
 ]);
@@ -43,6 +43,10 @@ export function serviceCategoryForPath(path: string) {
 
   if (value.includes('load-studies') || value.includes('load-study') || value.includes('electrical_load_studies')) {
     return 'electrical_load_studies';
+  }
+
+  if (value.includes('precon')) {
+    return 'precon';
   }
 
   if (value.includes('venetian-plaster') || value.includes('decorative-plaster')) {
@@ -96,7 +100,7 @@ export function trackCTAClick(buttonText: string, buttonLocation: string, destin
     button_location: buttonLocation,
     destination: destination || '',
     service_category: serviceCategoryForPath(destination && (destination.includes('?service=') ||
-      destination.startsWith('/electrical-load-studies/')) ? destination : buttonLocation),
+      destination.startsWith('/electrical-load-studies/') || destination.startsWith('/precon/')) ? destination : buttonLocation),
     event_category: 'engagement',
     event_label: `CTA: ${buttonText}`,
   });
