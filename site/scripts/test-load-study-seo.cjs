@@ -190,7 +190,7 @@ for (const [path, service] of [
 console.log('PASS: all five service pages link to the corresponding quote request.');
 
 const precon = readPage('/precon/');
-checkShareImage(precon, 'commercial-electrical');
+checkShareImage(precon, 'precon-cad-bim');
 mainLink(precon, '/contact-us/?service=precon');
 mainLink(precon, '/about-us/#contractor-details');
 assert.ok(form.querySelector('form #service option[value="precon"]'));

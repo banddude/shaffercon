@@ -22,7 +22,7 @@ const url = `https://shaffercon.com${PRECON_URL}`;
 
 const images = [
   {
-    url: ASSET_PATH("/images/services/commercial-electrical.jpg"),
+    url: ASSET_PATH("/images/services/precon-cad-bim.jpg"),
     width: 1200,
     height: 630,
     alt: "Electrical pre-construction, CAD shop drawings and 3D BIM coordination from Shaffer Construction",
