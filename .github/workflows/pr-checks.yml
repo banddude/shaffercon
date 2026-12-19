@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: "Install PDF test dependencies"
+        run: python3 -m pip install reportlab pypdf
+      - name: "Load study PDF & PEL 103 / Hioki 3169-20 recorder tests"
+        run: python3 scripts/test_load_study_generator.py
       - name: "Offline sync tests (planning, append-only, pagination/async failures)"
         run: python3 scripts/test_sync_legacy_redirects.py
       - name: "404 redirect behavior (rendered template, loop guard, slash)"
