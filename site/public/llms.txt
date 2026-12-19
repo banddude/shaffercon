@@ -46,6 +46,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [Maryland's Truck RFP and Minnesota's 28 Plans: LA Lessons](https://shaffercon.com/industry-insights/maryland-76m-truck-charging-rfp-minnesota-28-ev-charging-plans-los-angeles-planning-lessons/): Maryland's $76M truck charging request and Minnesota's 28 planning projects show what Los Angeles owners should prepare before building EV chargers.
 * [Shared Truck Charging at Logistics Sites: LA Lessons](https://shaffercon.com/industry-insights/shared-logistics-center-truck-charging-halo-energy-hubber-sce-los-angeles-landlord-lessons/): Hong Kong and London shared charging sites raise lease, power, and uptime questions for Los Angeles logistics owners. See what to settle before you install.
 * [State Charging Grants Reach LA Port, Parks, and Libraries](https://shaffercon.com/industry-insights/california-energy-commission-charging-grants-port-of-los-angeles-county-parks-libraries-planning/): The Energy Commission's Dec. 16 packets show what Los Angeles port, county, and school charging projects require. See the planning lessons for LA owners.
 * [Voltera's Coliseum EV Hub: Site Power Lessons for LA](https://shaffercon.com/industry-insights/voltera-los-angeles-coliseum-ev-fleet-hub-power-site-lessons-property-owners/): Voltera opened a 59-stall fleet charging hub near the LA Coliseum. See what its site rules teach Los Angeles owners about power, permits, and load studies.
@@ -57,7 +58,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [bp pulse Charger Exit: Open Software Lessons for LA](https://shaffercon.com/industry-insights/bp-pulse-fleet-charger-support-exit-open-software-los-angeles-lessons/): bp pulse is ending support for 14,000 fleet chargers in the UK. See what open software, contracts, and electrical planning mean for Los Angeles owners.
 * [Charger Interoperability Test in Sacramento: LA Lessons](https://shaffercon.com/industry-insights/charger-interoperability-testival-sacramento-plug-and-charge-los-angeles-lessons/): Sacramento tested EV charger interoperability and Plug and Charge. See what open software and electrical planning mean for Los Angeles property owners.
 * [Electric Coaches Arrive: Charging Plans for LA Fleets](https://shaffercon.com/industry-insights/electric-motorcoach-prevost-mcs-charging-energy-budget-los-angeles-fleets/): Prevost unveiled an electric highway coach with MCS charging. See what its energy budget means for Los Angeles fleet yards, apartments, and homes.
-* [Thanksgiving Charging Peaks: What LA Owners Should Plan](https://shaffercon.com/industry-insights/thanksgiving-ev-charging-peak-demand-tesla-mobile-superchargers-los-angeles-planning/): Tesla added mobile Supercharger stalls for Thanksgiving. See what peak demand, depot capacity and smart charging mean for Los Angeles property owners.
 
 ## Service Area Pages
 
@@ -90,7 +90,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 371 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 372 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 
