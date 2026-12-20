@@ -71,6 +71,7 @@ export default function ChargingExample() {
       <p>This example assumes all selected ports draw full input for four hours. Actual vehicle demand varies. Use site readings and an electrical design review for equipment sizing and permits.</p>
       <div className="sc-actions">
         <Link prefetch={false} className="sc-button" href={STUDY_URL}>Plan an EV load study <ArrowRight size={16} /></Link>
+        <Link prefetch={false} className="sc-link" href="/tools/interval-data-analyzer/">Compare all 24 start times with your meter data</Link>
         <Link prefetch={false} className="sc-link" href={ENGINEER_URL + "#example"}>See the source CSV</Link>
       </div>
     </section>

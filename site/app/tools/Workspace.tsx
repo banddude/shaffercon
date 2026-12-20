@@ -9,11 +9,13 @@ import { LoadLetter } from './LoadLetter';
 import { Budget, Capacity, Board } from './Charging';
 import { Finder, Permit } from './Reference';
 import Analyzer from './Analyzer';
+import Overnight from './Overnight';
 import { Directory, Diagram, Sketch } from './Drawings';
 import s from './tools.module.css';
 
 const components: Record<string, React.ComponentType> = {
   'panel-upgrade-checker': PanelReview,
+  'ev-charger-speed': Overnight,
   'ev-charger-installation-cost': Budget,
   'ladwp-panel-finder': Finder,
   'electrical-permits': Permit,

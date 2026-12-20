@@ -130,7 +130,7 @@ export default function LoadStudies() {
       <nav aria-label="Load study resources" className={styles.jump}>
         <div className="sc-shell">
           <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
-          <Link prefetch={false} href="/tools/interval-data-analyzer/">Analyze a CSV</Link>
+          <Link prefetch={false} href="/tools/interval-data-analyzer/">Test EV charging against a meter CSV</Link>
           <Link prefetch={false} href="#field-work">Project examples</Link>
           <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
           <Link prefetch={false} href="#questions">Common questions</Link>

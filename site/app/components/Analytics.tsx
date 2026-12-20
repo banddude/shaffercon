@@ -36,6 +36,7 @@ export function Analytics() {
           window.gtag = gtag;
           gtag('js', new Date());
           gtag('config', '${gaId}');
+          window.dispatchEvent(new Event('shaffer:analytics-ready'));
         `}
       </Script>
     </>

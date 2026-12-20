@@ -15,9 +15,55 @@ declare global {
   }
 }
 
+// Only label identifiable referrals. A Google search does not tell us
+// whether the visitor saw an AI Overview, so leave it unclassified here.
+const discoveryHosts = [
+  ['chatgpt', ['chatgpt.com', 'chat.openai.com']],
+  ['perplexity', ['perplexity.ai']],
+  ['claude', ['claude.ai']],
+  ['gemini', ['gemini.google.com']],
+  ['copilot', ['copilot.microsoft.com']],
+  ['reddit', ['reddit.com', 'redd.it']],
+] as const;
+
+export function classifySource(referrer: string, search: string) {
+  const tag = new URLSearchParams(search).get('utm_source')?.trim().toLowerCase();
+  let host = '';
+  try {
+    host = new URL(referrer).hostname.toLowerCase();
+  } catch { /* A visit can have a campaign tag without a referrer. */ }
+  for (const [source, domains] of discoveryHosts) {
+    if (tag ? tag === source || domains.some(d => tag === d) :
+        domains.some(d => host === d || host.endsWith('.' + d))) return source;
+  }
+  return '';
+}
+
+let discoverySource = '';
+export function recordDiscovery() {
+  try {
+    const key = 'shaffercon_discovery';
+    const stored = window.sessionStorage.getItem(key);
+    if (stored !== null) {
+      discoverySource = discoveryHosts.find(([s]) => s === stored)?.[0] || '';
+      return;
+    }
+    discoverySource = classifySource(document.referrer, window.location.search);
+    // Only the fixed category is retained. Never forward referrer paths, prompts or UTM text.
+    window.sessionStorage.setItem(key, discoverySource);
+    if (!discoverySource) return;
+    const service_category = serviceCategoryForPath(analyticsPath(window.location.pathname, window.location.search));
+    const report = () => trackEvent('referral_' + discoverySource, { service_category });
+    if (window.gtag) report();
+    else window.addEventListener('shaffer:analytics-ready', report, { once: true });
+  } catch { /* Optional. Storage can be unavailable. */ }
+}
+
 function trackEvent(eventName: string, eventParams?: Record<string, any>) {
   if (typeof window !== 'undefined' && window.gtag) {
-    window.gtag('event', eventName, eventParams);
+    window.gtag('event', eventName, discoverySource
+      ? { ...eventParams, discovery_source: discoverySource }
+      : eventParams);
   }
 }
 
@@ -161,7 +207,7 @@ export function trackStudyInquiry(location: string) {
   });
 }
 
-export function trackStudyResource(resource: 'scope_sheet' | 'save_contact' | 'sample_report' | 'sample_csv' | 'planner' | 'ev_example', location: string) {
+export function trackStudyResource(resource: 'scope_sheet' | 'save_contact' | 'sample_report' | 'sample_csv' | 'start_time_csv' | 'planner' | 'ev_example', location: string) {
   trackEvent('load_study_resource', {
     resource, location, service_category: 'electrical_load_studies',
   });

@@ -459,6 +459,7 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
   ],
   "residential-ev-charger": [
     { href: "/industry-insights/ev-charger-installation-guide/", label: "Four garage and driveway charging layouts" },
+    { href: "/tools/ev-charger-speed/", label: "What charging speed covers your daily drive?" },
     { href: "/tools/ev-charger-installation-cost/", label: "Estimate your installation budget" },
     { href: "/tools/panel-upgrade-checker/", label: "Check whether to plan for an upgrade" },
     { href: "/tools/electrical-load-calculator/", label: "Calculate residential service demand" },

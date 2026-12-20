@@ -105,7 +105,7 @@ export default function EngineersPage() {
           ))}
         </div>
         <div><Link href="/tools/electrical-load-letter-template/" className="sc-link mb-5" prefetch={false}>Prepare a utility load letter worksheet <ArrowRight size={17} /></Link></div>
-        <div><Link href="/tools/interval-data-analyzer/" className="sc-link mb-5" prefetch={false}>Analyze the sample data or your own CSV <ArrowRight size={17} /></Link></div>
+        <div><Link href="/tools/interval-data-analyzer/" className="sc-link mb-5" prefetch={false}>Compare 24 charging start times on the sample or your own CSV <ArrowRight size={17} /></Link></div>
         <Link href={PLANNER_URL} className="sc-link mb-5" prefetch={false}>Plan a 30-day monitoring window <ArrowRight size={17} /></Link>
         <p className={styles.note}><strong>Scope boundary.</strong> For measured demand under NEC 220.87, confirm the applicable code edition, acceptable data and any seasonal or occupancy adjustments with the engineer of record and reviewing authority. Field monitoring does not include a stamped engineering calculation or guarantee permit acceptance.</p>
       </section>

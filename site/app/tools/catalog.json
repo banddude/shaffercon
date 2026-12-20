@@ -15,6 +15,7 @@
       ]
     ],
     "related": [
+      "ev-charger-speed",
       "los-angeles-electrical-cost-report",
       "electrical-load-calculator",
       "electrical-permits",
@@ -39,6 +40,35 @@
     "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "electrical-permits"]
   },
   {
+    "slug": "ev-charger-speed",
+    "title": "How fast does my home EV charger need to be?",
+    "group": "Home & service",
+    "description": "Enter daily miles and hours parked. Compare overnight charging at 120, 208 or 240 volts and see when the car itself limits charging speed.",
+    "question": "Do I need a 48 amp charger to drive 40 miles a day?",
+    "answer": "At 30 kWh per 100 miles, a 40-mile day takes about 12 kWh to replace. Over eight hours you need an average of 1.5 kW. A steady 120 V at 12 A falls just short in this example. At 240 V and 16 A, the same energy takes about 3 hours and 8 minutes if the car accepts that rate. An electrician still needs to check circuit and service capacity.",
+    "service": "residential_ev_charging",
+    "sources": [
+      [
+        "U.S. Department of Energy home charging guide",
+        "https://afdc.energy.gov/fuels/electricity-charging-home"
+      ],
+      [
+        "EPA label energy use and charging losses (PDF, p. E-3)",
+        "https://www.epa.gov/system/files/documents/2022-12/420r22029.pdf#page=151"
+      ],
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ]
+    ],
+    "related": [
+      "panel-upgrade-checker",
+      "ev-charger-installation-cost",
+      "ev-site-planner",
+      "interval-data-analyzer"
+    ]
+  },
+  {
     "slug": "ev-charger-installation-cost",
     "title": "EV charger installation cost estimator",
     "group": "Home & service",
@@ -56,7 +86,7 @@
         "https://www.ledguyservice.com/ev-charger-installation-cost-los-angeles"
       ]
     ],
-    "related": ["panel-upgrade-checker", "ev-site-planner", "los-angeles-electrical-cost-report"]
+    "related": ["ev-charger-speed", "panel-upgrade-checker", "ev-site-planner", "los-angeles-electrical-cost-report"]
   },
   {
     "slug": "ladwp-panel-finder",
@@ -114,6 +144,7 @@
       ]
     ],
     "related": [
+      "ev-charger-speed",
       "interval-data-analyzer",
       "hoa-ev-charging",
       "ev-site-planner",
@@ -134,7 +165,7 @@
         "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
       ]
     ],
-    "related": ["single-line-diagram", "ev-charger-capacity", "ev-charger-installation-cost"]
+    "related": ["ev-charger-speed", "single-line-diagram", "ev-charger-capacity", "ev-charger-installation-cost"]
   },
   {
     "slug": "hoa-ev-charging",
@@ -160,7 +191,7 @@
     "slug": "interval-data-analyzer",
     "title": "Electrical load study CSV analyzer",
     "group": "EV & load studies",
-    "description": "Find peak demand, energy, gaps and load factor in interval data. Open a CSV locally or try 30 days of simulated readings.",
+    "description": "Find peak demand, missing intervals and net energy in a meter CSV. Compare 24 EV charging start times against your readings or a simulated 30-day load study.",
     "question": "Can I use my monthly bill instead?",
     "answer": "A monthly kWh total does not show when demand peaked. Request interval data for the correct meter. Check whether each row reports average power in kW or energy in kWh before comparing peaks.",
     "service": "load-study",

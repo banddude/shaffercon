@@ -1,11 +1,49 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { SAMPLE_CSV, SAMPLE_REPORT } from '../config';
-import { analyze, type Profile } from './intervals';
-import { Split, Note, Stat, Rows, fmt } from './Fields';
+import { analyze, compareStarts, type Profile } from './intervals';
+import { Fields, Split, Note, Stat, Rows, fmt, useFields } from './Fields';
 import s from './tools.module.css';
 
-function View({ p }: { p: Profile }) {
+const clock = (h: number) => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+
+function ShiftResults({ profile, power, hours, start }: {
+  profile: Profile; power: number; hours: number; start: number;
+}) {
+  const data = compareStarts(profile, power, hours);
+  if (!data) return null;
+  const { peaks, min, best } = data;
+  const selected = peaks[start];
+  const span = Math.max(...peaks) - profile.peak.kw;
+  return (
+    <section className={s.shifts}>
+      <h3>{profile.simulated ? 'Simulated charging comparison' : 'Proposed charging comparison'}</h3>
+      <p>Add {fmt(power)} kW for {hours} hours each day ({fmt(power * hours)} kWh). All times follow the file’s clock.</p>
+      <Rows rows={[
+        ['Peak with a ' + clock(start) + ' start', fmt(selected) + ' kW'],
+        ['Increase over recorded peak', fmt(selected - profile.peak.kw) + ' kW'],
+        ['Lowest modeled peak', fmt(min) + ' kW'],
+        ['Difference from selected start', fmt(selected - min) + ' kW'],
+      ]} />
+      <p>{best.length === 24 ? 'All start times give the same peak.' :
+        'Lowest peak at ' + best.map(clock).join(', ') + '.'}</p>
+      <div className={s.slotChart} aria-hidden="true">
+        {peaks.map((v,h) => (
+          <span key={h} data-selected={h === start} title={clock(h) + ' · ' + fmt(v) + ' kW'}
+            style={{ height: (span > 0 ? 100 * (v - profile.peak.kw) / span : 0) + '%' }} />
+        ))}
+      </div>
+      <div className={s.axis} aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>11 PM</span></div>
+      <Note>Bar height shows the increase over the measured peak for each start hour. The outlined bar marks your choice. This comparison assumes the new load runs every day at steady power. It does not establish safe capacity or predict a utility bill.</Note>
+      <details>
+        <summary>All 24 start times and combined peaks</summary>
+        <Rows rows={peaks.map((v,h) => [clock(h), fmt(v) + ' kW'])} />
+      </details>
+    </section>
+  );
+}
+
+function View({ p, shift }: { p: Profile; shift: React.ReactNode }) {
   const high = p.peak.kw;
   return (
     <>
@@ -35,6 +73,7 @@ function View({ p }: { p: Profile }) {
           ['Last start', p.last],
         ]}
       />
+      {shift}
       {high > 0 && (
         <>
           <h3>Highest kW by start hour</h3>
@@ -77,6 +116,9 @@ export default function Analyzer() {
     [error, setError] = useState(''),
     [p, setProfile] = useState<Profile>(),
     [loading, busy] = useState(false);
+  const { n, field, pick, v } = useFields({ extra: '57.6', duration: '4', start: '12', compare: 'No' });
+  const eligible = p?.wholeDays && p.lowest >= 0;
+  const compare = eligible && v.compare === 'Yes';
   function compute(source: string, mins: string) {
     setProfile(undefined);
     setError('');
@@ -111,7 +153,9 @@ export default function Analyzer() {
     <Split
       result={
         p ? (
-          <View p={p} />
+          <View p={p} shift={compare &&
+            <ShiftResults profile={p} power={n('extra')} hours={n('duration')} start={n('start')} />
+          } />
         ) : (
           <div data-block>
             <Stat
@@ -123,7 +167,7 @@ export default function Analyzer() {
             ) : (
               <p>
                 See the highest recorded interval, total energy, hourly peaks and missing records. Try the
-                example to find a simulated 86 kW peak on June 17.
+                example, then choose Yes under “Compare charging start times” to test a new load.
               </p>
             )}
           </div>
@@ -163,6 +207,28 @@ export default function Analyzer() {
           ))}
         </select>
       </label>
+      {p && (
+        <>
+          <h3>When would EV charging raise the peak?</h3>
+          {eligible ? (
+            <>
+              {pick('compare', 'Compare charging start times', ['No','Yes'])}
+              {compare && (
+                <>
+                  <p>Enter the combined AC input from all new chargers. The example uses eight ports at 7.2 kW each.</p>
+                  <Fields>
+                    {field('extra', 'Added power (kW)', 0.1, 100000, 0.1)}
+                    {field('duration', 'Hours per day', 1, 24, 1)}
+                    {pick('start', 'Start time', Array.from({length:24}, (_,h) => [String(h),clock(h)] as [string,string]))}
+                  </Fields>
+                </>
+              )}
+            </>
+          ) : (
+            <Note>For timing comparisons use complete days beginning at midnight, one fixed clock offset, no gaps and no negative readings. Your recorded statistics remain available.</Note>
+          )}
+        </>
+      )}
       <h3>File format</h3>
       <p>
         Use ISO interval starts and one measurement column. For energy per interval, replace demand_kw with

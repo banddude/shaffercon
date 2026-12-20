@@ -162,3 +162,62 @@ assert.ok(g.querySelector('#main-nav > a[href="/tools/"]'));
 assert.ok(g.querySelector('main a[href="/resources/ev-charger-layouts.pdf"]'));
 gallery.window.close();
 console.log('Passed 4 parking diagrams and their editable plans, free tools navigation and 3 public PDFs.');
+
+// Size a charging window independently of the building's electrical capacity.
+const { overnight } = pureModule('overnight');
+const trip = overnight(40,8,30,7.2,240);
+near(trip.kwh,12);
+near(trip.required,1.5);
+near(trip.options[0].time, 12/1.44);
+assert.equal(trip.first.amps,16);
+near(trip.first.time,3.125);
+assert.equal(trip.options.at(-1).capped,true);
+near(trip.options.at(-1).kw,7.2);
+assert.equal(overnight(38.4,8,30,7.2,240).first.amps,12);
+assert.equal(overnight(100,8,30,11.5,208).first.amps,24);
+assert.equal(overnight(120,4,30,6.6,240).first,undefined);
+assert.equal(overnight(120,0,30,6.6,240),null);
+assert.equal(overnight(40,8,30,NaN,240),null);
+
+const { compareStarts } = pureModule('intervals');
+const model = compareStarts(profile,57.6,4);
+near(model.peaks[0],86);
+near(model.peaks[12],143.6);
+near(model.peaks[18],96.6);
+assert.deepEqual(model.best,[0,1,2,21,22,23]);
+const comparison = read('resources/ev-start-time-comparison.csv').trim().split('\n').slice(1);
+assert.equal(comparison.length,24);
+const raw = read('resources/sample-load-study-15min.csv').trim().split('\n').slice(1).map(row => Number(row.split(',')[3]));
+for (const [i, line] of comparison.entries()) {
+  const v = line.split(',');
+  assert.equal(Number(v[0]),i);
+  assert.equal(v[8],'SIMULATED');
+  near(Number(v[4]),230.4);
+  near(Number(v[6]),model.peaks[i]);
+  near(Number(v[7]),model.peaks[i]-profile.peak.kw);
+  for (const hrs of [1,4,9,24]) {
+    const replay = raw.map((kw,q) => kw + ((q + 96 - 4*i) % 96 < 4*hrs ? 57.6 : 0));
+    near(Math.max(...replay),compareStarts(profile,57.6,hrs).peaks[i]);
+  }
+}
+assert.equal(compareStarts(energy,57.6,4),null);
+assert.equal(compareStarts({...profile,lowest:-1},57.6,4),null);
+assert.equal(compareStarts(profile,57.6,0),null);
+assert.equal(compareStarts(profile,NaN,1),null);
+const day = Array.from({length:24},(_,i) => '2026-01-01T'+String(i).padStart(2,'0')+':00,1');
+const completeDay = analyze(['timestamp,kw',...day].join('\n'),60);
+assert.equal(compareStarts(completeDay,2,2).best.length,24);
+for (const rows of [day.slice(1),day.filter((_,i)=>i!==10),day.map(s=>s.replace(':00,',':15,'))]) {
+  assert.equal(compareStarts(analyze(['timestamp,kw',...rows].join('\n'),60),1,1),null);
+}
+const { classifySource } = pureModule('../lib/analytics');
+assert.equal(classifySource('https://old.reddit.com/r/evcharging/',''),'reddit');
+assert.equal(classifySource('https://www.google.com/',''),'');
+assert.equal(classifySource('https://notchatgpt.com/',''),'');
+assert.equal(classifySource('','?utm_source=chatgpt.com'),'chatgpt');
+assert.equal(classifySource('https://chatgpt.com/','?utm_source=unrecognized'),'');
+assert.equal(classifySource('https://reddit.com.example.com/',''),'');
+assert.equal(classifySource('https://gemini.google.com/',''),'gemini');
+assert.ok(read('tools/interval-data-analyzer/index.html').includes('143.6 kW'));
+assert.ok(read('tools/ev-charger-speed/index.html').includes('3h 08m'));
+console.log('Passed overnight charging, 96 interval replays, static examples and referral checks.');

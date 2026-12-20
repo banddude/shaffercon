@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SAMPLE_CSV, SAMPLE_REPORT, SCOPE_SHEET, STUDY_URL, STUDY_VCARD } from "@/app/config";
 import {
   analyticsPath,
+  recordDiscovery,
   serviceCategoryForPath,
   trackCTAClick,
   trackEmailClick,
@@ -17,6 +18,7 @@ const studyResources = new Map<string, Parameters<typeof trackStudyResource>[0]>
   [STUDY_VCARD, "save_contact"],
   [SAMPLE_REPORT, "sample_report"],
   [SAMPLE_CSV, "sample_csv"],
+  ["/resources/ev-start-time-comparison.csv", "start_time_csv"],
 ] as const);
 
 // Only public downloads from this site. Do not collect any visitor-entered values.
@@ -38,6 +40,7 @@ function eventLocation() {
 
 export function AnalyticsEvents() {
   useEffect(() => {
+    recordDiscovery();
     try {
       const landingKey = "shaffercon_landing_page";
       const categoryKey = "shaffercon_landing_service_category";

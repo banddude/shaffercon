@@ -175,6 +175,7 @@ export async function savePdf(root: HTMLElement, title: string, slug: string, li
       if (el.parentElement?.closest('tr,li,p,dd,h2,h3,details')) continue;
       if (el.tagName === 'DETAILS' && slug === 'interval-data-analyzer') {
         // A closed details element has no rendered innerText for the individual cells.
+        block(el.querySelector('summary')?.textContent || 'Hourly values', true);
         const peaks = Array.from(el.querySelectorAll('dl > div'), (row) =>
           Array.from(row.children, (cell) => cell.textContent).join('   /   '),
         );

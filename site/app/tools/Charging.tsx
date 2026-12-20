@@ -49,8 +49,7 @@ export function Budget() {
             exclude those costs. Confirm trench access, utility work, surface repair and local fees on site.
           </Note>
           <p>
-            These editable assumptions illustrate a budget. They are not Shaffer rates, a bid or a
-            prediction from our historical report.
+            These editable assumptions illustrate a budget. Replace them with local quotes before making a budget decision.
           </p>
         </>
       }

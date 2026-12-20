@@ -12,6 +12,7 @@ export type Profile = {
   hourly: (number | null)[];
   simulated: boolean;
   offset: boolean;
+  wholeDays: boolean;
 };
 const fail = (msg: string): never => {
   throw Error(msg);
@@ -46,7 +47,7 @@ function instant(value: string, index: number) {
   const t = Date.parse(date + 'T' + h + ':' + min + ':00' + (zone || 'Z'));
   if (!Number.isFinite(t) || +h > 23 || new Date(date + 'T00:00Z').toISOString().slice(0, 10) !== date)
     fail('Invalid date or time on row ' + index + '.');
-  return { ms: t, hour: +h, offset: !!zone };
+  return { ms: t, hour: +h, offset: !!zone, zone: !zone || zone === "Z" ? "+00:00" : zone };
 }
 export function analyze(csv: string, defaultMinutes: number): Profile {
   const lines = csv.trim().split(/\r?\n/);
@@ -82,6 +83,8 @@ export function analyze(csv: string, defaultMinutes: number): Profile {
   const ix = kwCol >= 0 ? kwCol : energyCol;
   let point = '',
     minutes = 0,
+    firstZone = "",
+    fixedClock = true,
     simulated = false,
     offset = false;
   const data: Reading[] = [];
@@ -90,7 +93,7 @@ export function analyze(csv: string, defaultMinutes: number): Profile {
     const row = cells(lines[i]);
     if (row.length !== head.length) fail('Check the column count on row ' + (i + 1) + '.');
     const label = row[time];
-    const { ms, hour, offset: z } = instant(label, i + 1);
+    const { ms, hour, offset: z, zone } = instant(label, i + 1);
     const duration = period < 0 ? defaultMinutes : Number(row[period]);
     if (![5, 10, 15, 30, 60].includes(duration)) fail('Choose 5, 10, 15, 30 or 60 minute intervals.');
     const pointKey = JSON.stringify(ids.map((idx) => row[idx]));
@@ -98,7 +101,9 @@ export function analyze(csv: string, defaultMinutes: number): Profile {
       point = pointKey;
       minutes = duration;
       offset = z;
+      firstZone = zone;
     }
+    if (zone !== firstZone) fixedClock = false;
     if (point !== pointKey) fail('Multiple meters found. Export one measurement point at a time.');
     if (minutes !== duration || z !== offset)
       fail('Interval length and use of time zone offsets must be consistent.');
@@ -137,6 +142,7 @@ export function analyze(csv: string, defaultMinutes: number): Profile {
     lowest = Math.min(lowest, r.kw);
   }
   return {
+    wholeDays: fixedClock && gaps === 0 && data.length * minutes % 1440 === 0 && data[0].label.slice(11, 16) === "00:00",
     first: data[0].label,
     last: data[data.length - 1].label,
     peak,
@@ -150,4 +156,20 @@ export function analyze(csv: string, defaultMinutes: number): Profile {
     simulated,
     offset,
   };
+}
+
+// A rectangular block starts on an hour boundary. Every interval in the
+// same clock hour gets the same addition, so the 24 hourly maxima suffice.
+export function compareStarts(profile: Profile, power: number, hours: number) {
+  if (!profile.wholeDays || profile.lowest < 0 || profile.hourly.some(x => x === null) ||
+      !Number.isFinite(power) || power <= 0 || !Number.isInteger(hours) || hours < 1 || hours > 24)
+    return null;
+  const peaks = profile.hourly.map((_, start) =>
+    Math.max(...profile.hourly.map((kw, h) =>
+      Number(kw) + ((h - start + 24) % 24 < hours ? power : 0)
+    ))
+  );
+  const min = Math.min(...peaks);
+  const best = peaks.flatMap((kw,h) => Math.abs(kw - min) < 1e-9 ? [h] : []);
+  return { peaks, best, min };
 }

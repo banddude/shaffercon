@@ -81,6 +81,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
       href: "/contact-us/?service=residential_ev_charging",
       label: "Request an installation quote",
       links: [
+        {href:"/tools/ev-charger-speed/",label:"Compare overnight charging speeds"},
         {href:"/tools/ev-charger-installation-cost/",label:"Home installation budget"},
         {href:"/tools/panel-upgrade-checker/",label:"Check your panel questions"},
         {href:"/electrical-load-studies/",label:"When to measure existing demand"},

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { BreadcrumbSchema } from '../../components/schemas/BreadcrumbSchema';
-import { STUDY_URL, PLANNER_URL, ENGINEER_URL } from '../../config';
+import { STUDY_URL, PLANNER_URL, ENGINEER_URL, SAMPLE_CSV } from '../../config';
 import { origin, lookup, toolMeta, publisher, url, hub, published } from '../catalog';
 import catalog from '../catalog.json';
 import Workspace from '../Workspace';
@@ -56,6 +56,39 @@ export default async function ToolPage({ params }: Props) {
         <Workspace key={slug} slug={slug} title={t.title} />
         <section className={s.more}>
           <div>
+            {slug === 'interval-data-analyzer' && (
+              <section className={s.finding} id="charging-example">
+                <h2>How much can EV charging change peak demand?</h2>
+                <p>
+                  In Shaffer’s simulated June load study, eight 7.2 kW chargers starting at noon
+                  increased peak demand from 86 to 143.6 kW. Starting at midnight kept the peak at
+                  86 kW. Both schedules added 230.4 kWh a day.
+                </p>
+                <table className={s.speedTable}>
+                  <caption>Simulated building peak over 30 days</caption>
+                  <thead><tr><th>Start time</th><th>Peak</th><th>Increase</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Noon</th><td>143.6 kW</td><td>57.6 kW</td></tr>
+                    <tr><th scope="row">6 PM</th><td>96.6 kW</td><td>10.6 kW</td></tr>
+                    <tr><th scope="row">Midnight</th><td>86 kW</td><td>0 kW</td></tr>
+                  </tbody>
+                </table>
+                <p>
+                  <strong>How to check the example.</strong> Start with 2,880 simulated quarter-hour readings
+                  from June 2026, Pacific time. Add 57.6 kW to each interval during the same four hours
+                  every day. Take the highest combined reading, then repeat for each start hour.
+                  The original peak occurred June 17 at 2:30 PM.
+                </p>
+                <p>
+                  The file represents a fictional building. Actual site loads, charging schedules and
+                  billing rules vary. A lower modeled peak alone cannot establish available capacity.
+                </p>
+                <div className={s.sources}>
+                  <Link prefetch={false} href={SAMPLE_CSV} download>Download the original readings (CSV)</Link>
+                  <Link prefetch={false} href="/resources/ev-start-time-comparison.csv" download>Download all 24 results (CSV)</Link>
+                </div>
+              </section>
+            )}
             <h2>{t.question}</h2>
             <p>{t.answer}</p>
             {t.sources.length > 0 && (
@@ -88,6 +121,7 @@ export default async function ToolPage({ params }: Props) {
               </Link>
             ))}
             {[
+              'ev-charger-speed',
               'ev-charger-installation-cost',
               'ev-site-planner',
               'panel-upgrade-checker',
