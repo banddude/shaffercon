@@ -5,10 +5,13 @@ import { ASSET_PATH, telHref } from "@/app/config";
 import styles from "./ServiceHero.module.css";
 
 const photos = {
-  van: "shaffer-van-800",
-  charging: "ev-canopy-720",
-  commercial: "commercial-power-720",
-  home: "home-power-720",
+  van: "pour-960",
+  charging: "canopy-960",
+  commercial: "cabinets-960",
+  home: "panel-960",
+  charger: "wall-960",
+  wiring: "raceway-960",
+  trench: "trench-960",
 } as const;
 
 interface Props {
@@ -22,7 +25,7 @@ export default function ServiceHero({ heading, intro, photo = "van", quoteHref =
   const { phone } = getSiteConfig().contact;
   return (
     <section className={`sc-dark ${styles.hero}`}>
-      <img src={ASSET_PATH(`/images/services/${photos[photo]}.webp`)} alt="" fetchPriority="high" />
+      <img src={ASSET_PATH(`/images/field/${photos[photo]}.webp`)} alt="" fetchPriority="high" />
       <div className={`sc-shell ${styles.inner}`}>
         <p className="sc-eyebrow">Shaffer Construction · CSLB #994593</p>
         <h1 className="sc-display">{heading}</h1>

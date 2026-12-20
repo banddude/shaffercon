@@ -65,7 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
-    ...[STUDY_URL, ENGINEER_URL, PLANNER_URL].map(path => ({
+    ...[STUDY_URL, ENGINEER_URL, PLANNER_URL, '/electrical-load-studies/case-studies/'].map(path => ({
       url: baseUrl + path, lastModified: studyRevision, changeFrequency: 'monthly' as const, priority: 0.9,
     })),
     { url: `${baseUrl}/precon/`, changeFrequency: 'monthly', priority: 0.9 },

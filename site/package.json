@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node ./scripts/build-field-resources.cjs && next dev",
-    "build": "node ./scripts/build-field-resources.cjs && node ./scripts/generate-llms.mjs && next build",
-    "postbuild": "node ./scripts/test-load-study-seo.cjs && node ./scripts/test-electrical-tools.cjs",
+    "dev": "node ./scripts/field-photos.cjs && node ./scripts/build-field-resources.cjs && next dev",
+    "build": "node ./scripts/field-photos.cjs && node ./scripts/build-field-resources.cjs && node ./scripts/generate-llms.mjs && next build",
+    "postbuild": "node ./scripts/field-photos.cjs --legacy && node ./scripts/test-load-study-seo.cjs && node ./scripts/test-electrical-tools.cjs",
     "generate-llms": "node ./scripts/generate-llms.mjs",
     "audit:local-seo": "node ./scripts/local-seo-audit.mjs",
     "audit:gsc-opportunities": "cd .. && python3 scripts/gsc_business_opportunities.py seo-updates/gsc-export-2026-05-05 --output-csv seo-updates/search-console-opportunities-latest.csv --output-md seo-updates/search-console-opportunities-latest.md --links-csv seo-updates/search-console-internal-links-latest.csv --links-md seo-updates/search-console-internal-links-latest.md",

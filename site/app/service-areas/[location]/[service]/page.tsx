@@ -633,26 +633,26 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       {serviceName === "ev-charger-installation" && (
       <section className="py-10 sm:py-14 lg:py-16 px-6 sm:px-8 lg:px-12" style={{ background: "var(--section-gray)" }}>
         <div className="max-w-7xl mx-auto">
-          <SectionHeading className="text-center mb-8">Our Work</SectionHeading>
+          <SectionHeading className="text-center mb-8">From the project archive</SectionHeading>
           <div className="grid md:grid-cols-3 gap-6">
             <img
-              src={ASSET_PATH("/images/services/stations-640.webp")}
-              loading="lazy" decoding="async" width={640} height={465}
+              src={ASSET_PATH("/images/field/canopy-960.webp")}
+              loading="lazy" decoding="async" width={960} height={697}
               alt="EV charging stations under a solar canopy"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/images/services/metering-640.webp")}
-              loading="lazy" decoding="async" width={640} height={480}
-              alt="Commercial electrical panels and utility meters"
+              src={ASSET_PATH("/images/field/equipment-960.webp")}
+              loading="lazy" decoding="async" width={960} height={1277}
+              alt="Outdoor electrical equipment on a concrete pad"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />
             <img
-              src={ASSET_PATH("/images/services/home-power-720.webp")}
-              loading="lazy" decoding="async" width={720} height={526}
-              alt="Outdoor residential battery storage and electrical equipment"
+              src={ASSET_PATH("/images/field/wall-960.webp")}
+              loading="lazy" decoding="async" width={960} height={1280}
+              alt="Wall-mounted EV charger near a residential electric meter"
               className="w-full h-64 object-cover rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
             />

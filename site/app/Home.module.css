@@ -13,19 +13,17 @@
   height: 100%;
   z-index: -2;
 }
-.heroImage { object-fit: cover; object-position: 61% 35%; }
+.heroImage { object-fit: cover; object-position: center; inset-inline-start: auto; width: 62%; }
 .hero::after {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, color-mix(in srgb,var(--sc-ink) 93%,transparent),
-    color-mix(in srgb,var(--sc-ink) 76%,transparent) 31%,
-    color-mix(in srgb,var(--sc-ink) 36%,transparent) 53%, transparent 70%);
+  background: linear-gradient(90deg, var(--sc-ink) 38%, color-mix(in srgb, var(--sc-ink) 89%, transparent) 43%, transparent 65%);
 }
 .heroCopy { padding-block: 4.75rem; }
 .heroCopy h1 { font-size: clamp(4rem, 5.8vw, 5.7rem); }
 .heroCopy p:first-child { color: var(--background); }
 .heroCopy p:first-child span { color: var(--sc-accent); }
-.heroCopy h1 + p { max-width: min(47vw, 34rem); color: var(--background); }
+.heroCopy h1 + p { max-width: min(41vw, 32rem); color: var(--background); }
 .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 2rem; }
 .shortcuts a {
   color: var(--sc-ink);
@@ -74,7 +72,7 @@
   .heroCopy h1 { max-width: 12ch; font-size: 4rem; }
   .heroCopy { padding-block: 3.5rem; }
   .heroCopy h1 + p { max-width: 53%; }
-  .heroImage { object-position: 57% center; }
+  .heroImage { object-position: 60% center; }
   .shortcuts { grid-template-columns: 1fr 1fr; gap: 0; padding-block: .75rem; }
   .shortcuts a { padding: 1rem 1.3rem; }
   .shortcuts a:nth-child(odd) { border-left: none; padding-left: 0; }
@@ -93,8 +91,8 @@
 }
 @media (max-width: 690px) {
   .hero { min-height: auto; }
-  .heroImage { height: clamp(275px, 69vw, 365px); object-position: 77% center; }
-  .hero::after { background: linear-gradient(0deg, var(--sc-ink) 1%, transparent 51%); height: clamp(275px, 69vw, 365px); }
+  .heroImage { height: clamp(275px, 69vw, 365px); object-position: center 48%; width: 100%; }
+  .hero::after { background: linear-gradient(0deg, var(--sc-ink) 1%, transparent 39%); height: clamp(275px, 69vw, 365px); }
   .heroCopy { padding-block: clamp(205px, 50vw, 274px) 2.35rem; }
   .heroCopy h1 { font-size: clamp(2.68rem, 8.9vw, 3.75rem); max-width: none; }
   .heroCopy h1 + p { max-width: 32rem; margin-top: 1rem; font-size: 1rem; }
@@ -112,3 +110,6 @@
   .shortcuts a { padding-inline: .55rem; gap: .45rem; }
   .shortcuts a svg:first-child { width: 21px; }
 }
+
+.services article:last-child img {object-position: 50% 43%;}
+@media(min-width:691px) and (max-width:1050px){.hero::after{background:linear-gradient(90deg,var(--sc-ink) 38%,color-mix(in srgb,var(--sc-ink) 80%,transparent) 53%,transparent 82%)}.heroCopy h1{font-size:clamp(3.25rem,6.5vw,4rem)}}

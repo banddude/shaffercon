@@ -99,6 +99,10 @@ if (studyPage) {
   studyPage.meta_description = "Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.";
 }
 landingPages.splice(1, 0, {
+  slug: "electrical-load-studies/case-studies",
+  page_title: "Two anonymous electrical load study case studies",
+  meta_description: "Actual field measurements comparing peak demand over different windows and the impact of incomplete readings. Figures are normalized to protect client privacy.",
+}, {
   slug: "electrical-load-studies/30-day-planner",
   page_title: "30-Day Electrical Load Study Planner",
   meta_description: "Calculate recording dates in Pacific time and expected 15-minute readings per monitoring point. Prepare a field quote request. The planner does not determine available capacity.",

@@ -6,8 +6,8 @@ import { getSiteConfig } from "@/lib/db";
 import { DemandProfile } from "@/app/components/DemandProfile";
 import styles from "./Home.module.css";
 
-const title = "Los Angeles Electrical Contractor | Shaffer Construction";
-const description = "Electrical load studies, EV charging and service upgrades in Los Angeles. Licensed C-10 contractor for businesses, industrial sites, HOAs and homes.";
+const title = "Los Angeles Electrician & Electrical Contractor | Shaffer Construction";
+const description = "Los Angeles electricians for load studies, EV chargers, electrical panel upgrades, rewiring and fire rebuilds. Request an estimate from Shaffer Construction.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -30,7 +30,7 @@ const shortcuts = [
 const services = [
   {
     title: "Commercial & industrial",
-    image: "commercial-power", alt: "A row of power inverters at a commercial site", height: 480,
+    image: "cabinets", alt: "Outdoor electrical cabinets at a charging site", height: 707,
     text: "Plan power for a tenant build-out, new equipment or a service upgrade. We also handle lighting and maintenance for existing facilities.",
     links: [
       ["/commercial-service/", "Commercial electrical"],
@@ -40,7 +40,7 @@ const services = [
   },
   {
     title: "EV charging",
-    image: "ev-canopy", alt: "Outdoor EV charging stations under a solar canopy", height: 540,
+    image: "stalls", alt: "Canopy covering several fast charging stations", height: 707,
     text: "From a home charger to a fleet depot, we check available capacity, plan the wiring and install the charging equipment.",
     links: [
       ["/commercial-electric-vehicle-chargers/", "Commercial & HOA charging"],
@@ -52,7 +52,7 @@ const services = [
   {
     title: "Residential electrical",
     id: "residential",
-    image: "home-power", alt: "Wall-mounted home batteries and electrical equipment", height: 526,
+    image: "panel", alt: "New residential meter and circuit breaker panel", height: 1280,
     text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
     links: [
       ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
@@ -65,22 +65,21 @@ const services = [
 
 export default function Home() {
   const { contact } = getSiteConfig();
-  const photo = ASSET_PATH("/images/services/los-angeles-electrical-contractor");
+  const photo = ASSET_PATH("/images/field/crew");
   return (
     <main className="sc-light">
       <section className={`sc-dark ${styles.hero}`}>
-        <img className={styles.heroImage} alt="" width={1920} height={800} fetchPriority="high"
-          src={`${photo}-1440.webp`}
-          srcSet={`${photo}-960.webp 960w, ${photo}-1440.webp 1440w, ${photo}-1920.webp 1920w`}
-          sizes="(max-width: 690px) 100vw, (max-width: 1100px) 125vw, 100vw" />
+        <img className={styles.heroImage} alt="Crews placing concrete around electrical conduit at a charging site" width={1278} height={960} fetchPriority="high"
+          src={`${photo}-1278.webp`} srcSet={`${photo}-760.webp 760w, ${photo}-1278.webp 1278w`}
+          sizes="(max-width: 690px) 100vw, 62vw" />
         <div className={`sc-shell ${styles.heroCopy}`}>
           <p className="sc-eyebrow">Licensed &amp; insured <span aria-hidden="true">/</span> CSLB #994593</p>
-          <h1 className="sc-display">Los Angeles<br />Electrical Contractor</h1>
+          <h1 className="sc-display">Los Angeles<br />Electricians</h1>
           <p className="sc-intro">
-            Electrical load studies, EV charging and power upgrades for businesses, industrial facilities, HOAs and homes across Greater LA.
+            Electrical load studies, EV charger installation, panel upgrades and rewiring for homes and commercial buildings across Greater LA.
           </p>
           <div className="sc-actions">
-            <Link className="sc-button" prefetch={false} href="/electrical-load-studies/">Explore load studies <ArrowRight size={19} /></Link>
+            <Link className="sc-button" prefetch={false} href="/electrical-load-studies/">Load studies <ArrowRight size={19} /></Link>
             <Link className="sc-button sc-button--outline" prefetch={false} href="/contact-us/">Get a quote <ArrowUpRight size={18} /></Link>
           </div>
         </div>
@@ -117,10 +116,10 @@ export default function Home() {
         <div className={styles.services}>
           {services.map(service => (
             <article key={service.title} id={service.id}>
-              <img width={720} height={service.height} loading="lazy" decoding="async"
+              <img width={960} height={service.height} loading="lazy" decoding="async"
                 sizes="(max-width: 720px) 92vw, (max-width: 1440px) 29vw, 420px"
-                srcSet={`${ASSET_PATH(`/images/services/${service.image}-420.webp`)} 420w, ${ASSET_PATH(`/images/services/${service.image}-720.webp`)} 720w`}
-                src={ASSET_PATH(`/images/services/${service.image}-720.webp`)} alt={service.alt} />
+                srcSet={`${ASSET_PATH(`/images/field/${service.image}-480.webp`)} 480w, ${ASSET_PATH(`/images/field/${service.image}-960.webp` )} 960w`}
+                src={ASSET_PATH(`/images/field/${service.image}-960.webp`)} alt={service.alt} />
               <h3>{service.title}</h3>
               <p>{service.text}</p>
               <ul>
@@ -135,10 +134,10 @@ export default function Home() {
 
       <section className={`sc-dark ${styles.local}`}>
         <div className={`sc-shell ${styles.feature}`}>
-          <img src={ASSET_PATH("/images/services/shaffer-van-800.webp")} width={800} height={500}
+          <img src={ASSET_PATH("/images/field/canopy-960.webp")} width={960} height={697}
             sizes="(max-width: 900px) 92vw, (max-width: 1440px) 43vw, 620px"
-            srcSet={`${ASSET_PATH("/images/services/shaffer-van-480.webp")} 480w, ${ASSET_PATH("/images/services/shaffer-van-800.webp")} 800w`}
-            alt="Shaffer Construction service van outside a Los Angeles home" loading="lazy" decoding="async" />
+            srcSet={`${ASSET_PATH("/images/field/canopy-480.webp")} 480w, ${ASSET_PATH("/images/field/canopy-960.webp")} 960w`}
+            alt="Rows of outdoor EV chargers under solar canopies" loading="lazy" decoding="async" />
           <div className="sc-section">
             <p className="sc-eyebrow">Shaffer Construction, Inc.</p>
             <h2 className="sc-heading">Talk to our LA office</h2>

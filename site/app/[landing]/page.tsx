@@ -19,15 +19,15 @@ import {
 const serviceSummaries: Record<string, { heading: string; icons: LucideIcon[]; category: string; shareImage?: string }> = {
   "commercial-service": {
     heading: "Electrical services for businesses", icons: [Building2, Factory, Activity, Wrench], category: "commercial_electrical",
-    shareImage: "commercial-electrical",
+    shareImage: "commercial",
   },
   "commercial-electric-vehicle-chargers": {
     heading: "Commercial charging options", icons: [Activity, PlugZap, Zap, FileCheck2], category: "commercial_ev_charging",
-    shareImage: "ev-charging",
+    shareImage: "ev",
   },
   "residential-ev-charger": {
     heading: "Charging at home", icons: [Battery, FileCheck2, Car, Cable], category: "residential_ev_charging",
-    shareImage: "home-ev-charging",
+    shareImage: "home",
   },
   "led-retrofit-services": {
     heading: "Planning an LED retrofit", icons: [Lamp, SlidersHorizontal, FileCheck2, CalendarCheck], category: "led_retrofit",
@@ -355,10 +355,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const baseUrl = 'https://shaffercon.com';
   const url = `${baseUrl}/${landing}/`;
   const shareImage = serviceSummaries[landing].shareImage;
-  const fallback = page.og_image && !page.og_image.includes('/wp-content/')
-    ? page.og_image : COMPANY_SHARE_IMAGE.url;
+  const fallback = COMPANY_SHARE_IMAGE.url;
   const ogImage = shareImage
-    ? new URL(ASSET_PATH(`/images/services/${shareImage}.jpg`), baseUrl).href : fallback;
+    ? new URL(ASSET_PATH(`/images/field/${shareImage}.jpg`), baseUrl).href : fallback;
 
   return {
     title: { absolute: page.meta_title || page.title },
@@ -519,7 +518,7 @@ export default async function ServiceLandingPage({ params }: PageProps) {
         quoteHref={`/contact-us/?service=${serviceSummaries[landing].category}`}
         intro={page.hero_text}
         photo={landing === "commercial-electric-vehicle-chargers" ? "charging"
-          : landing === "residential-ev-charger" ? "home"
+          : landing === "residential-ev-charger" ? "charger"
           : landing === "commercial-service" ? "commercial" : "van"} />
 
       {["commercial-service", "commercial-electric-vehicle-chargers", "residential-ev-charger", "statewide-facilities-maintenance"].includes(landing) && (

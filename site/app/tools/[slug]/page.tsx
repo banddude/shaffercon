@@ -106,6 +106,7 @@ export default async function ToolPage({ params }: Props) {
                 </p>
                 <div className={s.sources}>
                   <Link prefetch={false} href="/resources/sample-five-minute-load.csv" download>Download the six simulated readings (CSV)</Link>
+                  <Link prefetch={false} href="/electrical-load-studies/case-studies/">Compare two real, anonymized load studies</Link>
                 </div>
               </section>
             )}

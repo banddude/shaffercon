@@ -167,7 +167,8 @@ export default function LoadStudies() {
       <section id="field-work" className={`sc-shell sc-section ${styles.work}`}>
         <p className="sc-eyebrow">From our field work</p>
         <h2 className="sc-heading">Three load study examples</h2>
-        <p className="sc-intro">These are actual Shaffer Construction project scopes. The charts and sample files on this site use simulated readings.</p>
+        <p className="sc-intro">These are real project scopes. Our downloadable examples use simulated data. See the separate field studies for comparisons based on measured readings.</p>
+        <div className="sc-actions"><Link href="/electrical-load-studies/case-studies/" className="sc-link" prefetch={false}>See two real load studies and what their peak readings missed →</Link></div>
         <div className={styles.cases}>
           <article>
             <h3>30-day feeder monitoring</h3>

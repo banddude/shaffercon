@@ -45,9 +45,42 @@ export function normalizeLegacyBlogHtml(content: string): string {
       '<a href="$1">$2$3</a>');
 }
 
+// Use only reviewed project photography for articles and their social cards.
+// The layouts, charts and plaster portfolio have their own editorial media.
+const archive = {
+  canopy: 'Outdoor charging stations beneath a canopy',
+  stalls: 'A row of fast chargers under a solar canopy',
+  equipment: 'Electrical equipment on a concrete pad',
+  wall: 'Wall-mounted charging station next to a residential meter',
+  garage: 'Charging stalls in a parking structure',
+  rough: 'Protected work area during an indoor charging project',
+  panel: 'Meter and breaker panel at a residence',
+  raceway: 'Electrical conduit on the exterior of a building',
+  trench: 'Conduit route prepared for an underground installation',
+  pour: 'Crew placing concrete around conduit stub-ups',
+  cabinets: 'Electrical cabinets at a charging installation',
+  service: 'Exterior service mast and meter',
+};
+function articleImage(post: BlogPost) {
+  if (/^(?:https:\/\/shaffercon\.com)?\/(?:images\/venetian-plaster\/venetian-plaster-\d+\.webp|resources\/ev-layouts\/cover\.png|images\/services\/load-study-cost\.jpg)$/.test(post.ogImage || '')) return {};
+  const slug = post.slug;
+  type Picture = keyof typeof archive;
+  const choices: Picture[] = /panel|breaker|load-study|rewir|outlet|circuit|older-home/.test(slug)
+    ? ['panel','raceway','service']
+    : /apartment|condo|multifamily|multi-unit|hoa|garage|parking/.test(slug)
+    ? ['garage','rough'] : /trench|construction|infrastructure|permitting/.test(slug)
+    ? ['trench','equipment','pour','rough','cabinets']
+    : /residential|at-home|home-ev|charging-at-home|home-charging/.test(slug)
+    ? ['wall','panel'] : /charg|ev-|tesla|electric-vehicle/.test(slug)
+    ? ['canopy','garage','stalls','equipment','wall','rough']
+    : ['service','raceway','cabinets','pour'];
+  const key = choices[Array.from(slug).reduce((n,c)=> (n*31+c.charCodeAt(0))>>>0,0) % choices.length];
+  return { ogImage: '/images/field/'+key+'-960.webp', ogImageAlt:archive[key] };
+}
 function normalizePost(post: BlogPost): BlogPost {
   return {
     ...post,
+    ...articleImage(post),
     content: normalizeLegacyBlogHtml(post.content),
   };
 }

@@ -62,17 +62,17 @@ mainLink(landing, quote);
 mainLink(landing, engineers);
 const team = readPage(engineers);
 function checkShareImage(doc, filename) {
-  const url = origin + '/images/services/' + filename + '.jpg';
+  const url = origin + '/images/' + (['crew','ev','home','commercial'].includes(filename) ? 'field/' : 'services/') + filename + '.jpg';
   for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
     assert.equal(doc.querySelector(selector)?.content, url);
   }
   assert.ok(doc.querySelector('meta[property="og:image:alt"]')?.content);
 }
-checkShareImage(home, 'shaffer-construction');
-checkShareImage(about, 'shaffer-construction');
-checkShareImage(readPage('/commercial-service/'), 'commercial-electrical');
-checkShareImage(readPage('/commercial-electric-vehicle-chargers/'), 'ev-charging');
-checkShareImage(readPage('/residential-ev-charger/'), 'home-ev-charging');
+checkShareImage(home, 'crew');
+checkShareImage(about, 'crew');
+checkShareImage(readPage('/commercial-service/'), 'commercial');
+checkShareImage(readPage('/commercial-electric-vehicle-chargers/'), 'ev');
+checkShareImage(readPage('/residential-ev-charger/'), 'home');
 mainLink(team, '/about-us/#contractor-details');
 checkShareImage(landing, 'la-electrical-load-study');
 checkShareImage(team, 'load-monitoring-engineers');
@@ -119,7 +119,7 @@ assert.equal(Math.max(...values), 86);
 assert.equal(values.indexOf(86), 16 * 96 + 58);
 assert.match(team.querySelector('figure').textContent, /86 kW.*14:30/);
 const form = readPage(contact);
-checkShareImage(form, 'shaffer-construction');
+checkShareImage(form, 'crew');
 mainLink(form, license);
 assert.ok(form.querySelector('form #service option[value="electrical_load_studies"]'));
 assert.ok(form.querySelector('main a[href="mailto:hello@shaffercon.com"]'));

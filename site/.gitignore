@@ -27,3 +27,6 @@ Thumbs.db
 
 # Temp
 temp_analysis/
+
+# Resized versions of approved archive photos
+/public/images/field/
