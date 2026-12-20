@@ -19,6 +19,7 @@ interface HeaderProps {
 const PHONE_MENU_QUERY = "(max-width: 1120px)";
 
 const companyLinks = [
+  { label: "Free electrical tools", href: "/tools/" },
   { label: "About Shaffer", href: "/about-us/" },
   { label: "Industry insights", href: "/industry-insights/" },
   { label: "For realtors", href: "/realtors/" },

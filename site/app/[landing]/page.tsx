@@ -439,6 +439,9 @@ const SERVICE_FAQS: Record<string, { question: string; answer: string }[]> = {
 
 const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
   "commercial-electric-vehicle-chargers": [
+    { href: "/tools/ev-site-planner/", label: "Sketch an EV charging layout" },
+    { href: "/tools/ev-charger-capacity/", label: "Compare managed charging scenarios" },
+    { href: "/tools/hoa-ev-charging/", label: "Prepare an HOA board packet" },
     { href: EV_EXAMPLE_URL, label: "EV charger load calculation and peak demand example" },
     { href: PLANNER_URL, label: "Plan a 30-day electrical load study" },
     { href: "/industry-insights/commercial-ev-charging-stations-roi-guide-los-angeles/", label: "Commercial EV charging stations: ROI guide" },
@@ -455,6 +458,9 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/commercial-electrical-code-compliance-los-angeles/", label: "Commercial electrical code compliance" },
   ],
   "residential-ev-charger": [
+    { href: "/tools/ev-charger-installation-cost/", label: "Estimate your installation budget" },
+    { href: "/tools/panel-upgrade-checker/", label: "Check whether to plan for an upgrade" },
+    { href: "/tools/electrical-load-calculator/", label: "Calculate residential service demand" },
     { href: "/industry-insights/exploring-shaffer-constructions-load-study-services-in-la/", label: "EV charging in a house or HOA: panel review or load study?" },
     { href: "/industry-insights/ultimate-guide-home-ev-charger-installation-los-angeles/", label: "Ultimate guide to home EV charger installation" },
     { href: "/industry-insights/how-to-choose-right-ev-charger-los-angeles/", label: "How to choose the right EV charger" },
@@ -463,6 +469,8 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/ev-charger-installation-guide-for-los-angeles-plan-permit-install-and-futureproof/", label: "EV charger installation guide for Los Angeles" },
   ],
   "commercial-service": [
+    { href: "/tools/single-line-diagram/", label: "Sketch an electrical one-line" },
+    { href: "/tools/panel-directory/", label: "Print a panel directory" },
     { href: PLANNER_URL, label: "Schedule a 30-day load study" },
     { href: "/industry-insights/electrical-load-studies-what-they-are-los-angeles/", label: "When to request a load letter, calculation or study" },
     { href: "/industry-insights/commercial-electrical-code-compliance-los-angeles/", label: "Commercial electrical code compliance" },

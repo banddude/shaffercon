@@ -41,6 +41,15 @@ export function serviceCategoryForPath(path: string) {
     return service === 'load-study' ? 'electrical_load_studies' : service;
   }
 
+  if (value.startsWith('/tools/')) {
+    const slug = value.split('/')[2];
+    if (slug === 'interval-data-analyzer') return 'electrical_load_studies';
+    if (['ev-site-planner', 'ev-charger-capacity', 'hoa-ev-charging'].includes(slug)) return 'commercial_ev_charging';
+    if (['electrical-load-calculator', 'los-angeles-electrical-cost-report'].includes(slug)) return 'panel_upgrades';
+    if (['voltage-drop', 'wire-sizing', 'conduit-fill'].includes(slug)) return 'commercial_electrical';
+    if (slug === 'single-line-diagram') return 'precon';
+  }
+
   if (value.includes('load-studies') || value.includes('load-study') || value.includes('electrical_load_studies')) {
     return 'electrical_load_studies';
   }
@@ -169,4 +178,9 @@ export function trackServiceView(serviceName: string, location: string) {
     event_category: 'engagement',
     event_label: `Viewed service: ${serviceName} in ${location}`,
   });
+}
+
+// Record fixed tool IDs and actions only. Never log file names, inputs or results.
+export function trackTool(tool: string, action: 'use' | 'pdf' | 'link' | 'print') {
+  trackEvent('electrical_tool_' + action, { tool });
 }

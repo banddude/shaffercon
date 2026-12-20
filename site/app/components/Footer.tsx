@@ -16,6 +16,7 @@ const services = [
 ];
 
 const resources = [
+  { label: "Free electrical tools", href: "/tools/" },
   { label: "For engineers", href: ENGINEER_URL },
   { label: "For realtors", href: "/realtors/" },
   { label: "Service areas", href: "/service-areas/" },

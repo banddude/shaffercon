@@ -112,6 +112,12 @@ landingPages.splice(1, 0, {
   meta_description: "Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.",
 });
 
+const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, "app/tools/catalog.json"), "utf8"));
+landingPages.push(
+  { slug: "tools", page_title: "Free electrical tools", meta_description: "Planning calculators, drawings, local data and downloadable PDFs. No sign-in required." },
+  ...catalog.map(tool => ({ slug: "tools/" + tool.slug, page_title: tool.title, meta_description: tool.description })),
+);
+
 const locationPages = db
   .prepare(
     `

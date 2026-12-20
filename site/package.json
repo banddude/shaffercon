@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node ./scripts/generate-llms.mjs && next build",
-    "postbuild": "node ./scripts/test-load-study-seo.cjs",
+    "postbuild": "node ./scripts/test-load-study-seo.cjs && node ./scripts/test-electrical-tools.cjs",
     "generate-llms": "node ./scripts/generate-llms.mjs",
     "audit:local-seo": "node ./scripts/local-seo-audit.mjs",
     "audit:gsc-opportunities": "cd .. && python3 scripts/gsc_business_opportunities.py seo-updates/gsc-export-2026-05-05 --output-csv seo-updates/search-console-opportunities-latest.csv --output-md seo-updates/search-console-opportunities-latest.md --links-csv seo-updates/search-console-internal-links-latest.csv --links-md seo-updates/search-console-internal-links-latest.md",
@@ -19,6 +19,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^0.552.0",
     "next": "^15.0.3",
+    "pdf-lib": "1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-leaflet": "^5.0.0"

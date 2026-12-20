@@ -1,0 +1,249 @@
+[
+  {
+    "slug": "panel-upgrade-checker",
+    "title": "Do I need a panel upgrade?",
+    "group": "Home & service",
+    "description": "Check your service, major appliances and proposed changes. Get a list of issues to resolve before requesting quotes.",
+    "question": "Can a full panel still have electrical capacity?",
+    "answer": "Yes. Breaker spaces and demand are separate questions. An electrician can check the panel listing and layout, then do a service calculation. A subpanel can add spaces without increasing the service rating.",
+    "service": "panel_upgrades",
+    "sources": [
+      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"],
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ]
+    ],
+    "related": ["electrical-load-calculator", "electrical-permits", "ev-charger-installation-cost"]
+  },
+  {
+    "slug": "ev-charger-installation-cost",
+    "title": "EV charger installation cost estimator",
+    "group": "Home & service",
+    "description": "Build a Los Angeles home charging budget for a short run, detached garage or trench. Separate equipment, permits and panel work.",
+    "question": "What changes the price of a home charger install?",
+    "answer": "An accessible wall close to the panel usually means less work. Route length, surface repair, panel work and charger ownership can change two otherwise similar proposals. Compare the same scope on both bids.",
+    "service": "residential_ev_charging",
+    "sources": [
+      [
+        "SCE home charging costs",
+        "https://www.sce.com/clean-energy-efficiency/electric-vehicles/charging-your-ev"
+      ],
+      [
+        "LA cost examples from LED Guys",
+        "https://www.ledguyservice.com/ev-charger-installation-cost-los-angeles"
+      ]
+    ],
+    "related": ["panel-upgrade-checker", "ev-site-planner", "los-angeles-electrical-cost-report"]
+  },
+  {
+    "slug": "ladwp-panel-finder",
+    "title": "LADWP 400A meter panel finder",
+    "group": "Home & service",
+    "description": "Search the LADWP residential Class 320 sheet by model, manufacturer and feed. Jump straight to the utility page for each match.",
+    "question": "Does a listed model guarantee utility acceptance?",
+    "answer": "No. Check the exact suffix, supply direction, service location, bypass requirements and any kit on the original sheet. Confirm the design with the utility before ordering.",
+    "service": "panel_upgrades",
+    "sources": [
+      [
+        "LADWP Class 320 data sheet",
+        "https://www.ladwp.com/sites/default/files/documents/2022_ESR_Manual_Page_2_22i.pdf"
+      ],
+      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
+    ],
+    "related": ["electrical-permits", "panel-upgrade-checker", "panel-directory"]
+  },
+  {
+    "slug": "electrical-permits",
+    "title": "LA area electrical permit finder",
+    "group": "Home & service",
+    "description": "Find building department links, utility contacts and preparation steps for panel upgrades and EV chargers in four Los Angeles County cities.",
+    "question": "Which office do I start with?",
+    "answer": "Check the property jurisdiction and the utility on your bill. The building department handles permits and inspections. The utility handles service and metering. A mailing city alone may point to the wrong office.",
+    "service": "general_electrical",
+    "sources": [
+      [
+        "LADBS electrical permits",
+        "https://dbs.lacity.gov/services/plan-review-permitting/electrical-permits"
+      ],
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ]
+    ],
+    "related": ["ladwp-panel-finder", "ev-site-planner", "panel-upgrade-checker"]
+  },
+  {
+    "slug": "ev-charger-capacity",
+    "title": "How many EV chargers can my building support?",
+    "group": "EV & load studies",
+    "description": "Compare simultaneous full-power charging with a shared power limit. Model overnight energy per vehicle for a building or fleet.",
+    "question": "Can I use the main breaker rating as my charging budget?",
+    "answer": "No. Use a power budget reviewed for this site, with existing building loads accounted for. Historical kW readings alone cannot establish the capacity of a service, feeder or panel.",
+    "service": "commercial_ev_charging",
+    "sources": [
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ],
+      [
+        "LADWP commercial EV checklist",
+        "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
+      ]
+    ],
+    "related": ["interval-data-analyzer", "hoa-ev-charging", "ev-site-planner"]
+  },
+  {
+    "slug": "ev-site-planner",
+    "title": "EV charger site planner",
+    "group": "EV & load studies",
+    "description": "Place meters, panels and chargers on a grid or your own site image. Draw a route, estimate length and export a planning sketch.",
+    "question": "What belongs on an EV site plan?",
+    "answer": "Mark the existing service, proposed equipment, parking, obstacles and route. For Los Angeles commercial projects, confirm scale, property boundaries, easements and required electrical drawings against the LADWP checklist.",
+    "service": "commercial_ev_charging",
+    "sources": [
+      [
+        "LADWP commercial EV checklist",
+        "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
+      ]
+    ],
+    "related": ["single-line-diagram", "ev-charger-capacity", "ev-charger-installation-cost"]
+  },
+  {
+    "slug": "hoa-ev-charging",
+    "title": "HOA EV charging planner",
+    "group": "EV & load studies",
+    "description": "Compare shared parking chargers with assigned ports, split project costs and save a board discussion sheet for your association.",
+    "question": "What should a board decide before collecting bids?",
+    "answer": "Agree on access, ownership, billing, maintenance and future expansion. Ask for the same equipment, parking locations and construction allowances in every bid. Review costs and allocation with the association before approval.",
+    "service": "commercial_ev_charging",
+    "sources": [
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ],
+      [
+        "LADWP commercial EV checklist",
+        "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
+      ]
+    ],
+    "related": ["ev-charger-capacity", "ev-site-planner", "interval-data-analyzer"]
+  },
+  {
+    "slug": "interval-data-analyzer",
+    "title": "Electrical load study CSV analyzer",
+    "group": "EV & load studies",
+    "description": "Find peak demand, energy, gaps and load factor in interval data. Open a CSV locally or try 30 days of simulated readings.",
+    "question": "Can I use my monthly bill instead?",
+    "answer": "A monthly kWh total does not show when demand peaked. Request interval data for the correct meter. Check whether each row reports average power in kW or energy in kWh before comparing peaks.",
+    "service": "load-study",
+    "sources": [],
+    "related": ["ev-charger-capacity", "electrical-load-calculator", "single-line-diagram"]
+  },
+  {
+    "slug": "panel-directory",
+    "title": "Electrical panel directory maker",
+    "group": "Drawings & labels",
+    "description": "Type circuit labels in breaker order. Print a fitted directory insert for a panel door or save a clean copy for your records.",
+    "question": "How do I label an unknown circuit?",
+    "answer": "Leave the entry marked Unverified until a qualified person traces it. Name the room and what it serves. Label each occupied position of a multipole breaker. Do not remove panel covers.",
+    "service": "panel_upgrades",
+    "sources": [],
+    "related": ["single-line-diagram", "panel-upgrade-checker", "electrical-load-calculator"]
+  },
+  {
+    "slug": "single-line-diagram",
+    "title": "Electrical single-line diagram maker",
+    "group": "Drawings & labels",
+    "description": "Sketch the path from utility to meter, panel and branch loads. Add ratings, mark existing and new equipment and download a PDF.",
+    "question": "Is this drawing ready for a permit?",
+    "answer": "This is a concept drawing for a scope discussion. A designer needs to verify equipment, protection, conductors, grounding, available fault current and the local drawing requirements.",
+    "service": "precon",
+    "sources": [
+      [
+        "LADWP commercial EV checklist",
+        "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
+      ]
+    ],
+    "related": ["ev-site-planner", "panel-directory", "electrical-permits"]
+  },
+  {
+    "slug": "electrical-load-calculator",
+    "title": "Residential electrical load calculator",
+    "group": "Calculations",
+    "description": "Estimate demand for a qualifying 120/240 V dwelling using a 2025 California worksheet. Compare the same home with and without a new charger.",
+    "question": "When can I use this calculation?",
+    "answer": "This limited worksheet follows the §220.82 optional method for a single dwelling with a 120/240 V, three-wire supply rated at least 100 A. Confirm eligibility with your reviewer. Do not add results across apartments or use this to size an EV circuit.",
+    "service": "panel_upgrades",
+    "sources": [
+      [
+        "California dwelling worksheet (Riverside, §220.82)",
+        "https://riversideca.gov/cedd/sites/riversideca.gov.cedd/files/pdf/building/forms_handouts/Forms/251_ELECTRICAL%20SERVICE%20FEEDER%20WORKSHEET_V1.0.pdf"
+      ],
+      [
+        "LADBS electrical permits",
+        "https://dbs.lacity.gov/services/plan-review-permitting/electrical-permits"
+      ]
+    ],
+    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "interval-data-analyzer"]
+  },
+  {
+    "slug": "voltage-drop",
+    "title": "Voltage drop calculator",
+    "group": "Calculations",
+    "description": "Estimate volts lost along a copper or aluminum run. Compare one-phase and balanced three-phase circuits using one-way length.",
+    "question": "Why enter the distance only once?",
+    "answer": "The single-phase formula accounts for the return conductor. The balanced three-phase formula uses the square root of three. Both are simplified resistance estimates at unity power factor.",
+    "service": "commercial_electrical",
+    "sources": [
+      [
+        "Voltage drop methods from EC&M",
+        "https://www.ecmweb.com/content/article/20891042/code-calculations"
+      ]
+    ],
+    "related": ["wire-sizing", "conduit-fill", "ev-site-planner"]
+  },
+  {
+    "slug": "wire-sizing",
+    "title": "Copper wire sizing calculator",
+    "group": "Calculations",
+    "description": "Compare copper ampacity values for a required design current, terminal temperature limit and adjustment factors.",
+    "question": "Which current belongs here?",
+    "answer": "Enter required ampacity after applicable load and duty calculations. This reference does not size overcurrent protection. Conductor insulation ratings cannot override equipment termination limits.",
+    "service": "commercial_electrical",
+    "sources": [
+      [
+        "Cerrowire ampacity chart",
+        "https://www.cerrowire.com/products/resources/tables-calculators/ampacity-charts/"
+      ]
+    ],
+    "related": ["voltage-drop", "conduit-fill", "electrical-load-calculator"]
+  },
+  {
+    "slug": "conduit-fill",
+    "title": "EMT conduit fill calculator",
+    "group": "Calculations",
+    "description": "Mix THHN wire sizes, include insulated grounds and compare cross-sectional area with fill limits for standard EMT runs.",
+    "question": "Which wires count for fill?",
+    "answer": "Include every conductor occupying space, including insulated grounding conductors. Current-carrying conductor counts for heat adjustment are a separate calculation. This tool covers round THHN conductors in ordinary EMT runs only.",
+    "service": "commercial_electrical",
+    "sources": [
+      ["Conduit area and conductor data", "https://fieldcalci.com/tools/conduit-fill/nec-tables/"],
+      ["Southwire fill reference", "https://www.southwire.com/calculator-conduit"]
+    ],
+    "related": ["wire-sizing", "voltage-drop", "ev-site-planner"]
+  },
+  {
+    "slug": "los-angeles-electrical-cost-report",
+    "title": "2026 Los Angeles electrical cost report",
+    "group": "Local research",
+    "description": "What did projects with 200A panels cost to quote? See the median, scope differences and methodology from six LA County estimates.",
+    "question": "What does this sample tell me?",
+    "answer": "It describes the scope of six Shaffer proposals. It cannot predict a specific bid or the regional market average. Compare panel locations, service sizes, patching and added circuits before comparing totals.",
+    "service": "panel_upgrades",
+    "sources": [
+      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
+    ],
+    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "electrical-permits"]
+  }
+]

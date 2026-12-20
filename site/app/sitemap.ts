@@ -1,4 +1,6 @@
 import { MetadataRoute } from 'next';
+import tools from './tools/catalog.json';
+import { hub, published, url } from './tools/catalog';
 import { PLANNER_URL, ENGINEER_URL, STUDY_URL } from '@/app/config';
 import { getDb } from '@/lib/db';
 import { getAllPosts } from '@/lib/blog';
@@ -58,6 +60,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Use the editorial revision date, never the time of each new site build.
   const studyRevision = '2026-12-20';
   sitemap.push(
+    ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
+      url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
+    })),
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
     ...[STUDY_URL, ENGINEER_URL, PLANNER_URL].map(path => ({

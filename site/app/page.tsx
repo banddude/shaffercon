@@ -45,6 +45,7 @@ const services = [
     links: [
       ["/commercial-electric-vehicle-chargers/", "Commercial & HOA charging"],
       ["/residential-ev-charger/", "Home EV chargers"],
+      ["/tools/", "Free electrical tools"],
       ["/electrical-load-studies/#projects", "Charger capacity studies"],
     ],
   },
@@ -55,6 +56,7 @@ const services = [
     text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
     links: [
       ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
+      ["/tools/panel-upgrade-checker/", "Check your panel"],
       ["/service-areas/", "Find your neighborhood"],
       ["/contact-us/", "Request a home estimate"],
     ],

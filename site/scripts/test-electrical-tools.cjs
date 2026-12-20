@@ -1,0 +1,125 @@
+// Run against the exact modules and static export used for deployment.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const { JSDOM } = require('jsdom');
+const site = path.resolve(__dirname, '..');
+const source = path.join(site, 'app', 'tools');
+const out = path.join(site, 'out');
+const catalog = require('../app/tools/catalog.json');
+const origin = 'https://shaffercon.com';
+const read = (...parts) => fs.readFileSync(path.join(out, ...parts), 'utf8');
+
+function pureModule(name) {
+  const input = fs.readFileSync(path.join(source, name + '.ts'), 'utf8');
+  const { outputText } = ts.transpileModule(input, {
+    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS },
+  });
+  const data = {};
+  new Function('exports', outputText)(data);
+  return data;
+}
+const { dwelling, drop, wireOptions, fill, chargePlan } = pureModule('math');
+const { panels } = pureModule('panels');
+const { analyze } = pureModule('intervals');
+const near = (actual, expected) =>
+  assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' vs ' + expected);
+
+const zeroEV = dwelling(1000, 2, 1, 0, 0, 0);
+assert.deepEqual(zeroEV, { general: 7500, ev: 0, before: 31.25, total: 7500, amps: 31.25 });
+assert.equal(dwelling(1000, 2, 1, 0, 4000, 3840).total, 15880);
+const home = dwelling(1600, 2, 1, 3000, 4800, 7680);
+assert.equal(home.total, 18792);
+near(home.amps, 78.3);
+near(home.before, 65.5);
+assert.equal(chargePlan(50, 7.2, 12, 10).full, 6);
+assert.equal(chargePlan(21.6, 7.2, 12, 10).full, 3);
+near(chargePlan(50, 7.2, 2, 8).energy, 57.6);
+near(chargePlan(50, 7.2, 12, 10).energy, 500 / 12);
+near(drop('6', 'Copper', 1, 160, 44), 6.921951);
+near(drop('6', 'Copper', 3, 160, 44), (6.9219512195 * Math.sqrt(3)) / 2);
+assert.equal(wireOptions(75, 100)[1].limit, 20);
+assert.equal(wireOptions(60, 100)[4].limit, 55);
+assert.equal(wireOptions(75, 80)[4].limit, 60);
+assert.equal(fill('1/2', [['6', 1]]).limit, 0.53);
+assert.equal(fill('1/2', [['6', 2]]).pass, false);
+assert.equal(
+  fill('1/2', [
+    ['6', 2],
+    ['10', 1],
+  ]).first,
+  '3/4',
+);
+assert.equal(fill('2', [['1/0', 40]]).first, undefined);
+assert.equal(panels.length, 69);
+assert.equal(new Set(panels.map((p) => p.model)).size, 69);
+assert.equal(panels.find((p) => p.model === 'M400-UG-APS-LC').page, 3);
+assert.equal(panels.find((p) => p.model === 'JA3042B1400SDS').feed, 'UG');
+assert.equal(panels.filter((p) => p.reduced).length, 3);
+const profile = analyze(read('resources/sample-load-study-15min.csv'), 60);
+assert.equal(profile.simulated, true);
+assert.equal(profile.rows, 2880);
+assert.equal(profile.minutes, 15);
+assert.equal(profile.peak.kw, 86);
+assert.equal(profile.peak.label, '2026-06-17T14:30-07:00');
+assert.equal(profile.energy, 23261.025);
+assert.equal(profile.gaps, 0);
+const short = (header, rows) => analyze([header, ...rows].join('\n'), 15);
+const energy = short('timestamp,energy_kwh', ['2026-01-01 01:30,1.5', '2026-01-01 01:00,-1']);
+assert.equal(energy.gaps, 1);
+assert.equal(energy.lowest, -4);
+assert.equal(energy.peak.kw, 6);
+assert.equal(energy.energy, 0.5);
+const times = ['2026-11-01T01:45-07:00,12', '2026-11-01T01:00-08:00,15'];
+assert.equal(short('timestamp,kw', times).gaps, 0);
+assert.throws(() => short('timestamp,kw', [times[0], times[0]]), /Duplicate/);
+assert.throws(() => short('timestamp,kw,power_kw', times), /Ambiguous/);
+assert.throws(() => short('timestamp,kw,kwh', times), /single demand/);
+assert.throws(() => short('timestamp,kw', [times[0], '2026-02-29 00:00,4']), /Invalid date/);
+assert.throws(
+  () => short('timestamp,kw,point_id,channel', [times[0] + ',one,a', times[1] + ',one,b']),
+  /Multiple meters/,
+);
+assert.throws(() => short('timestamp,kw', [times[0], times[1].replace(',15', ',')]), /invalid measurement/);
+const sitemap = read('sitemap.xml');
+const llms = read('llms.txt');
+const slugs = new Set(catalog.map((t) => t.slug));
+assert.equal(slugs.size, catalog.length);
+for (const entry of [null, ...catalog]) {
+  const route = entry ? '/tools/' + entry.slug + '/' : '/tools/';
+  const url = origin + route;
+  assert.ok(sitemap.includes('<loc>' + url + '</loc>'), url);
+  assert.ok(llms.includes(url), url);
+  const dom = new JSDOM(read(route, 'index.html'), { url });
+  const doc = dom.window.document;
+  assert.equal(doc.querySelector('link[rel="canonical"]')?.href, url);
+  assert.equal(doc.querySelectorAll('h1').length, 1);
+  assert.ok(!doc.querySelector('meta[name="robots"][content*="noindex"]'));
+  const links = Array.from(doc.querySelectorAll('main a'), (a) => a.getAttribute('href'));
+  const schemas = Array.from(doc.querySelectorAll('main script[type="application/ld+json"]'), (s) =>
+    JSON.parse(s.textContent),
+  );
+  const type = entry
+    ? entry.slug === 'los-angeles-electrical-cost-report'
+      ? 'Report'
+      : 'WebApplication'
+    : 'CollectionPage';
+  assert.ok(
+    schemas.some((s) => s['@type'] === type && s.url === url),
+    url,
+  );
+  if (entry) {
+    assert.equal(doc.querySelector('main h1').textContent, entry.title);
+    assert.ok(doc.querySelector('main').textContent.includes('Download PDF'));
+    assert.ok(links.includes('/contact-us/?service=' + entry.service));
+    assert.ok(links.includes('/electrical-load-studies/'));
+    for (const id of entry.related) assert.ok(slugs.has(id) && links.includes('/tools/' + id + '/'), id);
+  } else {
+    for (const id of slugs) assert.ok(links.includes('/tools/' + id + '/'), id);
+  }
+  dom.window.close();
+}
+console.log(
+  'Passed tool math, panel index, interval parsing and ' + (catalog.length + 1) + ' exported tool routes.',
+);
