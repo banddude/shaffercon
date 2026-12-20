@@ -237,3 +237,19 @@ for (const filename of ['llms.txt', 'llms-full.txt']) {
   assert.ok(fs.readFileSync(path.join(out, filename), 'utf8').includes(origin + plannerPath));
 }
 console.log('PASS: monitoring planner, dated sitemap entries, simulated dataset and EV charging example.');
+
+// The legacy location data used the same generic text for homes and businesses.
+const summaries = require('../app/service-areas/descriptions.json');
+const resourceIndex = fs.readFileSync(path.join(out, 'llms-full.txt'), 'utf8');
+assert.equal(new Set(Object.values(summaries)).size, Object.keys(summaries).length, 'duplicate service summaries');
+for (const [key, summary] of Object.entries(summaries)) {
+  const route = '/service-areas/' + key + '/';
+  const raw = fs.readFileSync(path.join(asset(route), 'index.html'), 'utf8');
+  const dom = new JSDOM(raw);
+  const doc = dom.window.document;
+  assert.equal(doc.querySelector('meta[name="description"]')?.content, summary, route);
+  assert.equal(doc.querySelector('meta[property="og:description"]')?.content, summary, route);
+  assert.ok(resourceIndex.includes(origin + route + '): ' + summary), route);
+  dom.window.close();
+}
+console.log('Passed service area descriptions and resource index checks.');

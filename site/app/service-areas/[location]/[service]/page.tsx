@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
+import serviceDescriptions from "../../descriptions.json";
 import { isPriorityService } from "@/lib/seo-priority";
 import { getLocalSeoFacts } from "@/lib/local-seo";
 import type { Metadata } from "next";
@@ -299,6 +300,9 @@ export async function generateStaticParams() {
   }));
 }
 
+// Keep the search snippet and Service schema in sync with the public resource index.
+const descriptions: Readonly<Record<string, string>> = serviceDescriptions;
+
 // Get service page data
 async function getServicePage(location: string, service: string) {
   const [serviceType, ...serviceNameParts] = service.split('-');
@@ -363,6 +367,7 @@ async function getServicePage(location: string, service: string) {
 
   return {
     ...page,
+    meta_description: descriptions[`${location}/${service}`] ?? page.meta_description,
     localSeoFacts: getLocalSeoFacts(
       db,
       page.location_slug || location,

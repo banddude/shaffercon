@@ -128,6 +128,10 @@ const locationPages = db
   )
   .all();
 
+const serviceDescriptions = JSON.parse(
+  fs.readFileSync(path.join(siteDir, "app", "service-areas", "descriptions.json"), "utf8"),
+);
+
 const servicePages = db
   .prepare(
     `
@@ -300,10 +304,11 @@ const fullSections = [
     .map((page) => {
       const locationSlug = cleanText(page.location).toLowerCase().replace(/\s+/g, "-");
       const serviceTitle = titleCaseSlug(page.service_name);
+      const serviceKey = `${locationSlug}/${page.service_type}-${page.service_name}`;
       return entry(
         page.title || `${titleCaseSlug(page.service_type)} ${serviceTitle} in ${page.location}`,
-        `/service-areas/${locationSlug}/${page.service_type}-${page.service_name}/`,
-        page.meta_description ||
+        `/service-areas/${serviceKey}/`,
+        serviceDescriptions[serviceKey] || page.meta_description ||
           `${titleCaseSlug(page.service_type)} ${serviceTitle} service in ${page.location}.`,
       );
     })
