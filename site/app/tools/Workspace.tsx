@@ -4,7 +4,9 @@ import { Download, RotateCcw, Link2, Printer } from 'lucide-react';
 import { trackTool } from '../lib/analytics';
 import { origin, url } from './catalog';
 import { Load, PanelReview, Wire, Voltage, Fill } from './Electrical';
-import { Budget, Capacity, Board, CostReport } from './Charging';
+import { Compare } from './Compare';
+import { LoadLetter } from './LoadLetter';
+import { Budget, Capacity, Board } from './Charging';
 import { Finder, Permit } from './Reference';
 import Analyzer from './Analyzer';
 import { Directory, Diagram, Sketch } from './Drawings';
@@ -25,7 +27,8 @@ const components: Record<string, React.ComponentType> = {
   'voltage-drop': Voltage,
   'wire-sizing': Wire,
   'conduit-fill': Fill,
-  'los-angeles-electrical-cost-report': CostReport,
+  'los-angeles-electrical-cost-report': Compare,
+  'electrical-load-letter-template': LoadLetter,
 };
 
 export default function Workspace({ slug, title }: { slug: string; title: string }) {
@@ -123,20 +126,18 @@ export default function Workspace({ slug, title }: { slug: string; title: string
           <Link2 size={17} />
           Copy tool link
         </button>
-        {slug !== 'los-angeles-electrical-cost-report' && (
-          <button
-            type="button"
-            onClick={() => {
-              if (used.current && !window.confirm('Reset your entries to the starting values?')) return;
-              setEdit(edit + 1);
-              setMessage('');
-              used.current = false;
-            }}
-          >
-            <RotateCcw size={16} />
-            Reset
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (used.current && !window.confirm('Reset your entries to the starting values?')) return;
+            setEdit(edit + 1);
+            setMessage('');
+            used.current = false;
+          }}
+        >
+          <RotateCcw size={16} />
+          Reset
+        </button>
       </div>
       <div role="status" className={s.feedback}>
         {message}

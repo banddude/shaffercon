@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { BreadcrumbSchema } from '../../components/schemas/BreadcrumbSchema';
 import { STUDY_URL, PLANNER_URL, ENGINEER_URL } from '../../config';
-import { origin, lookup, toolMeta, publisher, url, report, hub, published } from '../catalog';
+import { origin, lookup, toolMeta, publisher, url, hub, published } from '../catalog';
 import catalog from '../catalog.json';
 import Workspace from '../Workspace';
 import s from '../tools.module.css';
@@ -29,15 +29,11 @@ export default async function ToolPage({ params }: Props) {
     description: t.description,
     publisher,
     dateModified: published,
-    ...(slug === report
-      ? { '@type': 'Report', headline: t.title, datePublished: published, author: publisher }
-      : {
-          '@type': 'WebApplication',
-          applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'Any',
-          isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-        }),
+    '@type': 'WebApplication',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
   };
   return (
     <main className={'sc-light ' + s.tools}>
@@ -91,6 +87,16 @@ export default async function ToolPage({ params }: Props) {
                 <ArrowRight size={17} />
               </Link>
             ))}
+            {[
+              'ev-charger-installation-cost',
+              'ev-site-planner',
+              'panel-upgrade-checker',
+              'los-angeles-electrical-cost-report',
+            ].includes(slug) && (
+              <Link href="/industry-insights/ev-charger-installation-guide/" prefetch={false}>
+                Four garage and driveway layouts <ArrowRight size={17} />
+              </Link>
+            )}
             <h2>Electrical load studies</h2>
             <Link prefetch={false} href={STUDY_URL}>
               LA monitoring services <ArrowRight size={17} />

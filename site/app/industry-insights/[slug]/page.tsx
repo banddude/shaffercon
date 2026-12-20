@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import { LayoutGuide } from "./LayoutGuide";
 import { Fragment } from "react";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
 import { notFound } from "next/navigation";
@@ -73,6 +74,20 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
+  if (post.slug === "ev-charger-installation-guide") {
+    return {
+      heading: "Planning a home charger in Los Angeles?",
+      body: "Tell us where you park, the model of your car and what you know about the panel. We can review the route and permit scope.",
+      href: "/contact-us/?service=residential_ev_charging",
+      label: "Request an installation quote",
+      links: [
+        {href:"/tools/ev-charger-installation-cost/",label:"Home installation budget"},
+        {href:"/tools/panel-upgrade-checker/",label:"Check your panel questions"},
+        {href:"/electrical-load-studies/",label:"When to measure existing demand"},
+      ],localLinks:[],
+    };
+  }
+
   if (post.topic === "plaster") {
     return {
       heading: "Plan your decorative plaster finish",
@@ -92,12 +107,12 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     return {
       heading: "Need a panel upgrade or replacement in Los Angeles?",
       body: "Shaffer Construction handles panel replacements, subpanels, service upgrades, load calculations, permits, utility coordination, and final inspection.",
-      href: "/service-areas/hollywood/residential-electrical-panel-upgrades/",
-      label: "View panel upgrade service",
+      href: "/contact-us/?service=panel_upgrades",
+      label: "Request a panel quote",
       links: [
         { href: "/electrical-load-studies/", label: "Electrical load studies" },
         { href: "/residential-ev-charger/", label: "Home EV charger installation" },
-        { href: "/contact-us/", label: "Request a panel quote" },
+        { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },
       ],
       localLinks: buildLocalLinks("residential-electrical-panel-upgrades", "Panel upgrades"),
     };
@@ -110,7 +125,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
       href: "/contact-us/",
       label: "Get permit help",
       links: [
-        { href: "/commercial-service/", label: "Commercial electrical service" },
+        { href: "/tools/electrical-permits/", label: "Find your city and utility" },
         { href: "/electrical-load-studies/", label: "Load study reports" },
         { href: "/service-areas/", label: "Local service areas" },
       ],
@@ -302,6 +317,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const articleUrl = `${baseUrl}/industry-insights/${slug}/`;
   const cta = getPostCTA(post);
   const studyGuide = cta?.href === STUDY_QUOTE;
+  const layoutGuide = slug === "ev-charger-installation-guide";
   const sections = post.content.split("<!--charging-example-->");
 
   return (
@@ -330,7 +346,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         ]}
       />
       <article className={classNames.container}>
-        <header className={studyGuide ? "mb-2" : "mb-10"}>
+        <header className={studyGuide || layoutGuide ? "mb-2" : "mb-10"}>
           <Link prefetch={false}
             href="/industry-insights/"
             className="inline-flex items-center gap-2 text-sm font-semibold mb-6 underline-offset-4 hover:underline"
@@ -343,11 +359,11 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="mt-5 mb-7 inline-flex flex-wrap items-center gap-2 text-sm" style={{ color: "var(--secondary)" }}>
             <CalendarDays className="h-4 w-4" />
             <time dateTime={post.dateModified || post.date}>{post.dateModified && "Updated "}{postDate}</time>
-            {studyGuide && post.authorType === "Organization" && <Link prefetch={false}
+            {(studyGuide || layoutGuide) && post.authorType === "Organization" && <Link prefetch={false}
               className="underline underline-offset-4" href="/about-us/#contractor-details">Shaffer Construction</Link>}
           </div>
 
-          {post.ogImage && !studyGuide && (
+          {post.ogImage && !studyGuide && !layoutGuide && (
             <figure
               className="overflow-hidden rounded-lg"
               style={{ border: "1px solid var(--section-border)" }}
@@ -362,7 +378,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
         </header>
 
-        {cta && (
+        {cta && !layoutGuide && (
           <div className="lg:hidden mb-8">
             <Link prefetch={false} href={cta.href} className="sc-link">{cta.label} <ArrowRight size={18} /></Link>
           </div>
@@ -370,6 +386,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:gap-12">
           <div className="min-w-0">
+            {layoutGuide && <LayoutGuide />}
             {sections.map((html, i) => (
               <Fragment key={i}>
                 {i > 0 && <ChargingExample />}

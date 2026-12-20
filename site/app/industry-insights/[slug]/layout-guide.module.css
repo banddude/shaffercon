@@ -1,0 +1,123 @@
+.plans {
+  color: var(--sc-ink);
+  line-height: 1.65;
+  margin-bottom: 2.8rem;
+}
+.plans p {
+  margin: 1.15rem 0;
+  max-width: 46rem;
+}
+.plans .intro {
+  font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+  line-height: 1.55;
+  margin-top: 0;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+.tiles a {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tiles a:hover {
+  border-color: var(--primary);
+}
+.tiles span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.tiles b,
+.badge {
+  color: var(--sc-muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  font-weight: 750;
+}
+.plans img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plans .legend {
+  color: var(--sc-muted);
+  font-size: 0.94rem;
+}
+.example {
+  scroll-margin-top: 6.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--sc-border);
+  margin-top: 2rem;
+}
+.badge {
+  text-transform: uppercase;
+  border-left: 3px solid var(--primary);
+  padding-left: 0.55rem;
+}
+.plans h2 {
+  font-weight: 800;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  margin: 0.5rem 0 1rem;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.example figure {
+  border: 1px solid var(--sc-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.example figcaption {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 1rem;
+  border-top: 1px solid var(--sc-border);
+}
+.example figcaption a {
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+  text-decoration-color: var(--primary);
+}
+.ask {
+  border-left: 3px solid var(--primary);
+  background: var(--section-gray);
+  padding: 0.8rem 1.1rem;
+}
+.ask strong {
+  display: block;
+}
+@media (max-width: 840px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  .tiles,
+  .plans a,
+  .example figcaption {
+    display: none;
+  }
+  .example {
+    break-inside: avoid;
+  }
+  .example figure {
+    max-width: 26rem;
+  }
+}

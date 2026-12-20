@@ -1,4 +1,6 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
+import Link from 'next/link';
+import plans from './layouts.json';
 import { useFields, Fields, Rows, Note, Stat, fmt } from './Fields';
 import s from './tools.module.css';
 
@@ -236,7 +238,7 @@ function siteImage(file: File) {
 }
 
 export function Sketch() {
-  const { v, n, word, pick, field } = useFields({
+  const { v, n, word, pick, field, put } = useFields({
     title: 'Garage to parking',
     width: '150',
     mode: 'Charger',
@@ -247,6 +249,40 @@ export function Sketch() {
   const [image, setImage] = useState(''),
     [warning, warn] = useState(''),
     [loading, wait] = useState(false);
+  useEffect(() => {
+    // Only the four published examples can supply a background. Never use a user URL.
+    const plan = plans.find((p) => p.key === new URLSearchParams(window.location.search).get('layout'));
+    if (!plan) return;
+    const first = plan.route[0],
+      last = plan.route[plan.route.length - 1];
+    set([
+      { type: 'Panel', x: first[0], y: first[1] },
+      { type: 'Charger', x: last[0], y: last[1] },
+      ...plan.route.map(([x, y]) => ({ type: 'Route point', x, y })),
+    ]);
+    put('title', plan.title);
+    put('width', '40');
+    let active = true;
+    wait(true);
+    fetch('/resources/ev-layouts/' + plan.key + '-base.png')
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.blob();
+      })
+      .then((blob) => siteImage(new File([blob], plan.key + '.png', { type: 'image/png' })))
+      .then((data) => {
+        if (active) setImage(data);
+      })
+      .catch(() => {
+        if (active) warn('Could not load the sample background. The example route is still editable.');
+      })
+      .finally(() => {
+        if (active) wait(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const points = marks.filter((m) => m.type === 'Route point');
   const route = points.reduce(
     (len, q, i) => (i ? len + Math.hypot(q.x - points[i - 1].x, q.y - points[i - 1].y) : len),
@@ -272,6 +308,11 @@ export function Sketch() {
         <p>
           Clear the example, choose a symbol and tap the grid to place it. Use Route point at the start,
           every bend and the end of one run.
+        </p>
+        <p>
+          <Link href="/industry-insights/ev-charger-installation-guide/" prefetch={false}>
+            Choose from four parking layouts
+          </Link>
         </p>
         {word('title', 'Sketch name', 40)}
         <label>

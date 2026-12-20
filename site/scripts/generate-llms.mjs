@@ -114,7 +114,7 @@ landingPages.splice(1, 0, {
 
 const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, "app/tools/catalog.json"), "utf8"));
 landingPages.push(
-  { slug: "tools", page_title: "Free electrical tools", meta_description: "Planning calculators, drawings, local data and downloadable PDFs. No sign-in required." },
+  { slug: "tools", page_title: "Free electrical tools", meta_description: "Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required." },
   ...catalog.map(tool => ({ slug: "tools/" + tool.slug, page_title: tool.title, meta_description: tool.description })),
 );
 
@@ -154,6 +154,7 @@ const priorityPosts = [
   "planning-ev-charger-infrastructure-installation-in-los-angeles-costs-options-and-what-to-expect",
   "ev-charging-infrastructure-in-2025-what-property-owners-in-los-angeles-need-to-know",
   "complete-guide-electrical-panel-upgrades-los-angeles",
+  "ev-charger-installation-guide",
 ];
 
 const postBySlug = new Map(posts.map((post) => [post.slug, post]));

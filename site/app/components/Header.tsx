@@ -19,7 +19,6 @@ interface HeaderProps {
 const PHONE_MENU_QUERY = "(max-width: 1120px)";
 
 const companyLinks = [
-  { label: "Free electrical tools", href: "/tools/" },
   { label: "About Shaffer", href: "/about-us/" },
   { label: "Industry insights", href: "/industry-insights/" },
   { label: "For realtors", href: "/realtors/" },
@@ -117,6 +116,8 @@ export default function Header({ phone, services, areas }: HeaderProps) {
           {dropdown("Services", serviceLinks)}
           <Link href={ENGINEER_URL} prefetch={false}
             aria-current={pathname.includes("/for-engineers") ? "page" : undefined}>For Engineers</Link>
+          <Link href="/tools/" prefetch={false}
+            aria-current={pathname === "/tools/" ? "page" : undefined}>Free Tools</Link>
           {dropdown("Service Areas", [{ label: "All service areas", href: "/service-areas/" }, ...areas], true)}
           {dropdown("Company", companyLinks)}
           <Link href={quote} className={`sc-button ${styles.mobileQuote}`} prefetch={false}>Get a quote <ArrowUpRight size={18} /></Link>

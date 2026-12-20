@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "node ./scripts/generate-llms.mjs && next build",
+    "dev": "node ./scripts/build-field-resources.cjs && next dev",
+    "build": "node ./scripts/build-field-resources.cjs && node ./scripts/generate-llms.mjs && next build",
     "postbuild": "node ./scripts/test-load-study-seo.cjs && node ./scripts/test-electrical-tools.cjs",
     "generate-llms": "node ./scripts/generate-llms.mjs",
     "audit:local-seo": "node ./scripts/local-seo-audit.mjs",
@@ -22,7 +22,8 @@
     "pdf-lib": "1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "sharp": "0.34.4"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

@@ -111,7 +111,12 @@ export async function savePdf(root: HTMLElement, title: string, slug: string, li
     y -= heading ? 6 : 3;
   }
   const directory = root.querySelector<HTMLElement>('[data-directory]');
-  if (directory) {
+  const worksheet = root.querySelector('[data-worksheet]');
+  if (worksheet) {
+    for (const el of worksheet.querySelectorAll('h3,p')) {
+      block(el.textContent || '', el.tagName === 'H3');
+    }
+  } else if (directory) {
     const [w, h] = directory.dataset.directory!.split(' × ').map((x) => Number(x) * 72);
     const labels = Array.from(directory.querySelectorAll('label'));
     const left = (612 - w) / 2,
@@ -176,7 +181,9 @@ export async function savePdf(root: HTMLElement, title: string, slug: string, li
         for (let i = 0; i < peaks.length; i += 2) {
           if (y < 70) next();
           for (let j = 0; j < 2 && i + j < peaks.length; j++) {
-            pdf.getPage(pdf.getPageCount() - 1).drawText(safe(peaks[i + j]), { x: 40 + j * 265, y, size: 10, font: plain, color: fg });
+            pdf
+              .getPage(pdf.getPageCount() - 1)
+              .drawText(safe(peaks[i + j]), { x: 40 + j * 265, y, size: 10, font: plain, color: fg });
           }
           y -= 17;
         }
@@ -215,7 +222,10 @@ export async function savePdf(root: HTMLElement, title: string, slug: string, li
   const handle = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
   const anchor = document.createElement('a');
   anchor.href = handle;
-  anchor.download = 'shaffer-' + slug + '.pdf';
+  anchor.download =
+    slug === 'los-angeles-electrical-cost-report'
+      ? 'shaffer-panel-quote-comparison.pdf'
+      : 'shaffer-' + slug + '.pdf';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

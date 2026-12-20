@@ -8,6 +8,7 @@ import {
   trackCTAClick,
   trackEmailClick,
   trackStudyResource,
+  trackTool,
   trackPhoneClick,
 } from "@/app/lib/analytics";
 
@@ -17,6 +18,13 @@ const studyResources = new Map<string, Parameters<typeof trackStudyResource>[0]>
   [SAMPLE_REPORT, "sample_report"],
   [SAMPLE_CSV, "sample_csv"],
 ] as const);
+
+// Only public downloads from this site. Do not collect any visitor-entered values.
+const worksheets = new Map([
+  ["/resources/ev-charger-layouts.pdf", "ev-layouts"],
+  ["/resources/panel-upgrade-quote-checklist.pdf", "panel-quote-checklist"],
+  ["/resources/electrical-load-letter-worksheet.pdf", "load-letter-worksheet"],
+]);
 
 function cleanLabel(value: string) {
   return value.replace(/\s+/g, " ").trim().slice(0, 120);
@@ -69,6 +77,15 @@ export function AnalyticsEvents() {
       }
 
       if (link.origin !== window.location.origin) return;
+      const file = worksheets.get(link.pathname);
+      if (file) {
+        trackTool(file, "pdf");
+        return;
+      }
+      if (link.pathname.startsWith("/resources/ev-layouts/") && link.hasAttribute("download")) {
+        trackTool("ev-layouts", "image");
+        return;
+      }
       const resource = studyResources.get(link.pathname);
       if (resource) {
         trackStudyResource(resource, location);

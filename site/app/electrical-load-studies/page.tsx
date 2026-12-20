@@ -211,6 +211,7 @@ export default function LoadStudies() {
           </div>
           <div className={styles.guides}>
             <h3>Planning guides</h3>
+            <Link href="/tools/electrical-load-letter-template/" prefetch={false}>Free load letter worksheet <ArrowUpRight size={17} /></Link>
             {guides.map(([slug, label]) => (
               <Link href={`/industry-insights/${slug}/`} prefetch={false} key={slug}>{label} <ArrowUpRight size={17} /></Link>
             ))}

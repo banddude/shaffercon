@@ -100,11 +100,18 @@ for (const entry of [null, ...catalog]) {
   const schemas = Array.from(doc.querySelectorAll('main script[type="application/ld+json"]'), (s) =>
     JSON.parse(s.textContent),
   );
-  const type = entry
-    ? entry.slug === 'los-angeles-electrical-cost-report'
-      ? 'Report'
-      : 'WebApplication'
-    : 'CollectionPage';
+  const type = entry ? 'WebApplication' : 'CollectionPage';
+  if (entry?.slug === 'los-angeles-electrical-cost-report') {
+    assert.doesNotMatch(
+      doc.body.textContent,
+      /6,?150|Median proposed total|2026 Los Angeles electrical cost report/,
+    );
+    assert.ok(doc.querySelector('a[href="/resources/panel-upgrade-quote-checklist.pdf"]'));
+    assert.equal(doc.querySelectorAll('main select').length, 20);
+  }
+  if (entry?.slug === 'electrical-load-letter-template') {
+    assert.ok(doc.querySelector('a[href="/resources/electrical-load-letter-worksheet.pdf"]'));
+  }
   assert.ok(
     schemas.some((s) => s['@type'] === type && s.url === url),
     url,
@@ -123,3 +130,35 @@ for (const entry of [null, ...catalog]) {
 console.log(
   'Passed tool math, panel index, interval parsing and ' + (catalog.length + 1) + ' exported tool routes.',
 );
+// The downloadable documents and editable layouts must exist in the shipped build.
+const layouts = require('../app/tools/layouts.json');
+const guide = '/industry-insights/ev-charger-installation-guide/';
+const gallery = new JSDOM(read(guide, 'index.html'), { url: origin + guide });
+const g = gallery.window.document;
+assert.equal(layouts.length, 4);
+for (const l of layouts) {
+  for (const suffix of ['.png', '-base.png']) {
+    const image = fs.readFileSync(path.join(out, 'resources', 'ev-layouts', l.key + suffix));
+    assert.equal(image.subarray(1, 4).toString(), 'PNG');
+    assert.equal(image.readUInt32BE(16), 1500);
+    assert.equal(image.readUInt32BE(20), 1000);
+  }
+  assert.ok(
+    g.querySelector('section#' + l.key + ' a[href="/tools/ev-site-planner/?layout=' + l.key + '"]'),
+  );
+  assert.equal(g.querySelector('section#' + l.key + ' figure img').getAttribute('alt'), l.alt);
+  assert.ok(l.route.every(([x, y]) => x >= 0 && x <= 600 && y >= 0 && y <= 400));
+}
+for (const file of [
+  'panel-upgrade-quote-checklist',
+  'ev-charger-layouts',
+  'electrical-load-letter-worksheet',
+]) {
+  const bytes = fs.readFileSync(path.join(out, 'resources', file + '.pdf'));
+  assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(bytes.length > 1200);
+}
+assert.ok(g.querySelector('#main-nav > a[href="/tools/"]'));
+assert.ok(g.querySelector('main a[href="/resources/ev-charger-layouts.pdf"]'));
+gallery.window.close();
+console.log('Passed 4 parking diagrams and their editable plans, free tools navigation and 3 public PDFs.');

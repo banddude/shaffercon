@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Calculator,
   HousePlug,
-  ChartNoAxesColumn,
 } from 'lucide-react';
 import { BreadcrumbSchema } from '../components/schemas/BreadcrumbSchema';
 import { PLANNER_URL, STUDY_URL, ENGINEER_URL } from '../config';
@@ -21,7 +20,7 @@ const description =
   'Plan an EV installation, calculate residential demand, make a panel directory or analyze interval readings. Free tools with PDF downloads from a Los Angeles contractor.';
 export const metadata = toolMeta(title, description, hub);
 const groups = Array.from(new Set(catalog.map((t) => t.group)));
-const icons = [HousePlug, Activity, ClipboardList, Calculator, ChartNoAxesColumn];
+const icons = [HousePlug, Activity, ClipboardList, Calculator];
 const index = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -53,8 +52,8 @@ export default function ToolIndex() {
             tools
           </h1>
           <p className="sc-intro">
-            Compare EV charging options, plan a panel upgrade or check a month of load data. Save your
-            results as a PDF. No account required.
+            Compare panel upgrade quotes, plan EV charging or check a month of load data. Save your results
+            as a PDF. No account required.
           </p>
           <nav className={s.pills} aria-label="Jump to tool category">
             {groups.map((g, i) => (
@@ -138,6 +137,10 @@ export default function ToolIndex() {
           </h2>
           <div className={s.tiles}>
             {[
+              [
+                '/industry-insights/ev-charger-installation-guide/',
+                'Four home charging layouts and printable drawings',
+              ],
               [PLANNER_URL, '30-day load study planner'],
               [ENGINEER_URL, 'Sample report and 15-minute CSV'],
               [STUDY_URL, 'Load study services in Los Angeles'],

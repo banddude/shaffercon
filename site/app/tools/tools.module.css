@@ -817,3 +817,165 @@
     display: none;
   }
 }
+
+.compareBar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.compareBar h2:first-child {
+  margin: 0;
+}
+.compare {
+  margin: 1.6rem 0;
+}
+.compareRow {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  padding: 0.68rem 0.5rem;
+  border-top: 1px solid var(--stroke);
+  break-inside: avoid;
+}
+.compareRow:first-child {
+  border-top: 3px solid var(--primary);
+  background: var(--section-gray);
+}
+.compare[data-columns='3'] .compareRow {
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+}
+.compareRow > span {
+  font-weight: 700;
+}
+.compareRow select,
+.compareRow input {
+  margin-top: 0;
+}
+.compareRow[data-different='true'] {
+  border-left: 3px solid var(--primary);
+  background: var(--section-gray);
+}
+.subtotals {
+  font-variant-numeric: tabular-nums;
+  background: var(--section-gray);
+  overflow-wrap: anywhere;
+}
+.compare .bidName,
+.amountError {
+  display: none;
+}
+.compare:has(input:invalid) ~ .amountError {
+  display: block;
+  font-weight: 750;
+}
+.compare:has(input:invalid) ~ .result {
+  display: none;
+}
+.compare:has(input:invalid) .subtotals b {
+  visibility: hidden;
+}
+.letter {
+  padding: 1rem 0 0;
+}
+.letter p {
+  overflow-wrap: anywhere;
+}
+.letter fieldset {
+  margin-bottom: 1rem;
+}
+.letter .addItem {
+  margin-top: 1rem;
+}
+@media (max-width: 760px) {
+  .compare .compareRow,
+  .compare[data-columns='3'] .compareRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.7rem 0;
+    gap: 0.5rem;
+  }
+  .compare[data-columns='3'] .compareRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .compareRow > span {
+    grid-column: 1/-1;
+  }
+  .compareRow[data-different='true'] {
+    border-left: none;
+    border-top: 2px solid var(--primary);
+  }
+  .compareRow small {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+  .compareRow input,
+  .compareRow select {
+    padding: 0.5rem 0.25rem;
+  }
+  .compare .bidName {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.78rem;
+  }
+  .compareRow:first-child {
+    display: none;
+  }
+  .compareRow:nth-child(-n + 4) label::before,
+  .subtotals b::before {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--sc-muted);
+  }
+  .compareRow:nth-child(-n + 4) label:nth-child(2)::before,
+  .subtotals b:nth-child(2)::before {
+    content: 'Quote A';
+  }
+  .compareRow:nth-child(-n + 4) label:nth-child(3)::before,
+  .subtotals b:nth-child(3)::before {
+    content: 'Quote B';
+  }
+  .compareRow:nth-child(-n + 4) label:nth-child(4)::before,
+  .subtotals b:nth-child(4)::before {
+    content: 'Quote C';
+  }
+}
+@media (max-width: 425px) {
+  .compare[data-columns='3'] .compareRow:not(:first-child) {
+    grid-template-columns: 1fr;
+  }
+  .compare[data-columns='3'] .compareRow label,
+  .compare[data-columns='3'] .compareRow b {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media print {
+  .tools .letter .editor,
+  .report > p:has(a[download]) {
+    display: none;
+  }
+  .letter .result {
+    padding: 0;
+    background: var(--paper);
+  }
+  .compare .compareRow,
+  .compare[data-columns='3'] .compareRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+    padding: 4pt 0;
+  }
+  .compare[data-columns='3'] .compareRow {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  }
+  .compareRow > span {
+    grid-column: auto;
+  }
+  .compare .bidName,
+  .compareRow label:before,
+  .compareRow b:before {
+    display: none !important;
+  }
+}

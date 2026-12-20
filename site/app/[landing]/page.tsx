@@ -458,6 +458,7 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/commercial-electrical-code-compliance-los-angeles/", label: "Commercial electrical code compliance" },
   ],
   "residential-ev-charger": [
+    { href: "/industry-insights/ev-charger-installation-guide/", label: "Four garage and driveway charging layouts" },
     { href: "/tools/ev-charger-installation-cost/", label: "Estimate your installation budget" },
     { href: "/tools/panel-upgrade-checker/", label: "Check whether to plan for an upgrade" },
     { href: "/tools/electrical-load-calculator/", label: "Calculate residential service demand" },
@@ -469,6 +470,7 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/ev-charger-installation-guide-for-los-angeles-plan-permit-install-and-futureproof/", label: "EV charger installation guide for Los Angeles" },
   ],
   "commercial-service": [
+    { href: "/tools/electrical-load-letter-template/", label: "Prepare a load letter worksheet" },
     { href: "/tools/single-line-diagram/", label: "Sketch an electrical one-line" },
     { href: "/tools/panel-directory/", label: "Print a panel directory" },
     { href: PLANNER_URL, label: "Schedule a 30-day load study" },

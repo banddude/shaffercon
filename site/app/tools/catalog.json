@@ -14,7 +14,29 @@
         "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
       ]
     ],
-    "related": ["electrical-load-calculator", "electrical-permits", "ev-charger-installation-cost"]
+    "related": [
+      "los-angeles-electrical-cost-report",
+      "electrical-load-calculator",
+      "electrical-permits",
+      "ev-charger-installation-cost"
+    ]
+  },
+  {
+    "slug": "los-angeles-electrical-cost-report",
+    "title": "Compare panel upgrade quotes in Los Angeles",
+    "group": "Home & service",
+    "description": "Compare two or three bids for a panel upgrade. Spot missing permits, meter work, wall repairs and EV circuits. Download a free checklist or save your comparison.",
+    "question": "What should a 200 amp panel upgrade quote include?",
+    "answer": "Ask for the main breaker and panel ratings, meter location, utility work, permits, grounding, breakers and repairs in writing. Price new EV circuits and subpanels separately. A panel replacement and a change in service size can involve different work.",
+    "service": "panel_upgrades",
+    "sources": [
+      [
+        "California Contractors State License Board · comparing written bids",
+        "https://www.cslb.ca.gov/Consumers/Hire_A_Contractor/Finding_The_Right_Contractor.aspx"
+      ],
+      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
+    ],
+    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "electrical-permits"]
   },
   {
     "slug": "ev-charger-installation-cost",
@@ -91,7 +113,12 @@
         "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
       ]
     ],
-    "related": ["interval-data-analyzer", "hoa-ev-charging", "ev-site-planner"]
+    "related": [
+      "interval-data-analyzer",
+      "hoa-ev-charging",
+      "ev-site-planner",
+      "electrical-load-letter-template"
+    ]
   },
   {
     "slug": "ev-site-planner",
@@ -138,7 +165,32 @@
     "answer": "A monthly kWh total does not show when demand peaked. Request interval data for the correct meter. Check whether each row reports average power in kW or energy in kWh before comparing peaks.",
     "service": "load-study",
     "sources": [],
-    "related": ["ev-charger-capacity", "electrical-load-calculator", "single-line-diagram"]
+    "related": [
+      "ev-charger-capacity",
+      "electrical-load-calculator",
+      "single-line-diagram",
+      "electrical-load-letter-template"
+    ]
+  },
+  {
+    "slug": "electrical-load-letter-template",
+    "title": "Electrical load letter template and worksheet",
+    "group": "EV & load studies",
+    "description": "Organize existing and proposed electrical loads for utility review. Enter equipment, quantities and input ratings, or download the blank PDF.",
+    "question": "Is a load letter the same as an electrical load study?",
+    "answer": "A load letter describes the electrical service requested for a project. A field load study records actual demand over time. Your utility or designer determines which records, calculations and signatures the project needs.",
+    "service": "load-study",
+    "sources": [
+      [
+        "LADWP commercial EV service request requirements",
+        "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
+      ],
+      [
+        "LADWP small commercial service planning",
+        "https://webprod.ladwp.com/small-commercial-electric-service-projects"
+      ]
+    ],
+    "related": ["interval-data-analyzer", "single-line-diagram", "ev-charger-capacity"]
   },
   {
     "slug": "panel-directory",
@@ -165,7 +217,12 @@
         "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
       ]
     ],
-    "related": ["ev-site-planner", "panel-directory", "electrical-permits"]
+    "related": [
+      "ev-site-planner",
+      "panel-directory",
+      "electrical-permits",
+      "electrical-load-letter-template"
+    ]
   },
   {
     "slug": "electrical-load-calculator",
@@ -232,18 +289,5 @@
       ["Southwire fill reference", "https://www.southwire.com/calculator-conduit"]
     ],
     "related": ["wire-sizing", "voltage-drop", "ev-site-planner"]
-  },
-  {
-    "slug": "los-angeles-electrical-cost-report",
-    "title": "2026 Los Angeles electrical cost report",
-    "group": "Local research",
-    "description": "What did projects with 200A panels cost to quote? See the median, scope differences and methodology from six LA County estimates.",
-    "question": "What does this sample tell me?",
-    "answer": "It describes the scope of six Shaffer proposals. It cannot predict a specific bid or the regional market average. Compare panel locations, service sizes, patching and added circuits before comparing totals.",
-    "service": "panel_upgrades",
-    "sources": [
-      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
-    ],
-    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "electrical-permits"]
   }
 ]

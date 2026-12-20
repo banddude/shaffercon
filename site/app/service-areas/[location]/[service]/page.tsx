@@ -37,6 +37,7 @@ function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHu
     return [
       { href: "/electrical-load-studies/", label: "Electrical load studies for new equipment" },
       { href: "/tools/panel-upgrade-checker/", label: "Panel upgrade checklist" },
+      { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },
       { href: "/tools/panel-directory/", label: "Free circuit directory maker" },
       { href: serviceType === "commercial" ? "/electrical-load-studies/for-engineers/" : "/industry-insights/electrical-load-study-cost-los-angeles/",
         label: serviceType === "commercial" ? "Monitoring scope for engineers" : "What affects load study cost" },
@@ -51,6 +52,7 @@ function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHu
   return [
     hub,
     { href: "/tools/ev-site-planner/", label: "Plan a charger location" },
+    serviceType === "commercial" ? {href: "/tools/electrical-load-letter-template/", label: "Prepare a load letter worksheet"} : {href: "/industry-insights/ev-charger-installation-guide/", label: "View four EV charging layouts"},
     serviceType === "commercial"
       ? { href: "/tools/ev-charger-capacity/", label: "Compare EV charging scenarios" }
       : { href: "/tools/ev-charger-installation-cost/", label: "Estimate your EV installation budget" },

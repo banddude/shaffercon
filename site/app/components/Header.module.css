@@ -13,7 +13,7 @@
    are about 9% smaller than the old padded image to keep the same visible size. */
 .logo { width: clamp(9.15rem, 12.8vw, 11.4rem); flex-shrink: 0; }
 .logo img { display: block; width: 100%; height: auto; }
-.nav { gap: clamp(1rem, 1.9vw, 2rem); font-size: clamp(.875rem, 1.03vw, 1rem); font-weight: 750; }
+.nav { gap: clamp(.75rem, 1.45vw, 1.65rem); font-size: clamp(.875rem, 1.03vw, 1rem); font-weight: 750; }
 .nav a:not(.mobileQuote), .call { color: var(--sc-ink); }
 .nav a:not(.mobileQuote):hover, .nav [aria-current="page"], .nav summary:hover, .dropdown[open] > summary, .call:hover { color: var(--sc-blue); }
 .nav a[aria-current="page"]:not(.mobileQuote) { color: var(--sc-blue); }
@@ -44,6 +44,11 @@
 .call svg { color: var(--sc-blue); }
 .toggle, .nav .mobileQuote { display: none; }
 
+@media (min-width: 1121px) and (max-width: 1240px) {
+  .nav { gap: .8rem; }
+  .actions { gap: .85rem; }
+  .actions .quote { padding-inline: .85rem; }
+}
 @media (max-width: 1120px) {
   .logo { width: 9.8rem; }
   .toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; }

@@ -5,7 +5,6 @@ import { COMPANY_SHARE_IMAGE } from '../config';
 export const origin = 'https://shaffercon.com';
 export const published = '2026-12-20';
 export const hub = '/tools/';
-export const report = 'los-angeles-electrical-cost-report';
 export const url = (slug: string) => hub + slug + '/';
 export const publisher = {
   '@type': 'Organization',
