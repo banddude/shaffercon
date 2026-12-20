@@ -13,14 +13,29 @@ const { createRoot } = require('react-dom/client');
 let analyticsThrows = false;
 const leads = [];
 const filename = path.join(__dirname, '../app/components/ContactForm.tsx');
-const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
-}).outputText;
+function compile(file) {
+  return ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+}
+const compiled = compile(filename);
+// Use the same date and scope logic as the form. Node's isolated test
+// harness does not resolve the Next.js @/ alias or transpile imported TS.
+const plannerFile = path.join(__dirname, '../app/electrical-load-studies/30-day-planner/window.ts');
+const planner = new Module(plannerFile, module);
+planner._compile(compile(plannerFile), plannerFile);
+const { planWindow } = planner.exports;
+assert.equal(planWindow('3', '').intervals, 8640);
+assert.match(planWindow('2', '2027-02-24').end, /10\sAM PDT/);
+assert.match(planWindow('2', '2027-10-25').end, /8\sAM PST/);
+for (const invalid of ['0', '1.5', '101', '-1', '3 panels']) assert.equal(planWindow(invalid, ''), null);
+assert.equal(planWindow('2', '2027-02-30'), null);
 const component = new Module(filename, module);
 component.filename = filename;
 component.paths = Module._nodeModulePaths(path.dirname(filename));
 const originalRequire = component.require.bind(component);
 component.require = name => {
+  if (name === '@/app/electrical-load-studies/30-day-planner/window') return planner.exports;
   if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams(window.location.search) };
   if (name === '@/app/lib/analytics') return {
     serviceCategoryForPath: () => 'general',
@@ -100,6 +115,20 @@ async function respond(body, status = 200) {
     ['generate_lead', 'contact_form', '/contact-us/', 'electrical_load_studies'],
     ['load_study_inquiry', '/contact-us/'],
   ]);
+  const renderPlan = async query => {
+    window.history.pushState(null, '', '/contact-us/?service=load-study&' + query);
+    await React.act(async () => { root.render(React.createElement(ContactForm, { siteConfig: config })); });
+  };
+  await renderPlan('points=2&start=2027-02-30');
+  assert.equal(document.getElementById('message').value, '');
+  await renderPlan('points=3&start=2027-06-01');
+  const draft = document.getElementById('message').value;
+  assert.match(draft, /3 simultaneous points/);
+  assert.match(draft, /Jun 1, 2027/);
+  await fill('message', 'Keep this draft');
+  await renderPlan('points=4');
+  assert.equal(document.getElementById('message').value, 'Keep this draft');
+  assert.equal(sends, 5, 'the planner must not submit the form');
   await React.act(async () => root.unmount());
   dom.window.close();
   console.log('Contact form behavior: fast submit, duplicate guard, malformed response, rejected receipt, provider failure, retained draft, analytics isolation and study attribution passed.');
