@@ -1,3 +1,4 @@
+import Rebuild, { rebuildFor } from '@/app/_work/Rebuild';
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
@@ -155,8 +156,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const baseUrl = 'https://shaffercon.com';
   const url = `${baseUrl}/service-areas/${location}/`;
-  const title = page.meta_title || page.title;
-  const description = page.meta_description || page.tagline || '';
+  const recovery = rebuildFor(location);
+  const title = recovery?.title || page.meta_title || page.title;
+  const description = recovery?.description || page.meta_description || page.tagline || '';
 
   return {
     title: { absolute: title },
@@ -194,6 +196,8 @@ export default async function LocationPage({ params }: PageProps) {
   const baseUrl = 'https://shaffercon.com';
   const pageUrl = `${baseUrl}/service-areas/${location}/`;
 
+  const recovery = rebuildFor(location);
+  const quote = recovery ? '/contact-us/?service=general_construction&scope='+location : '/contact-us/';
   // Get all service names for this location
   const allServices = [
     "Electrical load studies",
@@ -224,8 +228,8 @@ export default async function LocationPage({ params }: PageProps) {
         ]}
       />
 
-      <ServiceHero heading={`Electrical services in ${page.location_name}`}
-        intro={`Plan a tenant improvement, EV installation, service upgrade or repair with a licensed contractor serving ${page.location_name}.`} />
+      <ServiceHero quoteHref={quote} photo={recovery ? "trench" : "crew"} heading={recovery ? recovery.name+" electrician & fire rebuilds" : `Electrical services in ${page.location_name}`}
+        intro={recovery?.intro || `Plan a tenant improvement, EV installation, service upgrade or repair with a licensed contractor serving ${page.location_name}.`} />
       <nav className="sc-shell py-6 flex flex-wrap gap-x-8 gap-y-1" aria-label="Find electrical services">
         <Link prefetch={false} href="/electrical-load-studies/" className="sc-link">Electrical load studies</Link>
         <Link prefetch={false} href="#commercial" className="sc-link">Commercial services</Link>
@@ -233,6 +237,7 @@ export default async function LocationPage({ params }: PageProps) {
         <Link prefetch={false} href="/electrical-load-studies/for-engineers/" className="sc-link">For engineers</Link>
       </nav>
 
+      <Rebuild slug={location}/>
       <LocalProofSection
         locationName={page.location_name}
         locationSlug={page.location_slug}
@@ -395,7 +400,7 @@ export default async function LocationPage({ params }: PageProps) {
         heading={`Need electrical services in ${page.location_name}?`}
         text="Share the job location, scope and timing with our Los Angeles office."
         buttonText="Get a free estimate"
-        buttonHref="/contact-us/"
+        buttonHref={quote}
       />
     </main>
   );

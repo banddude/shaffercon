@@ -7,7 +7,9 @@ import styles from "./Footer.module.css";
 const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
-  { label: "Pre-construction & CAD", href: PRECON_URL },
+  { label: "Panel upgrades", href: "/electrical-panel-upgrades/" },
+    { label: "House rewiring", href: "/house-rewiring/" },
+    { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
   { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },
   { label: "Home EV charging", href: "/residential-ev-charger/" },
   { label: "LED retrofits", href: "/led-retrofit-services/" },
@@ -17,6 +19,9 @@ const services = [
 
 const resources = [
   { label: "Free electrical tools", href: "/tools/" },
+  { label: "Load study case studies", href: "/electrical-load-studies/case-studies/" },
+  { label: "Altadena rebuilds", href: "/service-areas/altadena/#rebuild" },
+  { label: "Pacific Palisades rebuilds", href: "/service-areas/pacific-palisades/#rebuild" },
   { label: "For engineers", href: ENGINEER_URL },
   { label: "For realtors", href: "/realtors/" },
   { label: "Service areas", href: "/service-areas/" },

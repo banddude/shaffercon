@@ -6,7 +6,7 @@
 WP_URL="https://shaffercon.com"
 WP_API="$WP_URL/wp-json/wp/v2/media"
 OUTPUT_DIR="./downloaded_images"
-CREDENTIALS="mikejshaffer@gmail.com:dd6b n9V7 n02X S7W2 mgL8 wLn5"
+CREDENTIALS="${WP_MEDIA_CREDENTIALS:?Set WP_MEDIA_CREDENTIALS in the environment for the legacy media import.}"
 
 # Create output directory
 mkdir -p "$OUTPUT_DIR"

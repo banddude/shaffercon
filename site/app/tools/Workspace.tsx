@@ -4,6 +4,7 @@ import { Download, RotateCcw, Link2, Printer } from 'lucide-react';
 import { trackTool } from '../lib/analytics';
 import { origin, url } from './catalog';
 import { Load, PanelReview, Wire, Voltage, Fill } from './Electrical';
+import { BidChecklist, TakeoffChanges } from './Bids';
 import { Compare } from './Compare';
 import { LoadLetter } from './LoadLetter';
 import { Budget, Capacity, Board } from './Charging';
@@ -14,6 +15,8 @@ import { Directory, Diagram, Sketch } from './Drawings';
 import s from './tools.module.css';
 
 const components: Record<string, React.ComponentType> = {
+  'electrical-bid-checklist': BidChecklist,
+  'takeoff-change-calculator': TakeoffChanges,
   'panel-upgrade-checker': PanelReview,
   'ev-charger-speed': Overnight,
   'ev-charger-installation-cost': Budget,

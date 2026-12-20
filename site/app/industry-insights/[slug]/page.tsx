@@ -104,6 +104,31 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
+  if (/rewir|knob[- ]and[- ]tube|aluminum[- ]wiring/.test(text)) {
+    return {
+      heading: "Planning a partial or full rewire?",
+      body: "List the rooms, circuits and finishes to protect. Ask which wires stay in use and who handles patching and paint.",
+      href: "/house-rewiring/", label: "House rewiring in Los Angeles",
+      links: [
+        {href:"/tools/electrical-bid-checklist/",label:"Review a rewiring bid"},
+        {href:"/electrical-panel-upgrades/",label:"Check the panel scope"},
+        {href:"/contact-us/?service=rewiring",label:"Request a rewiring estimate"},
+      ],
+      localLinks: buildLocalLinks("residential-complete-electrical-rewiring", "House rewiring"),
+    };
+  }
+  if (/wildfire|eaton[- ]fire|palisades[- ]fire|fire[- ]rebuild/.test(text)) {
+    return {
+      heading:"Planning electrical reconstruction?",
+      body:"Find the local utility and permit contacts. Compare construction power, permanent service and installation separately.",
+      href:"/tools/electrical-bid-checklist/?project=rebuild", label:"Review a rebuild bid",
+      links:[
+        {href:"/service-areas/altadena/#rebuild",label:"Altadena rebuilding"},
+        {href:"/service-areas/pacific-palisades/#rebuild",label:"Pacific Palisades rebuilding"},
+        {href:"/precon/electrical-estimating/",label:"Reconstruction estimating"},
+      ], localLinks:[],
+    };
+  }
   if (/(panel|subpanel|zinsco|federal-pacific|fpe|service-upgrade)/.test(text)) {
     return {
       heading: "Need a panel upgrade or replacement in Los Angeles?",
@@ -111,6 +136,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
       href: "/contact-us/?service=panel_upgrades",
       label: "Request a panel quote",
       links: [
+        { href: "/electrical-panel-upgrades/", label: "Panel replacement or service upgrade?" },
         { href: "/electrical-load-studies/", label: "Electrical load studies" },
         { href: "/residential-ev-charger/", label: "Home EV charger installation" },
         { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },

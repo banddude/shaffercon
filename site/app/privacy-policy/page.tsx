@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <>
+    <main>
       <Section>
         <Container>
           <PageTitle>RevScroll Privacy Policy</PageTitle>
@@ -73,6 +73,6 @@ export default function PrivacyPolicyPage() {
           </Paragraph>
         </Container>
       </Section>
-    </>
+    </main>
   );
 }

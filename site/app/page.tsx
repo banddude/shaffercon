@@ -34,6 +34,7 @@ const services = [
     text: "Plan power for a tenant build-out, new equipment or a service upgrade. We also handle lighting and maintenance for existing facilities.",
     links: [
       ["/commercial-service/", "Commercial electrical"],
+      ["/precon/", "Estimating, takeoffs & drafting"],
       ["/led-retrofit-services/", "LED retrofits"],
       ["/statewide-facilities-maintenance/", "Facilities maintenance"],
     ],
@@ -55,6 +56,8 @@ const services = [
     image: "panel", alt: "New residential meter and circuit breaker panel", height: 1280,
     text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
     links: [
+      ["/electrical-panel-upgrades/", "Panel & service upgrades"],
+      ["/house-rewiring/", "House rewiring"],
       ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
       ["/tools/panel-upgrade-checker/", "Check your panel"],
       ["/service-areas/", "Find your neighborhood"],
@@ -106,7 +109,9 @@ export default function Home() {
               <Link className="sc-link" prefetch={false} href="/electrical-load-studies/for-engineers/">For engineers <ArrowUpRight size={17} /></Link>
             </div>
           </div>
-          <DemandProfile />
+          <div><DemandProfile />
+            <Link className="sc-link mt-4" prefetch={false} href="/electrical-load-studies/case-studies/">Compare two real load studies <ArrowUpRight size={17}/></Link>
+          </div>
         </div>
       </section>
 
@@ -129,6 +134,19 @@ export default function Home() {
               </ul>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className={styles.study}>
+        <div className="sc-shell sc-section">
+          <p className="sc-eyebrow">Reconstruction</p>
+          <h2 className="sc-heading">Planning a fire rebuild?</h2>
+          <p className="sc-intro max-w-3xl">Start with the right permit office and utility. Compare temporary power, permanent service, wiring and restoration as separate parts of your bid.</p>
+          <div className="sc-actions">
+            <Link prefetch={false} href="/service-areas/altadena/#rebuild" className="sc-link">Altadena · Eaton Fire <ArrowRight size={17}/></Link>
+            <Link prefetch={false} href="/service-areas/pacific-palisades/#rebuild" className="sc-link">Pacific Palisades · Palisades Fire <ArrowRight size={17}/></Link>
+            <Link prefetch={false} href="/tools/electrical-bid-checklist/?project=rebuild" className="sc-link">Check a rebuild bid <ArrowRight size={17}/></Link>
+          </div>
         </div>
       </section>
 

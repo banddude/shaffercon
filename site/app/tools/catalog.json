@@ -8,7 +8,10 @@
     "answer": "Yes. Breaker spaces and demand are separate questions. An electrician can check the panel listing and layout, then do a service calculation. A subpanel can add spaces without increasing the service rating.",
     "service": "panel_upgrades",
     "sources": [
-      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"],
+      [
+        "LADWP service planning",
+        "https://www.ladwp.com/construction-services/electric-services-faqs"
+      ],
       [
         "LADWP charger installation",
         "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
@@ -35,9 +38,17 @@
         "California Contractors State License Board · comparing written bids",
         "https://www.cslb.ca.gov/Consumers/Hire_A_Contractor/Finding_The_Right_Contractor.aspx"
       ],
-      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
+      [
+        "LADWP service planning",
+        "https://www.ladwp.com/construction-services/electric-services-faqs"
+      ]
     ],
-    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "electrical-permits"]
+    "related": [
+      "panel-upgrade-checker",
+      "ev-charger-installation-cost",
+      "electrical-permits",
+      "electrical-bid-checklist"
+    ]
   },
   {
     "slug": "ev-charger-speed",
@@ -86,7 +97,13 @@
         "https://www.ledguyservice.com/ev-charger-installation-cost-los-angeles"
       ]
     ],
-    "related": ["ev-charger-speed", "panel-upgrade-checker", "ev-site-planner", "los-angeles-electrical-cost-report"]
+    "related": [
+      "ev-charger-speed",
+      "panel-upgrade-checker",
+      "ev-site-planner",
+      "los-angeles-electrical-cost-report",
+      "electrical-bid-checklist"
+    ]
   },
   {
     "slug": "ladwp-panel-finder",
@@ -101,9 +118,16 @@
         "LADWP Class 320 data sheet",
         "https://www.ladwp.com/sites/default/files/documents/2022_ESR_Manual_Page_2_22i.pdf"
       ],
-      ["LADWP service planning", "https://www.ladwp.com/construction-services/electric-services-faqs"]
+      [
+        "LADWP service planning",
+        "https://www.ladwp.com/construction-services/electric-services-faqs"
+      ]
     ],
-    "related": ["electrical-permits", "panel-upgrade-checker", "panel-directory"]
+    "related": [
+      "electrical-permits",
+      "panel-upgrade-checker",
+      "panel-directory"
+    ]
   },
   {
     "slug": "electrical-permits",
@@ -123,7 +147,11 @@
         "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
       ]
     ],
-    "related": ["ladwp-panel-finder", "ev-site-planner", "panel-upgrade-checker"]
+    "related": [
+      "ladwp-panel-finder",
+      "ev-site-planner",
+      "panel-upgrade-checker"
+    ]
   },
   {
     "slug": "ev-charger-capacity",
@@ -165,7 +193,12 @@
         "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
       ]
     ],
-    "related": ["ev-charger-speed", "single-line-diagram", "ev-charger-capacity", "ev-charger-installation-cost"]
+    "related": [
+      "ev-charger-speed",
+      "single-line-diagram",
+      "ev-charger-capacity",
+      "ev-charger-installation-cost"
+    ]
   },
   {
     "slug": "hoa-ev-charging",
@@ -185,7 +218,12 @@
         "https://www.ladwp.com/sites/default/files/2024-07/EVSD%20Submittal%20Requirements%202024.pdf"
       ]
     ],
-    "related": ["ev-charger-capacity", "ev-site-planner", "interval-data-analyzer"]
+    "related": [
+      "ev-charger-capacity",
+      "ev-site-planner",
+      "interval-data-analyzer",
+      "electrical-bid-checklist"
+    ]
   },
   {
     "slug": "interval-data-analyzer",
@@ -196,8 +234,14 @@
     "answer": "A monthly kWh total does not show when demand peaked. Request interval data for the correct meter. Check whether each row reports average power in kW or energy in kWh before comparing peaks.",
     "service": "load-study",
     "sources": [
-      ["LADWP commercial and industrial demand definitions", "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"],
-      ["AEMC PEL Control Panel", "https://www.aemc.com/resources/PELCP.cfm"]
+      [
+        "LADWP commercial and industrial demand definitions",
+        "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"
+      ],
+      [
+        "AEMC PEL Control Panel",
+        "https://www.aemc.com/resources/PELCP.cfm"
+      ]
     ],
     "related": [
       "ev-charger-capacity",
@@ -224,7 +268,12 @@
         "https://webprod.ladwp.com/small-commercial-electric-service-projects"
       ]
     ],
-    "related": ["interval-data-analyzer", "single-line-diagram", "ev-charger-capacity"]
+    "related": [
+      "interval-data-analyzer",
+      "single-line-diagram",
+      "ev-charger-capacity",
+      "takeoff-change-calculator"
+    ]
   },
   {
     "slug": "panel-directory",
@@ -235,7 +284,11 @@
     "answer": "Leave the entry marked Unverified until a qualified person traces it. Name the room and what it serves. Label each occupied position of a multipole breaker. Do not remove panel covers.",
     "service": "panel_upgrades",
     "sources": [],
-    "related": ["single-line-diagram", "panel-upgrade-checker", "electrical-load-calculator"]
+    "related": [
+      "single-line-diagram",
+      "panel-upgrade-checker",
+      "electrical-load-calculator"
+    ]
   },
   {
     "slug": "single-line-diagram",
@@ -255,7 +308,8 @@
       "ev-site-planner",
       "panel-directory",
       "electrical-permits",
-      "electrical-load-letter-template"
+      "electrical-load-letter-template",
+      "takeoff-change-calculator"
     ]
   },
   {
@@ -276,7 +330,11 @@
         "https://dbs.lacity.gov/services/plan-review-permitting/electrical-permits"
       ]
     ],
-    "related": ["panel-upgrade-checker", "ev-charger-installation-cost", "interval-data-analyzer"]
+    "related": [
+      "panel-upgrade-checker",
+      "ev-charger-installation-cost",
+      "interval-data-analyzer"
+    ]
   },
   {
     "slug": "voltage-drop",
@@ -292,7 +350,11 @@
         "https://www.ecmweb.com/content/article/20891042/code-calculations"
       ]
     ],
-    "related": ["wire-sizing", "conduit-fill", "ev-site-planner"]
+    "related": [
+      "wire-sizing",
+      "conduit-fill",
+      "ev-site-planner"
+    ]
   },
   {
     "slug": "wire-sizing",
@@ -308,7 +370,11 @@
         "https://www.cerrowire.com/products/resources/tables-calculators/ampacity-charts/"
       ]
     ],
-    "related": ["voltage-drop", "conduit-fill", "electrical-load-calculator"]
+    "related": [
+      "voltage-drop",
+      "conduit-fill",
+      "electrical-load-calculator"
+    ]
   },
   {
     "slug": "conduit-fill",
@@ -319,9 +385,50 @@
     "answer": "Include every conductor occupying space, including insulated grounding conductors. Current-carrying conductor counts for heat adjustment are a separate calculation. This tool covers round THHN conductors in ordinary EMT runs only.",
     "service": "commercial_electrical",
     "sources": [
-      ["Conduit area and conductor data", "https://fieldcalci.com/tools/conduit-fill/nec-tables/"],
-      ["Southwire fill reference", "https://www.southwire.com/calculator-conduit"]
+      [
+        "Conduit area and conductor data",
+        "https://fieldcalci.com/tools/conduit-fill/nec-tables/"
+      ],
+      [
+        "Southwire fill reference",
+        "https://www.southwire.com/calculator-conduit"
+      ]
     ],
-    "related": ["wire-sizing", "voltage-drop", "ev-site-planner"]
+    "related": [
+      "wire-sizing",
+      "voltage-drop",
+      "ev-site-planner"
+    ]
+  },
+  {
+    "slug": "electrical-bid-checklist",
+    "title": "Electrical bid checklist",
+    "group": "Home & service",
+    "description": "Check a rewire, charger installation, condo project, fire rebuild or construction bid for missing work. Download a list of questions for your contractor.",
+    "question": "How do I compare bids that cover different work?",
+    "answer": "Put the same scope in front of both bidders. Separate work included in the price, work paid by the owner, allowances and exclusions. Ask for a written answer on each missing item before comparing totals.",
+    "service": "general_electrical",
+    "sources": [],
+    "related": [
+      "los-angeles-electrical-cost-report",
+      "takeoff-change-calculator",
+      "electrical-permits",
+      "hoa-ev-charging"
+    ]
+  },
+  {
+    "slug": "takeoff-change-calculator",
+    "title": "Electrical takeoff change calculator",
+    "group": "Drawings & labels",
+    "description": "Compare two plan revisions by item and sheet. Check additions, deductions and the net price change using your own unit prices. Save the comparison as a PDF.",
+    "question": "Why keep additions and deductions separate?",
+    "answer": "Moving eight fixtures can leave the overall count unchanged even though the rooms, wiring and labor changed. Enter a removal and an addition on separate lines if they carry different unit prices. Check controls, demolition and new routing before pricing the revision.",
+    "service": "precon",
+    "sources": [],
+    "related": [
+      "electrical-bid-checklist",
+      "single-line-diagram",
+      "electrical-load-letter-template"
+    ]
   }
 ]

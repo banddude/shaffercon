@@ -5,7 +5,7 @@ import { ASSET_PATH, telHref } from "@/app/config";
 import styles from "./ServiceHero.module.css";
 
 const photos = {
-  van: "pour-960",
+  crew: "pour-960",
   charging: "canopy-960",
   commercial: "cabinets-960",
   home: "panel-960",
@@ -21,7 +21,7 @@ interface Props {
   photo?: keyof typeof photos;
 }
 
-export default function ServiceHero({ heading, intro, photo = "van", quoteHref = "/contact-us/" }: Props) {
+export default function ServiceHero({ heading, intro, photo = "crew", quoteHref = "/contact-us/" }: Props) {
   const { phone } = getSiteConfig().contact;
   return (
     <section className={`sc-dark ${styles.hero}`}>

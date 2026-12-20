@@ -71,7 +71,7 @@ function trackEvent(eventName: string, eventParams?: Record<string, any>) {
 // other query values (including any user-supplied text).
 const serviceQueries = new Set([
   "load-study", "electrical_load_studies", "precon", "commercial_electrical", "commercial_ev_charging",
-  "residential_ev_charging", "panel_upgrades", "led_retrofit", "facilities_maintenance",
+  "residential_ev_charging", "panel_upgrades", "rewiring", "led_retrofit", "facilities_maintenance",
   "general_electrical", "venetian_plaster", "general_construction",
 ]);
 
@@ -93,13 +93,15 @@ export function serviceCategoryForPath(path: string) {
     if (['ev-site-planner', 'ev-charger-capacity', 'hoa-ev-charging'].includes(slug)) return 'commercial_ev_charging';
     if (['electrical-load-calculator', 'los-angeles-electrical-cost-report'].includes(slug)) return 'panel_upgrades';
     if (['voltage-drop', 'wire-sizing', 'conduit-fill'].includes(slug)) return 'commercial_electrical';
-    if (slug === 'single-line-diagram') return 'precon';
+    if (slug === 'single-line-diagram' || slug === 'takeoff-change-calculator') return 'precon';
   }
 
   if (value.includes('load-studies') || value.includes('load-study') || value.includes('electrical_load_studies')) {
     return 'electrical_load_studies';
   }
 
+  if (value.includes('rewir')) return value.includes('/commercial-') ? 'commercial_electrical' : 'rewiring';
+  if (['/service-areas/altadena/','/service-areas/pacific-palisades/'].includes(value)) return 'general_construction';
   if (value.includes('precon')) {
     return 'precon';
   }

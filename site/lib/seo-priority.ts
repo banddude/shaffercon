@@ -7,6 +7,7 @@ export interface ServiceLike {
 
 const PRIORITY_SERVICES: Record<ServiceType, Set<string>> = {
   residential: new Set([
+    "complete-electrical-rewiring",
     "breaker-panel-service-maintenance",
     "dedicated-equipment-circuits",
     "electrical-code-compliance-corrections",
@@ -17,6 +18,7 @@ const PRIORITY_SERVICES: Record<ServiceType, Set<string>> = {
     "lighting-installation-retrofitting",
   ]),
   commercial: new Set([
+    "complete-electrical-rewiring",
     "backup-generator-installation",
     "breaker-panel-service-maintenance",
     "dedicated-equipment-circuits",

@@ -125,8 +125,8 @@ export default async function ToolPage({ params }: Props) {
             <div className={s.cta}>
               <h2>Planning a project in Los Angeles?</h2>
               <p>
-                Shaffer Construction installs EV chargers, upgrades panels and performs electrical load
-                studies across Greater LA.
+                {t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :
+                  'Shaffer Construction handles load studies, EV installations, panel upgrades, rewiring and rebuilds across Greater LA.'}
               </p>
               <Link prefetch={false} className="sc-button" href={'/contact-us/?service=' + t.service}>
                 Request a quote <ArrowRight size={17} />
@@ -135,6 +135,10 @@ export default async function ToolPage({ params }: Props) {
           </div>
           <aside>
             <h2>Related tools</h2>
+            {t.service === 'precon' && <Link prefetch={false} href="/precon/electrical-takeoffs/">Electrical takeoff services <ArrowRight size={17}/></Link>}
+            {t.service === 'panel_upgrades' && <Link prefetch={false} href="/electrical-panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}
+            {t.service === 'residential_ev_charging' && <Link prefetch={false} href="/residential-ev-charger/">Home EV charger installation <ArrowRight size={17}/></Link>}
+            {t.service === 'commercial_ev_charging' && <Link prefetch={false} href="/commercial-electric-vehicle-chargers/">Commercial EV charging <ArrowRight size={17}/></Link>}
             {t.related.map((id) => (
               <Link prefetch={false} key={id} href={url(id)}>
                 {lookup(id)!.title}

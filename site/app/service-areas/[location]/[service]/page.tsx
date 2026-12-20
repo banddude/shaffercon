@@ -1,3 +1,4 @@
+import { serviceCategoryForPath } from '@/app/lib/analytics';
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
@@ -34,9 +35,18 @@ interface ServiceHubLink {
 }
 
 function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHubLink[] {
+  if (serviceName === "complete-electrical-rewiring") {
+    return [
+      serviceType==="residential" ? {href:"/house-rewiring/",label:"Whole-house or partial rewiring?"} : {href:"/precon/electrical-takeoffs/",label:"Measure electrical work from plans"},
+      {href:"/tools/electrical-bid-checklist/?project="+(serviceType==="residential"?"rewire":"bid"),label:"Check for missing bid items"},
+      {href:"/tools/panel-directory/",label:"Make a circuit directory"},
+      {href:"/electrical-panel-upgrades/",label:"Panel and service upgrades"},
+    ];
+  }
   if (["electrical-panel-upgrades", "dedicated-equipment-circuits"].includes(serviceName)) {
     return [
       { href: "/electrical-load-studies/", label: "Electrical load studies for new equipment" },
+      { href: "/electrical-panel-upgrades/", label: "Panel replacement or service upgrade?" },
       { href: "/tools/panel-upgrade-checker/", label: "Panel upgrade checklist" },
       { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },
       { href: "/tools/panel-directory/", label: "Free circuit directory maker" },
@@ -52,6 +62,7 @@ function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHu
 
   return [
     hub,
+    serviceType==="commercial" ? {href:"/tools/hoa-ev-charging/",label:"Plan shared charging"} : {href:"/tools/ev-charger-speed/",label:"Compare overnight charging speeds"},
     { href: "/tools/ev-site-planner/", label: "Plan a charger location" },
     serviceType === "commercial" ? {href: "/tools/electrical-load-letter-template/", label: "Prepare a load letter worksheet"} : {href: "/industry-insights/ev-charger-installation-guide/", label: "View four EV charging layouts"},
     serviceType === "commercial"
@@ -92,6 +103,19 @@ function getPriorityServiceDetail(
   const localContext = `in ${locationName}`;
 
   const details: Record<string, Omit<PriorityServiceDetail, "heading">> = {
+    "complete-electrical-rewiring": {
+      eyebrow: "Rewiring scope",
+      body: `For ${audience} ${localContext}, the first step is to identify which circuits serve the spaces being changed and what else shares those circuits. We compare targeted replacement with a larger rewire before planning access and outages.`,
+      points: serviceType==="residential" ? [
+        {title:"Existing wiring",text:"Bring inspection notes or a room list. A site review can distinguish older wiring that is still live from abandoned runs."},
+        {title:"Living through the work",text:"Agree on work areas, outage windows, access for the crew and which rooms need power at the end of each day."},
+        {title:"Finish repairs",text:"Confirm which openings are needed, who patches drywall or plaster, and whether texture and paint are included."},
+      ] : [
+        {title:"Operating hours",text:"Identify equipment that must stay in service and arrange a shutdown sequence with the building and affected tenants."},
+        {title:"Work boundaries",text:"Mark circuits to remove, extend or retain. Confirm responsibility for controls, low voltage, access and firestopping."},
+        {title:"Closeout",text:"Define the test plan, inspection coordination, label updates and any record drawings before the work begins."},
+      ],
+    },
     "ev-charger-installation": {
       eyebrow: "EV charging scope",
       body: `A good EV charger installation ${localContext} starts with load capacity, charger placement, conduit routing, breaker sizing, and inspection requirements. We plan the electrical path before installation so the charger is reliable, serviceable, and ready for daily use.`,
@@ -349,6 +373,17 @@ async function getServicePage(location: string, service: string) {
     ORDER BY faq_order
   `).all(page.id);
 
+  // A sale or the age of the property alone doesn't establish the required scope.
+  const rewire = serviceName === "complete-electrical-rewiring";
+  const home = serviceType === "residential";
+  const rewireQuestions = [
+    {question:home?"Does the entire house need rewiring?":"Can we rewire only the tenant space?",
+     answer:"The boundary depends on circuit routing, equipment condition and the proposed changes. Document what will be disconnected, what remains in use and what needs inspection before choosing a scope."},
+    {question:home?"Can the house stay occupied?":"Can we stay open during the work?",
+     answer:home?"Plan room access and outages with the electrician before the job. If essential circuits or safe access cannot be maintained, plan for time away.":"Confirm after-hours access, affected systems and any temporary feeds with the building team before committing to a schedule."},
+    {question:"Is panel replacement included in a rewire?",
+     answer:"Check the written bid. Branch wiring, panel replacement and utility service changes are separate decisions and can be priced on separate lines."},
+  ];
   // Get related services
   const relatedServices = db.prepare(`
     SELECT service_name
@@ -367,6 +402,8 @@ async function getServicePage(location: string, service: string) {
 
   return {
     ...page,
+    closing_content: rewire ? "" : page.closing_content?.replace("guarantee insurance approval", "document the completed corrections for your insurer’s review"),
+    ...(rewire ? {offerings_intro:""}:{}),
     meta_description: descriptions[`${location}/${service}`] ?? page.meta_description,
     localSeoFacts: getLocalSeoFacts(
       db,
@@ -374,8 +411,12 @@ async function getServicePage(location: string, service: string) {
       page.location_name || locationDb.split(" ").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
     ),
     benefits: benefits.map((b: any) => ({ heading: b.heading, content: b.content })),
-    offerings: offerings.map((o: any) => o.offering),
-    faqs: faqs.map((f: any) => ({ question: f.question, answer: f.answer })),
+    offerings: rewire ? [
+      "Circuit tracing and scope review", home ? "Kitchen, laundry and bathroom circuits" : "Tenant distribution and equipment feeds",
+      "Replacement of affected branch circuits", home ? "Lighting, outlets and switches" : "Lighting, receptacles and control connections",
+      "Access and repair planning", "Testing, circuit labels and inspection coordination",
+    ] : offerings.map((o: any) => o.offering),
+    faqs: rewire ? rewireQuestions : faqs.map((f: any) => ({ question: f.question, answer: f.answer })),
     relatedServices: relatedServices.map((r: any) => r.service_name),
     nearbyAreas: nearbyAreas.map((a: any) => a.area_name),
   };
@@ -490,6 +531,8 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const pageTitle = pageData?.title || fullServiceName;
   const priorityDetail = getPriorityServiceDetail(serviceType, serviceName, locationName, serviceDisplayName);
   const serviceHubLinks = getServiceHubLinks(serviceType, serviceName);
+  const quote = "/contact-us/?service=" + serviceCategoryForPath("/service-areas/"+location+"/"+service+"/");
+  const rewiring = serviceName==="complete-electrical-rewiring";
 
   return (
     <main className="sc-light sc-legacy w-full">
@@ -533,14 +576,18 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         ]}
       />
 
-      <ServiceHero heading={decodeHtmlEntities(pageTitle)}
-        photo={serviceName === "ev-charger-installation" && serviceType === "commercial"
-          ? "charging" : serviceType === "residential" ? "home" : "commercial"} />
+      <ServiceHero heading={decodeHtmlEntities(pageTitle)} quoteHref={quote}
+        intro={descriptions[`${location}/${service}`]}
+        photo={serviceName==="ev-charger-installation" ? serviceType==="commercial"?"charging":"charger" :
+          rewiring ? "wiring" : serviceType === "residential" ? "home" : "commercial"} />
+      {(location==="altadena" || location==="pacific-palisades") && <div className="sc-shell pt-6">
+        <Link className="sc-link" prefetch={false} href={"/service-areas/"+location+"/#rebuild"}>Planning a rebuild in {locationName}? See utility and permit resources →</Link>
+      </div>}
 
       {serviceHubLinks.length > 0 && (
         <section className="sc-shell py-8 md:py-10">
-          <h2 className="text-xl font-extrabold">Can the existing service support the new load?</h2>
-          <p className="mt-2">Check demand and available capacity before choosing an upgrade.</p>
+          <h2 className="text-xl font-extrabold">{rewiring?"Which circuits and repairs are in the bid?":"Can the existing service support the new load?"}</h2>
+          <p className="mt-2">{rewiring?"Identify existing wiring, access, outages and finish work before comparing prices.":"Check demand and available capacity before choosing an upgrade."}</p>
           <LinkCardGrid items={serviceHubLinks} columns={2} />
         </section>
       )}
@@ -813,10 +860,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
 
       {/* CTA */}
       <CTA
-        heading="Ready to Get Started?"
-        text="Contact us today for a free consultation and quote on your electrical project!"
-        buttonText="Contact Us"
-        buttonHref="/contact-us/"
+        heading={`Planning work in ${locationName}?`}
+        text="Tell us what needs to change, who uses the space and when you need the work."
+        buttonText="Request an estimate"
+        buttonHref={quote}
       />
     </main>
   );

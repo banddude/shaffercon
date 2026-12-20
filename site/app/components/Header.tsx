@@ -31,7 +31,11 @@ export default function Header({ phone, services, areas }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const category = serviceCategoryForPath(pathname);
-  const quote = category === "electrical_load_studies" ? STUDY_QUOTE
+  const specific: Record<string,string> = {
+    "/precon/electrical-estimating/": "estimating", "/precon/electrical-takeoffs/": "takeoff", "/precon/electrical-drafting/": "drafting",
+    "/service-areas/altadena/":"altadena", "/service-areas/pacific-palisades/":"pacific-palisades",
+  };
+  const quote = specific[pathname] ? `/contact-us/?service=${category}&scope=${specific[pathname]}` : category === "electrical_load_studies" ? STUDY_QUOTE
     : category === "general_electrical" ? "/contact-us/" : `/contact-us/?service=${category}`;
 
   function closeMenus(except?: HTMLDetailsElement) {
@@ -74,7 +78,9 @@ export default function Header({ phone, services, areas }: HeaderProps) {
 
   const serviceLinks = [
     { label: "Commercial electrical", href: "/commercial-service/" },
-    { label: "Pre-construction & CAD", href: PRECON_URL },
+    { label: "Panel upgrades", href: "/electrical-panel-upgrades/" },
+    { label: "House rewiring", href: "/house-rewiring/" },
+    { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
     ...services.filter(item => !item.href.includes("electrical-load-studies")),
   ];
 

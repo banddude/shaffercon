@@ -118,7 +118,7 @@ export function pelToIntervals(csv: string, stamp: string) {
     const start = new Date(ms - (stamp === 'end' ? 300000 : 0)).toISOString().slice(0, 16);
     const watts = row[pt];
     if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(watts))
-      fail('Missing or invalid total watts on row ' + (i + 1) + '.');
+      fail('Missing or invalid total watts on row ' + (i + 1) + '. Check the logger export for a gap. Leave missing intervals out of the working copy and preserve their time gap. Never fill an unknown reading with zero.');
     const kw = Number(watts.replaceAll(',', '')) / 1000;
     const kind = type >= 0 && /simulat/i.test(row[type]) ? 'SIMULATED' : 'LOGGER';
     out.push([start, kw, 5, kind].join(','));

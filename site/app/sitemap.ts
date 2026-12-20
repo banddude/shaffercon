@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import trades from './_work/trades.json';
 import tools from './tools/catalog.json';
 import { hub, published, url } from './tools/catalog';
 import { PLANNER_URL, ENGINEER_URL, STUDY_URL } from '@/app/config';
@@ -60,6 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Use the editorial revision date, never the time of each new site build.
   const studyRevision = '2026-12-20';
   sitemap.push(
+    ...Object.values(trades).map(({slug}) => ({url: baseUrl+'/'+slug+'/', lastModified:studyRevision, changeFrequency:'monthly' as const, priority:0.9})),
     ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
       url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
     })),
@@ -68,7 +70,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[STUDY_URL, ENGINEER_URL, PLANNER_URL, '/electrical-load-studies/case-studies/'].map(path => ({
       url: baseUrl + path, lastModified: studyRevision, changeFrequency: 'monthly' as const, priority: 0.9,
     })),
-    { url: `${baseUrl}/precon/`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
   );
 
   // Add service landing pages
@@ -83,6 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   landingPages.forEach(slug => {
     sitemap.push({
       url: `${baseUrl}/${slug}/`,
+      lastModified: studyRevision,
       changeFrequency: 'monthly',
       priority: 0.9,
     });
@@ -92,7 +95,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   locationPages.forEach(({ location_slug, date }) => {
     sitemap.push({
       url: `${baseUrl}/service-areas/${location_slug}/`,
-      lastModified: date ? new Date(date) : undefined,
+      lastModified: studyRevision,
       changeFrequency: 'monthly',
       priority: 0.7,
     });
@@ -108,7 +111,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const locationSlug = location.replace(/\s+/g, '-').toLowerCase();
     sitemap.push({
       url: `${baseUrl}/service-areas/${locationSlug}/${service_type}-${service_name}/`,
-      lastModified: date ? new Date(date) : undefined,
+      lastModified: studyRevision,
       changeFrequency: 'monthly',
       priority: getServiceSitemapPriority(service_type, service_name),
     });

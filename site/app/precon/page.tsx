@@ -1,3 +1,4 @@
+import { BidServices } from '@/app/_work/Scope';
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Phone, Plus } from "lucide-react";
@@ -17,7 +18,7 @@ import styles from "./Precon.module.css";
 
 const title = "Electrical Pre-Construction, CAD Drafting & BIM | Shaffer Construction";
 const description =
-  "Contractor-ready electrical CAD shop drawings, 3D BIM coordination, prefab spool sheets, quantity takeoffs and total station layout files in Los Angeles.";
+  "Los Angeles electrical estimating, quantity takeoffs, CAD shop drawings, 3D BIM coordination, prefab spool sheets and total station layout for contractors.";
 const url = `https://shaffercon.com${PRECON_URL}`;
 
 const images = [
@@ -105,7 +106,7 @@ export default function PreconPage() {
               Electrical pre-construction &amp; CAD drafting
             </h1>
             <p className="sc-intro">
-              Shop drawings, 3D BIM coordination, prefab spool sheets, quantity takeoffs and total station layout files built by licensed electrical contractors so your field crew installs without clashes or rework.
+              Get an electrical estimate, a quantity takeoff or drawings for your crew. We also prepare coordinated BIM models, prefab spool sheets and total station layout files.
             </p>
             <div className="sc-actions">
               <Link className="sc-button" prefetch={false} href={PRECON_QUOTE}>
@@ -144,6 +145,7 @@ export default function PreconPage() {
         </div>
       </section>
 
+      <BidServices />
       <PreconInteractive email={contact.email} />
 
       {/* FAQ Accordion matching Study_questions */}

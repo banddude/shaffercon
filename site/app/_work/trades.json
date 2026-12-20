@@ -1,0 +1,107 @@
+{
+  "panel": {
+    "slug":"electrical-panel-upgrades",
+    "label":"Panel upgrades",
+    "title":"Electrical Panel Upgrades in Los Angeles | Shaffer",
+    "heading":"Electrical panel upgrades in Los Angeles",
+    "description":"Compare panel replacement, a subpanel and a service upgrade. Get a Los Angeles estimate for meter work, permits, utility coordination and finish repairs.",
+    "intro":"A full panel tells you how many breaker spaces are in use. It can’t tell you how much power your home needs. We check both before pricing a replacement or a larger service.",
+    "quote":"panel_upgrades",
+    "question":"Do I need a 200 amp service?",
+    "answer":"Start with what you want to run. An EV charger, heat pump, kitchen remodel or second dwelling can change the calculation. We review the existing equipment, the proposed loads and the route from the utility before recommending a size.",
+    "steps":[
+      ["Keep the existing service","If available power is adequate, ask whether a listed breaker arrangement, a subpanel or a change to the charging plan solves the problem. More breaker spaces alone won’t increase the service rating."],
+      ["Replace the panel","Equipment condition or missing compatible parts can drive a replacement even when the load stays the same. Have the estimate identify the equipment being replaced, retained circuits and any corrections."],
+      ["Increase service capacity","For a larger service, confirm the utility’s meter location and overhead or underground route. Separate the contractor’s work from utility work, trenching, wall repairs and final inspection."]
+    ],
+    "example":"Two quotes say “200 amp panel.”",
+    "detail":"One replaces the equipment in place. The other moves the meter to a different wall and includes underground conduit. Ask for the service rating after the work, meter location, trench length and who restores the stucco. Those four answers make the two prices easier to compare.",
+    "tool":["/tools/los-angeles-electrical-cost-report/","Compare two panel quotes"],
+    "request":"Tell us what you’re adding, your city and your utility if known. An existing exterior photo of the closed equipment can help. Leave covers in place.",
+    "links":[["/tools/panel-upgrade-checker/","Panel planning checklist"],["/tools/ladwp-panel-finder/","Look up LADWP meter equipment"],["/residential-ev-charger/","Home charger installation"],["/house-rewiring/","House rewiring"],["/electrical-load-studies/","When to measure demand"]]
+  },
+  "rewire": {
+    "slug":"house-rewiring",
+    "label":"House rewiring",
+    "title":"House Rewiring in Los Angeles | Partial & Whole Home",
+    "heading":"House rewiring in Los Angeles",
+    "description":"Plan partial or whole-house rewiring in Los Angeles. Compare room-by-room scope, access, work in occupied homes, plaster repair and panel work with Shaffer.",
+    "intro":"We trace what serves each room, identify wiring that can stay and price the work that needs to change. Ask for a partial and whole-house option if you’re deciding how far to go.",
+    "quote":"rewiring",
+    "question":"Can I rewire part of the house?",
+    "answer":"Sometimes. A single circuit can serve lights and outlets in several rooms. Before drawing the boundary at the kitchen or a bedroom, have an electrician check what else shares that wiring and how to reach it.",
+    "steps":[
+      ["Map the circuits","Bring any inspection notes about knob-and-tube wiring, aluminum branch circuits or ungrounded outlets. Verify what is still connected. A home’s age alone cannot establish which wiring is active."],
+      ["Plan access and outages","Compare attic, crawlspace and finished-wall access. For an occupied home, ask which rooms will lose power, how long each phase takes and what can be used at the end of the day."],
+      ["Agree on the finish","List protection, cleanup, drywall or plaster patching, texture matching and paint separately. Clarify who handles inspection corrections, testing and the final circuit directory."]
+    ],
+    "example":"Does “patch included” cover painting?",
+    "detail":"A bid can include closing access holes and still leave sanding, matching old plaster and painting to another trade. Ask both bidders to name the last finish step they include for each wall or ceiling. Price panel changes separately from the branch wiring.",
+    "tool":["/tools/electrical-bid-checklist/","Check a rewiring bid"],
+    "request":"List the rooms, wall finish, whether you’ll be staying in the home and any planned kitchen, laundry or EV work. Mention inspection findings and any deadline.",
+    "links":[["/electrical-panel-upgrades/","Panel and service upgrades"],["/tools/panel-directory/","Make a circuit directory"],["/tools/electrical-permits/","Find the permit office"],["/service-areas/","Find a local electrician"]]
+  },
+  "estimate": {
+    "slug":"precon/electrical-estimating",
+    "label":"Electrical estimating",
+    "title":"Electrical Estimating Services in Los Angeles | Shaffer",
+    "heading":"Electrical estimating services in Los Angeles",
+    "description":"Request a bid estimate for tenant improvements, EV infrastructure or reconstruction. Separate quantities, labor, supplier quotes, alternates and scope gaps.",
+    "intro":"For contractors, owners and rebuild teams working from plans, we turn electrical quantities and supplier pricing into a bid you can check by system, phase or building.",
+    "quote":"precon&scope=estimating",
+    "question":"What goes into the estimate?",
+    "answer":"A takeoff counts the work. An estimate attaches cost and names its assumptions. Tell us if you need a budget from partial plans, a bid from a complete set or a price for changes since the last issue.",
+    "steps":[
+      ["Establish the bid set","Record the drawing dates, addenda, specifications, work windows, wage basis and bid form. Mark incomplete design items for clarification or an agreed allowance."],
+      ["Check supply and installation","Separate equipment quotes from installation labor. Check tax, freight, quote expiration, controls, temporary power, shutdowns, testing and work by other trades."],
+      ["Price options separately","Keep the base bid, deducts, alternates and owner purchases visible. On a rebuild, break out temporary service, permanent equipment and changes requested after the original plans."]
+    ],
+    "example":"The owner buys the light fixtures.",
+    "detail":"That may remove the fixture purchase from your bid. Receiving, storage, installation, wiring, controls and startup still need an owner. Put each responsibility next to the matching line item before applying the credit.",
+    "tool":["/tools/electrical-bid-checklist/?project=bid","Look for missing bid items"],
+    "request":"Tell us the project type, drawing stage, pricing deadline, trade scope and requested breakdown. Mention any preferred labor basis or vendor quotes and how to obtain the current bid set.",
+    "links":[["/precon/electrical-takeoffs/","Quantity takeoffs"],["/precon/electrical-drafting/","CAD and shop drawings"],["/tools/takeoff-change-calculator/","Price an addendum"],["/service-areas/altadena/","Altadena rebuild planning"],["/service-areas/pacific-palisades/","Pacific Palisades rebuild planning"]]
+  },
+  "takeoff": {
+    "slug":"precon/electrical-takeoffs",
+    "label":"Electrical takeoffs",
+    "title":"Electrical Takeoff Services in Los Angeles | Shaffer",
+    "heading":"Electrical takeoff services in Los Angeles",
+    "description":"Get an electrical quantity takeoff by sheet, system or floor. Check fixture and device counts, feeder lengths, markups and addendum changes before bid day.",
+    "intro":"We count devices and equipment, measure runs and organize the quantities against your drawings. Use your own rates or ask us to price the work separately.",
+    "quote":"precon&scope=takeoff",
+    "question":"Can my estimator trace each quantity?",
+    "answer":"Ask for a workbook with a drawing reference, area, item, unit and count or length on each line. A marked plan shows where the number came from. Keep assumptions alongside the quantity so your estimator can revise it.",
+    "steps":[
+      ["Set the boundaries","Choose lighting, devices, distribution, feeders, EV infrastructure or the full electrical package. Identify demolition, existing items to remain, alternates and exclusions first."],
+      ["Reconcile the sheets","Check fixture tags against schedules and reflected ceiling plans. Verify scale against a known dimension. Separate measured routes from vertical rises, drops, slack and waste assumptions."],
+      ["Track the revision","Identify the drawing issue on the workbook. Keep the prior count, revised count and delta separate. Flag discrepancies as questions instead of counting two versions of the same scope."]
+    ],
+    "example":"The count fell from 48 fixtures to 42.",
+    "detail":"That is a deduction of six fixtures. If the addendum also adds 120 feet of raceway, put that on its own line with the sheet number. Keep feet and pieces separate. Only the priced rows can be added together in dollars.",
+    "tool":["/tools/takeoff-change-calculator/","Compare drawing revisions"],
+    "request":"List the sheets or trades to include, latest addendum, due date and whether you need marked PDFs, an Excel workbook or both. Include any preferred cost codes.",
+    "links":[["/precon/electrical-estimating/","Add pricing to a takeoff"],["/precon/electrical-drafting/","Electrical shop drawings"],["/tools/electrical-bid-checklist/?project=bid","Check the bid scope"],["/precon/","BIM, spooling and field layout"]]
+  },
+  "drafting": {
+    "slug":"precon/electrical-drafting",
+    "label":"Electrical drafting",
+    "title":"Electrical CAD Drafting & Shop Drawings in Los Angeles",
+    "heading":"Electrical CAD drafting in Los Angeles",
+    "description":"Request electrical shop drawings, redline updates, as-built drafting or BIM coordination. Define CAD backgrounds, sheet format and revisions with Shaffer.",
+    "intro":"We prepare contractor shop drawings and update record drawings from approved plans and field markups. Choose the sheets, file format and revision rounds your team needs.",
+    "quote":"precon&scope=drafting",
+    "question":"Which drawings should I request?",
+    "answer":"Start with who will use the drawing. A foreman needs locations, dimensions and details. A coordination team needs aligned backgrounds and elevations. A facilities manager needs the routes and labels the field team verified.",
+    "steps":[
+      ["Shop drawings","Identify equipment, conduit routing, elevations, supports and installation details to show. Confirm backgrounds, title block and the submittal format before drafting."],
+      ["BIM coordination","Set shared coordinates, model versions and the priority areas for trade review. Track clashes, decisions and unresolved design questions by location."],
+      ["Record drawings","Provide dated redlines, approved changes and field references. Mark items that still need verification. A drawing traced from design plans alone cannot confirm what was installed."]
+    ],
+    "example":"A feeder moved above a corridor.",
+    "detail":"For construction coordination, show the proposed route and elevation against the latest ceiling and mechanical backgrounds. For closeout, use the verified field change and reference the revision. Design changes and sealed engineering documents stay with the responsible design professional.",
+    "tool":["/precon/#sheet-preview","Inspect the sample CAD layers"],
+    "request":"Identify the source drawings, required DWG, PDF or model format, sheet list, review rounds and submittal date. Flag any missing backgrounds and whether site verification is needed.",
+    "links":[["/precon/electrical-takeoffs/","Drawing quantity takeoffs"],["/precon/electrical-estimating/","Electrical bid estimates"],["/tools/single-line-diagram/","Make a planning one-line"],["/precon/","Coordination and layout services"]]
+  }
+}

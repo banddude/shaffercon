@@ -1,3 +1,4 @@
+import { BidServices, EVScope } from '@/app/_work/Scope';
 import { notFound } from "next/navigation";
 import { ASSET_PATH, COMPANY_SHARE_IMAGE, EV_EXAMPLE_URL, PLANNER_URL } from "@/app/config";
 import { getDb } from "@/lib/db";
@@ -334,6 +335,12 @@ async function getServiceLandingPage(slug: string) {
 
   return {
     ...page,
+    ...(slug === 'residential-ev-charger' ? {
+      page_title:'Home EV charger installation in Los Angeles',
+      meta_title:'Home EV Charger Installation in Los Angeles | Shaffer',
+      meta_description:'Get a Level 2 home charger quote in Los Angeles. Compare charging rates, panel capacity, garage and driveway routes, trenching, permits and installation.',
+      hero_text:'We install Level 2 EV chargers in garages, carports and driveways across Los Angeles. Tell us where you park and how far you drive. We’ll check the panel, plan the circuit route and price the installation.'
+    }:{}),
     sections: sections.map(s => ({
       ...s,
       table_data: s.table_data ? JSON.parse(s.table_data) : null,
@@ -519,7 +526,7 @@ export default async function ServiceLandingPage({ params }: PageProps) {
         intro={page.hero_text}
         photo={landing === "commercial-electric-vehicle-chargers" ? "charging"
           : landing === "residential-ev-charger" ? "charger"
-          : landing === "commercial-service" ? "commercial" : "van"} />
+          : landing === "commercial-service" ? "commercial" : "crew"} />
 
       {["commercial-service", "commercial-electric-vehicle-chargers", "residential-ev-charger", "statewide-facilities-maintenance"].includes(landing) && (
         <aside className="sc-light">
@@ -540,6 +547,8 @@ export default async function ServiceLandingPage({ params }: PageProps) {
         </aside>
       )}
 
+      {landing === 'commercial-service' && <BidServices/>}
+      {(landing === 'residential-ev-charger' || landing === 'commercial-electric-vehicle-chargers') && <EVScope home={landing==='residential-ev-charger'}/>}
       {/* Dynamic Sections */}
       {page.sections && (() => {
         const sections = page.sections;

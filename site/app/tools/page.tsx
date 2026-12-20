@@ -52,7 +52,7 @@ export default function ToolIndex() {
             tools
           </h1>
           <p className="sc-intro">
-            Compare panel upgrade quotes, plan EV charging or check a month of load data. Save your results
+            Compare electrical bids, plan EV charging, price a drawing revision or check a month of load data. Save your results
             as a PDF. No account required.
           </p>
           <nav className={s.pills} aria-label="Jump to tool category">

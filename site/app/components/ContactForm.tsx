@@ -39,6 +39,7 @@ const services = {
   commercial_ev_charging: "Commercial EV charging",
   residential_ev_charging: "Home EV charger",
   panel_upgrades: "Panel or service upgrade",
+  rewiring: "Full or partial rewiring",
   led_retrofit: "LED retrofit",
   facilities_maintenance: "Facilities maintenance",
   venetian_plaster: "Venetian plaster",
@@ -46,17 +47,37 @@ const services = {
 };
 type Service = keyof typeof services;
 
+const scopes = {
+  estimating: "Electrical estimating",
+  takeoff: "Electrical quantity takeoff",
+  drafting: "CAD shop drawings",
+};
+const guidance: Partial<Record<Service, string>> = {
+  rewiring: "Which rooms, what wall finish and will the home be occupied?",
+  panel_upgrades: "What are you adding? Include the utility and service size if known.",
+  residential_ev_charging: "Where do you park? Include the charger model and distance from the panel if known.",
+  commercial_ev_charging: "How many vehicles or spaces? Include the property type and hours parked.",
+  general_construction: "What stage are the plans at? Do you need temporary power, permanent service or both?",
+  precon: "Which sheets or systems need pricing, counting or drafting? Include the bid deadline if known.",
+};
 // Read query and session state only after hydration. The rest of the form is
 // rendered in the static HTML, including on direct visits with ?service=...
-function ServiceFromURL({ select, message }: {
+function ServiceFromURL({ select, message, deliverable }: {
+  deliverable: (value:string) => void;
   select: (service: Service) => void;
   message: React.RefObject<HTMLTextAreaElement | null>;
 }) {
   const params = useSearchParams();
   const requested = params.get("service");
+  const scope = params.get("scope");
   const points = params.get("points");
   const start = params.get("start");
   useEffect(() => {
+    deliverable(requested === "precon" && scope && Object.hasOwn(scopes,scope) ? scopes[scope as keyof typeof scopes] : "");
+    if (requested === "general_construction" && (scope === "altadena" || scope === "pacific-palisades")) {
+      const place = message.current?.form?.elements.namedItem("address") as HTMLInputElement | null;
+      if (place && !place.value) place.value = scope === "altadena" ? "Altadena" : "Pacific Palisades";
+    }
     if (requested === "load-study") {
       select("electrical_load_studies");
       // Only construct a draft from bounded planner fields. Never replace typed text.
@@ -74,7 +95,7 @@ function ServiceFromURL({ select, message }: {
       const category = window.sessionStorage.getItem("shaffercon_landing_service_category");
       if (category && Object.hasOwn(services, category)) select(category as Service);
     } catch { /* Browsers that block storage can still request a quote. */ }
-  }, [requested, select, message, points, start]);
+  }, [requested, select, message, points, start, scope, deliverable]);
   return null;
 }
 
@@ -116,7 +137,7 @@ const studyFields = [
 ];
 
 const preconFields = [
-  { name: "preconDeliverable", label: "Primary deliverable", options: ["CAD shop drawings", "3D BIM coordination & clash detection", "Prefabrication & spooling sheets", "Constructability, takeoffs & VE", "Digital field layout / total station (.CSV)", "Multiple deliverables"] },
+  { name: "preconDeliverable", label: "Primary deliverable", options: [...Object.values(scopes), "3D BIM coordination & clash detection", "Prefabrication & spooling sheets", "Constructability, takeoffs & VE", "Digital field layout / total station (.CSV)", "Multiple deliverables"] },
   { name: "preconFormat", label: "Required file format", options: ["AutoCAD (.DWG)", "Revit (.RVT) / Navisworks (.NWD)", "PDF submittal sheets (.PDF)", "Point coordinates (.CSV) + layout plan", "Takeoff workbook (.XLSX)", "Multiple formats"] },
   { name: "preconStage", label: "Current drawing set", options: ["IFC / Permit set", "60-90% CD set", "Bid set", "Design-build / Redlines"] },
   { name: "preconDeadline", label: "Submittal or bid deadline", placeholder: "Date or timeframe" },
@@ -124,6 +145,7 @@ const preconFields = [
 
 export default function ContactForm({ title, siteConfig }: ContactFormProps) {
   const [service, setService] = useState<Service>("general_electrical");
+  const [selectedScope,setSelectedScope] = useState("");
   const isStudy = service === "electrical_load_studies";
   const isPrecon = service === "precon";
   const [ready, setReady] = useState(false);
@@ -209,7 +231,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
 
   return (
     <>
-      <Suspense fallback={null}><ServiceFromURL select={setService} message={message} /></Suspense>
+      <Suspense fallback={null}><ServiceFromURL deliverable={setSelectedScope} select={setService} message={message} /></Suspense>
       {title && <h2>{title}</h2>}
       <noscript>Call the office or email {email} to request a quote without JavaScript.</noscript>
       <form onSubmit={handleSubmit} method="post" aria-label="Request a quote" onInput={() => {
@@ -243,7 +265,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
           </label>
           <label htmlFor="message">Project details
             <textarea ref={message} id="message" name="message" rows={3} maxLength={5000}
-              placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : isPrecon ? "Which rooms, systems or sheets need drafting, BIM, spooling or takeoffs?" : "What work do you need and when?"} />
+              placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : guidance[service] || "What work do you need and when?"} />
           </label>
           {isStudy && (
             <details>
@@ -266,14 +288,14 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
             </details>
           )}
           {isPrecon && (
-            <details>
+            <details open={!!selectedScope}>
               <summary>Pre-construction scope details <small>(optional)</small></summary>
               <fieldset>
                 {preconFields.map(field => (
-                  <label key={field.name} htmlFor={field.name} data-half="wide">
+                  <label key={field.name==="preconDeliverable"?field.name+selectedScope:field.name} htmlFor={field.name} data-half="wide">
                     {field.label}
                     {field.options ? (
-                      <select id={field.name} name={field.name} defaultValue="">
+                      <select id={field.name} name={field.name} defaultValue={field.name==="preconDeliverable" ? selectedScope : ""}>
                         <option value="">Select if known</option>
                         {field.options.map(option => <option key={option}>{option}</option>)}
                       </select>

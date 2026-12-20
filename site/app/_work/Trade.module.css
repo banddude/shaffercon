@@ -1,0 +1,16 @@
+.answer { max-width: 72ch; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.3rem,3vw,3rem); margin-top: 2.25rem; }
+.grid article { border-top: 2px solid var(--sc-blue); padding-top: 1rem; }
+.grid span { color: var(--sc-blue); font-weight: 800; letter-spacing: .06em; font-size: .86rem; }
+.grid h3 { margin: .6rem 0; font-size: clamp(1.18rem,1.6vw,1.48rem); line-height: 1.25; font-weight: 800; letter-spacing: -.025em; }
+.grid p { color: var(--sc-muted); line-height: 1.65; }
+.grid a { display: inline-flex; align-items: center; gap: .3rem; color: var(--sc-blue); }
+.grid svg, .list svg { flex-shrink: 0; }
+.grid a:hover, .list a:hover { text-decoration: underline; text-underline-offset: .24em; }
+.band { background: var(--sc-pale); }
+.pair { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: clamp(2rem,5vw,5rem); }
+.pair h2 { max-width: 19ch; }
+.pair > div + div { font-size: 1.1rem; line-height: 1.65; }
+.list { border-top: 1px solid var(--sc-border); }
+.list a { display: flex; justify-content: space-between; align-items: center; gap: .8rem; border-bottom: 1px solid var(--sc-border); color: var(--sc-blue); font-weight: 750; padding: 1rem 0; }
+@media(max-width: 800px) { .grid,.pair { grid-template-columns: 1fr; } .pair { gap: 1.25rem; } }

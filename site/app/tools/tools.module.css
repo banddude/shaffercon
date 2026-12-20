@@ -408,6 +408,7 @@
 .rows > div:first-child {
   border-top: 1px solid var(--stroke);
 }
+.rows dt, .rows dd { overflow-wrap: anywhere; min-width: 0; }
 .rows dd {
   text-align: right;
   font-weight: 800;

@@ -20,6 +20,15 @@ const files={
   raceway:'electrical-panel-conduit-installation.jpg',
   cabinets:'tesla-renewable-energy.jpg',
 };
+// Require an explicit review of every new or replaced project photograph.
+const reviewed = require('./reviewed-photos.json');
+for (const file of Object.values(files)) {
+  if (!Object.hasOwn(reviewed,'public/images/'+file)) throw Error('Review source photo before use: '+file);
+}
+for (const [file,expected] of Object.entries(reviewed)) {
+  const actual = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'..',file))).digest('hex');
+  if (actual!==expected) throw Error('Recheck changed photo against the original project archive: '+file);
+}
 const photo=key=>sharp(path.join(dir,files[key])).rotate();
 async function make(){
  fs.mkdirSync(field,{recursive:true});
@@ -40,6 +49,12 @@ async function make(){
 async function legacy(){
  const root=path.join(__dirname,'../out/images');
  const target=path.join(root,'services');
+ const oldBrand=path.join(root,'../brand-assets');
+ // The retired van artwork also had two old brand URLs.
+ for (const format of ['jpg','webp']) {
+   await photo('pour').resize(1280,800).toFormat(format).toFile(path.join(oldBrand,'img_2649.'+format));
+ }
+ await photo('wall').resize(1041,760).jpeg({quality:87}).toFile(path.join(oldBrand,'tesla-powerwall-residential-installation.jpg'));
  for(const [alias,key] of Object.entries({'los-angeles-electrical-contractor':'pour','commercial-power':'cabinets','shaffer-van':'canopy','home-power':'wall','ev-canopy':'stalls','metering':'equipment','stations':'canopy'})){
    for(const name of fs.readdirSync(target).filter(n=>n.startsWith(alias+'-')&&n.endsWith('.webp'))){
      const w=Number(name.match(/(\d+)\.webp$/)[1]);

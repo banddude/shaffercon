@@ -116,6 +116,12 @@ landingPages.splice(1, 0, {
   meta_description: "Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.",
 });
 
+const work = JSON.parse(fs.readFileSync(path.join(siteDir, "app/_work/trades.json"), "utf8"));
+landingPages.push(
+  ...Object.values(work).map(t => ({slug:t.slug,page_title:t.heading,meta_description:t.description})),
+  {slug:"service-areas/altadena",page_title:"Altadena electrician and Eaton Fire rebuilds",meta_description:"Reconstruction estimates, temporary power, SCE coordination and house wiring in Altadena."},
+  {slug:"service-areas/pacific-palisades",page_title:"Pacific Palisades electrician and fire rebuilds",meta_description:"City rebuild resources, LADWP service planning, construction power, estimating and electrical reconstruction."}
+);
 const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, "app/tools/catalog.json"), "utf8"));
 landingPages.push(
   { slug: "tools", page_title: "Free electrical tools", meta_description: "Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required." },
@@ -186,7 +192,9 @@ Source: generated from the current Shaffer Construction database and industry in
 * Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.
 * Residential Level 2 EV charger installation, including panel checks, permits, load calculations, and charger installation.
 * Commercial EV charger installation for fleets, multifamily properties, retail sites, hospitality, offices, and California multi-site operators.
-* Altadena and Pasadena Eaton Fire rebuild electrical work and structural rebuild coordination.
+* Panel replacement, electrical service upgrades and partial or whole-house rewiring.
+* Electrical reconstruction in Altadena after the Eaton Fire and in Pacific Palisades after the Palisades Fire.
+* Electrical estimating, quantity takeoffs, contractor CAD shop drawings, BIM coordination and record drawings.
 * Commercial LED retrofits with utility rebate support and energy savings planning.
 * Statewide California electrical facilities maintenance for multi-location operators.
 * Venetian plaster and decorative wall finish project coordination in Los Angeles through Shaffer Construction's general-building practice and specialty trade partners as required by scope.
@@ -267,7 +275,7 @@ const fullSections = [
   ``,
   `## Entity Summary`,
   ``,
-  `Shaffer Construction, Inc. is a Los Angeles electrical and general contractor specializing in EV charger installation, electrical load studies, panel upgrades, commercial electrical service, residential electrical service, LED retrofits, post-fire rebuild work, and statewide California facilities maintenance. The company is owner operated by Mike Shaffer and holds C-10 Electrical, A General Engineering, and B General Building classifications under California CSLB License #994593.`,
+  `Shaffer Construction, Inc. is a Los Angeles electrical and general contractor specializing in EV charger installation, electrical load studies, panel upgrades, commercial electrical service, residential electrical service, LED retrofits, house rewiring, post-fire reconstruction, electrical estimating, takeoffs, drafting and statewide California facilities maintenance. The company is owner operated by Mike Shaffer and holds C-10 Electrical, A General Engineering, and B General Building classifications under California CSLB License #994593.`,
   ``,
   `## Primary Pages`,
   ``,
