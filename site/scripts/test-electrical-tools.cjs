@@ -221,3 +221,54 @@ assert.equal(classifySource('https://gemini.google.com/',''),'gemini');
 assert.ok(read('tools/interval-data-analyzer/index.html').includes('143.6 kW'));
 assert.ok(read('tools/ev-charger-speed/index.html').includes('3h 08m'));
 console.log('Passed overnight charging, 96 interval replays, static examples and referral checks.');
+
+// Synthetic logger tests only. Never commit a customer's workbook or meter data.
+const {isPel,pelToIntervals,quarterCsv} = pureModule('intervals');
+const demo5 = read('resources/sample-five-minute-load.csv');
+assert.equal(isPel(demo5),true);
+assert.equal(isPel('timestamp,demand_kw\n2026-01-01T00:00,15'),false);
+assert.throws(()=>pelToIntervals(demo5,''),/Confirm/);
+const five = analyze(pelToIntervals(demo5,'start'),15);
+assert.equal(five.simulated,true);
+assert.equal(five.minutes,5);
+assert.equal(five.peak.kw,42);
+assert.equal(five.quarters.peak.kw,28);
+assert.equal(five.quarters.peak.label,'2026-04-08T09:15');
+assert.equal(five.quarters.excluded,0);
+const reimport = analyze(quarterCsv(five),5);
+assert.equal(reimport.minutes,15);
+assert.equal(reimport.rows,2);
+assert.equal(reimport.simulated,true);
+near(five.energy,reimport.energy);
+assert.equal(reimport.peak.kw,28);
+assert.equal(reimport.lowest,24);
+const ends = analyze(pelToIntervals(demo5,'end'),5);
+assert.equal(ends.first,'2026-04-08T08:55');
+assert.equal(ends.quarters.excluded,3);
+assert.equal(ends.quarters.rows.length,1);
+const wide = [
+  'Date,Time,P1 (W) (5 min),PT+ (W Load) (5 min),PT (W) (5 min),ST (VA) (5 min)',
+  ',,W,W,W,VA',
+  '3/1/2024,12:00:00 AM,200,10000,"6,000",15550',
+  '3/1/2024,12:05 AM,200,999,0,411',
+  '3/1/2024,12:10 AM,200,999,-3000,4000',
+].join('\r\n');
+const net = analyze(pelToIntervals(wide,'start'),60);
+assert.equal(net.peak.kw,6);
+assert.equal(net.lowest,-3);
+assert.equal(net.quarters.peak.kw,1);
+assert.equal(net.simulated,false);
+assert.equal(analyze(pelToIntervals(wide,'end'),5).first,'2024-02-29T23:55');
+assert.equal(analyze(pelToIntervals(wide.replaceAll(' AM',' PM'),'start'),5).first,'2024-03-01T12:00');
+assert.throws(()=>pelToIntervals(wide.replace('PT (W)','PT+ (W Load)'),'start'),/PT/);
+assert.throws(()=>pelToIntervals(wide.replace('12:05','12:00'),'start'),/repeat/);
+assert.throws(()=>pelToIntervals(wide.replace('12:05','12:06'),'start'),/five-minute/);
+assert.throws(()=>pelToIntervals(wide.replace('6,000','---'),'start'),/watts/);
+assert.throws(()=>pelToIntervals(wide.replace('3/1/2024','2/30/2024'),'start'),/Invalid/);
+const brokenFive = analyze(pelToIntervals(demo5.split('\n').filter(x=>!x.includes('9:05')).join('\n'),'start'),5);
+assert.equal(brokenFive.gaps,1);
+assert.equal(brokenFive.quarters.rows.length,1);
+assert.equal(brokenFive.quarters.excluded,2);
+assert.throws(()=>quarterCsv(profile), /complete/);
+assert.ok(read('tools/interval-data-analyzer/index.html').includes('five-minute-demand'));
+console.log('Passed PEL Summary CSV, quarter-hour averaging, clock boundaries, gaps, net watts and local CSV round-trip.');

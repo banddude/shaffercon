@@ -1060,3 +1060,15 @@
   .slotChart span { print-color-adjust: exact; }
   .slotChart, .trips { break-inside: avoid; }
 }
+
+.work .editor > button.meterDemo {
+  display: flex;
+  width: 100%;
+  margin-block: .6rem;
+}
+.meterResults { scroll-margin-top: 7rem; }
+.meterJump { display: none; margin-block: 1rem; }
+.meterError { font-weight: 750; }
+@media screen and (max-width: 760px) {
+  .split:not(:has(input:invalid)) .meterJump { display: block; }
+}

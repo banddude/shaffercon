@@ -89,6 +89,26 @@ export default async function ToolPage({ params }: Props) {
                 </div>
               </section>
             )}
+            {slug === 'interval-data-analyzer' && (
+              <section className={s.finding} id="five-minute-demand">
+                <h2>Why is the 15-minute peak lower than my logger’s peak?</h2>
+                <p>
+                  A short spike can fall inside a quieter quarter hour. In this simulated example,
+                  three five-minute averages of 12, 42 and 18 kW give a 15-minute average of
+                  24 kW. The next three readings are 28 kW each. The highest quarter hour is
+                  therefore 28 kW, even though the highest five-minute reading was 42 kW.
+                </p>
+                <p>
+                  To check your own data, save the PEL 103 Summary sheet as a CSV or use the
+                  standard format above. We average three complete readings per clock quarter.
+                  LADWP describes a 15-minute maximum demand measure for certain commercial
+                  rates. Check your specific rate and meter before using the result for billing.
+                </p>
+                <div className={s.sources}>
+                  <Link prefetch={false} href="/resources/sample-five-minute-load.csv" download>Download the six simulated readings (CSV)</Link>
+                </div>
+              </section>
+            )}
             <h2>{t.question}</h2>
             <p>{t.answer}</p>
             {t.sources.length > 0 && (

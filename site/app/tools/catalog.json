@@ -191,11 +191,14 @@
     "slug": "interval-data-analyzer",
     "title": "Electrical load study CSV analyzer",
     "group": "EV & load studies",
-    "description": "Find peak demand, missing intervals and net energy in a meter CSV. Compare 24 EV charging start times against your readings or a simulated 30-day load study.",
+    "description": "Check peak demand and gaps in a meter CSV. Convert five-minute PEL 103 readings to 15-minute averages or compare 24 EV charging start times.",
     "question": "Can I use my monthly bill instead?",
     "answer": "A monthly kWh total does not show when demand peaked. Request interval data for the correct meter. Check whether each row reports average power in kW or energy in kWh before comparing peaks.",
     "service": "load-study",
-    "sources": [],
+    "sources": [
+      ["LADWP commercial and industrial demand definitions", "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"],
+      ["AEMC PEL Control Panel", "https://www.aemc.com/resources/PELCP.cfm"]
+    ],
     "related": [
       "ev-charger-capacity",
       "electrical-load-calculator",
