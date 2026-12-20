@@ -1,6 +1,3 @@
-import Trade, { tradeMetadata } from '@/app/_work/Trade';
-
-export const metadata = tradeMetadata('panel');
-export default function Page() {
-  return <Trade id="panel" />;
-}
+// This legacy URL still redirects to Hollywood at the edge. Keep the full
+// service available at origin, sharing the new city's canonical and schema.
+export { default, metadata } from '../electrical-services/panel-upgrades/page';

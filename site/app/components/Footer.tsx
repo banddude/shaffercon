@@ -7,7 +7,7 @@ import styles from "./Footer.module.css";
 const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
-  { label: "Panel upgrades", href: "/electrical-panel-upgrades/" },
+  { label: "Panel upgrades", href: "/electrical-services/panel-upgrades/" },
     { label: "House rewiring", href: "/house-rewiring/" },
     { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
   { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },

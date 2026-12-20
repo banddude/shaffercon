@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 const shortcuts = [
   { title: "Electrical load studies", Icon: Activity, href: "/electrical-load-studies/" },
   { title: "Commercial electrical", Icon: Building2, href: "/commercial-service/" },
-  { title: "EV charger installation", Icon: PlugZap, href: "/commercial-electric-vehicle-chargers/" },
+  { title: "EV charger installation", Icon: PlugZap, href: "#charging" },
   { title: "Residential electrical", Icon: House, href: "#residential" },
 ];
 
@@ -41,11 +41,12 @@ const services = [
   },
   {
     title: "EV charging",
+    id: "charging",
     image: "stalls", alt: "Canopy covering several fast charging stations", height: 707,
     text: "From a home charger to a fleet depot, we check available capacity, plan the wiring and install the charging equipment.",
     links: [
-      ["/commercial-electric-vehicle-chargers/", "Commercial & HOA charging"],
       ["/residential-ev-charger/", "Home EV chargers"],
+      ["/commercial-electric-vehicle-chargers/", "Commercial & HOA charging"],
       ["/tools/", "Free electrical tools"],
       ["/electrical-load-studies/#projects", "Charger capacity studies"],
     ],
@@ -56,7 +57,7 @@ const services = [
     image: "panel", alt: "New residential meter and circuit breaker panel", height: 1280,
     text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
     links: [
-      ["/electrical-panel-upgrades/", "Panel & service upgrades"],
+      ["/electrical-services/panel-upgrades/", "Panel & service upgrades"],
       ["/house-rewiring/", "House rewiring"],
       ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
       ["/tools/panel-upgrade-checker/", "Check your panel"],
@@ -77,7 +78,7 @@ export default function Home() {
           sizes="(max-width: 690px) 100vw, 62vw" />
         <div className={`sc-shell ${styles.heroCopy}`}>
           <p className="sc-eyebrow">Licensed &amp; insured <span aria-hidden="true">/</span> CSLB #994593</p>
-          <h1 className="sc-display">Los Angeles<br />Electricians</h1>
+          <h1 className="sc-display">Los Angeles <br />Electricians</h1>
           <p className="sc-intro">
             Electrical load studies, EV charger installation, panel upgrades and rewiring for homes and commercial buildings across Greater LA.
           </p>

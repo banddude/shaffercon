@@ -25,7 +25,7 @@ export function EVScope({home}:{home:boolean}) {
       'First identify which meter feeds the charger. In a condo garage, compare a route from the resident’s panel with a shared system on the building meter. Decide how the association will allocate energy costs, maintenance and network fees.'}</p>
     <Choices items={home?[
       ['Start with daily miles','For example, 30 miles at 3 miles per kWh uses 10 kWh of battery energy. Over ten hours parked, that averages 1 kW before losses. Compare that with a short overnight window after a long drive.','/tools/ev-charger-speed/'],
-      ['Check the panel','Ask an electrician to compare a lower charging setting, compatible load management and a service upgrade against the capacity review. A free breaker space alone cannot settle this.','/electrical-panel-upgrades/'],
+      ['Check the panel','Ask an electrician to compare a lower charging setting, compatible load management and a service upgrade against the capacity review. A free breaker space alone cannot settle this.','/electrical-services/panel-upgrades/'],
       ['Walk the route','Mark where the cable needs to reach on the car. For a detached garage, compare surface routing and trenching. Ask who restores paving, stucco or landscaping and who handles the permit.','/tools/ev-site-planner/'],
     ]:[
       ['Assign the costs','Map the assigned spaces and shared areas. Separate building infrastructure from individual stall work and decide who owns each part when a resident moves.','/tools/hoa-ev-charging/'],

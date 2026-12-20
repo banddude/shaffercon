@@ -1,6 +1,6 @@
 {
   "panel": {
-    "slug":"electrical-panel-upgrades",
+    "slug":"electrical-services/panel-upgrades",
     "label":"Panel upgrades",
     "title":"Electrical Panel Upgrades in Los Angeles | Shaffer",
     "heading":"Electrical panel upgrades in Los Angeles",
@@ -39,7 +39,7 @@
     "detail":"A bid can include closing access holes and still leave sanding, matching old plaster and painting to another trade. Ask both bidders to name the last finish step they include for each wall or ceiling. Price panel changes separately from the branch wiring.",
     "tool":["/tools/electrical-bid-checklist/","Check a rewiring bid"],
     "request":"List the rooms, wall finish, whether you’ll be staying in the home and any planned kitchen, laundry or EV work. Mention inspection findings and any deadline.",
-    "links":[["/electrical-panel-upgrades/","Panel and service upgrades"],["/tools/panel-directory/","Make a circuit directory"],["/tools/electrical-permits/","Find the permit office"],["/service-areas/","Find a local electrician"]]
+    "links":[["/electrical-services/panel-upgrades/","Panel and service upgrades"],["/tools/panel-directory/","Make a circuit directory"],["/tools/electrical-permits/","Find the permit office"],["/service-areas/","Find a local electrician"]]
   },
   "estimate": {
     "slug":"precon/electrical-estimating",

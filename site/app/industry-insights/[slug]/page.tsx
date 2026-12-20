@@ -111,7 +111,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
       href: "/house-rewiring/", label: "House rewiring in Los Angeles",
       links: [
         {href:"/tools/electrical-bid-checklist/",label:"Review a rewiring bid"},
-        {href:"/electrical-panel-upgrades/",label:"Check the panel scope"},
+        {href:"/electrical-services/panel-upgrades/",label:"Check the panel scope"},
         {href:"/contact-us/?service=rewiring",label:"Request a rewiring estimate"},
       ],
       localLinks: buildLocalLinks("residential-complete-electrical-rewiring", "House rewiring"),
@@ -136,7 +136,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
       href: "/contact-us/?service=panel_upgrades",
       label: "Request a panel quote",
       links: [
-        { href: "/electrical-panel-upgrades/", label: "Panel replacement or service upgrade?" },
+        { href: "/electrical-services/panel-upgrades/", label: "Panel replacement or service upgrade?" },
         { href: "/electrical-load-studies/", label: "Electrical load studies" },
         { href: "/residential-ev-charger/", label: "Home EV charger installation" },
         { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },
@@ -145,6 +145,32 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
+  if (/(kitchen|bathroom|dedicated-circuit|home-appliance)/.test(text)) {
+    return {
+      heading: "Remodeling a kitchen or bathroom?",
+      body: "Share the room layout and the appliances you plan to install. Ask which circuits can stay, which need to change and who closes the walls.",
+      href: "/contact-us/?service=general_electrical", label: "Request a remodel estimate",
+      links: [
+        {href:"/house-rewiring/",label:"Partial rewiring"},
+        {href:"/electrical-services/panel-upgrades/",label:"Review panel capacity"},
+        {href:"/tools/electrical-bid-checklist/",label:"Compare repair scope"},
+      ],
+      localLinks:buildLocalLinks("residential-dedicated-equipment-circuits","Dedicated circuits"),
+    };
+  }
+  if (/(retail-store|tenant-improvement|commercial-build-out|electrical-estimating|electrical-takeoff|electrical-drafting)/.test(text)) {
+    return {
+      heading:"Preparing a construction bid?",
+      body:"Use the current plan set and addenda to check counts, installation costs and work by other trades before submitting the bid.",
+      href:"/precon/",label:"Get estimating and drafting help",
+      links:[
+        {href:"/precon/electrical-takeoffs/",label:"Electrical takeoffs"},
+        {href:"/precon/electrical-estimating/",label:"Bid pricing"},
+        {href:"/precon/electrical-drafting/",label:"Shop drawings"},
+        {href:"/tools/takeoff-change-calculator/",label:"Compare two revisions"},
+      ],localLinks:[],
+    };
+  }
   if (/(permit|inspection|title 24|title-24|code|ladbs|compliance|correction)/.test(text)) {
     return {
       heading: "Need help with permits, code corrections, or inspection?",
@@ -160,6 +186,18 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
     };
   }
 
+  if (/(home|residential|driveway|garage)/.test(text) && /(charger|charging)/.test(text) && !/(apartment|hoa|condo|fleet|multifamily)/.test(text)) {
+    return {
+      heading:"Where will you charge at home?",
+      body:"Tell us where you park and how far it is from the panel. We’ll review the route, charging speed, electrical capacity and surface repairs.",
+      href:"/contact-us/?service=residential_ev_charging",label:"Request a home charger quote",
+      links:[
+        {href:"/residential-ev-charger/",label:"Home installation options"},
+        {href:"/tools/ev-charger-speed/",label:"Compare overnight charging"},
+        {href:"/tools/electrical-bid-checklist/?project=ev",label:"Check a charger bid"},
+      ],localLinks:buildLocalLinks("residential-ev-charger-installation","EV charger installation"),
+    };
+  }
   if (/(lighting|recessed|\bled\b|retrofit)/.test(text)) {
     return {
       heading: "Planning lighting or LED retrofit work?",
@@ -177,14 +215,14 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
 
   if (/(\bevs?\b|charger|charging|electric[- ]vehicle)/.test(text)) {
     return {
-      heading: "Need EV charger installation or a load study?",
+      heading: "Planning chargers for a building or fleet?",
       body: "We plan, permit, and install residential and commercial EV charging systems with panel checks, load studies, and inspection support.",
       href: "/commercial-electric-vehicle-chargers/",
-      label: "View EV charging services",
+      label: "Commercial and shared charging",
       links: [
         { href: "/residential-ev-charger/", label: "Home EV chargers" },
         { href: "/electrical-load-studies/", label: "EV load studies" },
-        { href: "/contact-us/", label: "Request an EV quote" },
+        { href: "/contact-us/?service=commercial_ev_charging", label: "Request a site quote" },
       ],
       localLinks: buildLocalLinks("residential-ev-charger-installation", "EV charger installation"),
     };

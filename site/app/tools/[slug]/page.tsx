@@ -136,7 +136,7 @@ export default async function ToolPage({ params }: Props) {
           <aside>
             <h2>Related tools</h2>
             {t.service === 'precon' && <Link prefetch={false} href="/precon/electrical-takeoffs/">Electrical takeoff services <ArrowRight size={17}/></Link>}
-            {t.service === 'panel_upgrades' && <Link prefetch={false} href="/electrical-panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}
+            {t.service === 'panel_upgrades' && <Link prefetch={false} href="/electrical-services/panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}
             {t.service === 'residential_ev_charging' && <Link prefetch={false} href="/residential-ev-charger/">Home EV charger installation <ArrowRight size={17}/></Link>}
             {t.service === 'commercial_ev_charging' && <Link prefetch={false} href="/commercial-electric-vehicle-chargers/">Commercial EV charging <ArrowRight size={17}/></Link>}
             {t.related.map((id) => (

@@ -78,7 +78,7 @@ export default function Header({ phone, services, areas }: HeaderProps) {
 
   const serviceLinks = [
     { label: "Commercial electrical", href: "/commercial-service/" },
-    { label: "Panel upgrades", href: "/electrical-panel-upgrades/" },
+    { label: "Panel upgrades", href: "/electrical-services/panel-upgrades/" },
     { label: "House rewiring", href: "/house-rewiring/" },
     { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
     ...services.filter(item => !item.href.includes("electrical-load-studies")),

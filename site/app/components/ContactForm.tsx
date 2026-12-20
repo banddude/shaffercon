@@ -212,7 +212,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
         // Send only a known category and path. Never forward form text to GA.
         const location = window.location.pathname;
         trackFormSubmit("Contact form", location, service);
-        trackGenerateLead("contact_form", location, service);
+        trackGenerateLead("contact_form", location, service, attribution.landingServiceCategory, value("preconDeliverable"));
         if (isStudy) trackStudyInquiry(location);
       } catch { /* Analytics must never turn an accepted request into a retry. */ }
     } catch {

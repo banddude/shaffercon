@@ -58,6 +58,15 @@ for (const file of documents(out)) {
   }
   if(path.basename(file)!=='index.html' || file.endsWith('/404/index.html')) continue;
   const route='/'+path.relative(out,file).replace(/index\.html$/,'');
+  // This top-level service slug belongs to a legacy edge redirect. Only
+  // the new, unambiguous route is a canonical document or a link target.
+  assert.ok(!html.includes('href="/electrical-panel-upgrades/"'),route+' links to a legacy redirect');
+  if (route==='/electrical-panel-upgrades/') {
+    assert.ok(html.includes('rel="canonical" href="'+origin+'/electrical-services/panel-upgrades/"'));
+    assert.equal((html.match(/<h1\b/g)||[]).length,1);
+    assert.ok(html.includes('href="/contact-us/?service=panel_upgrades"'));
+    continue;
+  }
   assert.ok(html.includes('rel="canonical" href="'+origin+route+'"'),route+' canonical');
   assert.equal((html.match(/<h1\b/g)||[]).length,1,route+' heading');
   assert.match(html,/<main\b/,route);
@@ -68,6 +77,7 @@ for (const file of documents(out)) {
   }
 }
 const sitemap=read('sitemap.xml');
+assert.ok(!sitemap.includes(origin+'/electrical-panel-upgrades/'));
 const short=read('llms.txt');
 const long=read('llms-full.txt');
 for (const route of [...Object.values(trades).map(t=>'/'+t.slug+'/'),'/service-areas/altadena/','/service-areas/pacific-palisades/','/electrical-load-studies/case-studies/']){

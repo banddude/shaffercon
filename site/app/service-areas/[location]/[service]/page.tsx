@@ -40,13 +40,13 @@ function getServiceHubLinks(serviceType: string, serviceName: string): ServiceHu
       serviceType==="residential" ? {href:"/house-rewiring/",label:"Whole-house or partial rewiring?"} : {href:"/precon/electrical-takeoffs/",label:"Measure electrical work from plans"},
       {href:"/tools/electrical-bid-checklist/?project="+(serviceType==="residential"?"rewire":"bid"),label:"Check for missing bid items"},
       {href:"/tools/panel-directory/",label:"Make a circuit directory"},
-      {href:"/electrical-panel-upgrades/",label:"Panel and service upgrades"},
+      {href:"/electrical-services/panel-upgrades/",label:"Panel and service upgrades"},
     ];
   }
   if (["electrical-panel-upgrades", "dedicated-equipment-circuits"].includes(serviceName)) {
     return [
       { href: "/electrical-load-studies/", label: "Electrical load studies for new equipment" },
-      { href: "/electrical-panel-upgrades/", label: "Panel replacement or service upgrade?" },
+      { href: "/electrical-services/panel-upgrades/", label: "Panel replacement or service upgrade?" },
       { href: "/tools/panel-upgrade-checker/", label: "Panel upgrade checklist" },
       { href: "/tools/los-angeles-electrical-cost-report/", label: "Compare panel upgrade quotes" },
       { href: "/tools/panel-directory/", label: "Free circuit directory maker" },

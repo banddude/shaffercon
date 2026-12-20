@@ -192,8 +192,14 @@ export function trackEmailClick(email: string, location: string) {
 /**
  * Track GA4 recommended lead events.
  */
-export function trackGenerateLead(method: string, location: string, category = serviceCategoryForPath(location)) {
+export function trackGenerateLead(method: string, location: string, category = serviceCategoryForPath(location), landing = '', deliverable = '') {
+  // Only report fixed service options from an accepted request. No customer
+  // text, addresses, project values, query strings or filenames are events.
+  const scope = category === 'precon' && ['Electrical estimating','Electrical quantity takeoff','CAD shop drawings'].includes(deliverable)
+    ? deliverable : '';
   trackEvent('generate_lead', {
+    ...(serviceQueries.has(landing) ? {landing_service: landing} : {}),
+    ...(scope ? {precon_scope: scope} : {}),
     method,
     location,
     service_category: category,

@@ -95,6 +95,7 @@ async function respond(body, status = 200) {
   assert.equal(sends, 4);
   analyticsThrows = false;
   window.history.pushState(null, '', '/contact-us/?service=load-study');
+  window.sessionStorage.setItem('shaffercon_landing_service_category','electrical_load_studies');
   window.sessionStorage.setItem('shaffercon_landing_page', 'https://shaffercon.com/electrical-load-studies/for-engineers/?utm_source=scope_sheet&utm_medium=qr');
   await React.act(async () => { root.render(React.createElement(ContactForm, { siteConfig: config })); });
   assert.equal(document.getElementById('service').value, 'electrical_load_studies');
@@ -112,7 +113,7 @@ async function respond(body, status = 200) {
   assert.equal(document.getElementById('service').value, 'electrical_load_studies');
   assert.equal(document.getElementById('newLoadType').value, '');
   assert.deepEqual(leads, [
-    ['generate_lead', 'contact_form', '/contact-us/', 'electrical_load_studies'],
+    ['generate_lead', 'contact_form', '/contact-us/', 'electrical_load_studies', 'electrical_load_studies', ''],
     ['load_study_inquiry', '/contact-us/'],
   ]);
   const renderPlan = async query => {
@@ -129,6 +130,28 @@ async function respond(body, status = 200) {
   await renderPlan('points=4');
   assert.equal(document.getElementById('message').value, 'Keep this draft');
   assert.equal(sends, 5, 'the planner must not submit the form');
+  // Changing from a tool to a trade page should preselect the deliverable
+  // while preserving the user's draft and the original landing category.
+  window.history.pushState(null,'','/contact-us/?service=precon&scope=takeoff');
+  await React.act(async()=>{root.render(React.createElement(ContactForm,{siteConfig:config}));});
+  assert.equal(document.getElementById('preconDeliverable').value,'Electrical quantity takeoff');
+  assert.equal(document.getElementById('message').value,'Keep this draft');
+  await fill('firstName','Synthetic'); await fill('lastName','Customer'); await fill('email','customer@example.com');
+  await submit();
+  assert.match(lastPayload.message,/Electrical quantity takeoff/);
+  assert.equal(lastPayload.attribution.serviceCategory,'precon');
+  assert.equal(leads.length,2,'no lead until accepted');
+  await respond(JSON.stringify({success:true,accepted:true}));
+  assert.equal(leads.length,3);
+  assert.deepEqual(leads.at(-1),['generate_lead','contact_form','/contact-us/','precon','electrical_load_studies','Electrical quantity takeoff']);
+  assert.doesNotMatch(JSON.stringify(leads),/customer@example|Keep this draft|Synthetic/);
+  window.history.pushState(null,'','/contact-us/?service=general_construction&scope=altadena');
+  await React.act(async()=>{root.render(React.createElement(ContactForm,{siteConfig:config}));});
+  assert.equal(document.getElementById('address').value,'Altadena');
+  await fill('address','Existing city');
+  window.history.pushState(null,'','/contact-us/?service=general_construction&scope=pacific-palisades');
+  await React.act(async()=>{root.render(React.createElement(ContactForm,{siteConfig:config}));});
+  assert.equal(document.getElementById('address').value,'Existing city');
   await React.act(async () => root.unmount());
   dom.window.close();
   console.log('Contact form behavior: fast submit, duplicate guard, malformed response, rejected receipt, provider failure, retained draft, analytics isolation and study attribution passed.');
