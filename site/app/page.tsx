@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, Building2, House, PlugZap, ShieldCheck } from "lucide-react";
-import { ASSET_PATH, COMPANY_SHARE_IMAGE, CSLB_LOOKUP, telHref } from "@/app/config";
+import { ASSET_PATH, PLANNER_URL, COMPANY_SHARE_IMAGE, CSLB_LOOKUP, telHref } from "@/app/config";
 import { getSiteConfig } from "@/lib/db";
 import { DemandProfile } from "@/app/components/DemandProfile";
 import styles from "./Home.module.css";
@@ -99,7 +99,7 @@ export default function Home() {
           <div>
             <p className="sc-eyebrow">Electrical load studies</p>
             <h2 className="sc-heading">Can your building handle the new load?</h2>
-            <p className="sc-intro">Before you commit to a bigger service, find out when your building draws the most power. We monitor demand at your site and report what we measured so you and your engineer can plan the next step.</p>
+            <p className="sc-intro">We measure demand at your service, feeder or panel before you add EV chargers, HVAC or new equipment. See how a <Link className="underline underline-offset-4" prefetch={false} href={PLANNER_URL}>30-day load study</Link> fits your project schedule.</p>
             <div className="sc-actions">
               <Link className="sc-button" prefetch={false} href="/contact-us/?service=load-study">Request a load study <ArrowRight size={18} /></Link>
               <Link className="sc-link" prefetch={false} href="/electrical-load-studies/for-engineers/">For engineers <ArrowUpRight size={17} /></Link>

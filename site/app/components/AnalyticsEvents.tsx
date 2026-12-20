@@ -77,9 +77,23 @@ export function AnalyticsEvents() {
       }
     };
 
+    // Track the first interaction with each tool, never its inputs or the draft.
+    const used = new WeakSet<Element>();
+    const handleStudyTool = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const tool = event.target.closest("[data-study-tool]");
+      if (!tool || used.has(tool)) return;
+      const resource = tool.getAttribute("data-study-tool");
+      if (resource === "planner" || resource === "ev_example") {
+        used.add(tool);
+        trackStudyResource(resource, eventLocation());
+      }
+    };
+    document.addEventListener("change", handleStudyTool, true);
     document.addEventListener("click", handleClick, true);
 
     return () => {
+      document.removeEventListener("change", handleStudyTool, true);
       document.removeEventListener("click", handleClick, true);
     };
   }, []);

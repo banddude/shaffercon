@@ -1,3 +1,5 @@
+import dynamic from "next/dynamic";
+import { Fragment } from "react";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -9,6 +11,8 @@ import { COMPANY_SHARE_IMAGE, ENGINEER_URL, STUDY_QUOTE, STUDY_URL } from "@/app
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { ArrowLeft, ArrowRight, CalendarDays, Phone } from "lucide-react";
+
+const ChargingExample = dynamic(() => import("@/app/electrical-load-studies/ChargingExample"));
 
 interface PageProps {
   params: Promise<{
@@ -298,6 +302,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const articleUrl = `${baseUrl}/industry-insights/${slug}/`;
   const cta = getPostCTA(post);
   const studyGuide = cta?.href === STUDY_QUOTE;
+  const sections = post.content.split("<!--charging-example-->");
 
   return (
     <main className="sc-light sc-legacy py-10 sm:py-12 lg:py-16">
@@ -310,6 +315,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         authorName={post.authorName}
         image={new URL(post.ogImage || COMPANY_SHARE_IMAGE.url, baseUrl).href}
         url={articleUrl}
+        aboutId={studyGuide ? baseUrl + STUDY_URL + "#service" : undefined}
       />
       {post.topic === "plaster" && (
         <ServiceLandingSchema name="Venetian Plaster and Decorative Wall Finishes in Los Angeles"
@@ -334,9 +340,11 @@ export default async function BlogPostPage({ params }: PageProps) {
             Industry Insights
           </Link>
           <PageTitle>{post.title}</PageTitle>
-          <div className="mt-5 mb-7 inline-flex items-center gap-2 text-sm" style={{ color: "var(--secondary)" }}>
+          <div className="mt-5 mb-7 inline-flex flex-wrap items-center gap-2 text-sm" style={{ color: "var(--secondary)" }}>
             <CalendarDays className="h-4 w-4" />
             <time dateTime={post.dateModified || post.date}>{post.dateModified && "Updated "}{postDate}</time>
+            {studyGuide && post.authorType === "Organization" && <Link prefetch={false}
+              className="underline underline-offset-4" href="/about-us/#contractor-details">Shaffer Construction</Link>}
           </div>
 
           {post.ogImage && !studyGuide && (
@@ -362,10 +370,12 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:gap-12">
           <div className="min-w-0">
-            <div
-              className="industry-article mb-12"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
+            {sections.map((html, i) => (
+              <Fragment key={i}>
+                {i > 0 && <ChargingExample />}
+                <div className="industry-article mb-12" dangerouslySetInnerHTML={{ __html: html }} />
+              </Fragment>
+            ))}
 
             {cta && <PostCTABox cta={cta} />}
           </div>

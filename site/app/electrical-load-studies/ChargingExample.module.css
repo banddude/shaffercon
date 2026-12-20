@@ -1,0 +1,16 @@
+.tool { border-block: 1px solid var(--sc-border); background: var(--sc-pale); padding: clamp(1rem, 2.3vw, 2.1rem); margin: 1.5rem 0 2.2rem; }
+.tool h2 { font-weight: 800; font-size: clamp(1.35rem, 2.15vw, 1.95rem); letter-spacing: -.025em; line-height: 1.18; }
+.tool p, .tool figcaption { color: var(--sc-muted); margin-top: .8rem; }
+.tool figcaption { font-size: .88rem; }
+.fields, .output { display: grid; grid-template-columns: 1fr 1.3fr 1.1fr; gap: .8rem; font-size: .88rem; margin-top: 1.35rem; font-weight: 700; }
+.fields select { display: block; width: 100%; height: 48px; margin-top: .4rem; border: 1px solid var(--sc-muted); border-radius: 4px; padding-inline: .65rem; color: var(--sc-ink); background: var(--background); font-size: 1rem; }
+.output strong { display: block; font-size: clamp(1.1rem,2vw,1.75rem); font-weight: 800; letter-spacing: -.035em; }
+.tool figure { margin-top: 1.2rem; }
+.tool figure svg { width: 100%; fill: var(--sc-muted); font: 650 14px Manrope, sans-serif; }
+@media (max-width: 640px) {
+  .fields { grid-template-columns: 1fr 1fr; }
+  .fields label:last-child { grid-column: 1 / -1; }
+  .output { grid-template-columns: 1fr; gap: .2rem; }
+  .output > div { display: flex; align-items: baseline; justify-content: space-between; }
+  .tool figure svg { font-size: 18px; }
+}

@@ -152,7 +152,7 @@ export function trackStudyInquiry(location: string) {
   });
 }
 
-export function trackStudyResource(resource: 'scope_sheet' | 'save_contact' | 'sample_report' | 'sample_csv', location: string) {
+export function trackStudyResource(resource: 'scope_sheet' | 'save_contact' | 'sample_report' | 'sample_csv' | 'planner' | 'ev_example', location: string) {
   trackEvent('load_study_resource', {
     resource, location, service_category: 'electrical_load_studies',
   });

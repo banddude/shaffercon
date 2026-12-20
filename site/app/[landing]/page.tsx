@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ASSET_PATH, COMPANY_SHARE_IMAGE } from "@/app/config";
+import { ASSET_PATH, COMPANY_SHARE_IMAGE, EV_EXAMPLE_URL, PLANNER_URL } from "@/app/config";
 import { getDb } from "@/lib/db";
 import type { Metadata } from "next";
 import { Section, Container, SectionHeading, Subheading, ContentBox } from "@/app/components/UI";
@@ -439,6 +439,8 @@ const SERVICE_FAQS: Record<string, { question: string; answer: string }[]> = {
 
 const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
   "commercial-electric-vehicle-chargers": [
+    { href: EV_EXAMPLE_URL, label: "EV charger load calculation and peak demand example" },
+    { href: PLANNER_URL, label: "Plan a 30-day electrical load study" },
     { href: "/industry-insights/commercial-ev-charging-stations-roi-guide-los-angeles/", label: "Commercial EV charging stations: ROI guide" },
     { href: "/industry-insights/ev-charger-installation-guide-for-los-angeles-plan-permit-install-and-futureproof/", label: "EV charger installation guide for Los Angeles" },
     { href: "/industry-insights/how-to-choose-right-ev-charger-los-angeles/", label: "How to choose the right EV charger" },
@@ -453,6 +455,7 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/commercial-electrical-code-compliance-los-angeles/", label: "Commercial electrical code compliance" },
   ],
   "residential-ev-charger": [
+    { href: "/industry-insights/exploring-shaffer-constructions-load-study-services-in-la/", label: "EV charging in a house or HOA: panel review or load study?" },
     { href: "/industry-insights/ultimate-guide-home-ev-charger-installation-los-angeles/", label: "Ultimate guide to home EV charger installation" },
     { href: "/industry-insights/how-to-choose-right-ev-charger-los-angeles/", label: "How to choose the right EV charger" },
     { href: "/industry-insights/should-i-install-an-ev-charger-at-home-a-practical-guide-for-los-angeles-homeowners/", label: "Should you install an EV charger at home?" },
@@ -460,6 +463,8 @@ const RELATED_GUIDES: Record<string, { href: string; label: string }[]> = {
     { href: "/industry-insights/ev-charger-installation-guide-for-los-angeles-plan-permit-install-and-futureproof/", label: "EV charger installation guide for Los Angeles" },
   ],
   "commercial-service": [
+    { href: PLANNER_URL, label: "Schedule a 30-day load study" },
+    { href: "/industry-insights/electrical-load-studies-what-they-are-los-angeles/", label: "When to request a load letter, calculation or study" },
     { href: "/industry-insights/commercial-electrical-code-compliance-los-angeles/", label: "Commercial electrical code compliance" },
     { href: "/industry-insights/knowing-when-to-upgrade-your-commercial-electrical-systems/", label: "When to upgrade commercial electrical systems" },
     { href: "/industry-insights/retail-store-electrical-planning-design-guide/", label: "Retail store electrical planning guide" },

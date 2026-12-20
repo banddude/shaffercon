@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import { planWindow } from "@/app/electrical-load-studies/30-day-planner/window";
 import { useSearchParams } from "next/navigation";
 import { serviceCategoryForPath, trackFormSubmit, trackGenerateLead, trackStudyInquiry } from "@/app/lib/analytics";
 import type { SiteConfig } from "@/lib/db";
@@ -47,12 +48,22 @@ type Service = keyof typeof services;
 
 // Read query and session state only after hydration. The rest of the form is
 // rendered in the static HTML, including on direct visits with ?service=...
-function ServiceFromURL({ select }: { select: (service: Service) => void }) {
+function ServiceFromURL({ select, message }: {
+  select: (service: Service) => void;
+  message: React.RefObject<HTMLTextAreaElement | null>;
+}) {
   const params = useSearchParams();
   const requested = params.get("service");
+  const points = params.get("points");
+  const start = params.get("start");
   useEffect(() => {
     if (requested === "load-study") {
       select("electrical_load_studies");
+      // Only construct a draft from bounded planner fields. Never replace typed text.
+      if (points && message.current && !message.current.value) {
+        const plan = planWindow(points, start || "");
+        if (plan) message.current.value = plan.request;
+      }
       return;
     }
     if (requested && Object.hasOwn(services, requested)) {
@@ -63,7 +74,7 @@ function ServiceFromURL({ select }: { select: (service: Service) => void }) {
       const category = window.sessionStorage.getItem("shaffercon_landing_service_category");
       if (category && Object.hasOwn(services, category)) select(category as Service);
     } catch { /* Browsers that block storage can still request a quote. */ }
-  }, [requested, select]);
+  }, [requested, select, message, points, start]);
   return null;
 }
 
@@ -120,6 +131,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fallbackEmail, setFallbackEmail] = useState<string | null>(null);
+  const message = useRef<HTMLTextAreaElement>(null);
   const sending = useRef(false);
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -197,7 +209,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
 
   return (
     <>
-      <Suspense fallback={null}><ServiceFromURL select={setService} /></Suspense>
+      <Suspense fallback={null}><ServiceFromURL select={setService} message={message} /></Suspense>
       {title && <h2>{title}</h2>}
       <noscript>Call the office or email {email} to request a quote without JavaScript.</noscript>
       <form onSubmit={handleSubmit} method="post" aria-label="Request a quote" onInput={() => {
@@ -230,7 +242,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
             <input id="address" name="address" autoComplete="street-address" maxLength={500} />
           </label>
           <label htmlFor="message">Project details
-            <textarea id="message" name="message" rows={3} maxLength={5000}
+            <textarea ref={message} id="message" name="message" rows={3} maxLength={5000}
               placeholder={isStudy ? "What are you adding? Include the panel count or deadline if known." : isPrecon ? "Which rooms, systems or sheets need drafting, BIM, spooling or takeoffs?" : "What work do you need and when?"} />
           </label>
           {isStudy && (

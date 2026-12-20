@@ -1,4 +1,4 @@
-import { COMPANY_SHARE_IMAGE } from "@/app/config";
+import { COMPANY_SHARE_IMAGE, EV_EXAMPLE_URL, PLANNER_URL } from "@/app/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { classNames } from "@/app/styles/theme";
@@ -45,6 +45,8 @@ export default async function IndustryInsightsPage() {
           </p>
           <nav className="mt-5 flex flex-wrap gap-x-6" aria-label="Load study guides">
             <Link prefetch={false} className="sc-link" href="/electrical-load-studies/">Electrical load studies <ArrowRight size={17} /></Link>
+            <Link prefetch={false} className="sc-link" href={PLANNER_URL}>30-day planner <ArrowRight size={17} /></Link>
+            <Link prefetch={false} className="sc-link" href={EV_EXAMPLE_URL}>EV load example <ArrowRight size={17} /></Link>
             <Link prefetch={false} className="sc-link" href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost factors <ArrowRight size={17} /></Link>
             <Link prefetch={false} className="sc-link" href="/electrical-load-studies/for-engineers/">For engineers <ArrowRight size={17} /></Link>
           </nav>

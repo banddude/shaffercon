@@ -5,12 +5,12 @@ import { DemandProfile } from "@/app/components/DemandProfile";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
-import { ASSET_PATH, ENGINEER_URL, STUDY_URL } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
 import { EngineerBand, StudyActions } from "./StudyResources";
 import styles from "./Study.module.css";
 
 const title = "Electrical Load Studies in Los Angeles | 30-Day Monitoring";
-const description = "Request electrical load monitoring in Los Angeles. Get peak demand, a PDF report and CSV data for commercial buildings, industrial sites, HOAs and homes.";
+const description = "Shaffer Construction performs 30-day electrical load studies in Los Angeles. Monitor service, feeder or panel demand. See a sample report and request a quote.";
 const url = `https://shaffercon.com${STUDY_URL}`;
 
 const images = [{
@@ -60,6 +60,18 @@ const faqs = [
     answer: "A measured load study records how much power a building, feeder or panel draws over time. It shows when demand peaks. Your project team can compare those readings with the equipment ratings and proposed loads when evaluating an upgrade.",
   },
   {
+    question: "What’s the difference between a load calculation and a load study?",
+    answer: "A load calculation estimates demand from equipment ratings and applicable code rules. A load study measures demand over time while the site operates. An engineer can use both when assessing new equipment on an existing service.",
+  },
+  {
+    question: "Can I use my utility bill instead of installing a logger?",
+    answer: "A monthly energy total in kWh does not show peak demand in kW. Ask your utility for demand history and check the meter, date range and interval with your reviewer. Even detailed whole-building records may leave a question about a specific tenant or garage feeder.",
+  },
+  {
+    question: "Can a load study tell me how many EV chargers will fit?",
+    answer: "The recordings show existing demand when vehicles are likely to charge. Your designer also needs the input power per port, simultaneous charging schedule, any load controls and the ratings of the equipment feeding the chargers. The peak reading alone cannot establish a safe charger count.",
+  },
+  {
     question: "Do I need an electrician or an electrical engineer?",
     answer: "A licensed electrical contractor can coordinate access, install monitoring equipment and document demand. For a building-wide design, multiple interconnected services or a required engineering stamp, involve your electrical engineer early. We can collect the field data they specify. A signed or sealed design is a separate scope.",
   },
@@ -87,8 +99,8 @@ const faqs = [
 
 const guides = [
   ["electrical-load-study-cost-los-angeles", "What affects the cost of a load study?"],
-  ["electrical-load-studies-what-they-are-los-angeles", "Who evaluates electrical capacity?"],
-  ["a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them", "Planning commercial EV charging"],
+  ["electrical-load-studies-what-they-are-los-angeles", "Load letters, calculations and field studies"],
+  ["a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them", "EV charger load calculation example"],
   ["exploring-shaffer-constructions-load-study-services-in-la", "Panel upgrades and EV charger capacity"],
 ];
 
@@ -103,18 +115,26 @@ export default function LoadStudies() {
           <div>
             <p className="sc-eyebrow">Shaffer Construction · C-10 #994593</p>
             <h1 className="sc-display">Electrical load studies in Los Angeles</h1>
-            <p className="sc-intro">Can your existing service support new equipment? We measure peak demand at your main switchboard, feeder or panel so you can plan a tenant build-out, machinery upgrade or EV installation.</p>
+            <p className="sc-intro">Shaffer Construction measures how much power your building draws and when demand peaks. Get a 30-day load study at the main, feeder or panel before adding EV chargers, HVAC or a new tenant.</p>
             <StudyActions />
             <Link prefetch={false} href={ENGINEER_URL} className={`sc-link ${styles.engineerLink}`}>Specifying a study? Resources for engineers <ArrowUpRight size={17} /></Link>
           </div>
           <div className={styles.preview}>
             <DemandProfile />
             <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
-              Get the sample report and CSV <ArrowUpRight size={17} />
+              View a sample load study report and CSV <ArrowUpRight size={17} />
             </Link>
           </div>
         </div>
       </section>
+      <nav aria-label="Load study resources" className={styles.jump}>
+        <div className="sc-shell">
+          <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
+          <Link prefetch={false} href="#field-work">Project examples</Link>
+          <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
+          <Link prefetch={false} href="#questions">Common questions</Link>
+        </div>
+      </nav>
       <section className="sc-section sc-shell" id="projects">
         <p className="sc-eyebrow">Where we monitor</p>
         <h2 className="sc-heading">What are you adding?</h2>
@@ -143,8 +163,31 @@ export default function LoadStudies() {
           </ol>
         </div>
       </section>
+      <section id="field-work" className={`sc-shell sc-section ${styles.work}`}>
+        <p className="sc-eyebrow">From our field work</p>
+        <h2 className="sc-heading">Three load study examples</h2>
+        <p className="sc-intro">These are actual Shaffer Construction project scopes. The charts and sample files on this site use simulated readings.</p>
+        <div className={styles.cases}>
+          <article>
+            <h3>30-day feeder monitoring</h3>
+            <p>We recorded the main feeders of a distribution panel at 15-minute intervals. The scope also included checking the fuse size at the main switchboard. A demand trace alone can’t tell the designer which fuse is installed.</p>
+          </article>
+          <article>
+            <h3>Three panels over seven days</h3>
+            <p>One client needed a week of 15-minute readings for each of three panels. Separate reports let the team compare individual loads. A short recording like this serves a different purpose from a required 30-day study.</p>
+          </article>
+          <article>
+            <h3>Monitoring plus a route check</h3>
+            <p>Alongside a 30-day study, we reviewed the proposed conduit path from the panel to the front of the building. The team needed to know both what the feeder carried and how the new circuit could reach its destination.</p>
+          </article>
+        </div>
+        <div className="sc-actions">
+          <Link href={PLANNER_URL} prefetch={false} className="sc-button">Plan a 30-day study <ArrowRight size={17} /></Link>
+          <Link href="/about-us/#contractor-details" prefetch={false} className="sc-link">Check our contractor details <ArrowUpRight size={17} /></Link>
+        </div>
+      </section>
       <EngineerBand />
-      <section className={`sc-shell sc-section ${styles.questions}`}>
+      <section id="questions" className={`sc-shell sc-section ${styles.questions}`}>
         <div>
           <p className="sc-eyebrow">Before you book</p>
           <h2 className="sc-heading">Load study questions</h2>

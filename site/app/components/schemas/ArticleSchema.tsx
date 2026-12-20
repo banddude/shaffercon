@@ -18,6 +18,7 @@ interface ArticleSchemaProps {
   authorType?: "Person" | "Organization";
   image?: string;
   url: string;
+  aboutId?: string;
 }
 
 export function ArticleSchema({
@@ -29,16 +30,18 @@ export function ArticleSchema({
   authorType = "Person",
   image,
   url,
+  aboutId,
 }: ArticleSchemaProps) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": title,
+    ...(aboutId ? { "about": { "@id": aboutId } } : {}),
     "description": description,
     "datePublished": datePublished,
     "dateModified": dateModified || datePublished,
     "author": authorType === "Organization" ? {
-      "@type": "Organization", "name": authorName, "url": "https://shaffercon.com/about-us/"
+      "@type": "Organization", "@id": "https://shaffercon.com/#organization", "name": authorName, "url": "https://shaffercon.com/about-us/"
     } : {
       "@type": "Person",
       "name": authorName,
@@ -74,6 +77,7 @@ export function ArticleSchema({
     },
     "publisher": {
       "@type": "Organization",
+      "@id": "https://shaffercon.com/#organization",
       "name": "Shaffer Construction, Inc.",
       "url": "https://shaffercon.com",
       "logo": {

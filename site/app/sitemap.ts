@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { PLANNER_URL, ENGINEER_URL, STUDY_URL } from '@/app/config';
 import { getDb } from '@/lib/db';
 import { getAllPosts } from '@/lib/blog';
 import { filterPriorityServices, getServiceSitemapPriority } from '@/lib/seo-priority';
@@ -54,12 +55,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  // The service-area sitemap remains selective. Editorial landing pages and
-  // the scope guide are stable URLs with no artificial build-time lastmod.
+  // Use the editorial revision date, never the time of each new site build.
+  const studyRevision = '2026-12-20';
   sitemap.push(
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${baseUrl}/electrical-load-studies/for-engineers/`, changeFrequency: 'monthly', priority: 0.9 },
+    ...[STUDY_URL, ENGINEER_URL, PLANNER_URL].map(path => ({
+      url: baseUrl + path, lastModified: studyRevision, changeFrequency: 'monthly' as const, priority: 0.9,
+    })),
     { url: `${baseUrl}/precon/`, changeFrequency: 'monthly', priority: 0.9 },
   );
 
@@ -67,7 +70,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const landingPages = [
     'commercial-electric-vehicle-chargers',
     'commercial-service',
-    'electrical-load-studies',
     'led-retrofit-services',
     'residential-ev-charger',
     'statewide-facilities-maintenance',

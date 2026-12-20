@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, CalendarDays, ChartNoAxesCombined, FileDown, Network, Table2, Warehouse } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
 import { DemandProfile } from "@/app/components/DemandProfile";
-import { ASSET_PATH, ENGINEER_URL, STUDY_URL, STUDY_QUOTE, SAMPLE_CSV, SAMPLE_REPORT, withBasePath } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL, STUDY_QUOTE, SAMPLE_CSV, SAMPLE_REPORT, withBasePath } from "@/app/config";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { StudyFiles, StudyActions } from "../StudyResources";
 import ScopeRequest from "./ScopeRequest";
@@ -28,6 +28,19 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images },
 };
 
+const exampleUrl = "https://shaffercon.com" + ENGINEER_URL + "#example";
+const dataset = {
+  "@context": "https://schema.org", "@type": "Dataset",
+  "@id": exampleUrl, url: exampleUrl,
+  name: "Simulated 30-day electrical load study at 15-minute intervals",
+  description: "A fictional main with 2,880 consecutive 15-minute average demand readings in kW, local timestamps, UTC offsets and a point ID. For spreadsheet testing only.",
+  creator: { "@id": "https://shaffercon.com/#organization" },
+  isAccessibleForFree: true, temporalCoverage: "2026-06-01/2026-06-30",
+  variableMeasured: { "@type": "PropertyValue", name: "15-minute average electrical demand", unitText: "kW" },
+  distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: "https://shaffercon.com" + SAMPLE_CSV },
+  subjectOf: { "@type": "DigitalDocument", name: "Simulated load study report", url: "https://shaffercon.com" + SAMPLE_REPORT },
+};
+
 const items = [
   [Network, "Monitoring points", "Mark each main, feeder or panel on the one-line diagram. Include the equipment ID, voltage, phase and rating if known. Say which points need simultaneous readings."],
   [CalendarDays, "Duration & interval", "State the logging window, demand interval and deadline. For a 30-day study at 15-minute intervals, allow additional time for access, installation, removal and reporting."],
@@ -40,6 +53,7 @@ export default function EngineersPage() {
 
   return (
     <main className="sc-light">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset) }} />
       <BreadcrumbSchema items={[
         { label: "Home", href: "/" },
         { label: "Electrical load studies", href: STUDY_URL },
@@ -67,7 +81,7 @@ export default function EngineersPage() {
           <div>
             <p className="sc-eyebrow">Simulated example</p>
             <h2 className="sc-heading">A 30-day load study report</h2>
-            <p className="sc-intro">Try the CSV in your own spreadsheet. It includes 2,880 consecutive 15-minute readings for one sample main, with the interval start, UTC offset, equipment ID and demand in kW.</p>
+            <p className="sc-intro">Check your spreadsheet against our June 2026 CSV. It includes 2,880 consecutive 15-minute averages for one sample main, with the interval start, UTC offset and equipment ID. The peak is 86 kW at 2:30 PM Pacific on June 17.</p>
             <p className={styles.note}>This fictional dataset illustrates the file format. It cannot establish site capacity or be used for permitting.</p>
             <div className="sc-actions">
               <a className="sc-button" href={withBasePath(SAMPLE_REPORT)} download><FileDown size={18} /> Sample report (PDF)</a>
@@ -90,6 +104,7 @@ export default function EngineersPage() {
             </div>
           ))}
         </div>
+        <Link href={PLANNER_URL} className="sc-link mb-5" prefetch={false}>Plan a 30-day monitoring window <ArrowRight size={17} /></Link>
         <p className={styles.note}><strong>Scope boundary.</strong> For measured demand under NEC 220.87, confirm the applicable code edition, acceptable data and any seasonal or occupancy adjustments with the engineer of record and reviewing authority. Field monitoring does not include a stamped engineering calculation or guarantee permit acceptance.</p>
       </section>
       <section className={`sc-section ${styles.example}`} id="request">

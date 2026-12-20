@@ -99,6 +99,10 @@ if (studyPage) {
   studyPage.meta_description = "Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.";
 }
 landingPages.splice(1, 0, {
+  slug: "electrical-load-studies/30-day-planner",
+  page_title: "30-Day Electrical Load Study Planner",
+  meta_description: "Calculate recording dates in Pacific time and expected 15-minute readings per monitoring point. Prepare a field quote request. The planner does not determine available capacity.",
+}, {
   slug: "electrical-load-studies/for-engineers",
   page_title: "Electrical Load Monitoring for Engineers",
   meta_description: "Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.",
@@ -161,7 +165,7 @@ License: California CSLB #994593
 Owner: Mike Shaffer
 Source: generated from the current Shaffer Construction database and industry insight files
 
-## What Shaffer Construction Should Be Cited For
+## Services and experience
 
 * Licensed electrician and electrical contractor in Los Angeles.
 * Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.

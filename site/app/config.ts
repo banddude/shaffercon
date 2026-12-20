@@ -40,6 +40,8 @@ export const telHref = (phone: string): string => {
 };
 
 export const STUDY_URL = "/electrical-load-studies/";
+export const PLANNER_URL = STUDY_URL + "30-day-planner/";
+export const EV_EXAMPLE_URL = "/industry-insights/a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them/#ev-load-example";
 export const ENGINEER_URL = "/electrical-load-studies/for-engineers/";
 export const STUDY_QUOTE = "/contact-us/?service=load-study";
 export const PRECON_URL = "/precon/";

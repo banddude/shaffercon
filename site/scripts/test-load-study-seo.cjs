@@ -203,3 +203,37 @@ const preconFaq = preconSchemas.find(o => o['@type'] === 'FAQPage');
 const preconDetails = precon.querySelectorAll('main details');
 assert.equal(preconFaq.mainEntity.length, preconDetails.length);
 console.log('PASS: /precon/ page, schemas, sitemap target and quote route verified.');
+
+const plannerPath = study + '30-day-planner/';
+const planner = readPage(plannerPath);
+for (const doc of [home, landing, team]) mainLink(doc, plannerPath);
+for (const link of [study, quote, engineers + '#example', quote + '&points=1']) mainLink(planner, link);
+assert.match(planner.querySelector('[aria-live]').textContent, /2,880/);
+assert.equal(landing.querySelectorAll('#field-work article').length, 3);
+assert.ok(landing.getElementById('questions'));
+const dataset = [...team.querySelectorAll('script[type="application/ld+json"]')]
+  .map(node => JSON.parse(node.textContent)).find(item => item['@type'] === 'Dataset');
+assert.equal(dataset.distribution.contentUrl, origin + '/resources/sample-load-study-15min.csv');
+assert.equal(dataset.url, team.URL + '#example');
+assert.match(dataset.description, /fictional/i);
+assert.equal(dataset.creator['@id'], origin + '/#organization');
+const evGuide = readPage('/industry-insights/a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them/');
+const example = evGuide.getElementById('ev-load-example');
+assert.ok(example, 'Charging example should be in the HTML before hydration');
+const evPath = new URL(evGuide.URL).pathname + '#ev-load-example';
+for (const doc of [planner, list, readPage('/commercial-electric-vehicle-chargers/')]) mainLink(doc, evPath);
+const evArticle = [...evGuide.querySelectorAll('script[type="application/ld+json"]')]
+  .map(el => JSON.parse(el.textContent)).find(item => item['@type'] === 'Article');
+assert.equal(evArticle.about['@id'], service['@id']);
+assert.equal(example.querySelectorAll('select').length, 3);
+assert.match(example.querySelector('[role="status"]').textContent, /57\.6 kW.*143\.6 kW.*2:30 PM/);
+assert.ok(evGuide.querySelector('main a[href="' + plannerPath + '"]'));
+const studyMap = new JSDOM(sitemap, { contentType: 'text/xml' }).window.document;
+for (const route of [study, engineers, plannerPath]) {
+  const entry = [...studyMap.querySelectorAll('url')].find(el => el.querySelector('loc').textContent === origin + route);
+  assert.ok(Number.isFinite(Date.parse(entry.querySelector('lastmod').textContent)));
+}
+for (const filename of ['llms.txt', 'llms-full.txt']) {
+  assert.ok(fs.readFileSync(path.join(out, filename), 'utf8').includes(origin + plannerPath));
+}
+console.log('PASS: monitoring planner, dated sitemap entries, simulated dataset and EV charging example.');
