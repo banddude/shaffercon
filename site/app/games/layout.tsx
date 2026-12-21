@@ -1,4 +1,4 @@
-const preview = "/games/covers/night-shift.webp";
+const preview = "/games/covers/night-shift.webp?v=2";
 import type { Metadata } from "next";
 
 const title = "Free Electrician Games | Shaffer Arcade";

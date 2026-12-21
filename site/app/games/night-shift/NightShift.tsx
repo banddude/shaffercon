@@ -281,7 +281,7 @@ export default function NightShift(){
   },[busy]);
 
   return <div style={palette} className={s.stage} ref={frame} data-sheet={!!menu||puzzle||busy&&!playing} data-playing={busy} tabIndex={-1} aria-label="Night Shift LA game" role={busy?'dialog':'region'} aria-modal={busy||undefined}>
-    {!ready&&<img alt="" className={s.poster} fetchPriority="high" src="/games/covers/night-shift.webp" width="1248" height="736"/>}
+    {!ready&&<img alt="" className={s.poster} fetchPriority="high" src="/games/covers/night-shift.webp?v=2" width="1248" height="736"/>}
     <div className={s.world} ref={world} onPointerDown={tap} />
     {intro && <div className={s.welcome}>
       <div className={s.title}>

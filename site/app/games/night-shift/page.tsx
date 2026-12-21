@@ -5,7 +5,7 @@ import NightShift from './NightShift';
 import PrintActivity from './PrintActivity';
 import s from './guide.module.css';
 
-const preview = '/games/covers/night-shift.webp';
+const preview = '/games/covers/night-shift.webp?v=2';
 const href = '/games/night-shift/';
 const url = 'https://shaffercon.com' + href;
 const title = 'Night Shift LA | Free 3D Electrician Game';

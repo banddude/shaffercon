@@ -20,7 +20,7 @@ export default function Arcade(){
         <p><Gamepad2 size={25}/> Six free games · Touch or keyboard</p>
       </div>
       <Link className={s.banner} href="/games/night-shift/" prefetch={false}>
-        <img alt="An electrician on a rooftop above Silver Lake in Night Shift LA" width={1248} height={736} src={withBasePath('/games/covers/night-shift.webp')} fetchPriority="high" />
+        <img alt="An electrician on a rooftop above Silver Lake in Night Shift LA" width={1248} height={736} src={withBasePath('/games/covers/night-shift.webp?v=2')} fetchPriority="high" />
         <div><span>Featured · 3D adventure</span><h2 className="sc-display">Night Shift LA</h2>
           <p>Dash past drones, solve power puzzles and face a giant transformer high above Downtown LA.</p>
           <strong><Play size={16} fill="currentColor"/> Play Night Shift</strong>
