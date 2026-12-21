@@ -1,30 +1,10 @@
 import {useState} from 'react';
 import {ArrowLeft, ArrowRight, CalendarDays, Check, Copy, LockKeyhole, Trophy, Zap} from 'lucide-react';
-import {jobs, type Shift} from './game';
+import {today, type Progress} from './saves';
+import {jobs, type Shift, type RunSave} from './game';
 import {gridTitles} from './gridLogic';
 import s from './night.module.css';
 
-export type Progress = {badges:number[]; day:number;moves:number;hints:number};
-export const fresh=():Progress=>({badges:jobs.map(()=>0),day:0,moves:0,hints:0});
-const storageKey='night-shift-stars-v2';
-export function progress():Progress {
-  try{
-    const o=JSON.parse(localStorage.getItem(storageKey)||'{}');
-    return {badges:jobs.map((_,i)=>[1,2,3].includes(o.badges?.[i])?o.badges[i]:0),
-      day:Number.isSafeInteger(o.day)?o.day:0,
-      moves:Number.isSafeInteger(o.moves)&&o.moves>0?o.moves:0,
-      hints:Number.isSafeInteger(o.hints)&&o.hints>=0?o.hints:0};
-  }catch{return fresh();}
-}
-export function saveProgress(p:Progress){
-  try{localStorage.setItem(storageKey,JSON.stringify(p));}catch{}
-}
-export function today(){
-  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
-  const val=(k:string)=>Number(parts.find(p=>p.type===k)?.value);
-  const day=Math.floor(Date.UTC(val('year'),val('month')-1,val('day'))/86400000);
-  return {level:day%jobs.length,seed:day,daily:true};
-}
 export function marks(n:number){return '★'.repeat(n)+'☆'.repeat(3-n);}
 
 export function ShareRun({text,daily=false}:{text:string;daily?:boolean}){
@@ -42,12 +22,20 @@ export function ShareRun({text,daily=false}:{text:string;daily?:boolean}){
     {status===url&&<input className={s.copy} aria-label="Share link" readOnly value={url} onFocus={e=>e.target.select()}/>}</>;
 }
 
-export function Dispatch({lab,best,stats,onSelect,back,notice}:{
-  lab:boolean;best:number;stats:Progress;onSelect:(level:number,daily:boolean)=>void;back:()=>void;notice:string;
+export function Dispatch({lab,best,stats,run,onSelect,back,notice}:{
+  lab:boolean;best:number;stats:Progress;run?:RunSave;onSelect:(level:number,daily:boolean)=>void;back:()=>void;notice:string;
 }){
   const daily=today(),solved=stats.day===daily.seed&&stats.moves>0;
-  const result=stats.moves+' moves'+(stats.hints?' · '+stats.hints+(stats.hints===1?' hint':' hints'):' · no hints');
+  const progress=({moves,hints}:{moves:number;hints:number})=>moves+(moves===1?' move':' moves')+(hints?' · '+hints+(hints===1?' hint':' hints'):' · no hints');
+  const result=progress(stats);
+  const dailySave=stats.daily?.seed===daily.seed?stats.daily.board:null;
   const descriptions=['Connect the grid','Balance kW','Store kWh','Link two checkpoints','Beat the overload'];
+  function detail(i:number){
+    if(!lab)return run?.level===i?'Continue · '+run.done+'/'+jobs[i].boxes.length+' repairs':gridTitles[i];
+    const pending=stats.pending[i],best=stats.practice[i];
+    if(pending)return 'Continue · '+progress(pending.board);
+    return best?'Best · '+progress(best):descriptions[i];
+  }
   return <div className={s.dispatch}>
     <section>
       <div className={s.bar}>
@@ -55,20 +43,21 @@ export function Dispatch({lab,best,stats,onSelect,back,notice}:{
         <strong><Trophy size={18}/>{stats.badges.reduce((a,b)=>a+b,0)} / 15 stars</strong>
       </div>
       <h2 className="sc-heading">{lab?'Puzzle lab':'Choose a roof'}</h2>
+      {lab&&<p>{stats.practice.filter(Boolean).length} / {jobs.length} lab puzzles solved</p>}
       {notice&&<p className={s.notice} role="status"><Check size={16}/>{notice}</p>}
       {lab&&<button type="button" className={s.daily} onClick={()=>onSelect(daily.level,true)}>
-        <CalendarDays/><span><b>Daily challenge</b><small>{gridTitles[daily.level]} · {solved?result:'Same puzzle for everyone'}</small></span>
+        <CalendarDays/><span><b>Daily challenge</b><small>{gridTitles[daily.level]} · {dailySave?'Continue · '+progress(dailySave):solved?result:'Same puzzle for everyone'}</small></span>
         {solved?<Check/>:<ArrowRight/>}
       </button>}
       <div className={s.missions}>{jobs.map((job,i)=>
         <button type="button" key={job.place} disabled={!lab&&i>best} onClick={()=>onSelect(i,false)}>
           <span>0{i+1}</span>
-          <span><b>{lab?gridTitles[i]:job.place}</b><small>{lab?descriptions[i]:gridTitles[i]}</small></span>
-          {lab?<Zap/>:i>best?<LockKeyhole/>:<strong aria-label={stats.badges[i]+' stars'}>{marks(stats.badges[i])}</strong>}
+          <span><b>{lab?gridTitles[i]:job.place}</b><small>{detail(i)}</small></span>
+          {lab?stats.practice[i]?<Check aria-label="Solved"/>:<Zap/>:i>best?<LockKeyhole/>:<strong aria-label={stats.badges[i]+' stars'}>{marks(stats.badges[i])}</strong>}
         </button>
       )}</div>
       {lab?<div className={s.buttons}><ShareRun daily text={solved?'Night Shift LA · '+gridTitles[daily.level]+' · '+result+'. Can you beat it?':'Can you solve today’s Night Shift LA puzzle?'}/></div>:
-        <p>Finish a rooftop to unlock the next one. Each new run starts at zero points.</p>}
+        <p>{run?'Starting another roof replaces your saved shift and resets your points.':'Finish a rooftop to unlock the next one. Each new run starts at zero points.'}</p>}
     </section>
   </div>;
 }

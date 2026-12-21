@@ -10,8 +10,8 @@ const out = path.resolve(__dirname, '../out');
 const origin = 'https://shaffercon.com';
 const read = target => fs.readFileSync(path.join(out, target), 'utf8');
 const approved = [
-  // In-game renders from the six local game canvases, never job photos.
-  /^\/games\/covers\/(?:night-shift|sparky-bros|zappy-bird|classic-hopscotch|sparky-hopscotch|electrician-doom)\.webp$/,
+  // In-game renders from the seven local game canvases, never job photos.
+  /^\/games\/covers\/(?:day-shift|night-shift|sparky-bros|zappy-bird|classic-hopscotch|sparky-hopscotch|electrician-doom)\.webp$/,
   /^\/images\/field\/(?:(?:pour|trench|conduit|canopy|stalls|garage|rough|equipment|wall|panel|service|raceway|cabinets)-(?:480|960)|crew-(?:760|1278))\.webp$/,
   /^\/images\/field\/(?:commercial|crew|ev|home)\.jpg$/,
   /^\/images\/shaffer-logo-(?:mini\.png|header\.webp)$/,

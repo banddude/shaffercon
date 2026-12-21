@@ -123,9 +123,14 @@ landingPages.push(
   {slug:"service-areas/pacific-palisades",page_title:"Pacific Palisades electrician and fire rebuilds",meta_description:"City rebuild resources, LADWP service planning, construction power, estimating and electrical reconstruction."}
 );
 const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, "app/tools/catalog.json"), "utf8"));
+const arcade = [
+  "## Free browser games",
+  "",
+  entry("Electrician arcade", "/games/", "Seven free games for phones and computers. No sign-in required."),
+  entry("Day Shift LA", "/games/day-shift/", "Free 3D electrician adventure with 11 stops around a fictional Los Angeles. Drive a van, solve power puzzles and earn a skateboard."),
+  entry("Night Shift LA", "/games/night-shift/", "Free 3D electrician game with five LA rooftops, a daily puzzle and a printable power and energy challenge."),
+].join("\n");
 landingPages.push(
-  { slug: "games", page_title: "Electrician arcade", meta_description: "Six free browser games for phones and computers." },
-  { slug: "games/night-shift", page_title: "Night Shift LA", meta_description: "Free 3D electrician game with five LA rooftops, a daily puzzle and a printable power and energy challenge." },
   { slug: "tools", page_title: "Free electrical tools", meta_description: "Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required." },
   ...catalog.map(tool => ({ slug: "tools/" + tool.slug, page_title: tool.title, meta_description: tool.description })),
 );
@@ -254,6 +259,8 @@ ${locationPages
 * Public sitemap: ${url("/sitemap.xml")}
 * Comprehensive LLM index: ${url("/llms-full.txt")}
 
+${arcade}
+
 ## Optional
 
 ${entry("Homepage", "/", "Main Shaffer Construction overview and primary conversion page.")}
@@ -335,6 +342,8 @@ const fullSections = [
       entry(post.title, `/industry-insights/${post.slug}/`, post.description),
     )
     .join("\n"),
+  ``,
+  arcade,
   ``,
   `## Machine Notes`,
   ``,

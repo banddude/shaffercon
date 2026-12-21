@@ -1,15 +1,15 @@
-const preview = "/games/covers/night-shift.webp?v=2";
 import type { Metadata } from "next";
 
+const preview = "/games/covers/day-shift.webp";
 const title = "Free Electrician Games | Shaffer Arcade";
-const description = "Play six free electrician games, including the 3D rooftop adventure Night Shift LA. Use a phone or keyboard. No account or download needed.";
+const description = "Play seven free browser games. Drive across Los Angeles in Day Shift LA or fix rooftop power outages in Night Shift LA. Use a phone or keyboard.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/games/" },
   openGraph: { title, description, url: "/games/", images: [preview] },
-  twitter: { card: "summary", title, description, images: [preview] },
+  twitter: { card: "summary_large_image", title, description, images: [preview] },
 };
 
 export default function GamesLayout({ children }: { children: React.ReactNode }) {

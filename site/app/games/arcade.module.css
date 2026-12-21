@@ -4,8 +4,8 @@
 .cap>p{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.97rem}
 .cap svg,.scores svg{color:var(--primary)}
 .banner{display:grid;grid-template-columns:1fr 1.55fr;align-items:center;position:relative;isolation:isolate;background:var(--text);border-radius:1rem;overflow:hidden}
-.banner img{grid-column:2;grid-row:1;object-fit:cover;object-position:68% center;width:100%;min-height:385px;height:100%;mask-image:linear-gradient(to right,transparent 0%,var(--text) 29%)}
-.banner>div{grid-area:1/1/2/3;color:var(--background);padding:clamp(1.5rem,4vw,4rem);width:55%;z-index:1}
+.banner img{grid-column:2;grid-row:1;object-fit:cover;object-position:68% center;width:100%;min-height:385px;height:100%;mask-image:linear-gradient(to right,transparent 3%,var(--text) 33%)}
+.banner>div{grid-area:1/1/2/3;color:var(--background);padding:clamp(1.5rem,4vw,4rem);width:51%;z-index:1}
 .banner h2{font-size:clamp(3rem,5.7vw,6rem);line-height:.95;margin:.7rem 0 1rem}
 .banner span,.card a>span{font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em}
 .banner p{max-width:34ch;font-size:clamp(1rem,1.35vw,1.24rem);line-height:1.5}
@@ -22,7 +22,7 @@
 .card h2{font-size:1.5rem;line-height:1.2;display:flex;align-items:center;justify-content:space-between;margin:.3rem 0 .6rem;font-weight:800;letter-spacing:-.028em}
 .card h2 svg{color:var(--primary)}
 .card p,.tools>p:not(:first-child),.note{color:var(--sc-muted)}
-.tools{padding:1.6rem;border-block:2px solid var(--sc-border);background:var(--section-gray);border-radius:.65rem;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:1rem}
+.tools{margin-top:2.5rem;padding:1.6rem;border-block:2px solid var(--sc-border);background:var(--section-gray);border-radius:.65rem;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:1rem}
 .tools h2{font-size:clamp(2rem,3.1vw,3.25rem)}
 .tools>p{margin:0}
 .scores{padding-top:.5rem}
@@ -34,7 +34,7 @@
 @media (max-width:930px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){
  .banner{display:flex;flex-direction:column}
- .banner img{aspect-ratio:1.72;height:auto;min-height:0;mask-image:linear-gradient(var(--text) 75%,transparent)}
+ .banner img{aspect-ratio:1.72;height:auto;min-height:0;mask-image:linear-gradient(var(--text) 86%,transparent)}
  .banner>div{width:100%;padding:0 1.25rem 1.5rem;margin-top:-.7rem}
  .banner strong{min-height:48px;width:100%;margin-top:1rem}
  .banner h2{margin:.58rem 0}
@@ -43,3 +43,8 @@
  .cap h1{font-size:clamp(2.35rem,10vw,3.6rem)}
 }
 @media(max-width:570px){.grid{grid-template-columns:1fr;gap:1.9rem}}
+
+@media(min-width:850px){
+ .tools{display:grid;grid-template-columns:1fr auto;gap:.45rem 1.5rem}
+ .tools a{grid-column:2;grid-row:1/4;align-self:center}
+}

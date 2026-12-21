@@ -51,7 +51,7 @@ export default function GamePage() {
               <li><strong>Restore the roof.</strong> Solve the puzzle at the last cabinet. The clock pauses while you think. On the final roof, dash out of the transformer’s target zones.</li>
             </ol>
             <p className={s.tip}><Star size={20} aria-hidden="true" /> <span>Earn one star for clearing a roof, one for meeting the target time and one for avoiding hits, missed locks and puzzle hints. Pause with P or the pause button.</span></p>
-            <p className={s.note}>Repairs are fictional. Your best score and unlocked roof stay on this device when storage is available.</p>
+            <p className={s.note}>Repairs are fictional. Choose Continue to return to your last roof. Repairs, points and unfinished puzzles save in this browser when storage is available.</p>
           </div>
         </section>
 

@@ -73,7 +73,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
   );
 
-  for (const path of ['/games/', '/games/night-shift/']) {
+  for (const path of ['/games/', '/games/day-shift/', '/games/night-shift/']) {
     sitemap.push({ url: baseUrl + path, changeFrequency: 'monthly', priority: .55 });
   }
 

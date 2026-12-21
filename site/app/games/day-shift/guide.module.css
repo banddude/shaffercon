@@ -1,0 +1,38 @@
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 7vw, 7rem);
+}
+.guide h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 800; letter-spacing: -.03em; }
+.guide > div > p:not(:first-child) { max-width: 56ch; margin-top: 1rem; }
+.tip {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  border-top: 2px solid var(--sc-border);
+  padding-top: 1.15rem;
+  margin-top: 1.5rem;
+}
+.tip svg { flex: none; margin-top: .18rem; color: var(--primary); }
+.controls { margin-top: 1rem; }
+.controls > div {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .65rem; padding-block: .52rem; border-top: 1px solid var(--sc-border);
+}
+.controls dd { margin: 0; text-align: right; font-size: .9rem; }
+.controls kbd {
+  display: inline-block; padding: .1rem .55rem; border-radius: .35rem;
+  background: var(--section-gray); border: 1px solid var(--sc-border);
+  border-bottom-width: 3px; font-weight: 800; min-width: 2rem; text-align: center;
+}
+.note { color: var(--sc-muted); font-size: .9rem; }
+.more {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 2.4rem;
+  padding-block: 1.35rem 2.25rem; border-top: 1px solid var(--sc-border);
+}
+.more a { text-align: left; }
+@media (max-width: 800px) {
+  .guide { grid-template-columns: minmax(0, 1fr); }
+  .more { align-items: flex-start; flex-direction: column; }
+}

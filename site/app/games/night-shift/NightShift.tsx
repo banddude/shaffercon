@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Bolt, ChevronLeft, Heart, Pause, Play, Volume2, VolumeX, X, Zap } from 'lucide-react';
-import { clamp, getRecord, jobs, saveKey, Shift, type Sound, type RecordData } from './game';
+import { clamp, jobs, Shift, type RecordData } from './game';
+import { better, fresh, Saves, today, type Campaign, type Progress, type StorageMode } from './saves';
+import type { BoardSave } from './puzzleSave';
 import { NightAudio } from './audio';
 import { planRoute } from './waypoints';
 import GridLab from './GridLab';
-import { gridTitles } from './gridLogic';
-import { Dispatch, fresh, marks, progress, Radar, saveProgress, ShareRun, today } from './Dispatch';
+import { gridTitles, inspectGrid, makeGrid } from './gridLogic';
+import { Dispatch, marks, Radar, ShareRun } from './Dispatch';
 import { ink, paint, mapView, type View } from './view';
 import { trackShift } from '../../lib/analytics';
 import s from './night.module.css';
@@ -32,6 +34,9 @@ function read(g:Shift) {
 
 export default function NightShift(){
   const [game]=useState(()=>new Shift());
+  const [saves]=useState(()=>new Saves());
+  const [campaign,setCampaign]=useState<Campaign|null>(null);
+  const [mode,setMode]=useState<StorageMode|null>(null);
   const [ui,show]=useState(()=>read(game));
   const [record,setRecord]=useState<RecordData>({level:0,best:0,finished:false});
   const [ready,setReady]=useState(false);
@@ -43,7 +48,8 @@ export default function NightShift(){
   const [stats,setStats]=useState(fresh);
   const [audio]=useState(()=>new NightAudio());
   const [lab,setLab]=useState(false);
-  const puzzleSeed=useRef(0),assisted=useRef(false),prefs=useRef(fresh());
+  const puzzleSeed=useRef(0),board=useRef<BoardSave|undefined>(undefined),prefs=useRef(fresh());
+  const lastSave=useRef('');
   const best=useRef(record);
   const behind=useRef(false);
   const world=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),knob=useRef<HTMLSpanElement>(null);
@@ -51,6 +57,13 @@ export default function NightShift(){
   const silent=useRef(true),stick=useRef<number|null>(null),keys=useRef(new Set<string>());
   const intro=ui.phase==='intro'&&!menu,playing=ui.phase==='run',busy=!intro;
   const puzzle=ui.phase==='lab';
+  const current=campaign?.run;
+  const canContinue=Boolean(current || (record.level>0&&!record.finished));
+  const roof=current?.level??record.level;
+  const solvedCount=stats.practice.filter(Boolean).length;
+  const warning=mode==='tab'?'Saved in this tab only. Closing it clears progress.':
+    mode==='memory'?'Storage unavailable. Leaving this page clears progress.':'';
+  const draft=practice?(practice.daily?stats.daily:stats.pending[practice.level]):null;
   behind.current=Boolean(menu)||lab;
   function toggleAudio(){
     if(silent.current){
@@ -59,36 +72,96 @@ export default function NightShift(){
     }else audio.mute();
     silent.current=!silent.current;mute(silent.current);
   }
-  function updateProgress(next:ReturnType<typeof fresh>){
-    prefs.current=next;setStats(next);saveProgress(next);
+  function updateProgress(next:Progress){
+    prefs.current=next;
+    saves.saveProfile(next);
+    setStats(next);
+  }
+  function syncProfile(){
+    best.current=saves.record();setRecord(best.current);
+    prefs.current=saves.profile();setStats(prefs.current);
+    setCampaign(saves.campaign());
+  }
+  function snapshot(){
+    const run=game.snapshot();
+    if(!run)return;
+    const next={run,seed:puzzleSeed.current,board:run.phase==='lab'?board.current:undefined};
+    // A hidden, paused tab should not overwrite a newer run on final unmount.
+    const raw=JSON.stringify(next);
+    if(lastSave.current===raw)return;
+    saves.saveCampaign(next);
+    lastSave.current=raw;
+  }
+  function checkpoint(level:number,points:number){
+    const next=new Shift();
+    next.begin(level,points);
+    const run=next.snapshot();
+    if(run)saves.saveCampaign({run,seed:seed()});
+    lastSave.current='';
   }
   function openPuzzle(level:number,daily:boolean){
-    note('');playPractice(daily?today():{level,seed:seed(),daily:false});
+    note('');
+    const pending=prefs.current.pending[level];
+    playPractice(daily?today():{level,seed:pending?.seed??seed(),daily:false});
+  }
+  function confirmReplace(){
+    return window.confirm('Replace your saved shift? Your best score, stars and unlocked roofs will stay.');
   }
   function select(level:number,daily:boolean){
     if(menu==='lab')openPuzzle(level,daily);
-    else start(level);
+    else if(current&&current.level===level)continueGame();
+    else if(!current||confirmReplace())start(level);
   }
-  function solve(mistakes:number,moves:number){
+  // GridLab publishes in the input event, before a tab can close. Committing
+  // the result here keeps the victory visible without making Continue a save.
+  function saveBoard(next:BoardSave,solved:boolean){
     if(practice){
       const old=prefs.current;
-      if(practice.daily && (old.day!==practice.seed||!old.moves||mistakes<old.hints||(mistakes===old.hints&&moves<old.moves))){
-        updateProgress({...old,day:practice.seed,moves,hints:mistakes});
+      const {level,seed}=practice;
+      const active=solved?null:{level,seed,board:next};
+      const result={moves:next.moves,hints:next.hints};
+      if(practice.daily){
+        const record=solved?better(old.day===seed?old:null,result):null;
+        updateProgress({...old,daily:active,...(record?{day:seed,moves:record.moves,hints:record.hints}:{})});
+      }else{
+        const pending=old.pending.slice(),scores=old.practice.slice();
+        pending[level]=active;
+        if(solved)scores[level]=better(scores[level],result);
+        updateProgress({...old,pending,practice:scores});
       }
-      note((practice.daily?'Daily challenge':gridTitles[practice.level])+' solved!');
-      playPractice(null);
-      audio.play('clear');
-    }else{
-      game.completeLab(mistakes+Number(assisted.current));
-      setLab(false);show(read(game));
+      if(solved){
+        note((practice.daily?'Daily challenge':gridTitles[level])+' solved!');
+        audio.play('clear');
+      }
+    }else if(game.phase==='lab'){
+      board.current=next;
+      if(solved)game.completeLab(next.hints);
+      else snapshot();
     }
   }
   function leavePuzzle(){
-    if(practice)playPractice(null);
-    else {
-      assisted.current=true;
-      setLab(false);game.phase='paused';show(read(game));
+    if(practice){playPractice(null);return;}
+    // A solved board has already advanced to clear/won in the simulation.
+    if(game.phase==='lab'){game.phase='paused';snapshot();}
+    setLab(false);show(read(game));
+    frame.current?.focus({preventScroll:true});
+  }
+  function continueGame(){
+    const saved=saves.campaign();
+    if(!saved||!game.restore(saved.run)){
+      if(!record.finished&&record.level>0){start(record.level);return;}
+      syncProfile();selectMenu(null);return;
     }
+    lastSave.current='';
+    board.current=saved.board;
+    puzzleSeed.current=saved.seed;
+    resetControls();selectMenu(null);note('');playPractice(null);
+    if(saved.board&&inspectGrid(makeGrid(game.level,saved.seed),saved.board.values).solved){
+      game.completeLab(saved.board.hints);
+    }
+    setLab(game.phase==='lab');
+    audio.update(game);show(read(game));
+    frame.current?.focus({preventScroll:true});
   }
   function go(x:number,z:number){
     if(game.phase!=='run'||game.active>=0)return;
@@ -106,21 +179,24 @@ export default function NightShift(){
     if(knob.current)knob.current.style.transform='';
   }
   function pause(){
-    resetControls(); game.pause();audio.update(game);show(read(game));
+    resetControls(); game.pause();snapshot();audio.update(game);show(read(game));
   }
   function start(level:number,points=0,retry=false){
-    selectMenu(null);setLab(false);note('');puzzleSeed.current=seed();assisted.current=false;
+    selectMenu(null);setLab(false);note('');puzzleSeed.current=seed();board.current=undefined;lastSave.current='';
     resetControls();game.begin(level,points);audio.update(game);show(read(game));
     trackShift(retry?'retry':'start',level);
     frame.current?.focus({preventScroll:true});
   }
   function exit(){
     selectMenu(null);note('');setLab(false);playPractice(null);
-    resetControls();game.phase='intro';game.level=0;
+    snapshot();syncProfile();resetControls();game.phase='intro';game.level=0;
     const emit=game.emit;Object.assign(game,new Shift());game.emit=emit;
     show(read(game));
   }
-  function resume(){resetControls();game.phase=game.labReady?'lab':'run';audio.update(game);show(read(game));frame.current?.focus({preventScroll:true});}
+  function resume(){
+    resetControls();game.phase=game.labReady?'lab':'run';
+    setLab(game.labReady);audio.update(game);show(read(game));frame.current?.focus({preventScroll:true});
+  }
   function press(){game.action();show(read(game));}
   function move(e:PointerEvent<HTMLDivElement>){
     if(stick.current!==e.pointerId)return;
@@ -132,16 +208,18 @@ export default function NightShift(){
     if(knob.current)knob.current.style.transform='translate('+x*k*radius+'px,'+z*k*radius+'px)';
   }
   function stopStick(e:PointerEvent<HTMLDivElement>){
-    if(stick.current===e.pointerId)resetControls();
+    if(stick.current===e.pointerId){resetControls();snapshot();}
   }
 
   useEffect(()=>{
     const holder=world.current!;
-    let ended=false,raf=0,previous=0,time=0,lastHUD=0,level=-1;
+    let ended=false,raf=0,previous=0,time=0,lastHUD=0,lastWrite=0,level=-1;
     let web:typeof import('./scene')|undefined,light=false;
     const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    best.current=getRecord();setRecord(best.current);
-    prefs.current=progress();setStats(prefs.current);
+    saves.connect(setMode);syncProfile();
+    const refresh=()=>{if(game.phase==='intro'&&!behind.current)syncProfile();};
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',refresh);
     const openLink=()=>{
       if(game.phase!=='intro')return;
       const hash=window.location.hash;
@@ -162,9 +240,12 @@ export default function NightShift(){
           updateProgress({...prefs.current,badges});
         }
         const next={best:Math.max(old.best,game.score),level:Math.max(old.level,Math.min(jobs.length-1,game.level+(event==='clear'?1:0))),finished:event==='won'||old.finished};
-        best.current=next;setRecord(next);try{localStorage.setItem(saveKey,JSON.stringify(next));}catch{}
+        best.current=saves.saveRecord(next);setRecord(best.current);
+        if(event==='won')saves.saveCampaign(null);
+        else if(event==='lost')checkpoint(game.level,game.checkpoint);
+        else checkpoint(game.level+1,game.score);
         if(event!=='lost')trackShift(event==='won'?'win':'complete',game.level);
-      }
+      }else snapshot();
     };
     function setup(){
       if(ended)return;
@@ -203,7 +284,9 @@ export default function NightShift(){
           if(!game.route.length)game.axis={x:held('ArrowRight')+held('KeyD')-held('ArrowLeft')-held('KeyA'),
             z:held('ArrowDown')+held('KeyS')-held('ArrowUp')-held('KeyW')};
         }
+        const lock=game.active;
         game.tick(dt);
+        if(now-lastWrite>=1400||lock!==game.active){lastWrite=now;snapshot();}
         if(needle.current)needle.current.style.left=(100*game.needle)+'%';
         if(now-lastHUD>70||game.phase!==phase){
           lastHUD=now;show(read(game));
@@ -229,11 +312,11 @@ export default function NightShift(){
         e.preventDefault();if(!e.repeat)press();
       }
     }
-    const keyup=(e:KeyboardEvent)=>{keys.current.delete(e.code);};
-    const blur=()=>{if(game.phase==='run')pause();};
+    const keyup=(e:KeyboardEvent)=>{if(keys.current.delete(e.code))snapshot();};
+    const blur=()=>{if(game.phase==='run')pause();else snapshot();};
     const visibility=()=>{if(document.hidden)blur();previous=0;};
     window.addEventListener('keydown',onKey);window.addEventListener('keyup',keyup);
-    window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('pagehide',blur);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility);
     // A slow or unavailable graphics module should never block a run.
     let booted=false;
     const boot=(module?:typeof import('./scene'))=>{
@@ -246,20 +329,23 @@ export default function NightShift(){
     const deadline=window.setTimeout(()=>boot(),8500);
     void import('./scene').then(boot,()=>boot());
     return ()=>{
+      snapshot();
+      window.removeEventListener('pagehide',blur);window.removeEventListener('pageshow',refresh);
+      window.removeEventListener('storage',refresh);
       ended=true;window.clearTimeout(deadline);cancelAnimationFrame(raf);view.current?.close();view.current=null;
       window.removeEventListener('hashchange',openLink);
       holder.replaceChildren();audio.dispose();
       window.removeEventListener('keydown',onKey);window.removeEventListener('keyup',keyup);
       window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);
     };
-  },[game,audio]);
+  },[game,audio,saves]);
 
   useEffect(()=>{
-    if(!puzzle)return;
+    if(!puzzle||lab)return;
     resetControls();
     const id=setTimeout(()=>setLab(true),550);
     return ()=>clearTimeout(id);
-  },[puzzle]);
+  },[puzzle,lab]);
 
   useEffect(()=>{
     if(menu&&!practice){
@@ -287,22 +373,29 @@ export default function NightShift(){
       <div className={s.title}>
         <p className={s.tag}><Zap size={17} fill="currentColor"/> Shaffer Arcade · {flat?'2D mode':'3D'}</p>
         <h1 className="sc-display">Night Shift <span>LA</span></h1>
-        <p>Dash across five rooftops. Solve the grid puzzles. Take down the transformer that blacked out LA.</p>
+        {canContinue?<p className={s.saved}>
+          <strong>{jobs[roof].place}</strong> · {current?.done??0}/{jobs[roof].boxes.length} repairs · {(current?.score??0).toLocaleString()} points
+          {current?.phase==='lab'?' · Grid puzzle':current?.carrying?' · Carrying a fuse':''}
+        </p>:<p>Dash across five rooftops. Solve the grid puzzles. Take down the transformer that blacked out LA.</p>}
         <div className={s.buttons}>
-          <button disabled={!ready} type="button" onClick={()=>start(0)}><Play size={18} fill="currentColor"/>{ready?'Start shift':'Loading the city…'}</button>
-          <button className={s.outline} type="button" onClick={()=>selectMenu('lab')}>Puzzle lab</button>
+          <button disabled={!ready} type="button" onClick={()=>canContinue?continueGame():start(0)}><Play size={18} fill="currentColor"/>{ready?canContinue?'Continue':'Start shift':'Loading the city…'}</button>
+          <Link prefetch={false} className={s.explore} href="/games/day-shift/">Explore LA <ArrowRight size={18}/></Link>
         </div>
         <div className={s.shortcuts}>
-          {record.level>0&&<button onClick={()=>selectMenu('roofs')}>Choose roof</button>}
+          <button type="button" onClick={()=>selectMenu('lab')}>Puzzle lab</button>
           <button onClick={()=>{selectMenu('lab');openPuzzle(0,true);}}>Daily challenge <ArrowRight/></button>
-          {record.best>0&&<span>Best {record.best.toLocaleString()}</span>}
+          {(canContinue||record.level>0)&&<button onClick={()=>selectMenu('roofs')}>Choose roof</button>}
+          {canContinue&&<button disabled={!ready} onClick={()=>{if(confirmReplace())start(0);}}>New shift</button>}
         </div>
+        {(solvedCount>0||record.best>0)&&<small className={s.totals}>{[record.best?'Best '+record.best.toLocaleString():'',solvedCount?solvedCount+'/5 lab puzzles solved':''].filter(Boolean).join(' · ')}</small>}
+        {warning&&<small className={s.storage} role="status">{warning}</small>}
       </div>
       <Link prefetch={false} className={s.back} href="/games/"><ChevronLeft size={15}/>Arcade</Link>
     </div>}
-    {menu&&!practice&&<Dispatch lab={menu==='lab'} best={record.level} stats={stats} notice={notice} onSelect={select} back={exit}/>}
+    {menu&&!practice&&<Dispatch lab={menu==='lab'} best={Math.max(record.level,roof)} stats={stats} run={current} notice={notice} onSelect={select} back={exit}/>}
     {(lab||practice)&&<GridLab key={practice?'practice-'+practice.seed:'repair-'+ui.stage}
-      level={practice?.level??ui.stage} seed={practice?.seed??puzzleSeed.current} practice={!!practice} onSolve={solve} onExit={leavePuzzle}/>}
+      level={practice?.level??ui.stage} seed={practice?.seed??puzzleSeed.current} practice={!!practice} daily={!!practice?.daily} initial={practice?(draft?.seed===practice.seed?draft.board:undefined):board.current}
+      onBoard={saveBoard} onSolve={leavePuzzle} onExit={leavePuzzle}/>}
     {!menu&&!puzzle&&<div className={s.actions}>
       <button type="button" onClick={toggleAudio} aria-label={muted?'Turn sound on':'Mute sound'}>{muted?<VolumeX/>:<Volume2/>}</button>
       {playing&&<button onClick={pause} aria-label="Pause game"><Pause fill="currentColor"/></button>}
@@ -353,6 +446,7 @@ export default function NightShift(){
       <p>{ui.phase==='paused'?'Tap a fuse or use the stick. Bring it to an amber cabinet, then lock on the gold stripe for overdrive. Surge stuns all drones.':
           ui.phase==='lost'?'Dash through drones or go around them. Retry from this rooftop with your earlier points.':
           ui.perfects+' perfect locks · '+stats.badges.reduce((a,b)=>a+b,0)+' of 15 stars across LA'}</p>
+      {warning&&<small className={s.storage} role="status">{warning}</small>}
       <div className={s.buttons}>
         {ui.phase==='paused'?<button onClick={resume}>Resume <Play size={16}/></button>:
           ui.phase==='clear'?<button onClick={()=>start(game.level+1,game.score)}>{jobs[ui.stage+1]?.place} <ArrowRight size={18}/></button>:

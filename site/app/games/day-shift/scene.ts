@@ -1,0 +1,238 @@
+import * as T from 'three';
+import {electrician} from '../night-shift/models';
+import {paint} from '../night-shift/view';
+import {streets} from './streets';
+import {nightLights} from './nightLights';
+import {landmarks} from './landmarks';
+import {person,puppy,skateboard,van,car} from './motion';
+import {places,roads} from './cityMap';
+import {type City,door,shoreline} from './cityGame';
+import {distance,clamp,type Point} from './travel';
+
+const pi=Math.PI;
+function swan(){
+ const root=new T.Group();
+ function oval(tint:number,x:number,y:number,z:number,w:number,h:number,d:number){
+  const part=new T.Mesh(new T.SphereGeometry(1,12,9),new T.MeshStandardMaterial({color:tint,roughness:.64}));
+  root.add(part);part.scale.set(w,h,d);part.position.set(x,y,z);return part;
+ }
+ const foam=0xfffcf3;
+ oval(foam,0,.26,0,1,.38,1.67);
+ oval(paint.blue,0,.53,0,.78,.13,1.1);
+ for(const s of [-1,1]){
+  oval(foam,s*.81,.64,-.3,.25,.51,1.06).rotation.x=.33;
+  oval(paint.edge,s*.202,1.81,1.33,.048,.057,.08);
+ }
+ oval(foam,0,1,1.18,.2,.83,.23).rotation.x=.13;
+ oval(foam,0,1.76,1.28,.241,.255,.289);
+ oval(0xff7625,0,1.7,1.61,.16,.086,.21);
+ return root;
+}
+// One floating badge per neighbor, independent of device fonts.
+function badge(done:boolean){
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const g=c.getContext('2d')!;
+ g.fillStyle=done?'#54ffe1':'#ffbb35';g.lineWidth=8;g.strokeStyle='#111c34';
+ g.beginPath();g.arc(64,57,47,0,2*pi);g.fill();g.stroke();
+ g.beginPath();g.lineCap='round';g.lineWidth=13;
+ if(done){g.moveTo(41,57);g.lineTo(56,72);g.lineTo(87,41);}
+ else{g.moveTo(64,30);g.lineTo(64,57);g.moveTo(64,79);g.lineTo(64,80);}
+ g.stroke();
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+ return new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+}
+
+export function renderCity(canvas:HTMLCanvasElement,game:City){
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
+ scene.background=new T.Color(0xffd2a3);scene.fog=new T.Fog(0xffd9bc,48,223);
+ const sun=new T.DirectionalLight(0xffe1b3,2.04);
+ sun.position.set(-7,11,6);
+ const hemi=new T.HemisphereLight(0xfffafa,0xd9c3df,1.99);scene.add(hemi,sun);
+ const cut=streets(scene);landmarks(scene);
+ const lights=nightLights(scene);let dusk=false;
+ const plots=scene.children.filter(o=>o.userData.place);
+ const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
+ const actor=electrician(),truck=van(),deck=skateboard(),dog=puppy(),boat=swan();
+ scene.add(actor.root,truck.root,deck,dog.root,boat);
+ const badgeMat=[badge(false),badge(true)];
+ const shade=new T.MeshBasicMaterial({color:paint.edge,opacity:.23,transparent:true,depthWrite:false});
+ const oval=new T.CircleGeometry(1,18).rotateX(-pi/2);
+ function shadow(obj:T.Object3D,w:number,d:number){
+  const m=new T.Mesh(oval,shade);m.scale.set(w,1,d);m.position.set(.045,.114,-.05);obj.add(m);return m;
+ }
+ const feet=new T.Group();scene.add(feet);shadow(feet,.61,.41);
+ shadow(truck.root,1.3,2.35);shadow(dog.root,.33,.41);
+ const contacts=places.map(({id},i)=>{
+   const p=door(id),npc=person(i),mark=new T.Sprite(badgeMat[0]);
+   npc.root.position.set(p.x,0,p.z);shadow(npc.root,.52,.34);
+   scene.add(npc.root,mark);
+   return {id,p,npc,mark};
+ });
+ // Background traffic yields to the character and the parked van.
+ const routes=roads.flatMap(({points,width})=>points.slice(1).flatMap(([x,z],i)=>{
+   const [a,b]=points[i],len=Math.hypot(x-a,z-b);
+   return len<23?[]:[{x:a,z:b,dx:(x-a)/len,dz:(z-b)/len,len,width}];
+ }));
+ const traffic=routes.map(({x,z,dx,dz,len,width},i)=>{
+   const walk=i%3===0||i===1,npc=walk?person(i+12):null;
+   const obj=npc?.root||car(i),dir=i%2?-1:1;
+   const side=(walk?width*.5+1.08:width*.235)*dir;
+   obj.rotation.y=Math.atan2(dx*dir,dz*dir);shadow(obj,walk?.47:1.05,walk?.32:1.86);scene.add(obj);
+   let pos=(i*13.71+7)%len;
+   return (t:number,dt:number,intro:boolean)=>{
+    const next=(pos+len+dir*dt*(walk?1.43:5.45+i%4))%len;
+    const dest={x:x+next*dx-side*dz,z:z+next*dz+side*dx};
+    const moving=distance(dest,game.player)>(walk?1.08:3.6)&&distance(dest,game.data.van)>3.87;
+    if(moving)pos=next;
+    obj.position.set(x+pos*dx-side*dz,0,z+pos*dz+side*dx);
+    obj.visible=!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
+    if(obj.visible){obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.animate(t,moving);}
+   };
+ });
+ const material=(color:number)=>new T.MeshBasicMaterial({color});
+ const gold=material(paint.gold),mint=material(paint.mint);
+ const ring=new T.Mesh(new T.TorusGeometry(1.04,.063,7,48),gold);
+ ring.rotation.x=pi/2;scene.add(ring);
+ const dot=new T.SphereGeometry(.105,6,5);
+ const dots=Array.from({length:28},()=>{const o=new T.Mesh(dot,mint);scene.add(o);return o;});
+ const tickets=Array.from({length:3},()=>{
+   const o=new T.Mesh(new T.BoxGeometry(1.16,.62,.1),gold);
+   const band=new T.Mesh(new T.BoxGeometry(.118,.625,.108),material(paint.hot));band.position.x=.31;o.add(band);scene.add(o);return o;
+ });
+ const hoops=shoreline.map((p,i)=>{
+   const o=new T.Mesh(new T.TorusGeometry(1.66,.106,8,38),gold);
+   o.position.set(p.x,1.55,p.z);
+   const prev=shoreline[i-1]||{x:19,z:34};
+   o.rotation.y=Math.atan2(p.x-prev.x,p.z-prev.z);scene.add(o);return o;
+ });
+ const sparkle=new T.InstancedMesh(new T.BoxGeometry(.09,.21,.05),gold,68);
+ const color=new T.Color(),matrix=new T.Object3D();
+ for(let i=0;i<68;i++)sparkle.setColorAt(i,color.setHex([paint.blue,paint.hot,paint.gold,paint.mint][i%4]));
+ sparkle.material=material(0xffffff);scene.add(sparkle);sparkle.frustumCulled=false;
+ let w=0,h=0,zoom=0,lastTitle=true,first=true;
+ const focus=new T.Vector3(),eye=new T.Vector3();
+ function draw(t:number,dt:number,intro:boolean){
+   const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
+   if(w!==W||h!==H){
+     w=W;h=H;r.setPixelRatio(Math.min(1.6,devicePixelRatio||1,Math.sqrt(1900000/(W*H))));r.setSize(w,h,false);
+     camera.aspect=w/h;camera.updateProjectionMatrix();
+   }
+   const a=game.data,p=game.player,skating=a.ride==='skate';
+   if(a.night!==dusk){
+    dusk=a.night;
+    hemi.intensity=dusk?1.44:1.99;
+    hemi.color.setHex(dusk?0xbccaff:0xfffafa);
+    sun.intensity=dusk?1.31:2.04;sun.color.setHex(dusk?0xa4b5ff:0xffe1b3);
+    scene.fog!.color.setHex(dusk?0x554676:0xffd9bc);
+   }
+   lights(t,dusk);
+   const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
+   const blend=snap?1:1-Math.exp(-9*dt);
+   zoom+=((game.driving?.44:game.boating?.21:0)+Math.min(.26,game.speed*.013)-zoom)*blend;
+   const shot=game.camera;
+   if(shot){
+     const radius=shot.range*(game.driving?1.5:1);
+     camera.position.set(p.x+Math.sin(shot.yaw)*radius,1.6+radius*.18,p.z+Math.cos(shot.yaw)*radius);
+     camera.lookAt(p.x,1.23+radius*.06,p.z);
+   }else if(intro){
+     camera.position.set(4.1,2.62,20.65);camera.lookAt(-.07,1.37,14.5);
+   }else{
+     const factor=1+zoom+clamp((1-camera.aspect)*.48,0,.3);
+     eye.set(p.x+Math.sin(a.angle)*game.speed*.088,0,p.z+Math.cos(a.angle)*game.speed*.088);
+     focus.lerp(eye,blend);
+     camera.position.set(focus.x,9.25*factor,focus.z+10.6*factor);
+     camera.lookAt(focus.x,.37,focus.z-1.38*factor);
+   }
+   first=false;lastTitle=intro;cut(p.x,p.z);
+   for(const plot of plots){
+    const {x,z}=plot.position;
+    if(shot){
+      // A close-up should never put the lens inside the neighbor’s building.
+      const dx=camera.position.x-p.x,dz=camera.position.z-p.z;
+      const k=clamp(((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz),0,1);
+      plot.visible=Math.abs(x-p.x-dx*k)>6.04||Math.abs(z-p.z-dz*k)>4.55;
+    }else plot.visible=intro||Math.abs(x-p.x)>6.55||z<p.z-4.4||z>p.z+18+zoom*11;
+   }
+   const jump=1.27*Math.sin(pi*game.jump/.62);
+   actor.root.visible=!game.driving||intro;
+   actor.root.position.set(intro?1.22:p.x,intro?0:jump+(skating?.19:game.boating?.58:0),intro?16.3:p.z);
+   actor.root.rotation.y=intro?.32:shot&&!game.boating?shot.yaw:a.angle+(skating?1.24:0);
+   actor.animate(t,dt,skating||game.boating||intro?0:Math.min(1,game.speed/5.36),false);
+   feet.position.set(actor.root.position.x,0,actor.root.position.z);feet.visible=actor.root.visible&&!game.boating;
+   deck.visible=skating&&!intro;deck.position.set(p.x,jump,p.z);deck.rotation.y=a.angle+(game.spin?pi*2*(1-Math.min(1,game.jump/.18)):0);
+   deck.rotation.z=game.jump?pi*2*(1-game.jump/.62):0;
+   boat.visible=game.boating;boat.position.set(p.x,Math.sin(t*4)*.046,p.z);boat.rotation.y=a.angle;
+   truck.root.position.set(intro?4.63:a.van.x,0,intro?14.7:a.van.z);
+   truck.root.rotation.y=intro?-.53:a.van.angle;
+   truck.animate(t,game.driving?game.speed:0,clamp(game.steer,-1,1));
+   dog.root.visible=intro||!!game.dog||game.following;
+   if(dog.root.visible){
+    const at=intro?{x:.2,z:16.94}:shot&&game.following?{x:p.x+1.05,z:p.z+.45}:game.dog||{x:p.x-1.2-Math.sin(a.angle),z:p.z-Math.cos(a.angle)};
+    eye.set(at.x,0,at.z);
+    dog.root.position.lerp(eye,!game.following||snap||dog.root.position.distanceTo(eye)>8?1:blend);
+    dog.root.rotation.y=intro?.57:shot?shot.yaw:Math.atan2(p.x-at.x,p.z-at.z);
+    dog.animate(t,game.following&&game.speed>0);
+   }
+   for(const {id,p:pt,npc,mark} of contacts){
+    const d=distance(p,pt);
+    npc.root.visible=mark.visible=!intro&&d<46;
+    if(!npc.root.visible)continue;
+    npc.root.rotation.y=shot?shot.yaw:d<7?Math.atan2(p.x-pt.x,p.z-pt.z):.24;
+    npc.animate(t,false);
+    mark.visible=!shot&&d<24;mark.material=badgeMat[+a.completed.includes(id)];
+    mark.scale.setScalar(a.track===id?1.12:.82);
+    mark.position.set(pt.x,2.75+.095*Math.sin(t*3),pt.z);
+   }
+   traffic.forEach(step=>step(t,dt,intro));
+   const goal=game.goal,extras=game.objectives;
+   ring.visible=!!goal&&!intro&&!shot;
+   if(goal){
+    ring.position.set(goal.x,.16,goal.z);ring.scale.setScalar((game.boating?1.58:1.15)+Math.sin(t*4)*.09);
+   }
+   hoops.forEach((o,i)=>{o.visible=game.boating&&a.boat===i;o.position.y=1.58+.09*Math.sin(2.2*t+i);});
+   tickets.forEach((o,i)=>{
+    o.visible=a.track==='stadium'&&!!extras[i];
+    if(o.visible){o.rotation.y=t*2;o.position.set(extras[i].x,1+.12*Math.cos(t*4+i),extras[i].z);}
+   });
+   const line=[p,...game.route];
+   let n=1,offset=.41+t*1.6%1;
+   for(const o of dots){
+    while(n<line.length&&distance(line[n-1],line[n])<offset){offset-=distance(line[n-1],line[n]);n++;}
+    o.visible=n<line.length;
+    if(!o.visible)continue;
+    const u=line[n-1],v=line[n],k=offset/Math.max(.01,distance(u,v));
+    o.position.set(u.x+k*(v.x-u.x),.24,u.z+k*(v.z-u.z));offset+=1;
+   }
+   sparkle.visible=!!game.win;
+   if(sparkle.visible){
+    for(let i=0;i<68;i++){
+     const drop=(i*.71+t*.48)%1;
+     matrix.position.set(p.x+Math.sin(i*5)*(2+i%6),8-8*drop,p.z+Math.cos(i*5)*(2+i%6));
+     matrix.rotation.set(t*4+i,t*2,i+drop*6);matrix.updateMatrix();sparkle.setMatrixAt(i,matrix.matrix);
+    }
+    sparkle.instanceMatrix.needsUpdate=true;
+   }
+   r.render(scene,camera);
+ }
+ function pick(x:number,y:number):Point|null{
+   const b=canvas.getBoundingClientRect();
+   ray.setFromCamera(new T.Vector2((x-b.left)*2/b.width-1,1-(y-b.top)*2/b.height),camera);
+   for(const {mark,p} of contacts)if(mark.visible&&ray.ray.distanceToPoint(mark.position)<.84)return {...p};
+   if(!ray.ray.intersectPlane(ground,target))return null;
+   return {x:target.x,z:target.z};
+ }
+ function close(){
+   const disposed=new Set<T.Material>();
+   scene.traverse(o=>{
+    if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line){
+     o.geometry.dispose();if(o instanceof T.InstancedMesh)o.dispose();
+     for(const m of Array.isArray(o.material)?o.material:[o.material])disposed.add(m);
+    }
+   });
+   badgeMat.forEach(m=>disposed.add(m));
+   disposed.forEach(m=>{if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose();});
+   r.dispose();
+ }
+ return {draw,pick,close};
+}

@@ -3,9 +3,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, BatteryCharging, Building2, Check, CircleHelp, Fan, Flashlight, Lightbulb, Minus, Plus, Radio, RotateCcw, Snowflake, Sun, TramFront, Waves, X, Zap } from 'lucide-react';
 import { gridTitles, inspectGrid, makeGrid, playTile, ports } from './gridLogic';
+import { readBoard, type BoardSave } from './puzzleSave';
 import s from './gridLab.module.css';
 
-type Props={level:number;seed:number;practice:boolean;onSolve:(mistakes:number,moves:number)=>void;onExit:()=>void};
+export type { BoardSave } from './puzzleSave';
+
+type Props={location?:string;level:number;seed:number;practice:boolean;daily?:boolean;initial?:BoardSave;onBoard?:(save:BoardSave,solved:boolean)=>void;onSolve:(mistakes:number,moves:number)=>void;onExit:()=>void};
 const appliances=[['Fans',Fan],['Beacon',Flashlight],['Radio',Radio],['Cooler',Snowflake],['Tram',TramFront],['Pump',Waves]] as const;
 const lessons=[
   'Power needs an unbroken path. A single gap can leave everything downstream dark.',
@@ -20,15 +23,17 @@ const directions=(tile:number)=>ports.flatMap((p,i)=>tile&p?[i]:[]);
 const number=(n:number)=>String(n).padStart(2,'0');
 
 export default function GridLab(props:Props) {
-  return <Puzzle key={props.level+'-'+props.seed} {...props}/>;
+  return <Puzzle key={[props.level,props.seed,!!props.daily,props.practice].join('-')} {...props}/>;
 }
 
-function Puzzle({level,seed,practice,onSolve,onExit}:Props){
+function Puzzle({location,level,seed,practice,daily,initial,onBoard,onSolve,onExit}:Props){
   const board=useMemo(()=>makeGrid(level,seed),[level,seed]);
-  const [values,setValues]=useState(board.initial);
-  const [moves,setMoves]=useState(0);
-  const [assist,setAssist]=useState(false);
-  const [mistakes,setMistakes]=useState(0);
+  const [progress,setProgress]=useState<BoardSave>(()=>readBoard(board,initial)??{
+    values:board.initial,moves:0,hints:0,assist:false
+  });
+  const [saveFailed,setSaveFailed]=useState(false);
+  const current=useRef(progress);
+  const {values,moves,assist,hints:mistakes}=progress;
   const state=inspectGrid(board,values);
   const {solved,hintIndex,hintStep}=state;
   const title=useId();
@@ -48,17 +53,37 @@ function Puzzle({level,seed,practice,onSolve,onExit}:Props){
       e.preventDefault();first.focus();
     }
   }
+  // Publish synchronously with the tap, even if the page is hidden or
+  // closed before React can render. Never write a fresh board on mount.
+  function update(save:BoardSave){
+    current.current=save;
+    setProgress(save);
+    if(onBoard){
+      const solvedNow=inspectGrid(board,save.values).solved;
+      try {
+        onBoard({...save,values:save.values.slice()},solvedNow);
+        setSaveFailed(false);
+      } catch {
+        setSaveFailed(true);
+      }
+    }
+  }
   function move(i:number,step=1){
-    if(solved)return;
-    const changed=playTile(board,values,i,step);
-    if(changed[i]===values[i])return;
-    setValues(changed);
-    setMoves(n=>n+1);
-    setAssist(false);
+    const last=current.current;
+    if(inspectGrid(board,last.values).solved)return;
+    const changed=playTile(board,last.values,i,step);
+    if(changed[i]===last.values[i])return;
+    update({values:changed,moves:last.moves+1,hints:last.hints,assist:false});
   }
   function hint(){
-    if(assist){move(hintIndex,hintStep);return;}
-    setAssist(true);setMistakes(n=>n+1);
+    const last=current.current;
+    const view=inspectGrid(board,last.values);
+    if(view.solved)return;
+    if(last.assist){move(view.hintIndex,view.hintStep);return;}
+    update({...last,assist:true,hints:last.hints+1});
+  }
+  function reset(){
+    update({values:board.initial,moves:0,hints:current.current.hints,assist:false});
   }
   let instruction='',summary='',tip='';
   let visual;
@@ -137,11 +162,12 @@ function Puzzle({level,seed,practice,onSolve,onExit}:Props){
     onKeyDown={keys} onKeyUp={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()}>
     <div className={s.card}>
       <div className={s.top}>
-        <span><Zap size={16} fill="currentColor"/> Grid lab · {practice?'Practice':'Roof'} {number(level+1)}</span>
+        <span><Zap size={16} fill="currentColor"/> Grid lab · {location || (daily?'Daily':practice?'Practice':'Roof')+' '+number(level+1)}</span>
         <button type="button" className={s.close} onClick={onExit} aria-label="Exit puzzle"><X/></button>
       </div>
       <h2 id={title} className="sc-display">{gridTitles[level]}</h2>
       <p className={s.intro}>{instruction}</p>
+      {saveFailed && <p role="alert" className={s.intro}>Progress couldn’t be saved. Keep this tab open to finish.</p>}
       {visual}
       <div aria-live="polite" aria-atomic="true">
         {solved ? <div className={s.win}>
@@ -153,7 +179,7 @@ function Puzzle({level,seed,practice,onSolve,onExit}:Props){
         if(!sent.current){sent.current=true;onSolve(mistakes,moves);}
       }}>Continue <ArrowRight/></button> :
       <div className={s.actions}>
-        <button type="button" onClick={()=>{setValues(board.initial);setAssist(false);setMoves(0);}}><RotateCcw/> Reset</button>
+        <button type="button" onClick={reset}><RotateCcw/> Reset</button>
         <button type="button" onClick={hint} data-on={assist}><CircleHelp/> {assist?'Do it':'Hint'}</button>
         <span>{number(moves)} {moves===1?'move':'moves'}</span>
       </div>}

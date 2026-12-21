@@ -47,6 +47,24 @@ export function getRecord():RecordData {
   } catch { return {best:0,level:0,finished:false}; }
 }
 
+// Only dynamic simulation state belongs in a save. Route inputs and button
+// states are intentionally transient. Masks index the immutable level tables.
+export type RunSave={
+  v:1; level:number; phase:'run'|'lab'; score:number; checkpoint:number;
+  elapsed:number; done:number; carrying:boolean; hearts:number;
+  player:Point; angle:number; facing:Point; combo:number; misses:number; perfects:number;
+  invuln:number; cooldown:number; dash:number; energy:number; overdrive:number;
+  surgePulse:number; bossHit:number; active:number; needle:number; lockDelay:number;
+  motion:number; since:number; strikeTimer:number;
+  strike:(Point & {remaining:number;radius:number})|null;
+  boxes:number; fuses:number; chips:number; drones:[number,number,number][];
+};
+const within=(x:number,min:number,max:number)=>Number.isFinite(x)&&x>=min&&x<=max;
+const whole=(x:number,min:number,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&within(x,min,max);
+const onRoof=(p:Point)=>p!=null&&within(p.x,-9.48,9.48)&&within(p.z,-6.46,6.46);
+const mask=(flags:boolean[])=>flags.reduce((m,flag,i)=>flag?m|(1<<i):m,0);
+const marked=(bits:number,i:number)=>Boolean(bits&(1<<i));
+
 export class Shift {
   level=0;
   phase:Phase='intro';
@@ -113,6 +131,81 @@ export class Shift {
     this.invuln=1.6;
     this.emit('start',this.player);
   }
+  snapshot():RunSave|null {
+    if(this.phase!=='run' && this.phase!=='paused' && this.phase!=='lab')return null;
+    return {
+      v:1,level:this.level,phase:this.labReady?'lab':'run',
+      score:this.score,checkpoint:this.checkpoint,elapsed:this.elapsed,
+      done:this.done,carrying:this.carrying,hearts:this.hearts,
+      player:{...this.player},angle:this.angle,facing:{...this.facing},
+      combo:this.combo,misses:this.misses,perfects:this.perfects,
+      invuln:this.invuln,cooldown:this.cooldown,dash:this.dash,energy:this.energy,
+      overdrive:this.overdrive,surgePulse:this.surgePulse,bossHit:this.bossHit,
+      active:this.active,needle:this.needle,lockDelay:this.lockDelay,
+      motion:this.motion,since:this.since,strikeTimer:this.strikeTimer,
+      strike:this.strike && {...this.strike},
+      boxes:mask(this.boxes.map(b=>b.lit)),fuses:mask(this.fuses.map(f=>f.used)),
+      chips:mask(this.chips.map(c=>c.used)),drones:this.drones.map(d=>[d.x,d.z,d.stun]),
+    };
+  }
+  restore(raw:unknown):boolean {
+    // Decode into a separate simulation. Neither a malformed save nor the
+    // throwaway begin() may mutate the live run or notify its event handler.
+    if(!raw || typeof raw!=='object' || Array.isArray(raw))return false;
+    const s=raw as RunSave;
+    if(s.v!==1 || !whole(s.level,0,jobs.length-1) || (s.phase!=='run' && s.phase!=='lab'))return false;
+    const next=new Shift();
+    next.begin(s.level);
+    const count=next.boxes.length;
+    if(!whole(s.score,0,Number.MAX_SAFE_INTEGER-10000) || !whole(s.checkpoint,0,s.score) ||
+       !whole(s.done,0,count) || !whole(s.hearts,1,3) || typeof s.carrying!=='boolean' ||
+       !whole(s.misses,0) || !whole(s.perfects,0,s.done) || !whole(s.combo,0,s.done) ||
+       !within(s.elapsed,0,1e9) || !within(s.since,0,s.elapsed) || !within(s.motion,0,s.elapsed) ||
+       !onRoof(s.player) || !within(s.angle,-Math.PI,Math.PI) ||
+       !s.facing || !within(s.facing.x,-1,1) || !within(s.facing.z,-1,1) ||
+       Math.hypot(s.facing.x,s.facing.z)>1.000001 ||
+       !within(s.invuln,0,2.25) || !within(s.cooldown,0,1.12) || !within(s.dash,0,.21) ||
+       !whole(s.energy,0,100) || !within(s.overdrive,0,4) || !within(s.surgePulse,0,.72) ||
+       !within(s.bossHit,0,1) || !whole(s.active,-1,count-1) || !within(s.needle,0,1) ||
+       !within(s.lockDelay,0,.22) || !within(s.strikeTimer,-1/90,4) ||
+       !whole(s.boxes,0,(1<<count)-1) || !whole(s.fuses,0,(1<<next.fuses.length)-1) ||
+       !whole(s.chips,0,(1<<next.chips.length)-1) || !Array.isArray(s.drones) ||
+       s.drones.length!==next.drones.length)return false;
+    next.boxes.forEach((b,i)=>b.lit=marked(s.boxes,i));
+    next.fuses.forEach((f,i)=>f.used=marked(s.fuses,i));
+    next.chips.forEach((c,i)=>c.used=marked(s.chips,i));
+    if(next.done!==s.done || next.labReady!==(s.phase==='lab') ||
+       next.fuses.filter(f=>f.used).length!==s.done+Number(s.carrying) ||
+       (s.active>=0 && (!s.carrying || next.boxes[s.active].lit ||
+        dist(s.player,next.boxes[s.active])>=1.84 || s.dash!==0)))return false;
+    for(let i=0;i<next.drones.length;i++){
+      const d=s.drones[i];
+      if(!Array.isArray(d) || d.length!==3 || !within(d[2],0,4))return false;
+      const [x,z,dx,dz]=next.job.drones[i];
+      if(!within(d[0],x-Math.abs(dx),x+Math.abs(dx)) ||
+         !within(d[1],z-Math.abs(dz),z+Math.abs(dz)))return false;
+      next.drones[i]={x:d[0],z:d[1],stun:d[2]};
+    }
+    if(s.strike!==null){
+      const a=s.strike;
+      if(s.level!==4 || !onRoof(a) || !within(a.remaining,0,1.8) || !within(a.radius,1.9,2.46))return false;
+      next.strike={x:a.x,z:a.z,remaining:a.remaining,radius:a.radius};
+    }
+    next.phase=s.phase;
+    next.player={x:s.player.x,z:s.player.z};
+    next.facing={x:s.facing.x,z:s.facing.z};
+    next.carrying=s.carrying;
+    for(const key of ['score','checkpoint','elapsed','hearts','angle','combo','misses',
+      'perfects','invuln','cooldown','dash','energy','overdrive','surgePulse','bossHit',
+      'active','needle','lockDelay'] as const)next[key]=s[key];
+    next.motion=s.motion;
+    next.since=s.since;
+    next.strikeTimer=s.strikeTimer;
+    next.resumeGrace=2;
+    next.emit=this.emit;
+    Object.assign(this,next);
+    return true;
+  }
   toast(words:string,seconds=1.35){this.alert=words;this.hold=seconds;}
   release(){this.route=[];this.axis={x:0,z:0};this.velocity={x:0,z:0};}
   pause(){
@@ -139,7 +232,7 @@ export class Shift {
   }
   private charge(n:number){this.energy=Math.min(100,this.energy+n);}
   private damage(message:string){
-    if(this.invuln>0||this.phase!=='run'||this.dash||this.boost)return;
+    if(this.resumeGrace>0||this.invuln>0||this.phase!=='run'||this.dash||this.boost)return;
     this.hearts--;this.combo=0;this.invuln=2.25;this.toast(message);
     this.emit('hit',this.player);
     if(!this.hearts){this.phase='lost';this.release();this.emit('lost',this.player);}
@@ -209,6 +302,7 @@ export class Shift {
       return;
     }
     const p=this.player;
+    this.resumeGrace=Math.max(0,this.resumeGrace-dt);
     this.motion+=dt;
     this.overdrive=Math.max(0,this.overdrive-dt);
     if(this.route.length){
@@ -285,6 +379,7 @@ export class Shift {
       }else this.damage('Drone hit! Dash through it');
     });
   }
+  private resumeGrace=0;
   private since=0;
   private motion=0;
 }

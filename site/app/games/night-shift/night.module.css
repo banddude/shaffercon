@@ -211,3 +211,24 @@
  .stage .prompt[data-boss=true]:has(+.meter){display:none}
 }
 .stage .prompt[data-boss=true][data-tuning=true]{display:none}
+
+.title .saved strong,.totals{color:var(--arc-mint)}
+.totals,.storage{display:block;font-weight:700;line-height:1.4;font-size:.85rem}
+.storage{color:var(--arc-gold);margin-top:.3rem}
+.stage .explore{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--glass);border:2px solid var(--arc-blue);color:var(--arc-blue);border-radius:.55rem;min-height:46px;padding:.65rem 1.1rem;font-weight:800;text-decoration:none;touch-action:manipulation}
+.stage .explore:hover{background:var(--arc-blue);color:var(--arc-ink)}
+.title .shortcuts{max-width:32rem}
+@media(max-width:740px){
+ .stage .explore{padding:.55rem .8rem;font-size:.92rem}
+ .title .shortcuts{max-width:25rem}
+}
+@media(max-width:364px){
+ .stage .explore,.stage .title .buttons button{padding:.5rem .66rem;font-size:.85rem;gap:.35rem}
+}
+@media(max-height:560px) and (orientation:landscape), (min-width:741px) and (max-height:780px){
+ .stage .title h1{font-size:clamp(3rem,6vw,5.5rem);margin:.48rem 0}
+ .title .buttons{margin-top:.6rem}
+ .title>p:not(.tag,.best){font-size:1rem;line-height:1.28}
+ .title .shortcuts{gap:0 .8rem}
+ .stage .shortcuts button{min-height:42px;font-size:.84rem}
+}
