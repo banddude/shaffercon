@@ -58,6 +58,19 @@ for (const file of documents(out)) {
   }
   if(path.basename(file)!=='index.html' || file.endsWith('/404/index.html')) continue;
   const route='/'+path.relative(out,file).replace(/index\.html$/,'');
+  // The standalone video uses its own player layout. All other pages
+  // must ship office contacts and navigation even if JS never loads.
+  if (route!=='/plugmein/') {
+    const footer = html.match(/<footer\b[^>]*id="site-footer"[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer,route+' missing footer');
+    for (const key of ['href="tel:+13236428509"', 'href="mailto:hello@shaffercon.com"', 'CSLB #994593', 'href="/contact-us/', 'href="#top"']) {
+      assert.ok(footer.includes(key),route+' footer missing '+key);
+    }
+    assert.equal((footer.match(/<summary\b/g)||[]).length,3,route+' footer menus');
+    if(route.startsWith('/electrical-load-studies/')) {
+      assert.ok(footer.includes('href="/contact-us/?service=load-study"'),route+' footer quote');
+    }
+  }
   // This top-level service slug belongs to a legacy edge redirect. Only
   // the new, unambiguous route is a canonical document or a link target.
   assert.ok(!html.includes('href="/electrical-panel-upgrades/"'),route+' links to a legacy redirect');

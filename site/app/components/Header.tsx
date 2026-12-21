@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
-import { ASSET_PATH, ENGINEER_URL, PRECON_URL, STUDY_QUOTE, STUDY_URL, telHref } from "@/app/config";
-import { serviceCategoryForPath } from "@/app/lib/analytics";
+import { ASSET_PATH, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
+import { quoteForPath } from "@/app/lib/quote";
 import type { MenuItem } from "@/lib/db";
 import styles from "./Header.module.css";
 
@@ -30,13 +30,7 @@ export default function Header({ phone, services, areas }: HeaderProps) {
   const toggle = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const category = serviceCategoryForPath(pathname);
-  const specific: Record<string,string> = {
-    "/precon/electrical-estimating/": "estimating", "/precon/electrical-takeoffs/": "takeoff", "/precon/electrical-drafting/": "drafting",
-    "/service-areas/altadena/":"altadena", "/service-areas/pacific-palisades/":"pacific-palisades",
-  };
-  const quote = specific[pathname] ? `/contact-us/?service=${category}&scope=${specific[pathname]}` : category === "electrical_load_studies" ? STUDY_QUOTE
-    : category === "general_electrical" ? "/contact-us/" : `/contact-us/?service=${category}`;
+  const quote = quoteForPath(pathname);
 
   function closeMenus(except?: HTMLDetailsElement) {
     header.current?.querySelectorAll("details[open]").forEach(menu => {

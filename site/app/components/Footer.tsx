@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { CSLB_LOOKUP, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
 import type { SiteConfig } from "@/lib/db";
-import { Mail, Phone } from "lucide-react";
+import { FooterGroup, FooterQuote } from "./FooterControls";
+import { ArrowUp, ChevronDown, Mail, Phone, ShieldCheck } from "lucide-react";
 import styles from "./Footer.module.css";
 
 const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
   { label: "Panel upgrades", href: "/electrical-services/panel-upgrades/" },
-    { label: "House rewiring", href: "/house-rewiring/" },
-    { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
+  { label: "House rewiring", href: "/house-rewiring/" },
+  { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
   { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },
   { label: "Home EV charging", href: "/residential-ev-charger/" },
   { label: "LED retrofits", href: "/led-retrofit-services/" },
@@ -59,32 +60,35 @@ export default function Footer({ siteConfig }: { siteConfig: SiteConfig }) {
   const { siteName, contact, business, social } = siteConfig;
   const { phone, email, address, workingHours } = contact;
   return (
-    <footer className={`sc-light sc-dark ${styles.footer}`}>
+    <footer id="site-footer" className={`sc-light ${styles.footer}`} aria-label="Shaffer Construction">
       <div className="sc-shell">
         <div className={styles.grid}>
           <div className={styles.office}>
             <Link prefetch={false} href="/" className={styles.name}>{siteName}</Link>
-            <a href={telHref(phone)}><Phone size={17} />{phone}</a>
-            <a href={`mailto:${email}`}><Mail size={17} />{email}</a>
-            <p>{workingHours}</p>
-            <address>{address.street}<br />{address.city}, {address.state} {address.zip}</address>
+            <div className={styles.actions}>
+              <a className={styles.phone} href={telHref(phone)}><Phone size={17} aria-hidden="true"/>{phone}</a>
+              <FooterQuote />
+            </div>
+            <a href={`mailto:${email}`} className={styles.email}><Mail size={17} aria-hidden="true"/>{email}</a>
+            <p>{workingHours} Pacific</p>
+            <address>{address.street}<br/>{address.city}, {address.state} {address.zip}</address>
           </div>
-          <div><h2>Services</h2><FooterLinks items={services} /></div>
-          <div><h2>Company</h2><FooterLinks items={resources} /></div>
-          <div>
-            <h2>Licenses</h2>
-            {business.licenses.map(license => <p key={license}>{license}</p>)}
-            <a className="underline underline-offset-4" href={CSLB_LOOKUP}>Look up CSLB #994593</a>
+          <FooterGroup title="Electrical services"><FooterLinks items={services} /></FooterGroup>
+          <FooterGroup title="Resources & company"><FooterLinks items={resources} /></FooterGroup>
+          <div className={styles.credentials}>
+            <a href={CSLB_LOOKUP}><ShieldCheck size={19} aria-hidden="true"/>CSLB #994593</a>
+            <ul>{business.licenses.map(license => <li key={license}>{license}</li>)}</ul>
           </div>
         </div>
         <details className={styles.areas}>
-          <summary>Popular services by neighborhood</summary>
+          <summary>Services by neighborhood<ChevronDown size={18} aria-hidden="true"/></summary>
           <FooterLinks items={POPULAR_AREA_SERVICES} />
         </details>
         <div className={styles.legal}>
           <span>© {new Date().getFullYear()} {siteName}</span>
           {social.facebook && <a href={social.facebook} rel="me">Facebook</a>}
           {social.instagram && <a href={social.instagram} rel="me">Instagram</a>}
+          <a href="#top">Back to top <ArrowUp size={15} aria-hidden="true"/></a>
         </div>
       </div>
     </footer>

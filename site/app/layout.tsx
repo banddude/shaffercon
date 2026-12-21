@@ -105,7 +105,7 @@ export default function RootLayout({
         <SearchConsoleVerification />
       </head>
       <body
-        className="flex flex-col min-h-screen transition-colors duration-300"
+        id="top" className="min-h-screen transition-colors duration-300"
         style={{
           background: "var(--background)",
           color: "var(--text)",
@@ -113,7 +113,7 @@ export default function RootLayout({
       >
         <a className="sc-light sc-skip" href="#site-content">Skip to content</a>
         <HeaderWrapper />
-        <div id="site-content" className="flex-1" tabIndex={-1}>{children}</div>
+        <div id="site-content" tabIndex={-1}>{children}</div>
         <FooterWrapper />
         <Analytics />
         <AnalyticsEvents />

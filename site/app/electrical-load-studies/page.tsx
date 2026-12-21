@@ -164,7 +164,7 @@ export default function LoadStudies() {
           </ol>
         </div>
       </section>
-      <section id="field-work" className={`sc-shell sc-section ${styles.work}`}>
+      <section id="field-work" className="sc-shell sc-section">
         <p className="sc-eyebrow">From our field work</p>
         <h2 className="sc-heading">Three load study examples</h2>
         <p className="sc-intro">These are real project scopes. Our downloadable examples use simulated data. See the separate field studies for comparisons based on measured readings.</p>
