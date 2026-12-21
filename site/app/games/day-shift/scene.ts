@@ -67,7 +67,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:City){
    const p=door(id),npc=person(i),mark=new T.Sprite(badgeMat[0]);
    npc.root.position.set(p.x,0,p.z);shadow(npc.root,.52,.34);
    scene.add(npc.root,mark);
-   return {id,p,npc,mark};
+   return {id,p,npc,mark,offset:0};
  });
  // Background traffic yields to the character and the parked van.
  const routes=roads.flatMap(({points,width})=>points.slice(1).flatMap(([x,z],i)=>{
@@ -174,15 +174,30 @@ export function renderCity(canvas:HTMLCanvasElement,game:City){
     dog.root.rotation.y=intro?.57:shot?shot.yaw:Math.atan2(p.x-at.x,p.z-at.z);
     dog.animate(t,game.following&&game.speed>0);
    }
-   for(const {id,p:pt,npc,mark} of contacts){
+   for(const contact of contacts){
+    const {id,p:pt,npc,mark}=contact;
     const d=distance(p,pt);
     npc.root.visible=mark.visible=!intro&&d<46;
     if(!npc.root.visible)continue;
-    npc.root.rotation.y=shot?shot.yaw:d<7?Math.atan2(p.x-pt.x,p.z-pt.z):.24;
-    npc.animate(t,false);
+    // Guided routes end at the pinned doorstep. Give the neighbor a
+    // spot next to the visitor, including when the van is left at the curb.
+    const room=(offset:number,margin:number)=>{
+     const x=pt.x+offset,z=pt.z;
+     if(!game.driving&&Math.hypot(p.x-x,p.z-z)<1.12+margin)return false;
+     if(dog.root.visible&&Math.hypot(dog.root.position.x-x,dog.root.position.z-z)<.85+margin)return false;
+     const dx=x-a.van.x,dz=z-a.van.z,c=Math.cos(a.van.angle),s=Math.sin(a.van.angle);
+     return Math.abs(dx*c-dz*s)>1.58+margin||Math.abs(dx*s+dz*c)>2.69+margin;
+    };
+    if(room(0,.72))contact.offset=0;
+    else if(!room(contact.offset,.1))contact.offset=[-1.55,1.55,-3.15,3.15,-4.14,4.76].find(n=>room(n,.18))??0;
+    const destination=pt.x+contact.offset,drift=destination-npc.root.position.x;
+    const stepping=!shot&&!snap&&Math.abs(drift)>.05;
+    npc.root.position.x+=stepping?clamp(drift,-dt*6,dt*6):drift;
+    npc.root.rotation.y=shot?shot.yaw:stepping?Math.sign(drift)*pi/2:d<7?Math.atan2(p.x-npc.root.position.x,p.z-pt.z):.24;
+    npc.animate(t,stepping);
     mark.visible=!shot&&d<24;mark.material=badgeMat[+a.completed.includes(id)];
     mark.scale.setScalar(a.track===id?1.12:.82);
-    mark.position.set(pt.x,2.75+.095*Math.sin(t*3),pt.z);
+    mark.position.set(npc.root.position.x,2.75+.095*Math.sin(t*3),pt.z);
    }
    traffic.forEach(step=>step(t,dt,intro));
    const goal=game.goal,extras=game.objectives;
