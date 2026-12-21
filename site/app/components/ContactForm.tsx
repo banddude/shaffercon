@@ -295,14 +295,14 @@ export default function ContactForm({ title, siteConfig, tools = noTools }: Cont
     <>
       <Suspense fallback={null}><ServiceFromURL deliverable={setSelectedScope} select={setService} message={message} tools={tools} source={setSourceTool} /></Suspense>
       {title && <h2>{title}</h2>}
-      <noscript>Call the office or email {email} to request a quote without JavaScript.</noscript>
-      <form onSubmit={handleSubmit} method="post" aria-label="Request a quote"
+      <noscript>Call the office or <a href={`mailto:${email}`}>email {email}</a> to request a quote without JavaScript.</noscript>
+      <form id="quote-form" tabIndex={-1} onSubmit={handleSubmit} method="post" aria-label="Request a quote"
         data-attempted={attempted} onInvalidCapture={() => setAttempted(true)}
         onInput={() => {
           if (submitted) setSubmitted(false);
           if (fallbackEmail) setFallbackEmail(null);
         }}>
-        <fieldset disabled={isSubmitting}>
+        <fieldset disabled={!ready || isSubmitting}>
           <div hidden aria-hidden="true">
             <label htmlFor="website">Website (leave blank)</label>
             <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />

@@ -146,3 +146,5 @@
 @media(max-width:380px){.tools .wallet .boost{font-size:.57rem}}
 
 .cover .back.saves{right:var(--right);left:auto}
+.stick,.stick span{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stick span{pointer-events:none;transition:none;will-change:transform}

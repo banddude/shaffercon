@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react";
 import { ASSET_PATH, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
-import { quoteForPath } from "@/app/lib/quote";
+import QuoteLink from "./QuoteLink";
 import type { MenuItem } from "@/lib/db";
 import styles from "./Header.module.css";
 
@@ -30,8 +30,8 @@ export default function Header({ phone, services, areas }: HeaderProps) {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const pathname = usePathname();
-  const quote = quoteForPath(pathname);
 
   function closeMenus(except?: HTMLDetailsElement) {
     header.current?.querySelectorAll("details[open]").forEach(menu => {
@@ -68,6 +68,15 @@ export default function Header({ phone, services, areas }: HeaderProps) {
   useEffect(() => { closeMenus(); }, [pathname]);
 
   useEffect(() => {
+    setReady(true);
+    // A tablet can rotate between the stacked menu and desktop dropdowns.
+    const layout = window.matchMedia(PHONE_MENU_QUERY);
+    const reset = () => closeMenus();
+    layout.addEventListener("change", reset);
+    return () => layout.removeEventListener("change", reset);
+  }, []);
+
+  useEffect(() => {
     if (mobileOpen) header.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true });
   }, [mobileOpen]);
 
@@ -95,7 +104,9 @@ export default function Header({ phone, services, areas }: HeaderProps) {
       >
         <summary>{label} <ChevronDown size={15} aria-hidden="true" /></summary>
         <div className={wide ? styles.areaLinks : styles.links}>
-          {items.map(item => (
+          {items.map(item => item.href === "/contact-us/" ? (
+            <QuoteLink key={item.href}>{item.label}</QuoteLink>
+          ) : (
             <Link key={item.href} href={item.href} prefetch={false}>{item.label}</Link>
           ))}
         </div>
@@ -121,18 +132,24 @@ export default function Header({ phone, services, areas }: HeaderProps) {
             aria-current={pathname === "/tools/" ? "page" : undefined}>Free Tools</Link>
           {dropdown("Service Areas", [{ label: "All service areas", href: "/service-areas/" }, ...areas], true)}
           {dropdown("Company", companyLinks)}
-          <Link href={quote} className={`sc-button ${styles.mobileQuote}`} prefetch={false}>Get a quote <ArrowUpRight size={18} /></Link>
+          <QuoteLink className={`sc-button ${styles.mobileQuote}`}>Get a quote <ArrowUpRight size={18} /></QuoteLink>
         </nav>
         <div className={styles.actions}>
           <a className={styles.call} href={telHref(phone)} aria-label={`Call ${phone}`}>
             <Phone size={19} strokeWidth={2.2} aria-hidden="true" /> <span>{phone}</span>
           </a>
-          <Link href={quote} className={`sc-button ${styles.quote}`} prefetch={false} aria-label="Get a quote"><span>Get a quote</span><b>Quote</b> <ArrowUpRight size={18} /></Link>
-          <button ref={toggle} type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className={styles.toggle} aria-expanded={mobileOpen} aria-controls="main-nav"
-            onClick={() => { if (mobileOpen) closeMenus(); else setMobileOpen(true); }}>
-            {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
+          <QuoteLink className={`sc-button ${styles.quote}`} label="Get a quote"><span>Get a quote</span><b>Quote</b> <ArrowUpRight size={18} /></QuoteLink>
+          {ready ? (
+            <button ref={toggle} type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className={styles.toggle} aria-expanded={mobileOpen} aria-controls="main-nav"
+              onClick={() => { if (mobileOpen) closeMenus(); else setMobileOpen(true); }}>
+              {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </button>
+          ) : (
+            <a href="#site-footer" className={styles.toggle} aria-label="Browse services and company links">
+              <Menu aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </header>

@@ -1,7 +1,8 @@
 import * as T from 'three';
-import {rails} from './rails';
+import {crosswalks,flowerBeds,skateSolids} from './rails';
+import {at,channel,onWater,streetDistance,streetLines,type Lane} from './streetLayout';
 import {garageCurb} from './travel';
-import { HALF_W, HALF_H, fromLatLng, byId, lots, roads, parks, lakes, places, river, type Lot } from './cityMap';
+import { HALF_W, HALF_H, fromLatLng, byId, lots, roads, parks, lakes, places, type Lot } from './cityMap';
 
 // Hand-painted vertices, local lettering and a repeatable pavement grain.
 // Time and sightline uniforms animate the city without per-object updates.
@@ -251,23 +252,8 @@ function signAtlas() {
   return texture;
 }
 
-type Lane={ ax:number;az:number;len:number;dx:number;dz:number;half:number;road:number };
-function frame(line:XZ[],width:number,index:number) {
-  return line.slice(1).map(([x,z],i)=>{
-    const [ax,az]=line[i], len=Math.hypot(x-ax,z-az);
-    return {ax,az,len,dx:(x-ax)/len,dz:(z-az)/len,half:width/2,road:index};
-  });
-}
-function at(l:Lane,u:number,v:number,y:number):Pt {
-  return [l.ax+l.dx*u-l.dz*v,y,l.az+l.dz*u+l.dx*v];
-}
 function band(b:PaintBuffer,l:Lane,u:number,end:number,v:number,wide:number,y:number,color:number) {
   b.face(at(l,u,v,y),at(l,end,v,y),at(l,end,v+wide,y),at(l,u,v+wide,y),color);
-}
-function clearance(x:number,z:number,l:Lane) {
-  const t=Math.max(0,Math.min(l.len,(x-l.ax)*l.dx+(z-l.az)*l.dz));
-  const dx=x-l.ax-t*l.dx,dz=z-l.az-t*l.dz;
-  return Math.sqrt(dx*dx+dz*dz)-l.half;
 }
 function postSign(b:PaintBuffer,signs:PaintBuffer,l:Lane,u:number,v:number,tile:number) {
   const [x,,z]=at(l,u,v,0);
@@ -601,6 +587,7 @@ function sceneryMaterial(season:Season,map?:T.Texture) {
       uniform float paddling;
       uniform vec4 pond;
       varying float cutaway;
+      varying float groundHeight;
       float obstructs(vec2 target,float radius) {
         vec2 eye=cameraPosition.xz-target;
         vec2 axis=eye/max(.001,length(eye));
@@ -618,11 +605,12 @@ function sceneryMaterial(season:Season,map?:T.Texture) {
       cutaway=obstructs(roofFocus,parked.z<0.?2.42:1.05);
       if(parked.z>0.) cutaway=max(cutaway,parked.z*obstructs(parked.xy,2.42));
       if(paddling>.5&&length((parcel.xy-pond.xy)/(pond.zw+.55))<1.03)cutaway=1.;
-      if(cutaway>.999)transformed.y-=roof+1.;
+      // Leave the obstacle's foot visible when the camera cuts away the crown.
+      groundHeight=position.y;
     `);
-    shader.fragmentShader='varying float cutaway;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    shader.fragmentShader='varying float cutaway; varying float groundHeight;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
-      if (cutaway>.01) {
+      if (groundHeight>.48 && cutaway>.01) {
         vec2 g=floor(gl_FragCoord.xy);
         float pattern=fract(g.x*.25+g.y*.5625);
         if(pattern < cutaway) discard;
@@ -678,41 +666,8 @@ export function streets(scene:T.Scene) {
   }
   sunset(group);
   hills(far,rand);
-  const streetLines=roads.flatMap((road,i)=>frame(road.points,road.width,i));
-  const channel=frame(river,7,-1);
-  // All callers only need to distinguish clearances within three units.
-  const streetDistance=(x:number,z:number,except=-1)=>{
-    let d=3;
-    for(const l of streetLines){
-      if(l.road===except)continue;
-      if(Math.abs(x-l.ax)>l.len+l.half+d||Math.abs(z-l.az)>l.len+l.half+d)continue;
-      d=Math.min(d,clearance(x,z,l));
-      if(d<0)break;
-    }
-    return d;
-  };
-  const onWater=(x:number,z:number,safe=0)=>
-    lakes.some(l=>Math.hypot((x-l.x)/(l.rx+safe),(z-l.z)/(l.rz+safe))<1)||
-    channel.some(l=>clearance(x,z,l)<safe);
-  const busy:XZ[]=[];
-  // Keep both approaches clear of palms, benches and street furniture.
-  const skateLines=rails.map(({a,b})=>{
-    const length=Math.hypot(b.x-a.x,b.z-a.z);
-    return {a,length,dx:(b.x-a.x)/length,dz:(b.z-a.z)/length};
-  });
-  function free(x:number,z:number,r=.8) {
-    return Math.abs(x)<HALF_W-1 && Math.abs(z)<HALF_H-1 && !onWater(x,z,r) &&
-      !skateLines.some(({a,length,dx,dz})=>{
-        const along=(x-a.x)*dx+(z-a.z)*dz;
-        return along>=-9-r && along<=length+9+r && Math.abs((z-a.z)*dx-(x-a.x)*dz)<1.48+r;
-      }) &&
-      !places.some(h=>Math.abs(x-h.x)<7.4+r && Math.abs(z-h.z-1.6)<7.6+r) &&
-      !lots.some(l=>Math.abs(x-l.x)<l.w*.5+r&&Math.abs(z-l.z)<l.d*.5+r) &&
-      !busy.some(([a,b])=>(a-x)**2+(b-z)**2<(1.74+r)**2);
-  }
-  function tree(x:number,z:number,tall:boolean) {
+  function tree(x:number,z:number,tall:boolean,h:number) {
     const b=chunk(x,z);
-    const h=tall?5.9+rand()*3.47:3.1+rand()*2.19;
     if(tall)palms(b,x,z,h,rand);else shadeTree(b,x,z,h);
     b.tag(x,z,tall?Math.min(3.1,h*.4):h*.52,h+1.2);
     const back=distant.get(b)!;
@@ -734,7 +689,6 @@ export function streets(scene:T.Scene) {
         shadows.face(pt(.01,0),pt(length*.43,-.29),pt(length*(i%2?.78:1),0),pt(length*.54,.24),p.shadow);
       }
     }else shadows.disk(tx,.036,tz,h*.44,h*.32,9,p.shadow);
-    busy.push([x,z]);
   }
 
   // Sidewalks sit just below the asphalt so every crossing stays seamless.
@@ -805,8 +759,6 @@ export function streets(scene:T.Scene) {
       band(water,section,u,u+.46+rand()*.76,rand()*5.8-2.9,.09,-.032,rand()>.4?p.aqua:p.wave);
     }
   }
-  const named=new Map<number,XZ>();
-  const signals:XZ[]=[];
   function flowerBed(x:number,z:number,hue:number) {
     const b=chunk(x,z);
     b.disk(x,-.026,z,.91,.58,7,p.fern);
@@ -817,7 +769,6 @@ export function streets(scene:T.Scene) {
       b.box(u+.16,.23+.06*j,v+.1,.18,.1,.16,p.white);
     }
     b.tag(x,z,1,.56);
-    busy.push([x,z]);
   }
   function signal(x:number,z:number) {
     // Lights are on the corner, never across the player's route.
@@ -836,7 +787,7 @@ export function streets(scene:T.Scene) {
     shadows.disk(x+.14,.031,z+.05,.28,.24,7,p.shadow);
     shadows.face([x-.09,.036,z+.11],[x+.09,.036,z-.11],[x+2.05,.036,z+.89],[x+1.82,.036,z+1.07],p.shadow);
     shadows.disk(x+1.98,.035,z+.96,.51,.41,7,p.shadow);
-    posts.tag(x,z,.39,3.9);busy.push([x,z]);signals.push([x,z]);
+    posts.tag(x,z,.39,3.9);
   }
   for (const l of streetLines) {
     const {len,half,ax,az,road}=l;
@@ -850,16 +801,12 @@ export function streets(scene:T.Scene) {
       if(first)paths.disk(ax,y,az,w,w,16,col);
       paths.disk(tip[0],y,tip[2],w,w,16,col);
     }
-    // Sample distance to nearby cross streets. Reserve unpainted junctions
-    // and mark the approach to each junction with a zebra crossing.
-    let prev=streetDistance(ax,az,road),lastCross=-10;
+    // Keep painted crossings aligned with the gaps in the grindable curbs.
+    for(const v of crosswalks.get(l)??[]){
+      for(let i=-half+.57;i<half-.32;i+=.72)band(paths,l,v-.56,v+.56,i,.34,.016,p.white);
+    }
     for(let v=0;v<len;v+=.8) {
       const [x,,z]=at(l,v,0,0), d=streetDistance(x,z,road),e=Math.min(len,v+.81);
-      const cross=(prev<1.33&&d>=1.33)||(prev>1.33&&d<=1.33);
-      if(cross && v-lastCross>5.8 && v>.82 && v<len-.88 && !onWater(x,z)) {
-        for(let i=-half+.57;i<half-.32;i+=.72)band(paths,l,v-.56,v+.56,i,.34,.016,p.white);
-        lastCross=v;
-      }
       if(d>2.32) {
         for(const side of [-1,1]) {
           band(paths,l,v,e,.107*side-.034,.069,.012,p.butter);
@@ -872,35 +819,11 @@ export function streets(scene:T.Scene) {
       }
       if(d>2.4 && Math.round(v/.8)%3===1) {
         for(const side of [-1,1]){
-          const rest=Math.min(v+2.36,len);
           const [xx,,zz]=at(l,v,side*(half+1),0);
           if(streetDistance(xx,zz,road)<1.1)continue;
           band(paths,l,v,v+.046,side===1?half+.18:-half-1.87,1.68,-.015,p.curb);
-          // Alternating red curb tips and sun-faded edges on the long runs.
-          const red=(Math.floor((ax+az+v*.5)/4)+road+side)%7===0;
-          band(paths,l,v,rest,side*half-.093,.18,.006,red?p.red:p.curb);
-          band(paths,l,v,rest,side*(half-.156)-.03,.076,.007,p.inkLight);
-          if(red)band(paths,l,v,rest,side*(half+.128)-.043,.076,.008,p.cream);
         }
       }
-      const old=named.get(road);
-      const shouldSign=!old || Math.hypot(old[0]-x,old[1]-z)>31;
-      const nearSignal=signals.some(([cx,cz])=>Math.hypot(cx-x,cz-z)<14);
-      if((d>=.75&&d<2.4 && (shouldSign||!nearSignal)) || (!old && v>5)) {
-        for(const side of [-1,1]) {
-          const offset=(half+.87)*side;
-          const [sx,,sz]=at(l,v,offset,0);
-          if(streetDistance(sx,sz)>.67&&free(sx,sz,.32)){
-            if(shouldSign) {
-              postSign(posts,signs,l,v,offset,road);
-              signs.tag(sx,sz,1.58,3.44);posts.tag(sx,sz,.15,3.35);
-              busy.push([sx,sz]);named.set(road,[sx,sz]);
-            } else if (half>=3.72)signal(sx,sz);
-            break;
-          }
-        }
-      }
-      prev=d;
     }
     for(const side of [-1,1]) {
       for(let u=2.8;u<len-1;u+=17.75){
@@ -918,71 +841,33 @@ export function streets(scene:T.Scene) {
           for(let i=0;i<6;i++)band(paths,l,u-.42+i*.15,u-.35+i*.15,edging-.19,.38,.008,p.oxide);
         }
       }
-      for(let u=3.3;u<len-1;u+=8.9) {
-        const v=(half+1.24)*side;
-        const [x,,z]=at(l,u,v,0);
-        if(!free(x,z,.48)||streetDistance(x,z)<.9)continue;
-        if(rand()>.79){
-          streetLamp(posts,l,u,v);posts.tag(x,z,1.12,4.18);
-          shadows.face([x-.09,.038,z+.12],[x+.09,.038,z-.12],[x+2.44,.038,z+1],[x+2.26,.038,z+1.21],p.shadow);
-          busy.push([x,z]);
-        }else tree(x,z,true);
-      }
-      for(let u=0;u<len-.2;u+=1) {
-        const sideV=side*(half+.42);
-        const [x,,z]=at(l,u,sideV,0);
-        if(!onWater(x,z,.5)||streetDistance(x,z,road)<.68)continue;
-        posts.box(x,-.08,z,.21,.96,.21,p.concrete,p.pale);
-        const near=at(l,u,sideV,.73),rear=at(l,u+1.02,sideV,.73);
-        posts.face(near,rear,at(l,u+1.02,sideV,.9),at(l,u,sideV,.9),p.teal);
-        if(u%3===0){
-          posts.box(x,.88,z,.21,.24,.21,p.banana);
-          posts.lamps.push([x,1.17,z]);
-        }
-        posts.tag(x,z,.41,1.13);
-      }
     }
   }
-  // Open places in the grid become pocket parks and palm groves.
-  for(let j=0;j<HALF_W*HALF_H/26;j++){
-    const x=(rand()*2-1)*(HALF_W-3),z=(rand()*2-1)*(HALF_H-3);
-    const park=parks.some(a=>Math.hypot((x-a.x)/a.rx,(z-a.z)/a.rz)<.96);
-    if(!park&&rand()>.33)continue;
-    if(free(x,z,1.6) && streetDistance(x,z)>2.48) {
-      if(!park)ground.disk(x,-.054,z,1.8+rand(),1.25+rand(),9,p.grass);
-      tree(x,z,rand()<.24);
-    }
-  }
-
-  // Green verge, blossoms and hand-painted fire hydrants.
-  for(const l of streetLines) {
-    for(let u=4;u<l.len;u+=6.8) {
-      const side=rand()>.5?1:-1;
-      const [x,,z]=at(l,u,side*(l.half+2.92),0);
-      if(!free(x,z,1.1)||streetDistance(x,z)<2.34)continue;
-      if(rand()<.81) flowerBed(x,z,rand()>.5?p.pink:p.banana);
-      else {
+  for(const {x,z,pink} of flowerBeds)flowerBed(x,z,pink?p.pink:p.banana);
+  for(const item of skateSolids()){
+    const {x,z,kind,height}=item;
+    switch(kind){
+      case 'sign':
+        postSign(posts,signs,item.lane,item.u,item.v,item.lane.road);
+        signs.tag(x,z,1.58,3.44);posts.tag(x,z,.15,height);
+        break;
+      case 'signal':
+        signal(x,z);
+        break;
+      case 'lamp':
+        streetLamp(posts,item.lane,item.u,item.v);posts.tag(x,z,1.12,height);
+        shadows.face([x-.09,.038,z+.12],[x+.09,.038,z-.12],[x+2.44,.038,z+1],[x+2.26,.038,z+1.21],p.shadow);
+        break;
+      case 'palm':
+      case 'tree':
+        tree(x,z,kind==='palm',height);
+        break;
+      case 'hydrant':
         posts.cone(x,-.08,z,.175,.64,.165,7,p.orange);
         posts.cone(x,.55,z,.21,.14,.073,7,p.red);
         posts.box(x,.26,z,.49,.17,.16,p.red);
-        posts.box(x,.29,z+.14,.14,.13,.13,p.butter);posts.tag(x,z,.19,.8);
-        busy.push([x,z]);
-      }
-    }
-  }
-  for(const v of parks) {
-    for(let i=0;i<18;i++) {
-      const a=TAU*i/18,x=v.x+v.rx*.69*Math.cos(a),z=v.z+v.rz*.69*Math.sin(a);
-      if(!free(x,z,1.2)||streetDistance(x,z)<2.3)continue;
-      if(i%4===1) {
-        posts.box(x,.41,z,1.96,.11,.63,p.wood,p.bark);
-        posts.box(x,.69,z-.32,1.96,.39,.08,p.bark,p.wood);
-        for(const offset of [-.73,.73]){
-          posts.box(x+offset,-.07,z,.095,.51,.48,p.metal);
-          posts.box(x+offset,.43,z-.32,.094,.56,.09,p.metal);
-        }
-        posts.tag(x,z,1,1.16);busy.push([x,z]);
-      } else flowerBed(x,z,i%2?p.pink:p.banana);
+        posts.box(x,.29,z+.14,.14,.13,.13,p.butter);posts.tag(x,z,.25,height);
+        break;
     }
   }
   // Continue the city beyond the play boundary. Only the south-east has
@@ -1009,7 +894,7 @@ export function streets(scene:T.Scene) {
   }
   draw(ground,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,map:solid.map}),'Courtyards and river');
   for(const paths of pavements)draw(paths,solid,'Boulevards and intersections');
-  draw(posts,sceneryMaterial(season),'Street lights and bridges');
+  draw(posts,sceneryMaterial(season),'Street lights and signs');
   draw(water,ripples(season),'Echo Park, Silver Lake and the river');
   draw(far,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,fog:false}),'Hills and skyline');
   draw(shadows,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.18,depthWrite:false,forceSinglePass:true}),'Afternoon shadows');

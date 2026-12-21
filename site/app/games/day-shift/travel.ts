@@ -9,7 +9,9 @@ const W=2*HALF_W+1,H=2*HALF_H+1;
 export const garageCurb={x:byId.shop.x+5.3,z:byId.shop.z+8};
 const index=(x:number,z:number)=>(Math.round(z)+HALF_H)*W+Math.round(x)+HALF_W;
 const point=(i:number)=>({x:i%W-HALF_W,z:Math.floor(i/W)-HALF_H});
-const shapes=[...places.map(p=>({...p,w:12,d:9})),...lots];
+// The front apron at the river is open pavement. Keep the solid wall at
+// the foot of the two transitions, behind the low steel flat bar.
+const shapes=[...places.map(p=>p.id==='river'?{...p,z:p.z-1.14,w:12,d:6.72}:{...p,w:12,d:9}),...lots];
 const buckets=new Map<number,typeof shapes[number][]>();
 const bucket=(x:number,z:number)=>Math.floor(x/12)+Math.floor(z/12)*50;
 for(const b of shapes)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){

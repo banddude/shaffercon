@@ -490,7 +490,7 @@ function echo(l:Lot){
 }
 
 function river(l:Lot){
-  l.box(p.concrete,0,.084,0,11.964,.172,8.976);
+  l.box(p.concrete,0,.084,-1.14,11.964,.172,6.696);
   l.box(p.shade,0,2.211,-4.183,11.968,4.259,.419);
   l.sign(0,2.208,-3.952,11.93,4.227,(c,w,h)=>{
     c.fillStyle=css(p.cobalt);c.fillRect(0,0,w,h);
@@ -518,8 +518,7 @@ function river(l:Lot){
     l.sign(4.972*s,1.358,2.213,1.582,.773,label('RIVER','SKATE SPOT',p.chili,p.ivory,p.brass,true));
   }
   l.box(p.sandstone,0,.226,-.65,3.736,.171,5.465);
-  for(let i=-1;i<2;i++)l.cylinder(p.cobalt,i*2.69,.484,3.257,.056,.644);
-  l.cylinder(p.night,0,.811,3.257,.061,5.743,.061,'x');
+  // The front flat bar belongs to the skate mesh so it stays visible during camera cutaways.
 }
 
 function stadium(l:Lot){

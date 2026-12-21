@@ -1,5 +1,6 @@
 import {clamp,distance,type Point} from './travel';
-import {rails,type Rail} from './rails';
+import {approach,sweepBoard} from './skateCollision';
+export {approach} from './skateCollision';
 
 // The first seven indices belong to existing saves. Flip = kick (+) / heel (-).
 // Shove & turn count half-revolutions, positive for a regular frontside turn.
@@ -67,22 +68,6 @@ export function flick(dx:number,dy:number){
  const octant=Math.round(Math.atan2(dy,dx)*4/Math.PI);
  return [1,7,4,8,2,6,3,5,1][octant+4];
 }
-export function approach(player:Point,angle:number){
- let best=null as null|{rail:Rail;dir:number;along:number;length:number;ux:number;uz:number;gap:number;offset:number};
- for(const rail of rails){
-  const {a,b}=rail;
-  const length=distance(a,b);
-  const dx=(b.x-a.x)/length,dz=(b.z-a.z)/length;
-  const alignment=dx*Math.sin(angle)+dz*Math.cos(angle);
-  if(Math.abs(alignment)<.78)continue;
-  const dir=alignment>0?1:-1,ux=dir*dx,uz=dir*dz,origin=dir>0?a:b;
-  const x=player.x-origin.x,z=player.z-origin.z;
-  const along=x*ux+z*uz,offset=x*uz-z*ux,gap=Math.abs(offset);
-  if(along < -14||along>=length||gap>1.18)continue;
-  if(!best||gap<best.gap)best={rail,length,dir,ux,uz,along,gap,offset};
- }
- return best;
-}
 type Lock=NonNullable<ReturnType<typeof approach>>&{kind:number;pace:number;time:number;distance:number;centered:boolean;side:number};
 // Frontside approaches put the rail in front of the toes. The rider
 // slides facing backwards on FS boardslides, forwards on BS ones.
@@ -90,7 +75,7 @@ const slideAngle=(side:number,switched:boolean)=>(side===1?-1:1)*(switched?-1:1)
 const railPitch=(kind:number)=>kind===1?-.235:kind===2?.235:0;
 // Centre of the deck is .16 above ground. Place the underside on a
 // boardslide, or the lower surface of the low truck on a grind.
-const baseHeight=(height:number,kind:number)=>height-(kind===3?.122:.038)+Math.sin(Math.abs(railPitch(kind)))*.393;
+const baseHeight=(height:number,kind:number)=>Math.max(.012,height-(kind===3?.122:.038)+Math.sin(Math.abs(railPitch(kind)))*.393);
 export type RideCheckpoint={rail:string;side?:number;travel:number;pace:number;time:number;balance:number;line:number;streak:number};
 export class StreetSkate{
  trick=0;start:Point|null=null;
@@ -114,12 +99,33 @@ export class StreetSkate{
  }
  restoreRide(c:RideCheckpoint|null,player:Point,angle:number){
    if(!c||![c.travel,c.pace,c.time,c.balance,c.line,c.streak].every(Number.isFinite))return;
-   const rail=approach(player,angle);
+   const rail=approach(player,angle,c.rail);
    if(!rail||rail.rail.id!==c.rail||rail.along<0||rail.gap>.06)return;
    this.lock={...rail,kind:this.mode,pace:clamp(c.pace,5.5,9),time:clamp(c.time,0,10),
      centered:true,side:c.side===1||c.side===-1?c.side:0,distance:clamp(c.travel,0,rail.along)};
    this.balance=clamp(c.balance,-1,1);this.line=clamp(c.line,0,this.score);
    this.streak=clamp(Math.floor(c.streak),1,5);this.chain=2.35;
+ }
+ get bailed(){return this.bail>0;}
+ stride(){this.kick=.62;this.kickDelay=1.28;}
+ // Test the same approach and deck height used by the landing solver.
+ private target(p:Point,angle:number,remaining:number,speed:number){
+   const r=approach(p,angle);
+   if(!this.start||!r||r.rail.id===this.ignore||speed<=2.25||remaining>=.31)return null;
+   if(r.along>=r.length-.32||r.along+remaining*speed<-.54)return null;
+   return r;
+ }
+ move(from:Point,to:Point,angle:number,remaining:number,dt:number,speed:number,wallImpact=0,van?:Point&{angle:number}){
+   if(this.lock)return null;
+   const target=this.target(to,angle,remaining,speed);
+   const contact=sweepBoard(from,to,angle,t=>this.start?this.pose(remaining+dt*(1-t)).height:0,
+      target?.rail.id??'',this.ignore,van);
+   if(!contact&&wallImpact<4.6)return null;
+   if(!contact||wallImpact>=4.6||speed*contact.impact>3.25){
+     this.clear();this.bail=.34;this.show=1.05;this.label=contact?'Clipped a '+contact.hit:'Hard stop';
+     return 0;
+   }
+   return speed*(1-contact.impact*.78);
  }
  get caught(){return !!this.start&&this.perfect;}
  get balancing(){return !!this.lock||!!this.manual;}
@@ -253,17 +259,17 @@ export class StreetSkate{
    this.load=clamp(this.load+dt*(this.charging?4:-8),0,1);
    this.kickDelay=Math.max(0,this.kickDelay-dt);
    if(!this.lock&&!this.start&&!this.manual&&!this.descent&&speed>1&&!this.kickDelay){
-     this.kick=.62;this.kickDelay=1.28;
+     this.stride();
    }
    this.kick=Math.max(0,this.kick-dt);
    if(this.start||this.lock||this.manual||this.pivot||speed<.5)this.kick=0;
    this.push=Math.sin(this.kick*Math.PI/.62);
    this.nearby=approach(player,angle);
-   if(this.ignore&&this.nearby?.rail.id!==this.ignore)this.ignore='';
+   if(this.ignore&&!this.descent&&!this.start&&this.nearby?.rail.id!==this.ignore)this.ignore='';
    if(!this.balancing&&!this.start)this.chain=Math.max(0,this.chain-dt);
    if(this.start){
-     const rail=this.nearby;
-     if(rail&&rail.along<rail.length-.55&&rail.rail.id!==this.ignore&&speed>2.25&&remaining<.31&&remaining>0&&rail.along+remaining*speed>-.55){
+     const rail=this.target(player,angle,remaining,speed);
+     if(rail){
        const level=baseHeight(rail.rail.height,this.mode);
        if(!this.aim){
          // Measure at takeoff, before centering on the rail or landing a 180.
@@ -275,7 +281,7 @@ export class StreetSkate{
        this.aim=smooth((.31-remaining)/.16);
        const shift=rail.offset*(this.aim-prior)/Math.max(.001,1-prior);
        player.x-=shift*rail.uz;player.z+=shift*rail.ux;
-       if(rail.along>=-1.42&&this.pose(remaining).height<=level+.025){
+       if(rail.along>=(rail.rail.kind==='bar'||rail.rail.kind==='ledge'?-1.42:-.56)&&this.pose(remaining).height<=level+.025){
          this.land(player);
          this.lock={...rail,side:this.railSide,along:Math.max(0,rail.along),kind:this.mode,pace:clamp(speed*.84,5.5,9),time:0,centered:false,distance:0};
          this.balance=0;this.grind(0,player,1,0);

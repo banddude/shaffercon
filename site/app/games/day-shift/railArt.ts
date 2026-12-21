@@ -1,16 +1,17 @@
 import * as T from 'three';
 import {paint as p} from '../night-shift/view';
-import {rails} from './rails';
+import {skateLines} from './rails';
 
 // Local X runs down the rail. The pavement stripes, feet and coping share
 // the exact same transform as the riding line, including the river bend.
 export function railArt(scene:T.Scene){
  const parts:{matrix:T.Matrix4;color:number}[]=[];
+ const fixtures:number[][]=[];
  const pose=new T.Object3D();
  const spots=new Map<string,T.Matrix4>();
  const finishes=[p.hot,0x17969a,0x277fa8,p.blue,0xd86643,p.violet];
- for(const [i,rail] of rails.entries()){
-  const {a,b,height:h}=rail;
+ for(const [i,rail] of skateLines().entries()){
+  const {a,b,height:h,width=0.16}=rail;
   const bar=rail.kind==='bar',first=rail.id==='frogtown',bank=rail.id==='marsh';
   const length=Math.hypot(b.x-a.x,b.z-a.z),mid=length/2;
   const angle=Math.atan2(b.z-a.z,b.x-a.x),dx=Math.cos(angle),dz=Math.sin(angle);
@@ -27,6 +28,67 @@ export function railArt(scene:T.Scene){
   }
   function stripe(color:number,x:number,z:number,w:number,d:number,layer=1,turn=0){
    box(color,x,floor+layer*.004-.002,z,w,.004,d,turn);
+  }
+
+  spots.set(rail.id,place(mid,h-.024,0,length+.012,.059,width+.022));
+  if(rail.id==='river-apron'){
+   box(p.deck,mid,-.051,0,11.96,.115,2.29);
+   for(const u of [.18,mid,length-.18])box(p.blue,u,.395,0,.11,.79,.11);
+   box(p.edge,mid,h-.065,0,length,.13,width);
+   box(0xa2bfd0,mid,h-.012,0,length,.024,width);
+   continue;
+  }
+  if(rail.kind==='curb'){
+   // Weathered concrete with a short red no-parking zone at each corner.
+   const tip=Math.min(1.7,length*.21);
+   box(0xbba6a2,mid,h*.5-.041,0,length,h+.018,width);
+   for(const x of [tip/2,length-tip/2])box(0xc94c43,x,h-.039,0,tip,.078,width+.004);
+   box(0xeedbc6,mid,h-.016,0,length-2*tip,.032,width+.004);
+   continue;
+  }
+  if(rail.kind==='bridge'){
+   // Lamp lenses sit below a continuous, unobstructed galvanized handrail.
+   const count=Math.ceil(length/1.35);
+   box(0x167c87,mid,.36,0,length,.086,.1);
+   box(0x167c87,mid,h-.084,0,length,.14,width);
+   box(0xb2dce2,mid,h-.017,0,length,.034,width);
+   for(let j=0;j<=count;j++){
+    const x=.11+j*(length-.22)/count;
+    box(0xa3928e,x,.31,0,.21,.8,.21);
+    if(j%3===0){
+     box(p.gold,x,.645,0,.218,.094,.218);
+     fixtures.push([a.x+dx*x,.645,a.z+dz*x]);
+    }
+   }
+   continue;
+  }
+  if(rail.kind==='bench'){
+   // Backless slat benches have steel edge guards and two inset legs.
+   box(p.steel,mid,h-.118,0,length-.13,.074,width-.055);
+   for(const x of [.29,length-.29]){
+    box(0x315767,x,.17,0,.135,.48,width-.14);
+    box(p.steel,x,.01,0,.31,.084,width-.05);
+   }
+   for(const side of [-1,0,1]){
+    box(side?0xb17451:0xcd895e,mid,h-.043,side*.18,length,.086,.162);
+    for(const x of [.29,length-.29])box(p.steel,x,h,side*.18,.04,.007,.04);
+    if(side)box(0xbfd1d7,mid,h-.048,side*(width/2-.021),length,.096,.042);
+   }
+   continue;
+  }
+  if(rail.kind==='planter'){
+   // A recessed strip of low succulents between two stone lips.
+   box(0x9f5a47,mid,.12,0,length-.11,.34,width-.1);
+   box(0xd67a56,mid,h-.148,0,length,.162,width);
+   box(0x33745a,mid,h-.073,0,length-.08,.036,width-.1);
+   for(const side of [-1,1]){
+    box(0xedd1b6,mid,h-.04,side*(width/2-.116),length,.08,.232);
+    box(0xedd1b6,mid+side*(mid-.067),h-.04,0,.134,.08,.26);
+   }
+   for(let x=.29;x<length-.24;x+=.27){
+    box(0x87b94a,x,h-.055,0,.21,.078,.145,Math.sin(x*8)*.4);
+   }
+   continue;
   }
 
   // Scored concrete, inset border and a painted chevron pair on both
@@ -91,13 +153,12 @@ export function railArt(scene:T.Scene){
    box(p.steel,mid,h-.061,0,length,.102,.766);
    for(const s of [-1,1])box(p.white,mid+s*(mid-.23),h-.064,0,.3,.071,.77);
   }
-  const width=bar?.154:.756;
   box(0xd4e6e9,mid,h-.012,0,length,.024,width);
-  spots.set(rail.id,place(mid,h-.024,0,length+.012,.059,width+.022));
  }
 
  // Two draw calls citywide. Move just the luminous rim on target changes.
  const unit=new T.BoxGeometry();
+ unit.userData.fixtures=fixtures;
  const art=new T.InstancedMesh(unit,new T.MeshLambertMaterial(),parts.length);
  const tint=new T.Color();
  parts.forEach(({matrix,color},i)=>{
@@ -106,7 +167,8 @@ export function railArt(scene:T.Scene){
  art.name='LA skate spots';
  const rim=new T.Mesh(unit,new T.MeshBasicMaterial({color:p.mint}));
  rim.visible=false;rim.matrixAutoUpdate=false;
- scene.add(art,rim);
+ (scene.getObjectByName('Los Angeles streets')??scene).add(art);
+ scene.add(rim);
  return (activeId:string,t:number)=>{
   const at=spots.get(activeId);
   rim.visible=!!at;

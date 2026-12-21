@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import PostDate from "../PostDate";
 import { LayoutGuide } from "./LayoutGuide";
 import { Fragment } from "react";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
@@ -99,7 +100,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
         { href: "/industry-insights/venetian-plaster-vs-limewash-los-angeles/", label: "Plaster vs. limewash" },
         { href: "/industry-insights/venetian-plaster-cost-factors-los-angeles/", label: "Estimate checklist" },
         { href: "/contact-us/", label: "Request a plaster estimate" },
-      ],
+      ].filter(link => link.href !== `/industry-insights/${post.slug}/`),
       localLinks: [],
     };
   }
@@ -362,7 +363,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-// Page component
+// Index only the plain headings in the imported articles. Leave authored
+// anchors and headings with inline markup intact.
+function articleOutline(content: string) {
+  const headings: { id: string; label: string }[] = [];
+  let number = 0;
+  const sectionPattern = (content.match(/<h2>/gi)?.length || 0) < 3
+    ? /<(h3)>([^<]+)<\/h3>/gi
+    : /<(h2)>([^<]+)<\/h2>/gi;
+  const html = content.replace(sectionPattern, (_, tag: string, label: string) => {
+    let id: string;
+    do {
+      id = `article-section-${++number}`;
+    } while (content.includes(`id="${id}"`) || content.includes(`id='${id}'`));
+    headings.push({ id, label: label.replaceAll("&#8217;", "’").trim() });
+    return `<${tag} id="${id}" tabindex="-1">${label}</${tag}>`;
+  });
+  return { headings, html };
+}
+
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const post = await getBlogPost(slug);
@@ -371,19 +390,13 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const postDate = new Date(post.dateModified || post.date).toLocaleDateString('en-US', {
-    timeZone: post.dateModified ? 'America/Los_Angeles' : undefined,
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-
   const baseUrl = 'https://shaffercon.com';
   const articleUrl = `${baseUrl}/industry-insights/${slug}/`;
   const cta = getPostCTA(post);
   const studyGuide = cta?.href === STUDY_QUOTE;
   const layoutGuide = slug === "ev-charger-installation-guide";
-  const sections = post.content.split("<!--charging-example-->");
+  const { headings, html } = articleOutline(post.content);
+  const sections = html.split("<!--charging-example-->");
 
   return (
     <main className="sc-light sc-legacy py-10 sm:py-12 lg:py-16">
@@ -423,21 +436,20 @@ export default async function BlogPostPage({ params }: PageProps) {
           <PageTitle>{post.title}</PageTitle>
           <div className="mt-5 mb-7 inline-flex flex-wrap items-center gap-2 text-sm" style={{ color: "var(--secondary)" }}>
             <CalendarDays className="h-4 w-4" />
-            <time dateTime={post.dateModified || post.date}>{post.dateModified && "Updated "}{postDate}</time>
-            {(studyGuide || layoutGuide) && post.authorType === "Organization" && <Link prefetch={false}
-              className="underline underline-offset-4" href="/about-us/#contractor-details">Shaffer Construction</Link>}
+            <PostDate post={post} />
+            {post.authorType === "Organization" && post.authorName && <Link prefetch={false}
+              className="underline underline-offset-4" href="/about-us/#contractor-details">{post.authorName}</Link>}
           </div>
 
           {post.ogImage && !studyGuide && !layoutGuide && (
             <figure
-              className="overflow-hidden rounded-lg"
+              className="overflow-hidden rounded-lg h-[clamp(12rem,32vw,26rem)]"
               style={{ border: "1px solid var(--section-border)" }}
             >
               <img
                 src={post.ogImage}
                 alt={post.ogImageAlt || post.title}
-                className="w-full h-auto"
-                style={{ maxHeight: '520px', objectFit: 'cover' }}
+                className="w-full h-full object-cover"
               />
             </figure>
           )}
@@ -451,6 +463,23 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:gap-12">
           <div className="min-w-0">
+            {headings.length >= 3 && (
+              <details className="mb-8 rounded-lg border border-[var(--sc-border)] px-5">
+                <summary className="cursor-pointer py-4 font-extrabold">In this article</summary>
+                <nav aria-label="Article sections" className="pb-4">
+                  <ol className="list-decimal pl-6">
+                    {headings.map(({ id, label }) => (
+                      <li key={id}>
+                        <Link prefetch={false} href={`#${id}`}
+                          className="block py-2 text-[var(--text)] underline underline-offset-4 [overflow-wrap:anywhere]">
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </details>
+            )}
             {layoutGuide && <LayoutGuide />}
             {sections.map((html, i) => (
               <Fragment key={i}>
@@ -459,12 +488,15 @@ export default async function BlogPostPage({ params }: PageProps) {
               </Fragment>
             ))}
 
-            {cta && <PostCTABox cta={cta} />}
+            {cta && <PostCTABox cta={cta} className="lg:hidden mb-8" />}
+            <Link prefetch={false} className="sc-link" href="/industry-insights/">
+              <ArrowLeft size={17} aria-hidden="true" /> Browse all articles
+            </Link>
           </div>
 
           {cta && (
             <aside aria-label="Project help" className="hidden lg:block">
-              <div className="sticky top-28">
+              <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto">
                 <PostCTABox cta={cta} compact className="mb-0" />
               </div>
             </aside>

@@ -8,6 +8,8 @@ import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
 import SaveDesk from './SaveDesk';
+import {useStick} from './useStick';
+import {SkateSurface} from './SkateSurface';
 import {SkateControls,SkateMeter} from './SkateHUD';
 import {tricks,trickIndex} from './skate';
 import Bonus,{type Extra} from './Bonus';
@@ -34,7 +36,6 @@ const palette={
 } as CSSProperties;
 type Screen=Extra|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
 type World={draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void};
-const zero=()=>({x:0,z:0});
 const help='Drag to run or tap a street. Use the map to pick a job.';
 
 export default function DayShift(){
@@ -45,8 +46,9 @@ export default function DayShift(){
  const [flatView,setFlat]=useState(false);
  const [,update]=useReducer((n:number)=>n+1,0);
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
- const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),knob=useRef<HTMLSpanElement>(null);
- const pressed=useRef(new Set<string>()),joy=useRef(zero()),finger=useRef(-1);
+ const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
+ const pressed=useRef(new Set<string>());
+ const {knob,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;});
  const [speaker,setSpeaker]=useState('shop');
  const [job,setJob]=useState<{id:string;stash:Stash;side?:boolean}|null>(null);
  const [receipt,setReceipt]=useState('');
@@ -54,13 +56,8 @@ export default function DayShift(){
  const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
- function unstick(e?:PointerEvent<HTMLDivElement>){
-   if(e&&e.pointerId!==finger.current)return;
-   joy.current=zero();finger.current=-1;
-   if(knob.current)knob.current.style.transform='';
- }
  function release(){
-   pressed.current.clear();unstick();game.skate.charging=false;game.skate.lean=0;
+   pressed.current.clear();unstick();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
    if(mode!=='camera')game.camera=null;
@@ -278,6 +275,7 @@ export default function DayShift(){
     }
     if(m==='jam'&&back){e.preventDefault();act('break');return;}
     if((m==='play'||m==='jam')&&game.data.ride==='skate'){
+     if(k==='KeyY'){e.preventDefault();if(!e.repeat)game.pushBoard();return;}
      if(k==='KeyC'||k==='KeyQ'||k==='Comma'||k==='Period'||(k==='KeyE'&&(game.jam||!game.nearest))){
        e.preventDefault();if(e.repeat)return;
        if(k==='KeyC')game.changeStance();
@@ -331,26 +329,13 @@ export default function DayShift(){
    // eslint-disable-next-line react-hooks/exhaustive-deps
  },[open,game,audio]);
  function touch(e:PointerEvent<HTMLDivElement>){
-   if(!world.current||!['play','jam'].includes(phase.current))return;
+   if(game.data.ride==='skate'||!world.current||!['play','jam'].includes(phase.current))return;
    const p=world.current.pick(e.clientX,e.clientY);
    if(!p)return;
-   if(game.jam){if(!game.skate.lock)game.go(p);return;}
    const close=places.find(loc=>distance(door(loc.id),p)<1.55);
    if(close&&game.nearest===close.id)talk(close.id);
    else if(!game.driving&&!game.boating&&distance(p,game.data.van)<2.25&&game.canBoard)game.toggleRide();
    else game.go(close&&!game.boating?door(close.id):p);
- }
- function stick(e:PointerEvent<HTMLDivElement>){
-   if(e.type==='pointerdown'){
-    if(finger.current!==-1)return;
-    finger.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);
-   }
-   if(finger.current!==e.pointerId)return;
-   const box=e.currentTarget.getBoundingClientRect(),r=box.width*.33;
-   const x=e.clientX-box.x-box.width/2,z=e.clientY-box.y-box.height/2;
-   const scale=Math.max(r,Math.hypot(x,z));
-   joy.current={x:x/scale,z:z/scale};
-   if(knob.current)knob.current.style.transform='translate('+x*r/scale+'px,'+z*r/scale+'px)';
  }
  const a=game.data,near=game.nearest,person=game.mission(speaker),ride=a.ride,goal=game.goal;
  const current=byId[a.track],hasBoard=a.owned.includes('deck');
@@ -389,6 +374,7 @@ export default function DayShift(){
   {open&&<>
    <div ref={holder} className={s.world} onPointerDown={touch}/>
    {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Zap/> Opening Los Angeles…</div>}
+   {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>
      <button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>
@@ -408,7 +394,7 @@ export default function DayShift(){
    </>}
    {(playing||free)&&<>
     {ride==='skate'&&<><SkateMeter game={game}/><SkateControls game={game}/></>}
-    <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onPointerUp={unstick} onPointerCancel={unstick} onLostPointerCapture={unstick}><span ref={knob}/></div>
+    <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><span ref={knob}/></div>
     {!free&&<div className={s.actions} data-skate={ride==='skate'}>
      {!free&&near&&!game.boating&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle size={19}/>Talk to {tasks[near].who}</button>}
      <div>{game.boating?<button onClick={()=>{game.dock();update();}}>Dock</button>:<>
@@ -472,7 +458,7 @@ export default function DayShift(){
       {close}<div className={s.tag}>{district} · {flatView?'2D':'3D'}</div>
       <h2 id="conversation" className="sc-display">On break</h2>
       <p>{done}/11 jobs · {a.visited.length} stops visited · ${a.money}</p>{meter}
-      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Use the Tail and Nose pads. Tap again in midair for a clean catch.</p>}
+      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Swipe the street or use the Tail and Nose pads. Tap right or press Y to push.</p>}
       <p>Move with the stick, tap or WASD. E to talk, V for the van, B to skate, Space to jump. Pick a stop on the map and tap Go to get there.</p>
       <div className={s.row}><button autoFocus className={s.primary} onClick={play}><Play size={17}/>Resume</button>
        <button onClick={()=>show('map')}><MapPinned size={18}/>Map</button>

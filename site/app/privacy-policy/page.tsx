@@ -8,7 +8,18 @@ import {
 } from "@/app/components/UI";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
+  title: "RevScroll Privacy Policy",
+  openGraph: {
+    title: "RevScroll Privacy Policy",
+    url: "https://shaffercon.com/privacy-policy/",
+    description: "How RevScroll handles data on iPhone and iPad.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "RevScroll Privacy Policy",
+    description: "How RevScroll handles data on iPhone and iPad.",
+  },
   description:
     "RevScroll privacy policy. RevScroll collects no personal information, shows no ads, and includes no tracking of any kind.",
   alternates: {

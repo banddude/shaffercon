@@ -1,9 +1,9 @@
 import { paint } from '../night-shift/view';
-import { HALF_W as W, HALF_H as H, lakes, lots, parks, places, river, roads, streetAt, type Pair } from './cityMap';
-import {rails} from './rails';
+import { HALF_W as W, HALF_H as H, lakes, lots, parks, places, river, roads, type Pair } from './cityMap';
+import {crosswalks,riverBar,skateLines,skateSolids,type Rail} from './rails';
 import type {Adventure} from './adventure';
 import { door, shoreline } from './cityGame';
-import { clear, type Point } from './travel';
+import type {Point} from './travel';
 
 const colors = Object.fromEntries(Object.entries(paint).map(([name, value]) =>
   [name, '#' + value.toString(16).padStart(6, '0')])) as Record<keyof typeof paint, string>;
@@ -70,6 +70,28 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     }
     oval(0,0,.21,.21,gold,.06);c.restore();
   }
+  function drawLine(rail:Rail,active=false){
+    const {a:u,b:v,kind}=rail;
+    const axis:Pair[]=[[u.x,u.z],[v.x,v.z]];
+    const dx=v.x-u.x,dz=v.z-u.z,len=Math.hypot(dx,dz);
+    const width=Math.max(rail.width??.16,kind==='bar'?.34:.21);
+    c.save();c.lineCap='butt';
+    const tint=kind==='curb'?sun:kind==='bench'?gold:kind==='planter'?mint:kind==='bridge'?blue:aluminum;
+    if(kind!=='curb')line([[u.x+.22,u.z+.3],[v.x+.22,v.z+.3]],width+.13,shadow);
+    line(axis,width+.14,edge);line(axis,width,active?mint:tint);
+    if(active||kind!=='curb')line(axis,.08,white);
+    c.translate(u.x,u.z);c.rotate(Math.atan2(dz,dx));
+    if(kind==='curb'&&!active){
+      const tip=Math.min(1.7,len*.21);
+      for(const x of [tip/2,len-tip/2])box(x,0,tip,width,hot);
+    }else if(kind==='bar'||kind==='ledge'){
+      for(const x of [.2,len*.5,len-.2])box(x,0,.22,width+.14,gold);
+      if(rail.id!=='river-apron')for(const x of [-6.8,-6.1])line([[x-.33,-.45],[x+.04,0],[x-.33,.45]],.21,hot);
+    }else if(kind==='bench'||kind==='planter'){
+      for(const z of [-.23,.23])box(len/2,z,len,.1,kind==='bench'?steel:sun);
+    }
+    c.restore();
+  }
   function ground() {
     c.setTransform(grid,0,0,grid,tw*grid,th*grid);
     c.lineCap='round';c.lineJoin='round';
@@ -109,12 +131,28 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
         line([[x-.76,z],[x-.36,z+.1],[x,z-.08],[x+.51,z]],.13,white+'bb');
       }
     }
-    // Cosmetic palms stay out of streets, entrances and solid lots.
-    for(let i=1;i<=360;i++){
-      const x=Math.sin(i*94.7)*115, z=Math.sin(i*36.34)*95;
-      if(clear(x,z,1.75)&&!streetAt(x,z)&&!places.some(p=>Math.hypot(x-p.x,z-p.z)<11))palm(x,z,.6+i%4*.14);
-    }
     c.strokeStyle=gold;c.lineWidth=.4;c.setLineDash([1,1]);c.strokeRect(-119,-98,238,196);c.setLineDash([]);
+    // Bake only the static shapes. Redraw the active coping over the map.
+    for(const [lane,crossings] of crosswalks){
+      c.save();c.translate(lane.ax,lane.az);c.rotate(Math.atan2(lane.dz,lane.dx));
+      for(const u of crossings){
+        for(let z=-lane.half+.57;z<lane.half-.32;z+=.72)box(u,z+.17,1.12,.34,white);
+      }
+      c.restore();
+    }
+    for(const {x,z,kind,radius:r} of skateSolids()){
+      if(kind==='palm')palm(x,z,.76);
+      else if(kind==='tree'){
+        oval(x,z,.87,.82,mint,.09,steel);
+        oval(x,z,r,r,gold,.08);
+      }else{
+        oval(x+.12,z+.12,.32,.3,shadow);
+        oval(x,z,r+.09,r+.09,kind==='hydrant'?hot:kind==='lamp'?lamp:blue,.11);
+        if(kind==='sign')box(x,z,.73,.21,mint,.05,.06);
+        if(kind==='signal')box(x,z,.16,.37,hot,.06,.06);
+      }
+    }
+    for(const rail of skateLines())drawLine(rail);
   }
   ground();c=screen;
   function building(x:number,z:number,a:number,b:number,roof:string,style:number) {
@@ -269,19 +307,8 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     c.drawImage(terrain,-tw,-th,2*tw,2*th);
     for(const b of lots)if(visible(b.x,b.z))building(b.x,b.z,b.w,b.d,roofs[b.style],b.style);
     for(let i=0;i<places.length;i++)if(visible(places[i].x,places[i].z))landmark(i,t);
-    for(const rail of rails){
-      const {a:u,b:v}=rail;
-      const axis:Pair[]=[[u.x,u.z],[v.x,v.z]];
-      const dx=(v.x-u.x),dz=(v.z-u.z),len=Math.hypot(dx,dz);
-      const active=game.data.ride==='skate'&&game.skate.spot?.id===rail.id;
-      const width=rail.kind==='ledge'?.78:.37;
-      line([[u.x+.22,u.z+.3],[v.x+.22,v.z+.3]],width+.2,shadow);
-      line(axis,width+.14,edge);line(axis,width,active?mint:aluminum);line(axis,.08,white);
-      c.save();c.translate(u.x,u.z);c.rotate(Math.atan2(dz,dx));
-      for(const x of [.2,len*.5,len-.2])box(x,0,.22,width+.14,gold);
-      for(const x of [-6.8,-6.1])line([[x-.33,-.45],[x+.04,0],[x-.33,.45]],.21,hot);
-      c.restore();
-    }
+    if(visible(riverBar.a.x,riverBar.a.z))drawLine(riverBar);
+    if(a.ride==='skate'&&game.skate.spot)drawLine(game.skate.spot,true);
     if(a.night){
       box(0,0,2*tw,2*th,edge+'74');
       for(const p of places)if(visible(p.x,p.z)){

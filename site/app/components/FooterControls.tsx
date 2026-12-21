@@ -1,18 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { quoteForPath } from "@/app/lib/quote";
+import { ChevronDown } from "lucide-react";
 import styles from "./Footer.module.css";
-
-export function FooterQuote() {
-  const pathname = usePathname();
-  return <Link prefetch={false} className={styles.quote} href={quoteForPath(pathname)}>
-    Get a quote <ArrowUpRight size={17} aria-hidden="true" />
-  </Link>;
-}
 
 // Native disclosures remain usable before hydration and if scripts are blocked.
 // Expand the two directory columns only when the desktop layout has space.

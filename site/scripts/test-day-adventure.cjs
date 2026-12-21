@@ -78,6 +78,9 @@ for(const c of courses){
 assert.deepEqual([[0,0],[-20,0],[20,0],[0,20],[0,-20],[-20,20],[20,20]].map(a=>flick(...a)),[0,1,2,3,4,5,6]);
 g.session();
 for(let i=0;i<tricks.length;i++){
+  // Use the same clear run-up for each input. An uninterrupted zigzag
+  // across town goes directly through the side of the Elysian rail.
+  g.resetLine(0);
   g.jumpNow(i);
   for(let f=0;f<46;f++){
     if(f===21)g.jumpNow();
@@ -298,3 +301,65 @@ for(const id of activities){
  assert.equal(classic.data.mini[id].activity,undefined);
 }
 console.log('PASS: story and side gig saves, classic checkpoints, single payouts, lunch boost and replays.');
+// Same geometry for drawing, broad phase queries, sweep contacts and saves.
+const {skateLines,skateSolids}=load('rails');
+const {approach,sweepBoard}=load('skateCollision');
+const all=skateLines(),solids=skateSolids();
+assert.equal(new Set(all.map(r=>r.id)).size,all.length);
+assert.ok(all.length>300&&solids.length>800);
+const kinds=new Set(all.map(r=>r.kind));
+for(const kind of ['bench','planter','bridge','curb','bar','ledge'])assert.ok(kinds.has(kind),kind);
+for(const rail of all){
+ for(const dir of [1,-1]){
+  const a=dir===1?rail.a:rail.b,b=dir===1?rail.b:rail.a;
+  const length=Math.hypot(b.x-a.x,b.z-a.z);
+  const ux=(b.x-a.x)/length,uz=(b.z-a.z)/length,angle=Math.atan2(ux,uz);
+  const at=t=>({x:a.x+ux*t,z:a.z+uz*t});
+  assert.equal(approach(at(.44),angle)?.rail.id,rail.id);
+  const rider=new StreetSkate();const p=at(.44);
+  rider.pick(0,at(-6),0);
+  rider.step(.06,.032,p,angle,7,.43);
+  rider.step(.04,0,p,angle,7,.25);
+  assert.equal(rider.lock?.rail.id,rail.id,'lock '+rail.id);
+  rider.grind(.18,p,0,0);
+  const copy=new StreetSkate();copy.restoreRide(rider.checkpoint(),p,angle);
+  assert.equal(copy.lock?.rail.id,rail.id,'load '+rail.id);
+  rider.pick(0,p,0);
+  assert.ok(rider.spots.includes(rail.id));
+ }
+}
+const bench=all.find(r=>r.kind==='bench');
+const cx=(bench.a.x+bench.b.x)/2,cz=bench.a.z;
+for(const direction of [1,-1]){
+ const from={x:cx,z:cz-direction*1.1},to={x:cx,z:cz+direction*1.1};
+ const end={...to},high={...to};
+ const hit=sweepBoard(from,end,direction===1?0:Math.PI,()=>0,'','');
+ assert.equal(hit?.hit,'bench');
+ assert.ok((cz-end.z)*direction>.42);
+ assert.equal(sweepBoard(from,high,0,()=>1.22,'',''),null);
+ assert.ok(Math.abs(high.z-to.z)<1e-5);
+}
+const late=new StreetSkate();
+late.pick(1,{x:cx,z:cz-1.22},0);
+const front={x:cx,z:cz-.4};
+assert.equal(late.move({x:cx,z:cz-1.22},front,0,.78,.04,11),0);
+assert.ok(late.bailed&&!late.lock&&!late.start&&late.score===0);
+assert.equal(late.pick(0,front,0),false);
+late.step(.36,0,front,0,0,0);
+assert.ok(late.pick(0,front,0));
+const curb=all.find(r=>r.kind==='curb');
+const pole=solids.find(p=>p.kind==='lamp');
+for(const y of [0,1.29]){
+ const p={x:pole.x+.9,z:pole.z};
+ const impact=sweepBoard({x:pole.x-1,z:pole.z},p,Math.PI/2,()=>y,'','');
+ assert.equal(impact?.hit,'lamp post');assert.ok(p.x<pole.x-.35);
+}
+console.log('PASS:',all.length,'grindable edges in both directions, mid-ride saves, street obstacles, clearance, bails and recovery.');
+const parked={x:88,z:-55.22,angle:Math.PI/2};
+const vanContact=sweepBoard({x:84.1,z:parked.z},{x:87.5,z:parked.z},Math.PI/2,()=>1.28,'','',parked);
+assert.equal(vanContact?.hit,'van');
+const {riverBar}=load('rails');
+for(let i=-5;i<=10;i++)assert.ok(clear(riverBar.a.x+i,riverBar.a.z),'river approach');
+const collision=new StreetSkate();
+assert.equal(collision.move({x:2,z:3},{x:2,z:3},0,0,.05,9,8),0);
+assert.ok(collision.bailed);

@@ -149,7 +149,7 @@ export function decode(raw:string|null):Profile|null{
 
 export class City {
  data=first();
- speed=0;steer=0;
+ speed=0;steer=0;coasting=false;wallImpact=0;
  camera:null|{yaw:number;range:number}=null;
  route:Point[]=[];
  time=0;
@@ -292,7 +292,7 @@ export class City {
   if(this.data.ride==='skate')this.note('Flick Tail or Nose. Pause for the trick book.');
  }
  spin=false;
- stop(){this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ stop(){this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
  jumpNow(){
   if(this.driving||this.boating||this.jump)return;
   this.jump=.62;this.feedback('dash');
@@ -403,13 +403,17 @@ export class City {
       dx=x/norm;dz=z/norm;
      }
    }else this.steer*=Math.exp(-dt*12);
+   // Explicit pushes coast. Stick-only riding keeps a short stopping
+   // distance when released, even if the last input was on a touch screen.
+   if(move||!skating||this.speed<1.2)this.coasting=false;
    // Wheels coast after you let go. Airborne steering only carves slightly.
-   const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?8:2.1):15;
+   const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?8:this.coasting?.54:3.8):15;
    this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
    if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.
    let left=Math.min(this.route.length?norm:Infinity,this.speed*dt);
    const p=this.player,fromX=p.x,fromZ=p.z;
+   this.wallImpact=0;
    while(left>1e-5){
      const step=Math.min(.2,left),nx=p.x+dx*step,nz=p.z+dz*step;left-=step;
      if(this.boating){
@@ -417,8 +421,8 @@ export class City {
       p.x=point.x;p.z=point.z;
      }else{
       const radius=van?vanRadius:.43;
-      if(clear(nx,p.z,radius))p.x=nx;
-      if(clear(p.x,nz,radius))p.z=nz;
+      if(clear(nx,p.z,radius))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
+      if(clear(p.x,nz,radius))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
      }
    }
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);

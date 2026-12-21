@@ -1,7 +1,7 @@
 import type {Sound} from '../night-shift/game';
 import {StreetSkate,airtime,approach,bookSize,tricks,type RideCheckpoint} from './skate';
 import {nearby,clamp,distance} from './travel';
-import {dropIn,rails} from './rails';
+import {dropIn,rails,skateLines} from './rails';
 import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
 
@@ -14,7 +14,8 @@ type Log={
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
-const spots=(v:unknown)=>rails.filter(r=>Array.isArray(v)&&v.includes(r.id)).map(r=>r.id);
+const knownSpots=new Set(skateLines().map(r=>r.id));
+const spots=(v:unknown):string[]=>Array.isArray(v)?[...new Set<string>(v.filter(id=>knownSpots.has(id)))]:[];
 const jobIds=['tacos','hollywood','griffith','river'];
 const amount=(n:unknown,max=99999)=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.min(n,max)):0;
 function read(raw?:string|null):Log{
@@ -214,6 +215,12 @@ export class Adventure extends City{
    this.data.position=p;this.data.angle=angle;
    Object.assign(j,p,{angle});this.save();
  }
+ pushBoard(){
+   if(this.data.ride!=='skate'||!this.skate.grounded||this.skate.balancing||this.skate.bailed)return;
+   this.route=[];this.coasting=true;
+   this.speed=Math.min(12,Math.max(8.4,this.speed+4.7));
+   this.skate.stride();this.feedback('light');
+ }
  changeStance(){
    if(this.data.ride==='skate'&&this.skate.changeStance()){
      this.feedback('light');this.save();
@@ -237,7 +244,17 @@ export class Adventure extends City{
      this.time+=dt;this.data.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
      this.speed=l.pace;this.steer=st.balance;this.route=[];
      st.grind(dt,this.player,x,z);
-   }else super.tick(dt,x,z);
+   }else{
+     const speed=this.speed;
+     super.tick(dt,x,z);
+     if(this.data.ride==='skate'){
+       const after=st.move(from,this.player,this.data.angle,this.jump,dt,Math.max(this.speed,speed),this.wallImpact,jam?undefined:this.data.van);
+       if(after!==null){
+         this.route=[];this.coasting=false;this.speed=Math.min(this.speed,after);
+         if(st.bailed){this.jump=0;this.feedback('light');}
+       }
+     }
+   }
    if(this.data.ride!=='skate')return;
    if(st.step(dt,this.jump,this.player,this.data.angle,this.speed,distance(from,this.player))&&st.lock){
      this.jump=0;this.route=[];this.speed=st.lock.pace;

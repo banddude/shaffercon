@@ -92,6 +92,9 @@
 .form a { text-decoration: underline; color: var(--sc-blue); font-weight: 800; }
 .form button:disabled { opacity: .75; }
 .form button { width: 100%; }
+@media (scripting: none) {
+  .form form { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: 1fr; max-width: 700px; margin-inline: auto; gap: 1.6rem; padding-block: 2.2rem; }
   .form { grid-area: auto; }

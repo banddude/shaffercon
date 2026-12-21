@@ -31,18 +31,35 @@ const contentDirectory = path.join(process.cwd(), '..', 'content', 'industry-ins
 export function normalizeLegacyBlogHtml(content: string): string {
   const html = content.replace(/\b(href|target|rel)=\\"([^"]*)\\"/gi, '$1="$2"');
 
-  // Some migrated references contain both a Markdown link and the resolved
-  // HTML link. Only remove the repeated tail when it matches the linked URL.
+  // An old auto-linker split Markdown citations across anchors. The same
+  // publisher's homepage often replaced several distinct article URLs.
+  // Restore the explicit source destination, including split mail/phone links.
   return html
+    // Some imports repeat their original headline as the first section.
+    // Retain that section and any intervening introductory paragraph.
+    .replace(/^<h1>([^<]+)<\/h1>(?=(?:<p>[^<]+<\/p>)?<h2>\1<\/h2>)/i, '')
     .replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
     .replace(/<a href="(?:https?:\/\/[^"<>\[]*|mailto:)\[[^\]]+\]\(((?:https?:\/\/|mailto:)[^"<>]+)">([^<]*)<\/a>([^()<]*)\)/gi,
       (raw, url: string, label: string, suffix: string) =>
         url.endsWith(suffix) ? `<a href="${url}">${label}</a>` : raw)
     .replace(/<a href="(https?:\/\/[^"<>]+)">\[([^<]+)<\/a>: (?:<a href="\1">)?([^<\]]+)(?:<\/a>)?\]\(https?:\/\/(?:www\.)?<a href="\1">[^<]*<\/a>([^()<]*)\)/gi,
       (raw, url: string, source: string, label: string, suffix: string) =>
-        url.endsWith(suffix) ? `<a href="${url}">${source} — ${label}</a>` : raw)
+        url.endsWith(suffix) ? `<a href="${url}">${source}, ${label}</a>` : raw)
     .replace(/<a href="(https?:\/\/[^"<>]+)">\[([^<]+)<\/a>([^<\]]*)\]\(\1\)/gi,
-      '<a href="$1">$2$3</a>');
+      '<a href="$1">$2$3</a>')
+    .replace(/<a href="(?:https?:\/\/|tel:)[^"<>]*">([^<>\[\]]*)\[{1,2}([^<>\[\]]*)<\/a>([^<>\[\]]*)\]{1,2}\(((?:https?:\/\/|mailto:|tel:)(?:[^()<>"\s]|<a href="[^"<>]*">[^<>]*<\/a>)+)\)/gi,
+      (raw, prefix: string, label: string, suffix: string, target: string) => {
+        const url = target.replace(/<a href="[^"<>]*">([^<>]*)<\/a>/gi, '$1');
+        const text = prefix + label + suffix;
+        if (url === 'mailto:hello@shaffercon.com' && text === 'hello@shaffercon.com') {
+          return '<a href="mailto:hello@shaffercon.com">hello@shaffercon.com</a>';
+        }
+        if (url === 'tel:323-642-8509' && text === 'call 323-642-8509') {
+          return 'call <a href="tel:+13236428509">323-642-8509</a>';
+        }
+        if (!/^https?:\/\/[a-z0-9.-]+\/[^<>"'\s]*$/i.test(url)) return raw;
+        return `<a href="${url}">${text}</a>`;
+      });
 }
 
 // Use only reviewed project photography for articles and their social cards.

@@ -8,7 +8,7 @@ import s from './guide.module.css';
 const href = '/games/day-shift/';
 const preview = '/games/covers/day-shift.webp?v=2';
 const title = 'Day Shift LA | Free 3D Electrician Adventure Game';
-const description = 'Play a free 3D electrician game with 11 stops across Los Angeles. Grind rails at six skate spots, race a van and learn about EV charging.';
+const description = 'Play a free 3D electrician game with 11 stops across Los Angeles. Grind curbs, benches and rails, race a van and learn about EV charging.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -74,6 +74,8 @@ export default function GamePage() {
               <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
             </dl>
             <h3>Your first grind</h3>
+            <p><strong>Skate with two thumbs.</strong> Tap or hold the right side of the street to push. Use the stick to steer. Swipe anywhere on the left half for rear-foot tricks or the right half for front-foot tricks. Swipe up to ollie or nollie. In the air, tap high on the left for frontside or high on the right for backside. Tap low to catch.</p>
+            <p>Roll alongside a curb, park bench, planter or bridge rail. Pop and land on its top edge to lock in. Press either side to balance and swipe to pop out. You can roll over low curbs. Jump over taller obstacles or steer around them.</p>
             <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try. For a frontside or backside approach, choose FS or BS before lining up.</p>
             <p>Tap Nose to nollie. Flick Nose left for a nollie heelflip or right for a nollie kickflip. Tail is the reverse. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
             <p>Tap Regular or press C to ride switch. The rear pad now pops switch and the front pad pops fakie. For a kickflip, flick left on Tail or Fakie and right on Nose or Switch. Reverse the flick for a heelflip.</p>

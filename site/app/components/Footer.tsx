@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { CSLB_LOOKUP, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
 import type { SiteConfig } from "@/lib/db";
-import { FooterGroup, FooterQuote } from "./FooterControls";
-import { ArrowUp, ChevronDown, Mail, Phone, ShieldCheck } from "lucide-react";
+import { FooterGroup } from "./FooterControls";
+import QuoteLink from "./QuoteLink";
+import { ArrowUp, ArrowUpRight, ChevronDown, Mail, Phone, ShieldCheck } from "lucide-react";
 import styles from "./Footer.module.css";
 
 const services = [
@@ -51,7 +52,9 @@ function FooterLinks({ items }: { items: { label: string, href: string }[] }) {
   return (
     <ul>
       {items.map(item => (
-        <li key={item.href}><Link prefetch={false} href={item.href}>{item.label}</Link></li>
+        <li key={item.href}>{item.href === "/contact-us/"
+          ? <QuoteLink>{item.label}</QuoteLink>
+          : <Link prefetch={false} href={item.href}>{item.label}</Link>}</li>
       ))}
     </ul>
   );
@@ -68,7 +71,7 @@ export default function Footer({ siteConfig }: { siteConfig: SiteConfig }) {
             <Link prefetch={false} href="/" className={styles.name}>{siteName}</Link>
             <div className={styles.actions}>
               <a className={styles.phone} href={telHref(phone)}><Phone size={17} aria-hidden="true"/>{phone}</a>
-              <FooterQuote />
+              <QuoteLink className={styles.quote}>Get a quote <ArrowUpRight size={17} aria-hidden="true" /></QuoteLink>
             </div>
             <a href={`mailto:${email}`} className={styles.email}><Mail size={17} aria-hidden="true"/>{email}</a>
             <p>{workingHours} Pacific</p>

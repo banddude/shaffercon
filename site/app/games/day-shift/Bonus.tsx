@@ -92,7 +92,7 @@ export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Prop
         <Icon/><span>{log.activities[id]?'Resume ':''}{gigs[id].title}<small>{gigs[id].detail} · +${game.gigPay(id)}</small></span><ChevronRight/>
        </button>;
      })}
-     <button onClick={()=>act('practice')}><Footprints/><span>Free skate<small>Untimed · Six spots · {log.spots.length} ridden</small></span><ChevronRight/></button>
+     <button onClick={()=>act('practice')}><Footprints/><span>Free skate<small>Six starting spots · {log.spots.length} edges ridden</small></span><ChevronRight/></button>
      <button onClick={()=>act('jam')}><Footprints/><span>Street skate<small>Loaner board · 60 seconds{log.high?' · Best '+log.high:''}</small></span><ChevronRight/></button>
      <button onClick={()=>act('lab')}><GraduationCap/><span>{lab?'Resume Field Lab':'Field Lab'}<small>Ohm’s law, EV energy &amp; peak load · +${log.lessons?45:120}</small></span><ChevronRight/></button>
      <button onClick={()=>act('call')}><Wrench/><span>{call?'Resume Trouble Call':'Trouble Call'}<small>Trace faults and fix Pip the robot · +${log.fixes?35:95}</small></span><ChevronRight/></button>

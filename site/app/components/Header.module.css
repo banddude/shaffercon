@@ -39,19 +39,24 @@
 .dropdown a { display: block; padding: .75rem; font-size: .928rem; font-weight: 650; }
 .dropdown a:hover { background: var(--section-gray); }
 .actions { gap: clamp(1rem, 1.6vw, 1.75rem); }
-.actions .quote { padding: 0 1.2rem; min-height: 46px; font-size: .95rem; }
+.actions .quote { padding: 0 1.2rem; min-height: 46px; font-size: .95rem; white-space: nowrap; }
 .call { gap: .55rem; font-size: clamp(.96rem, 1.14vw, 1.12rem); font-weight: 800; white-space: nowrap; min-height: 44px; }
 .call svg { color: var(--sc-blue); }
 .toggle, .nav .mobileQuote { display: none; }
 
-@media (min-width: 1121px) and (max-width: 1240px) {
+@media (min-width: 1121px) and (max-width: 1290px) {
   .nav { gap: .8rem; }
   .actions { gap: .85rem; }
   .actions .quote { padding-inline: .85rem; }
 }
+@media (min-width: 1121px) and (max-width: 1220px) {
+  .inner { gap: .75rem; }
+  .logo { width: 8.45rem; }
+  .quote svg, .call svg { display: none; }
+}
 @media (max-width: 1120px) {
   .logo { width: 9.8rem; }
-  .toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; }
+  .toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--sc-ink); }
   /* The open phone menu fills the screen below the header, so page content never
      shows through under a short menu. */
   .nav {
