@@ -18,6 +18,7 @@
       ]
     ],
     "related": [
+      "compare-ev-charger-quotes",
       "ev-charger-speed",
       "los-angeles-electrical-cost-report",
       "electrical-load-calculator",
@@ -44,10 +45,37 @@
       ]
     ],
     "related": [
+      "compare-ev-charger-quotes",
       "panel-upgrade-checker",
       "ev-charger-installation-cost",
       "electrical-permits",
       "electrical-bid-checklist"
+    ]
+  },
+  {
+    "slug": "compare-ev-charger-quotes",
+    "title": "EV load management vs. panel upgrade",
+    "group": "Home & service",
+    "description": "Compare EV charger quotes at a fixed rate, with load management or with a panel upgrade. See one-year and five-year costs using your prices.",
+    "question": "When is a panel upgrade worth pricing for home charging?",
+    "answer": "Start with how many miles you need to replace overnight. If a fixed charging rate meets that goal, ask your electrician to price it alongside a system that adjusts charging as the house uses power. Also price a larger service if your plans include other large loads. Compare only options your electrician has checked for your home.",
+    "service": "residential_ev_charging",
+    "sources": [
+      [
+        "U.S. Department of Energy home charging guide",
+        "https://afdc.energy.gov/fuels/electricity-charging-home"
+      ],
+      [
+        "LADWP charger installation",
+        "https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation"
+      ]
+    ],
+    "related": [
+      "ev-charger-speed",
+      "ev-charger-installation-cost",
+      "electrical-bid-checklist",
+      "panel-upgrade-checker",
+      "load-study-checker"
     ]
   },
   {
@@ -73,6 +101,7 @@
       ]
     ],
     "related": [
+      "compare-ev-charger-quotes",
       "panel-upgrade-checker",
       "ev-charger-installation-cost",
       "ev-site-planner",
@@ -98,6 +127,7 @@
       ]
     ],
     "related": [
+      "compare-ev-charger-quotes",
       "ev-charger-speed",
       "panel-upgrade-checker",
       "ev-site-planner",
@@ -172,6 +202,7 @@
       ]
     ],
     "related": [
+      "load-study-checker",
       "ev-charger-speed",
       "interval-data-analyzer",
       "hoa-ev-charging",
@@ -219,10 +250,36 @@
       ]
     ],
     "related": [
+      "load-study-checker",
       "ev-charger-capacity",
       "ev-site-planner",
       "interval-data-analyzer",
       "electrical-bid-checklist"
+    ]
+  },
+  {
+    "slug": "load-study-checker",
+    "title": "Do I need a load study?",
+    "group": "EV & load studies",
+    "description": "Check whether your utility records cover the right equipment. Get four questions to ask before paying for a 30-day electrical load study.",
+    "question": "Why can an hourly reading hide a peak?",
+    "answer": "Imagine the same 6 kWh used in an hour. A steady 6 kW for the full hour and 24 kW for the first 15 minutes followed by 45 idle minutes both average 6 kW. Their highest quarter-hour averages are 6 kW and 24 kW. Ask the reviewer which interval matters for your project.",
+    "service": "load-study",
+    "sources": [
+      [
+        "U.S. EIA guide to kW and kWh",
+        "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+      ],
+      [
+        "LADWP commercial and industrial demand definitions",
+        "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"
+      ]
+    ],
+    "related": [
+      "interval-data-analyzer",
+      "electrical-load-letter-template",
+      "electrical-load-calculator",
+      "compare-ev-charger-quotes"
     ]
   },
   {
@@ -244,6 +301,7 @@
       ]
     ],
     "related": [
+      "load-study-checker",
       "ev-charger-capacity",
       "electrical-load-calculator",
       "single-line-diagram",
@@ -269,6 +327,7 @@
       ]
     ],
     "related": [
+      "load-study-checker",
       "interval-data-analyzer",
       "single-line-diagram",
       "ev-charger-capacity",
@@ -331,6 +390,7 @@
       ]
     ],
     "related": [
+      "load-study-checker",
       "panel-upgrade-checker",
       "ev-charger-installation-cost",
       "interval-data-analyzer"
@@ -410,6 +470,8 @@
     "service": "general_electrical",
     "sources": [],
     "related": [
+      "compare-electrical-rebuild-bids",
+      "compare-ev-charger-quotes",
       "los-angeles-electrical-cost-report",
       "takeoff-change-calculator",
       "electrical-permits",
@@ -426,8 +488,38 @@
     "service": "precon",
     "sources": [],
     "related": [
+      "compare-electrical-rebuild-bids",
       "electrical-bid-checklist",
       "single-line-diagram",
+      "electrical-load-letter-template"
+    ]
+  },
+  {
+    "slug": "compare-electrical-rebuild-bids",
+    "title": "Compare electrical rebuild bids",
+    "group": "Home & service",
+    "description": "Compare two electrical reconstruction bids for an Altadena or Pacific Palisades rebuild. Include fixture allowances, temporary power and excluded site work.",
+    "question": "Why can a lower rebuild bid end up costing more?",
+    "answer": "A bid may leave out trenching or carry an allowance for fixtures that is below the cost of your selections. Ask for a price on excluded work and replace the allowance with the cost of the same selections in each bid. Keep upgrades separate so you can compare the cost of rebuilding the original scope.",
+    "service": "general_construction",
+    "sources": [
+      [
+        "California CSLB guide to comparing bids",
+        "https://www.cslb.ca.gov/Consumers/Hire_A_Contractor/Finding_the_Right_Contractor.aspx"
+      ],
+      [
+        "LA County rebuild permit centers",
+        "https://recovery.lacounty.gov/rebuilding/one-stop-permit-centers/"
+      ],
+      [
+        "City of Los Angeles rebuilding resources",
+        "https://recovery.lacity.gov/rebuilding"
+      ]
+    ],
+    "related": [
+      "electrical-bid-checklist",
+      "takeoff-change-calculator",
+      "electrical-permits",
       "electrical-load-letter-template"
     ]
   }

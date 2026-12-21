@@ -123,9 +123,15 @@ export default async function ToolPage({ params }: Props) {
               </div>
             )}
             <div className={s.cta}>
-              <h2>Planning a project in Los Angeles?</h2>
+              <h2>{slug === 'compare-electrical-rebuild-bids' ? 'Need an electrical rebuild estimate in Los Angeles?' :
+                slug === 'load-study-checker' ? 'Need someone to review your records in LA?' :
+                slug === 'compare-ev-charger-quotes' ? 'Want a second EV installation quote in LA?' :
+                'Planning a project in Los Angeles?'}</h2>
               <p>
-                {t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :
+                {slug === 'compare-electrical-rebuild-bids' ? 'Include your plan date, project area and whether you need temporary power, permanent wiring or both.' :
+                  slug === 'load-study-checker' ? 'Tell us which equipment you plan to add and what the reviewer asked for. Keep account numbers off your request.' :
+                  slug === 'compare-ev-charger-quotes' ? 'Tell us your daily mileage, where you park and what else you plan to electrify. We can price the work for your home.' :
+                  t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :
                   'Shaffer Construction handles load studies, EV installations, panel upgrades, rewiring and rebuilds across Greater LA.'}
               </p>
               <Link prefetch={false} className="sc-button" href={'/contact-us/?service=' + t.service}>
@@ -134,6 +140,12 @@ export default async function ToolPage({ params }: Props) {
             </div>
           </div>
           <aside>
+            {slug === 'compare-electrical-rebuild-bids' && <>
+              <h2>Electrical reconstruction</h2>
+              <Link prefetch={false} href="/service-areas/altadena/#rebuild">Altadena and Eaton Fire <ArrowRight size={17}/></Link>
+              <Link prefetch={false} href="/service-areas/pacific-palisades/#rebuild">Pacific Palisades <ArrowRight size={17}/></Link>
+              <Link prefetch={false} href="/precon/electrical-estimating/">Electrical estimating <ArrowRight size={17}/></Link>
+            </>}
             <h2>Related tools</h2>
             {t.service === 'precon' && <Link prefetch={false} href="/precon/electrical-takeoffs/">Electrical takeoff services <ArrowRight size={17}/></Link>}
             {t.service === 'panel_upgrades' && <Link prefetch={false} href="/electrical-services/panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}

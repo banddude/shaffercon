@@ -75,3 +75,18 @@
   .jump > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: .1rem .5rem; }
   .jump a { font-size: .88rem; }
 }
+
+.records {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 1rem 2rem;
+  align-items: center;
+  padding: clamp(1.15rem, 2.4vw, 2rem);
+  border-left: 4px solid var(--primary);
+  background-color: var(--sc-pale);
+  margin: -1rem 0 clamp(2rem, 4vw, 4rem);
+}
+.records h2 { font-weight: 800; font-size: clamp(1.2rem,1.7vw,1.55rem); line-height: 1.25; }
+.records p { max-width: 76ch; margin-top: .55rem; color: var(--sc-muted); }
+.records a { min-height: 44px; }
+@media (max-width: 760px) { .records { grid-template-columns: 1fr; gap: .4rem; } }

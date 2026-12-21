@@ -18,7 +18,7 @@
     "detail":"One replaces the equipment in place. The other moves the meter to a different wall and includes underground conduit. Ask for the service rating after the work, meter location, trench length and who restores the stucco. Those four answers make the two prices easier to compare.",
     "tool":["/tools/los-angeles-electrical-cost-report/","Compare two panel quotes"],
     "request":"Tell us what you’re adding, your city and your utility if known. An existing exterior photo of the closed equipment can help. Leave covers in place.",
-    "links":[["/tools/panel-upgrade-checker/","Panel planning checklist"],["/tools/ladwp-panel-finder/","Look up LADWP meter equipment"],["/residential-ev-charger/","Home charger installation"],["/house-rewiring/","House rewiring"],["/electrical-load-studies/","When to measure demand"]]
+    "links":[["/tools/panel-upgrade-checker/","Panel planning checklist"],["/tools/compare-ev-charger-quotes/","EV load management vs. a panel upgrade"],["/tools/ladwp-panel-finder/","Look up LADWP meter equipment"],["/residential-ev-charger/","Home charger installation"],["/house-rewiring/","House rewiring"],["/electrical-load-studies/","When to measure demand"]]
   },
   "rewire": {
     "slug":"house-rewiring",

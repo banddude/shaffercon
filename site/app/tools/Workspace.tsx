@@ -5,6 +5,7 @@ import { trackTool } from '../lib/analytics';
 import { origin, url } from './catalog';
 import { Load, PanelReview, Wire, Voltage, Fill } from './Electrical';
 import { BidChecklist, TakeoffChanges } from './Bids';
+import { StudyChecker, EVQuotes, RebuildQuotes } from './Decisions';
 import { Compare } from './Compare';
 import { LoadLetter } from './LoadLetter';
 import { Budget, Capacity, Board } from './Charging';
@@ -15,6 +16,9 @@ import { Directory, Diagram, Sketch } from './Drawings';
 import s from './tools.module.css';
 
 const components: Record<string, React.ComponentType> = {
+  'compare-electrical-rebuild-bids': RebuildQuotes,
+  'load-study-checker': StudyChecker,
+  'compare-ev-charger-quotes': EVQuotes,
   'electrical-bid-checklist': BidChecklist,
   'takeoff-change-calculator': TakeoffChanges,
   'panel-upgrade-checker': PanelReview,

@@ -58,6 +58,7 @@ export default function Rebuild({slug}:{slug:string}) {
     <p className="mt-2 max-w-3xl">Use the same dated plans for each bid. We can prepare an <Link className="underline" href="/precon/electrical-estimating/" prefetch={false}>electrical estimate</Link>, a <Link className="underline" href="/precon/electrical-takeoffs/" prefetch={false}>quantity takeoff</Link> or <Link className="underline" href="/precon/electrical-drafting/" prefetch={false}>shop drawings</Link>. Confirm the permit path and service requirements with the agencies for your parcel.</p>
     <div className="sc-actions">
       <Link prefetch={false} className="sc-button" href={'/contact-us/?service=general_construction&scope='+slug}>Request a rebuild estimate</Link>
+      <Link prefetch={false} className="sc-link" href="/tools/compare-electrical-rebuild-bids/">Compare prices and allowances →</Link>
       <Link prefetch={false} className="sc-link" href="/tools/electrical-bid-checklist/?project=rebuild">Rebuild bid checklist →</Link>
     </div>
   </section>;

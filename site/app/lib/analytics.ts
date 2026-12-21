@@ -89,6 +89,7 @@ export function serviceCategoryForPath(path: string) {
 
   if (value.startsWith('/tools/')) {
     const slug = value.split('/')[2];
+    if (slug === 'compare-electrical-rebuild-bids') return 'general_construction';
     if (slug === 'interval-data-analyzer' || slug === 'electrical-load-letter-template') return 'electrical_load_studies';
     if (['ev-site-planner', 'ev-charger-capacity', 'hoa-ev-charging'].includes(slug)) return 'commercial_ev_charging';
     if (['electrical-load-calculator', 'los-angeles-electrical-cost-report'].includes(slug)) return 'panel_upgrades';

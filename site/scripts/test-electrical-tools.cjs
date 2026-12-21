@@ -22,6 +22,47 @@ function pureModule(name) {
 }
 const { dwelling, drop, wireOptions, fill, chargePlan } = pureModule('math');
 const { panels } = pureModule('panels');
+const { studyReview, compareQuotes, rebuildComparison } = pureModule('decisionLogic');
+const set = {ABase:'10000',AAllowance:'500',AExpected:'2500',AMissing:'1200',BBase:'12300',BAllowance:'2000',BExpected:'1800',BMissing:'0'};
+const rebuild = rebuildComparison(set);
+assert.equal(rebuild.reversed,true);
+assert.equal(rebuild.spread,110000);
+assert.equal(rebuild.bids[1].delta,-20000);
+assert.equal(rebuildComparison({...set, AAllowance:'11000'}).bids[0].problem,true);
+for(const key of Object.keys(set)) assert.equal(rebuildComparison({...set,[key]:''}).spread,null);
+let casesChecked = 0;
+for (const goal of ['ev','equipment','specified','trouble']) {
+  for (const point of ['service','branch','matched','unknown']) {
+    for (const records of ['none','energy','demand','interval']) {
+      for (const use of ['normal','changed','solar','unknown']) {
+        const answer = studyReview({ goal, point, records, use });
+        assert.equal(answer.questions.length, 4);
+        assert.ok(answer.questions.every(q => q && q.endsWith('?')));
+        assert.equal(answer.analyzer, records==='interval' && ['service','matched'].includes(point) && goal!=='trouble');
+        if (goal==='specified') assert.match(answer.prep,/recording/);
+        else if (goal==='trouble') assert.match(answer.prep,/troubleshooting/);
+        else if (point==='branch') assert.match(answer.why,/feeder/);
+        else if (point==='service' && records==='energy') assert.match(answer.prep,/calculation/);
+        casesChecked++;
+      }
+    }
+  }
+}
+assert.equal(casesChecked,256);
+const planCosts = compareQuotes({fixed:'975.29',fixedFee:'0',managed:'1295',managedFee:'10.25',upgrade:'3500',upgradeFee:''});
+assert.equal(planCosts.count,2);
+assert.equal(planCosts.rows[0].five,97529);
+assert.equal(planCosts.rows[1].year,141800);
+assert.equal(planCosts.rows[1].five,191000);
+assert.equal(planCosts.spread,93471);
+assert.equal(planCosts.rows[2].five,null);
+assert.equal(compareQuotes({fixed:'1',fixedFee:'0'}).spread,null);
+assert.equal(compareQuotes({fixed:'1',fixedFee:'0',managed:'1',managedFee:'0'}).spread,0);
+for (const bad of ['', ' ', 'NaN','-1','0.001','1000001']) {
+  assert.equal(compareQuotes({fixed:bad,fixedFee:'0'}).count,0);
+  assert.equal(compareQuotes({managed:'500',managedFee:bad}).count,0);
+}
+console.log('Passed all 256 study checklists and EV comparisons including missing fees and exact cents.');
 const { analyze } = pureModule('intervals');
 const near = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' vs ' + expected);

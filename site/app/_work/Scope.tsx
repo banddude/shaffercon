@@ -34,6 +34,8 @@ export function EVScope({home}:{home:boolean}) {
     ]}/>
     <div className="sc-actions">
       <Link className="sc-link" prefetch={false} href={'/tools/electrical-bid-checklist/?project='+(home?'ev':'shared')}>Check an installation quote →</Link>
+      {home ? <Link className="sc-link" prefetch={false} href="/tools/compare-ev-charger-quotes/">Compare managed charging with a panel upgrade →</Link> :
+        <Link className="sc-link" prefetch={false} href="/tools/load-study-checker/">Check whether you need a load study →</Link>}
       {home?<a className="sc-link" href="https://www.ladwp.com/residential-services/programs-and-rebates-residential/electric-vehicles/charger-installation">LADWP charger guidance ↗</a>:
         <Link className="sc-link" prefetch={false} href="/electrical-load-studies/case-studies/">How to read a peak demand measurement →</Link>}
     </div>

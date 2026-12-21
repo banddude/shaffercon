@@ -129,14 +129,22 @@ export default function LoadStudies() {
       </section>
       <nav aria-label="Load study resources" className={styles.jump}>
         <div className="sc-shell">
+          <Link prefetch={false} href="/tools/load-study-checker/">Do I need a study? <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
-          <Link prefetch={false} href="/tools/interval-data-analyzer/">Test EV charging against a meter CSV</Link>
+          <Link prefetch={false} href="/tools/interval-data-analyzer/">Test a meter CSV</Link>
           <Link prefetch={false} href="#field-work">Project examples</Link>
           <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
           <Link prefetch={false} href="#questions">Common questions</Link>
         </div>
       </nav>
       <section className="sc-section sc-shell" id="projects">
+        <aside className={styles.records} aria-label="Utility records">
+          <div>
+            <h2>Have a power bill or meter download?</h2>
+            <p>A monthly kWh total tells you how much energy you used. To check a peak, look for measured demand in kW or readings with timestamps. For a garage feeder, first check whether the meter also covers the rest of the building.</p>
+          </div>
+          <Link className="sc-link" prefetch={false} href="/tools/load-study-checker/">Check my records <ArrowRight size={18} /></Link>
+        </aside>
         <p className="sc-eyebrow">Where we monitor</p>
         <h2 className="sc-heading">What are you adding?</h2>
         <div className={styles.projects}>

@@ -46,6 +46,9 @@ const projects = {
       ['Underground work','Who covers trenching, conduit, backfill and surface repair?'],
       ['Equipment and finishes','Which fixtures, appliance connections and exterior circuits are included?'],
       ['Future loads','Which EV, battery and additional dwelling provisions are priced now?'],
+      ['Allowances','Which costs are allowances, what do they cover and how will credits or overages be handled?'],
+      ['Changes to the original home','Can the bidder separate replacement work from additions and price each option?'],
+      ['Plan notes','If the plans show solar, batteries or fire protection equipment, which connections are included and which are by others?'],
       ['Documentation','Who handles inspection coordination, revised drawings and closeout?'],
     ],
   },
@@ -85,6 +88,8 @@ export function BidChecklist() {
     <Stat label={project.label} value={open.length + (open.length === 1 ? ' question' : ' questions')} detail="Items to confirm in writing" />
     {open.length ? <ol className="list-decimal pl-5 space-y-3">{open.map(q=><li key={q}>{q}</li>)}</ol> :
       <Note>Check the written proposal against your selections before comparing the price.</Note>}
+    {v.kind==='rebuild' && <p><Link href="/tools/compare-electrical-rebuild-bids/" prefetch={false}>Compare two rebuild bids and allowances</Link></p>}
+    {v.kind==='ev' && <p><Link href="/tools/compare-ev-charger-quotes/" prefetch={false}>Compare EV prices over five years</Link></p>}
     <Note>This is a planning checklist. It does not certify that a bid covers every requirement.</Note>
     <Link className="sc-link" prefetch={false} href={'/contact-us/?service='+project.service}>Request pricing for this project</Link>
   </>}>

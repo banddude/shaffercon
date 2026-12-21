@@ -291,6 +291,9 @@
   margin-top: 0.35rem;
   text-overflow: ellipsis;
 }
+/* Let WebKit center the selected line inside the 48px native control.
+   Vertical padding clips descenders at mobile text sizes. */
+.work select { padding-block: 0; line-height: 1.3; }
 .work input[type='file'] {
   height: auto;
   padding: 0.55rem;
