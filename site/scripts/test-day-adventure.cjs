@@ -117,6 +117,79 @@ for(const [nose,left,right] of [[false,1,2],[true,11,10]]){
 }
 assert.equal(trickName(11,true),'Fakie heelflip');
 assert.equal(trickName(10),'Nollie kickflip');
+// Preserve gesture symmetry, actual rotations and independent progress for all
+// four setups. Codes identify what was landed, regardless of the input route.
+const {resolveTrick,bookSize,airtime}=load('skate');
+const book=[],catalog=new Set();
+for(const [switched,nose,fs,left,right,base] of [
+ [false,false,1,1,2,0],[false,true,1,11,10,15],
+ [true,false,-1,2,1,30],[true,true,1,10,11,45]
+]){
+ assert.equal(trickIndex(1,nose,switched),left);
+ assert.equal(trickIndex(2,nose,switched),right);
+ const id=i=>i+Number(nose)*bank;
+ const pos={x:500,z:500},end={x:500,z:505};
+ const land=st=>st.step(.03,0,end,0,5,1);
+ const expected=['Frontside 180','Nollie FS 180','Switch FS 180','FS Half Cab'][base/15];
+ assert.equal(trickName(id(4),switched),expected);
+ for(const [slot,[kind,dir]] of [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[0,-1],[3,1],[1,1],[1,-1],[2,1],[2,-1]].entries()){
+   const st=new StreetSkate(book,switched);
+   const move=resolveTrick(id(kind),switched,dir);
+   assert.equal(move.code,base+slot);
+   catalog.add(move.name);
+   if(dir)st.direct(dir,0);
+   assert.equal(st.preview(id(kind),0),move.name);
+   assert.ok(st.pick(id(kind),pos,0));
+   assert.equal(st.armed,0);
+   assert.equal(st.changeStance(),false);
+   const pose=st.pose(.12);
+   const turn=kind===4?fs:kind<3?fs*dir:0;
+   const yaw=pose.yaw/Math.PI-Number(switched);
+   assert.ok(Math.abs(yaw-turn)<.00001,move.name);
+   if(turn||kind===3)assert.ok(Math.abs(pose.spin/Math.PI-(turn||fs*(dir||-1)))<.00001,move.name);
+   if(kind===1||kind===2)assert.equal(Math.sign(pose.roll),(kind===1?-1:1)*(switched?-1:1));
+   land(st);
+   assert.equal(st.switched,switched!==!!turn);
+   assert.equal(st.last,base+slot);assert.equal(st.name,move.name);
+   assert.equal(book.length,base+slot+1);
+ }
+ for(const d of [1,-1])for(const kind of [0,1,2]){
+   const st=new StreetSkate(book,switched);
+   st.pick(id(kind),pos,0);
+   const before=st.pose(.45);
+   st.pick(id(d>0?4:3),pos,.45);
+   assert.equal(st.pose(.45).yaw,before.yaw);
+   assert.equal(st.pose(.45).spin,before.spin);
+   assert.ok(Math.abs(st.pose(.14).spin/Math.PI-fs*d)<.0001);
+   land(st);
+   assert.equal(st.switched,!switched);
+   assert.equal(st.name,trickName(id(kind),switched,d));
+   assert.equal(st.last,resolveTrick(id(kind),switched,d).code);
+ }
+ assert.equal(book.length,base+15);
+}
+assert.equal(book.length,60);assert.equal(catalog.size,bookSize);
+assert.equal(trickName(9,true,-1),'Half Cab');
+assert.equal(trickName(10,true,-1),'Half Cab flip');
+assert.equal(trickName(11,true,1),'FS Half Cab heel');
+// Rail names come from takeoff side, even after a 180 or a mid-rail reload.
+for(const switched of [false,true])for(const sign of [-1,1])for(const side of [-1,0,1])for(const trick of [0,4])for(const kind of [0,1,2,3]){
+ const st=new StreetSkate([],switched),angle=sign>0?0:Math.PI;
+ const x=83+sign*side*(switched?-.5:.5);
+ const end={x,z:sign>0?119:123};
+ st.setMode(kind);st.pick(trick,{x,z:end.z-sign*4},0);
+ st.step(.04,.15,end,angle,7,.3);
+ st.step(.04,.05,end,angle,7,.3);
+ assert.equal(st.lock?.side,side);
+ assert.equal(st.railName,(side===1?'FS ':side===-1?'BS ':'')+load('skate').grindNames[kind]);
+ const saved=st.checkpoint(),a=st.pose(0);
+ const copy=new StreetSkate([],st.switched);copy.setMode(kind);copy.restoreRide(saved,end,angle);
+ assert.equal(copy.railName,st.railName);assert.equal(copy.pose(0).yaw,a.yaw);
+ if(kind===3)assert.equal(Math.sign(a.spin),(side===1?-1:1)*(st.switched?-1:1));
+ copy.pick(0,end,0);
+ assert.equal(copy.pose(airtime).yaw,a.yaw);
+}
+console.log('PASS: 60 unique tricks, all stances, 24 late turns and 96 rail approach cases.');
 const wallet=lab.data.money;
 lab.session(undefined,true);
 const game=lab;
@@ -140,6 +213,19 @@ for(const dt of [1/60,1/30,.07,.1])for(const [i,r] of rails.entries())for(let ki
  for(let step=0;step<500&&st.lock;step++)game.tick(dt,kind?-st.balance*2:0,0);
  assert.notEqual(st.label,'Lost balance');assert.ok(st.spots.includes(r.id));
 }
+for(const dt of [.016,.033,.07,.1])for(const switched of [false,true])for(const side of [-1,1])for(const [i,r] of rails.entries()){
+ game.resetLine(i);
+ if(game.skate.switched!==switched)game.changeStance();
+ game.skate.direct(side,0);
+ game.resetLine(i);
+ assert.equal(game.railEntry,side===1?'FS':'BS',r.name+' setup');
+ assert.equal(game.skate.armed,0);
+ game.skate.setMode(3);game.jumpNow(0);
+ for(let n=0;game.jump&&n<100;n++)game.tick(dt,0,0);
+ assert.equal(game.skate.lock?.side,side,r.name+' side');
+ assert.equal(game.skate.switched,switched);
+}
+game.resetLine(0);game.changeStance();
 assert.equal(game.jam.left,60);
 assert.equal(game.jam.moves.length,4);assert.equal(game.log.spots.length,rails.length);
 for(const side of [1,-1]){
@@ -161,7 +247,20 @@ assert.ok(game.skate.switched);assert.match(game.skate.name,/Backside flip/);
 game.skate.lean=1;
 for(let i=0;i<37;i++)game.tick(.02,0,0);
 assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);
+game.resetLine(0);
+assert.equal(game.skate.switched,true);
+game.skate.direct(-1,0);game.jumpNow(bank);
+for(let i=0;i<48;i++)game.tick(.02,0,0);
+assert.equal(game.skate.name,'Half Cab');
+assert.equal(game.skate.switched,false);
+game.resetLine(2);game.changeStance();game.resetLine(3);
+assert.equal(game.skate.switched,true);
+const reloaded=new Adventure();reloaded.load();reloaded.session(reloaded.log.jam);
+assert.equal(reloaded.skate.switched,true);
+assert.ok(reloaded.skate.collection.includes(54));
+assert.ok(reloaded.skate.collection.includes(12));
 game.leave();assert.equal(game.data.money,wallet);
+assert.ok(game.log.trickBook.includes(54));
 console.log('All 6 rails × 4 moves × 4 frame rates, mid-grind reload, balance loss, manuals, late rotations and practice mode passed.');
 console.log('PASS: all 18 pops, three rallies, repeat rewards, lesson and robot saves, recovery and stale-tab protection.');
 const {activities,gigs}=load('cityGame');

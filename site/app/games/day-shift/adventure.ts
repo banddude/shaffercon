@@ -1,5 +1,5 @@
 import type {Sound} from '../night-shift/game';
-import {StreetSkate,airtime,tricks,type RideCheckpoint} from './skate';
+import {StreetSkate,airtime,approach,bookSize,tricks,type RideCheckpoint} from './skate';
 import {nearby,clamp,distance} from './travel';
 import {dropIn,rails} from './rails';
 import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
@@ -10,7 +10,7 @@ type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number
 type Log={
   activities:Partial<Record<Activity,Stash>>;activeGig:Activity|null;gigWins:Record<Activity,number>;
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
-  jam:Jam|null;high:number;spots:string[];
+  jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
@@ -44,14 +44,18 @@ function read(raw?:string|null):Log{
     ride:s.ride||null,practice:s.practice===true,moves:[0,1,2,3,4,5].filter(i=>Array.isArray(s.moves)&&s.moves.includes(i)),spots:spots(s.spots),
     mode:Math.floor(amount(s.mode,3)),mark:Math.floor(amount(s.mark,rails.length-1)),switched:s.switched===true,cam:s.cam===true,best:Math.floor(amount(s.best,1e7)),started:s.started!==false,
     landed:tricks.map((_,i)=>i).filter(i=>Array.isArray(s.landed)&&s.landed.includes(i))}:null;
- return {activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ // Older saves know the move, but not which stance earned it. Keep the
+ // session score and move list, and only award exact variants when landed.
+ const book=value?.trickBook;
+ const trickBook=Array.isArray(book)?Array.from({length:bookSize},(_,i)=>i).filter(i=>book.includes(i)):[];
+ return {trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
  override feedback:(event:Sound)=>void=()=>{};
  log=read();
  race:Rally|null=null;
- skate=new StreetSkate();
+ skate=new StreetSkate(this.log.trickBook,this.log.switched);
  jam:Jam|null=null;
  private home:Profile|null=null;
  private last:string|null=null;
@@ -78,6 +82,7 @@ export class Adventure extends City{
    const profile=decode(raw);
    this.last=local;this.stale=false;this.stored=true;
    this.race=null;this.jam=null;this.home=null;this.log=read(raw);
+   this.skate=new StreetSkate(this.log.trickBook,this.log.switched);this.lastSkate=0;
    this.saving=raw===local;
    this.checkpoint=profile&&raw===local?JSON.stringify({...profile,elapsed:0,dispatch:this.log}):'';
    if(!profile)return false;
@@ -94,9 +99,9 @@ export class Adventure extends City{
    if(this.stored&&shared!==this.last&&shared!==null){this.stale=true;return;}
    if(this.stale)return;
    if(this.jam){
-    this.jam.ride=this.skate.checkpoint();this.jam.mode=this.skate.mode;
+    this.jam.ride=this.skate.checkpoint();this.jam.mode=this.skate.mode;this.jam.switched=this.skate.switched;
     this.jam.points=this.skate.score;this.jam.best=this.skate.best;
-   }
+   }else if(!this.home)this.log.switched=this.skate.switched;
    this.log.jam=this.jam&&this.jam.left>0?this.jam:null;
    this.log.rally=this.race&&!this.race.finished?this.race.data:null;
    const payload={...this.home||this.data,dispatch:this.log};
@@ -168,7 +173,7 @@ export class Adventure extends City{
    this.save();
  }
  session(resume?:Jam,practice=false){
-   this.home??=this.data;this.stop();this.skate=new StreetSkate();
+   this.home??=this.data;this.stop();this.skate=new StreetSkate(this.log.trickBook,this.log.switched);
    this.jam=resume||{...dropIn,left:60,points:0,landed:[],practice,spots:[],moves:[],mode:0,mark:0,ride:null,switched:false,cam:practice,best:0,started:false};
    const j=this.jam,st=this.skate;
    st.score=j.points;st.landed=j.landed;st.railMoves=j.moves;st.mode=j.mode;
@@ -184,21 +189,35 @@ export class Adventure extends City{
    const {a,b}=rails[this.jam.mark];
    return Math.PI-Math.atan2(b.x-a.x,b.z-a.z);
  }
- get atMark(){
-   const j=this.jam;
-   if(!j||this.speed>.2||this.jump)return false;
-   const {a,b}=rails[j.mark],len=distance(a,b);
-   return distance(this.player,{x:a.x-(b.x-a.x)*9/len,z:a.z-(b.z-a.z)*9/len})<.3;
+ private get runUp(){
+   if(!this.jam||this.speed>.2||this.jump)return null;
+   const r=approach(this.player,this.data.angle);
+   return r&&r.rail===rails[this.jam.mark]&&r.dir===1&&Math.abs(r.along+9)<.3&&r.gap<.83?r:null;
+ }
+ get atMark(){return !!this.runUp;}
+ get railEntry(){
+   const r=this.runUp;
+   if(!r||r.gap<.04)return '';
+   return r.offset*(this.skate.switched?-1:1)>0?'FS':'BS';
  }
  resetLine(mark=this.jam?.mark??0){
    const j=this.jam,r=rails[mark];
    if(!j||!r||j.left<=0)return;
    const {a,b}=r,d=distance(a,b);
+   // Line up on the selected side without also turning the next pop.
+   // The wall beside the Frogtown run-up leaves just .35 m on one side.
+   const sign=this.skate.armed*(this.skate.switched?-1:1);
+   const offset=sign*(r.id==='frogtown'&&sign>0?.28:.65);
    this.stop();j.mark=mark;
    const angle=Math.atan2(b.x-a.x,b.z-a.z);
-   const p=nearby({x:a.x-(b.x-a.x)*9/d,z:a.z-(b.z-a.z)*9/d});
-   this.data.position=p;this.data.angle=angle;this.skate.switched=false;
-   Object.assign(j,p,{angle,switched:false});this.save();
+   const p=nearby({x:a.x+((b.z-a.z)*offset-(b.x-a.x)*9)/d,z:a.z-((b.x-a.x)*offset+(b.z-a.z)*9)/d});
+   this.data.position=p;this.data.angle=angle;
+   Object.assign(j,p,{angle});this.save();
+ }
+ changeStance(){
+   if(this.data.ride==='skate'&&this.skate.changeStance()){
+     this.feedback('light');this.save();
+   }
  }
  override stop(){super.stop();this.skate?.clear();}
  override jumpNow(trick=0){
@@ -259,7 +278,7 @@ export class Adventure extends City{
  }
  leave(){
   if(this.home)this.data=this.home;
-  this.home=null;this.race=null;this.jam=null;this.skate=new StreetSkate();this.lastSkate=0;
+  this.home=null;this.race=null;this.jam=null;this.skate=new StreetSkate(this.log.trickBook,this.log.switched);this.lastSkate=0;
   this.stop();this.hold=0;this.save();
  }
  raceTick(dt:number){

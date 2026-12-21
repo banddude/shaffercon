@@ -7,7 +7,7 @@ import {activities,gigs,lunchPerk,type Activity} from './cityGame';
 import {courses,medal,raceTime} from './rally';
 import {TrickBook} from './SkateHUD';
 import {rails} from './rails';
-import {tricks} from './skate';
+import {bookSize,tricks} from './skate';
 import s from './bonus.module.css';
 
 export type Extra='dispatch'|'lab'|'call'|'rush'|'jam'|'finish'|'break'|'moves';
@@ -45,7 +45,7 @@ export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Prop
   </div>;
  }
  if(screen==='jam'&&jam)return <>
-   <div className={s.strip}><div className={s.stat}><span>{jam.practice?rails[jam.mark].name:'Street skate'} · {jam.landed.length}/{tricks.length}</span>
+   <div className={s.strip}><div className={s.stat}><span>{jam.practice?rails[jam.mark].name:'Street skate'} · {game.skate.collection.length}/{bookSize}</span>
     <strong>{jam.points.toLocaleString()} <em>pts · {jam.practice?game.skate.stance:Math.ceil(jam.left)+'s'}</em></strong>
     {!jam.practice&&<div className={s.track}><i style={{width:jam.left/60*100+'%'}}/></div>}
    </div>

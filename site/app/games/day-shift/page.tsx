@@ -74,8 +74,10 @@ export default function GamePage() {
               <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
             </dl>
             <h3>Your first grind</h3>
-            <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try.</p>
+            <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try. For a frontside or backside approach, choose FS or BS before lining up.</p>
             <p>Tap Nose to nollie. Flick Nose left for a nollie heelflip or right for a nollie kickflip. Tail is the reverse. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
+            <p>Tap Regular or press C to ride switch. The rear pad now pops switch and the front pad pops fakie. For a kickflip, flick left on Tail or Fakie and right on Nose or Switch. Reverse the flick for a heelflip.</p>
+            <p>Choose FS (frontside) or BS (backside), then tap for a 180, flick sideways to add a flip, or flick down for a pop shove-it. Try BS and tap Fakie for a Half Cab. A 180 changes stance. Track all 60 tricks in your trick book.</p>
             <p>Open Tricks for the full move list. On a keyboard, try Space for an ollie, J for a kickflip or U for a tre flip. Use Shift + J for nollie heel or Shift + L for nollie kickflip. Use 1–4 to pick a rail move, R to line up and T to switch practice spots.</p>
             <p className={s.note}>Play free without an account. Progress autosaves in this browser. To switch devices, open Game saves, choose Save online and keep your private code. Use Update online before switching again. The map places landmarks by their LA coordinates. Streets are simplified and the businesses and jobs are fictional. The puzzles teach concepts and do not provide instructions for electrical work.</p>
           </div>

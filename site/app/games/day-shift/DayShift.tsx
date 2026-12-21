@@ -278,6 +278,12 @@ export default function DayShift(){
     }
     if(m==='jam'&&back){e.preventDefault();act('break');return;}
     if((m==='play'||m==='jam')&&game.data.ride==='skate'){
+     if(k==='KeyC'||k==='KeyQ'||k==='Comma'||k==='Period'||(k==='KeyE'&&(game.jam||!game.nearest))){
+       e.preventDefault();if(e.repeat)return;
+       if(k==='KeyC')game.changeStance();
+       else game.skate.direct(k==='KeyQ'||k==='Comma'?1:-1,game.jump);
+       return;
+     }
      if(k==='KeyZ'||k==='KeyX'){game.skate.lean=k==='KeyZ'?-1:1;return;}
      if(['Digit1','Digit2','Digit3','Digit4','KeyF','KeyR','KeyT'].includes(k)){
        e.preventDefault();if(e.repeat)return;
@@ -288,7 +294,7 @@ export default function DayShift(){
        return;
      }
      const index=k==='Space'?0:tricks.findIndex(t=>'Key'+t.key===k);
-     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey));return;}
+     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched));return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
     if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))return;

@@ -255,7 +255,11 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     const center=race?race.course.pose(race.data.at):player;
     cx=center.x;cz=center.z;
     if(race)scale=Math.min(w/18,h/31,37);
-    else if(game.jam){scale*=1.48;cx+=Math.sin(a.angle)*game.speed*.16;cz+=Math.cos(a.angle)*game.speed*.16;}
+    else if(game.jam){
+      scale*=1.48;cx+=Math.sin(a.angle)*game.speed*.16;
+      // Keep the rider below the rail gauge on short landscape screens.
+      cz+=h<=420&&w>h?-1.5:Math.cos(a.angle)*game.speed*.16;
+    }
     c.setTransform(pw/w,0,0,ph/h,0,0);
     c.fillStyle=deck;c.fillRect(0,0,w,h);
     c.translate(w/2,h*(race?.67:.5));c.scale(scale,scale);

@@ -59,7 +59,9 @@
 @media(max-height:540px) and (max-width:770px) and (orientation:landscape){
  .meters[data-jam=true]{top:calc(var(--top) + 65px);width:49vw}
  .meters[data-jam=true] .select button{min-height:38px}
- .clue{display:none}
+ .meters[data-jam=true]:has(.gauge) .select{display:none}
+ .meters[data-jam=true] .gauge{margin:0 auto}
+ .meters[data-jam=true] .combo{position:absolute;top:0;right:calc(100% + 6px);margin:0;width:calc(25.5vw - var(--left) - 6px)}
 }
 
 .gauge{position:relative;max-width:calc(100% - 96px)}
@@ -68,3 +70,28 @@
 @media(max-width:380px){.gauge{font-size:.79rem}}
 
 .tabs button[aria-pressed]{transition:none}
+
+.stance{display:flex;align-items:center;gap:5px;position:absolute;left:var(--left);bottom:calc(var(--bottom) + max(clamp(94px,27vw,144px) + 10px,clamp(64px,18.5vw,85px) + 3.5rem) + 52px)}
+.stance button{transition:none;display:flex;gap:.34rem;align-items:center;justify-content:center;height:44px;min-width:48px;padding:0 .62rem;color:var(--paper);background:var(--glass);font-size:.85rem;font-weight:800;border-radius:.8rem;border:1px solid var(--edge);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+.stance button:first-child{min-width:clamp(94px,27vw,144px);margin-right:.3rem}
+.stance button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.stance button:disabled{opacity:.76}
+.read>div[data-earned=true] span{color:var(--mint)}
+.read b{display:flex;gap:.22rem;align-items:center;min-width:3.5rem}
+.tabs{gap:.25rem}
+.tabs.tabs button{font-size:.83rem;padding:.24rem .12rem}
+@media(max-width:380px){
+ .tabs.tabs button{font-size:.73rem}
+ .read b{min-width:3.1rem}
+ .stance button{font-size:.77rem}
+}
+@media(orientation:portrait){
+ .stance{display:grid;grid-template-columns:1fr 1fr;bottom:calc(var(--bottom) + clamp(94px,27vw,144px) + 62px)}
+ .stance button:first-child{grid-column:span 2;margin-right:0}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .stance{bottom:var(--bottom);left:48%;transform:translateX(-50%)}
+ .stance button:first-child{min-width:94px}
+ .stance button{font-size:.78rem;min-width:44px}
+ .stance[data-city=true]{bottom:calc(var(--bottom) + 158px);left:var(--left);transform:none}
+}
