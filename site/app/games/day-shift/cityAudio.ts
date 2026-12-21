@@ -1,0 +1,356 @@
+import type {Sound} from '../night-shift/game';
+import type {City} from './cityGame';
+
+const ratio=(semitones:number)=>2**(semitones/12);
+const tau=2*Math.PI;
+const clamp=(n:number)=>Math.max(0,Math.min(n,1));
+
+// Render a tiny instrument bank once, after the player enables sound. Voices
+// share their samples and mixer channels. No downloads or audio work per pixel.
+function instruments(ctx:AudioContext){
+  const rate=24000;
+  let seed=24191,low=0,body=0,high=0;
+  function render(seconds:number,sample:(t:number,noise:number)=>number){
+    const b=ctx.createBuffer(1,Math.ceil(rate*seconds),rate),wave=b.getChannelData(0);
+    low=body=high=0;
+    for(let i=0;i<wave.length;i++){
+      const t=i/rate;
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      const noise=seed/2147483648-1;
+      low+=(noise-low)*.042;body+=(noise-body)*.24;high+=(noise-high)*.77;
+      wave[i]=sample(t,noise)*Math.min(1,t*1500,(seconds-t)*120);
+    }
+    return b;
+  }
+  const {sin,exp}=Math;
+  return {
+    // Pick transient and release of a clean electric guitar. Upper partials
+    // damp first and a slight pitch scoop flattens as the string settles.
+    strings:render(1.65,t=>{
+      const p=tau*329.628*t-.44*exp(-49*t);
+      return .46*sin(p)*exp(-2.8*t)+.22*sin(2.002*p)*exp(-5*t)
+        +(.23*sin(3.002*p)+.095*sin(5.01*p)+.12*body)*exp(-11*t)
+        +(.11*sin(7*p)+.24*(body-low))*exp(-60*t);
+    }),
+    keys:render(2.2,t=>{
+      const p=tau*293.665*t;
+      return (.46*sin(p+.71*exp(-13*t)*sin(2*p))+.27*sin(p*1.0027))*exp(-1.9*t)
+        +.165*sin(4.016*p)*exp(-9*t);
+    }),
+    bass:render(1,t=>{
+      const p=tau*73.416*t-.4*exp(-57*t);
+      return .58*sin(p)*exp(-2.3*t)+.31*sin(2*p)*exp(-5*t)
+        +(.14*sin(3*p)+.09*sin(5*p))*exp(-14*t)+.24*low*exp(-42*t);
+    }),
+    kick:render(.39,t=>.92*sin(tau*53*t-9*exp(-34*t))*exp(-12*t)+.32*body*exp(-175*t)),
+    rim:render(.22,t=>.55*sin(tau*196*t-2*exp(-50*t))*exp(-29*t)
+        +(.23*sin(tau*441*t)+.7*(high-low))*exp(-22*t)),
+    hat:render(.19,(t,n)=>(n-body)*(.48*exp(-34*t)+.22*exp(-125*t))),
+    step:render(.14,t=>.61*sin(tau*113*t-3*exp(-40*t))*exp(-35*t)+1.2*(body-high)*exp(-32*t)),
+    roll:render(1.37,()=>.52*body+low*1.5),
+    splash:render(.51,t=>(body+2.5*low)*exp(-8*t)*Math.min(1,t*22)
+        +.11*sin(tau*(270*t+220*t*t))*exp(-13*t)),
+    motor:render(1,t=>(.44*sin(tau*48*t)+.2*sin(tau*96*t)+.15*sin(tau*144*t)
+        +.075*sin(tau*288*t))*(.9+.1*sin(tau*8*t))+.36*low),
+    bell:render(.85,t=>{
+      const p=tau*587.33*t;
+      return .58*sin(p)*exp(-5*t)+.26*sin(2.015*p)*exp(-10*t)+.11*sin(3.5*p)*exp(-17*t);
+    }),
+    chirp:render(.23,t=>sin(tau*(1150*t+1700*t*t))*.48*sin(t*pi/.23)**2)
+  };
+}
+const pi=Math.PI;
+type Bank=ReturnType<typeof instruments>;
+type Loop='motor'|'roll';
+
+// Right-hand stabs, soft keys, lead and drums share a short room. The lead
+// also hits a pair of discrete repeats. The sends have no feedback cycle.
+class Mixer {
+  private master:GainNode;
+  private track:GainNode;
+  private channels:Record<'center'|'left'|'right'|'lead'|'fx',GainNode>;
+  private bed?:{kind:Loop;voice:AudioBufferSourceNode;gain:GainNode};
+  private duckUntil=0;
+  private volume=-1;
+  constructor(private a:AudioContext,private kit:Bank){
+    const gain=(out:AudioNode,volume=1,pan=0)=>{
+      const node=a.createGain();
+      node.gain.value=volume;
+      if(pan&&a.createStereoPanner){
+        const p=a.createStereoPanner();p.pan.value=pan;
+        node.connect(p).connect(out);
+      }else node.connect(out);
+      return node;
+    };
+    const limiter=a.createDynamicsCompressor();
+    limiter.threshold.value=-11;limiter.ratio.value=5;
+    limiter.attack.value=.004;limiter.release.value=.17;limiter.knee.value=10;
+    limiter.connect(a.destination);
+    this.master=gain(limiter,.86);this.track=gain(this.master);
+    this.channels={
+      center:gain(this.track),left:gain(this.track,1,-.32),right:gain(this.track,1,.33),
+      lead:gain(this.track,1,-.1),fx:gain(this.master)
+    };
+    const tap=(time:number,amount:number,pan:number)=>{
+      const delay=a.createDelay(1);delay.delayTime.value=time;
+      this.channels.lead.connect(delay).connect(gain(this.track,amount,pan));
+    };
+    tap(.086,.145,.48);tap(.418,.16,.32);tap(.836,.065,-.6);
+  }
+  hit(t:number,key:keyof Bank,rate:number,volume:number,length:number,channel:keyof Mixer['channels']='fx',bend=0){
+    const a=this.a,v=a.createBufferSource(),env=a.createGain();
+    v.buffer=this.kit[key];
+    v.playbackRate.setValueAtTime(rate,t);
+    if(bend)v.playbackRate.exponentialRampToValueAtTime(rate*ratio(bend),t+length*.78);
+    env.gain.setValueAtTime(volume,t);
+    env.gain.setValueAtTime(volume,t+length*.7);
+    env.gain.linearRampToValueAtTime(0,t+length);
+    v.connect(env).connect(this.channels[channel]);
+    v.start(t);v.stop(t+length+.006);
+  }
+  duck(t:number,seconds:number){this.duckUntil=t+seconds;this.mix(t,1);}
+  mix(t:number,level:number){
+    const next=level*(t<this.duckUntil?.42:1);
+    if(next===this.volume)return;
+    this.track.gain.setTargetAtTime(next,t,next<this.volume?.022:.22);
+    this.volume=next;
+  }
+  drive(t:number,kind:Loop|null,rate=1,volume=0){
+    if(this.bed&&this.bed.kind!==kind){
+      this.bed.gain.gain.setTargetAtTime(0,t,.024);
+      this.bed.voice.stop(t+.12);this.bed=undefined;
+    }
+    if(!kind)return;
+    if(!this.bed){
+      const voice=this.a.createBufferSource(),gain=this.a.createGain();
+      voice.buffer=this.kit[kind];voice.loop=true;
+      voice.playbackRate.value=rate;gain.gain.value=0;
+      voice.connect(gain).connect(this.master);voice.start(t);
+      this.bed={kind,voice,gain};
+    }
+    this.bed.voice.playbackRate.setTargetAtTime(rate,t,.085);
+    this.bed.gain.gain.setTargetAtTime(volume,t,.054);
+  }
+  retire(){
+    const t=this.a.currentTime;
+    this.drive(t,null);
+    this.master.gain.setTargetAtTime(0,t,.004);
+  }
+}
+
+// D major, one bar per voicing. A different eight-bar bridge comes in at
+// night. The last number of each voicing is the bass pickup into the next bar.
+const day=[
+  [38,57,61,66,76,42], [43,59,62,66,69,45], [47,57,62,66,73,42], [45,55,61,64,71,39],
+  [40,55,59,62,66,42], [47,57,62,66,73,45], [43,57,59,64,71,44], [45,55,61,66,71,37]
+];
+const night=[
+  [47,57,62,66,73,45], [43,59,62,66,69,45], [38,57,61,66,76,42], [45,55,61,64,71,46],
+  [47,57,62,66,73,45], [40,55,59,62,66,42], [43,57,59,64,71,44], [42,58,61,64,73,46]
+];
+// Sixteenth, note, duration in sixteenths, optional bend.
+const tune=[
+  [[2,69,2],[5,73,1],[6,74,4],[11,76,1],[12,78,3,-.45]],
+  [[1,76,2],[4,74,4],[10,71,2],[13,69,2]],
+  [[0,66,4],[6,69,2],[9,71,4],[14,74,1]],
+  [[0,73,5],[7,71,1],[9,69,5,-1]],
+  [[3,67,2],[6,71,2],[9,74,3],[13,76,2]],
+  [[1,73,2],[4,71,4],[10,69,2],[13,66,2]],
+  [[2,67,3],[6,69,1],[7,71,3],[12,74,3]],
+  [[0,76,5],[7,73,1],[10,69,4]]
+];
+const pickups=[0,3,7,11,14];
+const pads=[62,66,69,74];
+
+export class CityAudio {
+  private ctx?:AudioContext;
+  private kit?:Bank;
+  private mixer?:Mixer;
+  private enabled=false;
+  private away=false;
+  private mode='title';
+  private step=0;
+  private next=0;
+  private rollAt=0;
+  private footAt=0;
+  private foot=false;
+  private jumped=false;
+  private bpm=104;
+  private retrigger=new Map<Sound,number>();
+
+  // Disable the full graph on pause and blur, including already scheduled
+  // hits, room tails and the looping engine. Restore only after focus.
+  private silence(){
+    this.mixer?.retire();this.mixer=undefined;this.jumped=false;
+    this.next=this.rollAt=this.footAt=0;this.retrigger.clear();
+  }
+  private blur=()=>{this.away=true;this.silence();};
+  private focus=()=>{
+    this.away=document.hidden;
+    const a=this.ctx;
+    if(!this.away&&this.enabled&&a&&a.state!=='running')void a.resume().catch(()=>{});
+  };
+  private visibility=()=>{if(document.hidden)this.blur();else this.focus();};
+  enable():boolean {
+    if(typeof window==='undefined')return false;
+    try{
+      if(!this.ctx||this.ctx.state==='closed'){
+        const Constructor=window.AudioContext||
+          (window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+        if(!Constructor)return false;
+        this.ctx=new Constructor({latencyHint:'interactive'});
+        this.kit=instruments(this.ctx);
+        window.addEventListener('blur',this.blur);
+        window.addEventListener('focus',this.focus);
+        document.addEventListener('visibilitychange',this.visibility);
+      }
+      this.enabled=true;this.focus();return true;
+    }catch{this.dispose();return false;}
+  }
+  mute(){
+    this.enabled=false;this.silence();
+    if(this.ctx?.state==='running')void this.ctx.suspend().catch(()=>{});
+  }
+  dispose(){
+    this.mute();
+    if(typeof window!=='undefined'){
+      window.removeEventListener('blur',this.blur);
+      window.removeEventListener('focus',this.focus);
+      document.removeEventListener('visibilitychange',this.visibility);
+    }
+    if(this.ctx&&this.ctx.state!=='closed')void this.ctx.close().catch(()=>{});
+    this.ctx=undefined;this.kit=undefined;
+  }
+  private bus(){
+    if(!this.enabled||!this.ctx||this.away||this.mode==='title'||this.mode==='pause')return;
+    return this.mixer??=new Mixer(this.ctx,this.kit!);
+  }
+
+  update(game:City,mode:string){
+    this.mode=mode;
+    if(!this.enabled||this.away||!this.ctx)return;
+    if(mode==='pause'||mode==='title'){
+      if(this.mixer)this.silence();
+      return;
+    }
+    const m=this.bus()!,now=this.ctx.currentTime;
+    const roam=mode==='play'||mode==='rush';
+    const boat=game.boating,van=game.driving,skate=game.data.ride==='skate';
+    const dark=game.data.night;
+    const active=roam&&game.speed>1.25;
+    const work=mode==='call'||mode==='job';
+    m.mix(now,roam?.88:work?.34:.48);
+    if(now>=this.rollAt){
+      this.rollAt=now+.05;
+      const speed=active?game.speed:0;
+      if(van&&roam)m.drive(now,'motor',.84+.087*speed,.045+.003*speed);
+      else if(skate&&active&&!game.jump)m.drive(now,'roll',.44+speed*.07,.046);
+      else m.drive(now,null);
+      if(roam&&this.jumped&&!game.jump){
+        m.hit(now,'step',skate?1.48:.79,.16,.14);
+        if(skate)m.hit(now+.022,'rim',.65,.07,.084);
+      }
+      this.jumped=roam&&game.jump>0;
+      if(active&&!van&&!game.jump&&now>=this.footAt){
+        this.foot=!this.foot;
+        this.footAt=now+(skate?.48:boat?.42:.23)*Math.min(1.8,6.5/speed);
+        const key=boat?'splash':'step';
+        m.hit(now,key,(this.foot?1.07:.94)*(skate?1.72:1),skate?.042:boat?.15:.092,boat?.43:.13);
+      }
+    }
+    // A short audio-clock horizon keeps the pocket steady on slower devices.
+    // Skip missed ticks after a stall rather than playing a burst of old hits.
+    if(!this.next)this.next=now+.018;
+    const target=mode==='rush'?122:work?94:boat?98:skate?113:van?110:dark?97:104;
+    if(this.next<now-.055){
+      const ticks=Math.ceil((now-this.next)*this.bpm/15);
+      this.step+=ticks;this.next+=ticks*15/this.bpm;
+    }
+    while(this.next<now+.145){
+      this.bpm+=(target-this.bpm)*.08;
+      const q=60/this.bpm;
+      const t=Math.max(now+.003,this.next+(this.step%2?q*.039:0));
+      this.groove(m,t,this.step++,q,dark,active,work,game);
+      this.next+=q*.25;
+    }
+  }
+
+  private groove(m:Mixer,t:number,n:number,q:number,dark:boolean,moving:boolean,work:boolean,game:City){
+    const beat=n%16,bar=Math.floor(n/16)%32,turn=bar%8;
+    const chord=(dark?night:day)[turn];
+    const bass=chord[0],fill=bar%4===3;
+    if(beat===0||beat===10||!work&&(beat===7||moving&&beat===14))m.hit(t,'kick',1,.25,.34,'center');
+    if(beat===4||beat===12){
+      m.hit(t+.011,'rim',dark?.86:1,.145,.2,'center');
+      if(moving&&!work)m.hit(t+.036,'rim',1.31,.054,.112,'left');
+    }else if(fill&&!work&&beat===15)m.hit(t,'rim',1.19,.064,.11,'right');
+    if(beat%2===0||moving&&beat%4===3){
+      const open=beat===14&&fill;
+      m.hit(t,'hat',open?.8:1.07,beat%4===2?.069:.039,open?.17:.059,'right');
+    }
+    // A syncopated bass answer alternates with small approach notes.
+    if(pickups.includes(beat)){
+      const k=beat===3?12:beat===7?7:beat===14?chord[5]-bass:0;
+      const rate=ratio(bass+k-38);
+      m.hit(t,'bass',rate,.22,beat===0||beat===11?q*.66:q*.35,'center');
+    }
+    if(beat===0||beat===9&&!work){
+      for(let i=1;i<4;i++)m.hit(t+.012*i,'keys',ratio(chord[i]-62),.107,beat?q*1.23:q*1.88,'left');
+    }
+    if(!work&&(beat===2||beat===10||moving&&(beat===5||beat===13))){
+      const up=beat%2===1;
+      for(let i=0;i<3;i++)m.hit(t+i*.006,'strings',ratio(chord[up?4-i:2+i]-64),.092,up?.068:.133,'right');
+    }
+    if(work)return;
+    // Four phrases of lead, answers, open space and a chorus.
+    const phrase=Math.floor(bar/8);
+    if(phrase===0||phrase===3||phrase===1&&turn%2===0){
+      const voice=dark||game.boating?'keys':'strings';
+      const line=dark&&turn===7?[[2,70,2],[6,73,3],[10,76,3],[13,73,2]]:tune[turn];
+      for(const [at,note,length,bend] of line)if(beat===at){
+        const pitch=note-(voice==='strings'?64:62);
+        m.hit(t,voice,ratio(pitch),.184,length*q/4,'lead',bend);
+      }
+    }else if((beat===3||beat===13)&&bar%2===0){
+      m.hit(t,'bell',ratio(chord[beat===3?3:4]+12-74),.068,.36,'lead');
+    }
+    if(!dark&&turn===5&&beat===1&&!moving){
+      m.hit(t,'chirp',1,.046,.22,'left');m.hit(t+.21,'chirp',1.24,.028,.2,'left');
+    }
+  }
+
+  playPad(note:0|1|2|3){
+    const m=this.bus();if(!m)return;
+    const t=this.ctx!.currentTime+.004;
+    m.duck(t,.22);m.hit(t,'bell',ratio(pads[note]-74),.31,.47);
+  }
+
+  play(event:Sound){
+    const m=this.bus();if(!m)return;
+    const t=this.ctx!.currentTime+.004;
+    if(t<(this.retrigger.get(event)??-1)+.055)return;
+    this.retrigger.set(event,t);
+    const bells=(notes:number[],gap=.072,volume=.23)=>{
+      notes.forEach((n,i)=>m.hit(t+i*gap,'bell',ratio(n-74),volume,.48));
+    };
+    switch(event){
+      case 'miss':case 'lost':case 'hit':
+        m.hit(t,'rim',.74,.19,.15);m.hit(t+.034,'bass',1.84,.29,.24,'fx',-6);break;
+      case 'warning':case 'stun':case 'blast':
+        m.hit(t,'strings',1.22,.22,.13,'fx',-2);m.hit(t+.15,'strings',1.22,.22,.13,'fx',-2);break;
+      case 'dash':
+        m.hit(t,'step',1.34,.18,.11);m.hit(t,'splash',1.46,.072,.16,'fx',7);break;
+      case 'fuse':m.hit(t,'step',1.33,.17,.09);bells([71],.05,.168);break;
+      case 'light':bells([69,76],.062,.198);break;
+      case 'chip':bells([74,81],.046,.16);break;
+      case 'perfect':case 'boost':case 'surge':bells([74,78,81],.048);break;
+      case 'start':bells([62,69,74],.068,.176);break;
+      case 'clear':case 'won':
+        m.duck(t,.95);
+        bells(event==='won'?[62,66,69,74,78,81,86]:[69,74,78,81,78],.09,.24);
+        m.hit(t+.31,'bass',1,.29,.46);
+        m.hit(t+.35,'keys',ratio(7),.2,.86);
+        break;
+    }
+  }
+}

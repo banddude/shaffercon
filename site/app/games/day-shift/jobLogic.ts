@@ -5,7 +5,7 @@ export const names={
 export const totals={marquee:7,tacos:7,skate:3,stars:8};
 export type JobState={
  kind:JobKind; seed:number; step:number; misses:number;
- trail:number[]; help:boolean; tick:number;
+ trail:number[]; help:boolean; tick:number; score:number;
 };
 
 export const points=[[34,52],[114,28],[200,38],[64,111],[146,94],[216,116],[32,177],[111,174],[187,183]];
@@ -53,10 +53,10 @@ export function nextStar(layout:Layout,trail:number[]):number|undefined{
 
 export function restore(kind:JobKind,seed:number,initial?:string):JobState{
  const layout=jobLayout(seed);
- const fresh={kind,seed,step:0,misses:0,help:false,trail:kind==='stars'?[layout.start]:[],tick:0};
+ const fresh={kind,seed,score:0,step:0,misses:0,help:false,trail:kind==='stars'?[layout.start]:[],tick:0};
  if(!initial || initial.length>600)return fresh;
  try{
-   const {kind:k,seed:s,step,misses,help,trail,tick}=JSON.parse(initial);
+   const {kind:k,seed:s,step,misses,help,trail,tick,score}=JSON.parse(initial);
    if(k!==kind || s!==seed || typeof help!=='boolean' || !Array.isArray(trail) ||
      ![step,misses,tick].every(n=>Number.isSafeInteger(n)&&n>=0) ||
      step>totals[kind] || tick>100 || (kind!=='skate'&&tick!==0))return fresh;
@@ -66,6 +66,24 @@ export function restore(kind:JobKind,seed:number,initial?:string):JobState{
        if(!neighbors(layout,trail.slice(0,i)).includes(trail[i]))return fresh;
      }
    }else if(trail.length)return fresh;
-   return {kind,seed,step,misses,help,trail,tick};
+   // Older saves have no style score. Preserve their earned progress.
+   const cap=scoreCap(kind,step);
+   const earned=score===undefined?Math.round(cap*.8):Number.isSafeInteger(score)?Math.max(0,Math.min(score,cap)):0;
+   return {kind,seed,step,misses,help,trail,tick,score:earned};
  }catch{return fresh;}
+}
+
+
+export const scoreCap=(kind:JobKind,step:number)=>Math.round(100*step/totals[kind]);
+export function award(game:JobState,perfect:boolean){
+ const {step,kind,score,misses}=game;
+ if(step>=totals[kind])return score;
+ const possible=scoreCap(kind,step+1)-scoreCap(kind,step);
+ const factor=(perfect?1:.8)-Math.min(3,misses)*.1;
+ return score+Math.round(possible*factor);
+}
+export function landingZone(target:number,step:number,misses:number){
+ const width=15-Math.min(2,step)*2+Math.min(12,misses*3);
+ const low=Math.max(0,target-width),high=Math.min(100,target+width);
+ return {low,high,perfect:5};
 }

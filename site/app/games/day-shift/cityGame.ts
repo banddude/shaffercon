@@ -1,5 +1,5 @@
-import {byId,places} from './cityMap';
-import {canPark,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
+import {byId,lakes,places} from './cityMap';
+import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
 import {readBoard} from '../night-shift/puzzleSave';
@@ -21,18 +21,43 @@ export const tasks:Record<string,Mission>={
 };
 export const order=['shop','tacos','hollywood','griffith','lake','river','stadium','echo','market','station','downtown'];
 export const key='shaffer-day-shift-v1';
-export const spawn={x:0,z:15.6};
-export const door=(id:string)=>({x:byId[id].x-1.65,z:byId[id].z+5.92});
-export const vanStart={x:5.3,z:16.6,angle:-Math.PI/2};
-export const shoreline=[{x:19,z:25},{x:23,z:29},{x:16,z:34},{x:21,z:41},{x:15,z:38},{x:16,z:28}];
-const tickets=[{x:57,z:17},{x:78,z:22},{x:75,z:2}].map(p=>nearby(p,1));
-const dogSpot=nearby({x:70,z:67},1);
+const offset=(p:Point,x:number,z:number)=>({x:p.x+x,z:p.z+z});
+export const spawn=offset(byId.shop,0,6.6);
+export const door=(id:string)=>offset(byId[id],-1.65,5.92);
+export const vanStart={...garageCurb,angle:-Math.PI/2};
+const tickets=[[-9,9],[12,14],[9,-6]].map(([x,z])=>nearby(offset(byId.stadium,x,z),vanRadius));
+const dogSpot=nearby(offset(byId.downtown,-7,6),vanRadius);
 const allOtherStops=(ids:string[])=>order.every(id=>id==='downtown'||ids.includes(id));
-const inLake=(p:Point)=>Math.hypot((p.x-19)/6.6,(p.z-34)/12.6)<=1+1e-12;
-const lakePoint=(p:Point)=>{
- const scale=Math.max(1,Math.hypot((p.x-19)/6.6,(p.z-34)/12.6));
- return {x:19+(p.x-19)/scale,z:34+(p.z-34)/scale};
+
+// Keep the slalom, steering limits and saved boat position in the same ellipse.
+const pond=lakes[1],rx=pond.rx-.4,rz=pond.rz-.4;
+const lakeCenter={x:pond.x,z:pond.z};
+const onPond=(x:number,z:number)=>offset(pond,x*rx,z*rz);
+export const shoreline=[[0,-.79],[.58,-.36],[-.58,.36],[0,.79],[.58,.36],[-.58,-.36]]
+ .map(([x,z])=>onPond(x,z));
+const lakeRadius=(p:Point)=>Math.hypot((p.x-pond.x)/rx,(p.z-pond.z)/rz);
+const inLake=(p:Point)=>lakeRadius(p)<=1+1e-12;
+function lakePoint(p:Point){
+ const scale=Math.max(1,lakeRadius(p));
+ return offset(pond,(p.x-pond.x)/scale,(p.z-pond.z)/scale);
+}
+
+// The original street layout had different distances and directions between
+// stops. Match each traveler and parked vehicle independently by its old door.
+const legacyCenters:Record<string,[number,number]>={
+ shop:[0,9],griffith:[-41,-76],hollywood:[-92,-14],lake:[14,-25],tacos:[-41,-14],
+ echo:[33,26],river:[63,-46],stadium:[66,8],downtown:[77,61],market:[53,78],station:[102,48]
 };
+function migrateLocation(p:Point,drive:boolean){
+ let nearest='shop',best=Infinity;
+ for(const [id,[x,z]] of Object.entries(legacyCenters)){
+  const d=distance(p,{x:x-1.65,z:z+5.92});
+  if(d<best){nearest=id;best=d;}
+ }
+ const target=drive?offset(door(nearest),2.3,2.3):door(nearest);
+ return recoverPosition(target,drive);
+}
+const migrateBoat=(p:Point)=>onPond((p.x-19)/6.6,(p.z-34)/12.6);
 const valid=(id:unknown):id is string=>typeof id==='string'&&order.includes(id);
 const list=(ids:unknown)=>Array.from(new Set(Array.isArray(ids)?ids.filter(valid):[]));
 const amount=(n:number)=>Number.isFinite(n)?clamp(n,0,1000000):0;
@@ -44,7 +69,7 @@ export const gear:{id:Kit;name:string;cost:number;detail:string}[]=[
 ];
 export type Stash={seed:number;text?:string;board?:BoardSave};
 function first(){
- return {version:1,position:{...spawn},angle:0,van:{...vanStart},ride:'foot' as 'foot'|'van'|'skate',elapsed:0,
+ return {version:1,mapVersion:2,position:{...spawn},angle:0,van:{...vanStart},ride:'foot' as 'foot'|'van'|'skate',elapsed:0,
   money:0,owned:[] as string[],completed:[] as string[],visited:[] as string[],track:'shop',
   started:[] as string[],found:false,tickets:[] as number[],lap:0,boat:-1,lapTime:0,
   moored:null as null|{boat:number;position:Point;angle:number},
@@ -67,9 +92,9 @@ export function decode(raw:string|null):Profile|null{
    if(gear.some(k=>k.id===id)&&!a.owned.includes(id))a.owned.push(id);
   }
   if(s.ride==='van'||s.ride==='skate'&&a.owned.includes('deck'))a.ride=s.ride;
-  a.position=nearby({x:s.position.x,z:s.position.z},a.ride==='van'?1.48:.43);
+  const legacy=s.mapVersion==null||s.mapVersion===1;
+  const locate=legacy?migrateLocation:recoverPosition;
   a.angle=Number.isFinite(s.angle)?s.angle:0;
-  if(Number.isFinite(s.van?.x)&&Number.isFinite(s.van?.z))a.van={...nearby({x:s.van.x,z:s.van.z},1.48),angle:Number.isFinite(s.van.angle)?s.van.angle:0};
   a.companion=s.companion===true&&a.completed.includes('station');
   a.night=s.night===true&&a.completed.includes('downtown');
   a.bestLine=Math.floor(amount(s.bestLine));
@@ -78,16 +103,21 @@ export function decode(raw:string|null):Profile|null{
   if(a.started.includes('stadium')&&Array.isArray(s.tickets))for(const ticket of s.tickets){
    if([0,1,2].includes(ticket)&&!a.tickets.includes(ticket)&&a.tickets.length<2)a.tickets.push(ticket);
   }
-  if(a.ride==='van')a.van={...a.position,angle:a.angle};
   if(a.started.includes('echo')&&Number.isInteger(s.boat)&&s.boat>=0&&s.boat<shoreline.length){
    a.boat=s.boat;a.ride='foot';a.track='echo';
-   if(inLake(s.position))a.position={x:s.position.x,z:s.position.z};
-   else a.position={x:19,z:34};
-  }else if(a.started.includes('echo')&&s.moored){
+   const p=legacy?migrateBoat(s.position):s.position;
+   a.position=inLake(p)?{x:p.x,z:p.z}:{...lakeCenter};
+  }else a.position=locate(s.position,a.ride==='van');
+  if(a.ride==='van')a.van={...a.position,angle:a.angle};
+  else if(Number.isFinite(s.van?.x)&&Number.isFinite(s.van?.z)){
+   a.van={...locate(s.van,true),angle:Number.isFinite(s.van.angle)?s.van.angle:0};
+  }
+  if(a.boat<0&&a.started.includes('echo')&&s.moored){
    const {boat,position,angle}=s.moored;
    if(Number.isInteger(boat)&&boat>=0&&boat<shoreline.length&&position&&
-      Number.isFinite(position.x)&&Number.isFinite(position.z)&&inLake(position)&&Number.isFinite(angle)){
-    a.moored={boat,position:{x:position.x,z:position.z},angle};
+      Number.isFinite(position.x)&&Number.isFinite(position.z)&&Number.isFinite(angle)){
+    const p=legacy?migrateBoat(position):position;
+    if(inLake(p))a.moored={boat,position:{x:p.x,z:p.z},angle};
    }
   }
   for(const id of order){
@@ -180,8 +210,21 @@ export class City {
  }
  go(p:Point){
    if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
+   if(this.driving&&!clear(this.player.x,this.player.z,vanRadius)){
+     this.data.position=recoverPosition(this.player,true);
+     this.data.van={...this.player,angle:this.data.angle};
+   }
    this.route=this.boating?[lakePoint(p)]:path(this.player,p,this.driving);
-   if(!this.route.length){this.stop();this.note('Try a spot on the street');}
+   if(!this.route.length){
+    const safe=recoverPosition(this.player,this.driving);
+    if(!this.boating&&distance(safe,this.player)>.001){
+     this.data.position=safe;
+     if(this.driving)this.data.van={...safe,angle:this.data.angle};
+     this.route=path(this.player,p,this.driving);
+     this.note('Back on the closest street');
+    }
+    if(!this.route.length){this.stop();this.note('Try a spot on the street');}
+   }
  }
  guide(){const goal=this.goal;if(goal)this.go(goal);}
  buy(id:Kit){
@@ -194,7 +237,7 @@ export class City {
  // across a wall or just beyond boarding range.
  private spaceBeside(driving:boolean){
   const p=this.player;
-  const rings=driving?[2.12,1.85,2.63]:[3.55,4.18,3.05,4.55];
+  const rings=driving?[2.12,1.85,2.78,3.15]:[3.55,4.18,3.05,4.62];
   for(const d of rings)for(let i=0;i<32;i++){
    const angle=this.data.angle+Math.PI/2+Math.PI*Math.floor((i+1)/2)*(i%2?1:-1)/16;
    if(driving && d<2.6 && Math.abs(Math.cos(angle-this.data.angle))>.55)continue;
@@ -215,7 +258,14 @@ export class City {
     a.ride='van';a.position={x:a.van.x,z:a.van.z};a.angle=a.van.angle;this.note('Steer the van or tap your destination');
   }else{
     const point=this.spaceBeside(false);
-    if(!point){this.stop();this.note('Step toward the street to call your van');return;}
+    if(!point){
+     this.stop();
+     const pickup=curbPickup(this.player);
+     a.van=pickup.van;
+     this.go(pickup.approach);
+     this.note('Heading to the van. Tap Drive at the curb.');
+     this.save();this.feedback('dash');return;
+    }
     a.van={...point,angle:Math.atan2(point.x-a.position.x,point.z-a.position.z)+Math.PI/2};
     this.note('Van delivered. Tap Drive.');
   }
@@ -225,25 +275,13 @@ export class City {
   if(this.boating||!this.data.owned.includes('deck'))return;
   if(this.driving){this.toggleRide();if(this.driving)return;}
   this.data.ride=this.data.ride==='skate'?'foot':'skate';this.stop();this.save();
-  if(this.data.ride==='skate')this.note('Roll and jump. Tap again in the air to spin!');
+  if(this.data.ride==='skate')this.note('Flick Trick to flip. Tap again in the air for a clean catch!');
  }
- // Skate tricks are played in the open world. A second tap near the
- // apex adds a spin. A line counts only the ground actually covered.
  spin=false;
- line=0;
- private landed=-10;
- private takeoff:Point|null=null;
- stop(){this.takeoff=null;this.spin=false;this.line=0;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ stop(){this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
  jumpNow(){
-  if(this.driving||this.boating)return;
-  if(this.jump){
-   if(this.takeoff&&!this.spin&&this.jump>=.18&&this.jump<=.46){
-    this.spin=true;this.feedback('light');
-   }
-   return;
-  }
-  this.jump=.62;this.feedback('dash');this.spin=false;
-  this.takeoff=this.data.ride==='skate'?{...this.player}:null;
+  if(this.driving||this.boating||this.jump)return;
+  this.jump=.62;this.feedback('dash');
  }
  get prize(){return this.win?(this.data.completed.length===11?'All eleven stops complete!':tasks[this.win].title):'';}
  complete(id:string){
@@ -279,7 +317,7 @@ export class City {
    if(a.moored){
     a.boat=a.moored.boat;a.position=a.moored.position;a.angle=a.moored.angle;a.moored=null;
    }else{
-    a.boat=0;a.lapTime=0;a.position={x:19,z:34};
+    a.boat=0;a.lapTime=0;a.position={...lakeCenter};
    }
   }else if(type==='hunt'||type==='delivery'||type==='dog'){
    this.note(this.goal?.name||tasks[id].title);
@@ -300,50 +338,61 @@ export class City {
    const a=this.data;
    dt=clamp(dt,0,.1);this.time+=dt;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
    this.jump=Math.max(0,this.jump-dt);
-   if(Math.hypot(x,z)>.08)this.route=[];
+   if(Math.hypot(x,z)>.1)this.route=[];
+   else x=z=0;
    const van=this.driving;
    if(this.route.length){
-    while(this.route.length&&distance(this.player,this.route[0])<.11)this.route.shift();
+    while(this.route.length&&distance(this.player,this.route[0])<.001)this.route.shift();
     if(this.route.length){const p=this.route[0];x=p.x-this.player.x;z=p.z-this.player.z;}
     else {this.stop();x=z=0;}
    }
    const norm=Math.hypot(x,z);
    const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:a.ride==='skate'?10.6:a.owned.includes('sprint')?8.9:6.8;
-   const move=norm>.07?Math.min(1,norm*(this.route.length?2:1))*max:0;
-   this.speed+=(move-this.speed)*(1-Math.exp(-dt*(this.route.length?18:van?7:15)));
-   if(!move&&this.speed<.05)this.speed=0;
+   const guided=this.route.length>0;
+   let move=norm>.0001?(guided?1:Math.min(1,norm))*max:0;
    let dx=Math.sin(a.angle),dz=Math.cos(a.angle);
-   if(norm>.07){
-     const turn=Math.atan2(x,z)-a.angle;
+   if(move){
+     let bearing=Math.atan2(x,z);
+     if(van&&guided&&this.route.length>1&&norm<3.5){
+      // Begin steering before a turn, including at low frame rates.
+      const here=this.route[0],next=this.route[1];
+      const turn=Math.atan2(next.x-here.x,next.z-here.z)-bearing;
+      const corner=Math.atan2(Math.sin(turn),Math.cos(turn));
+      bearing+=corner*.38*(1-norm/3.5);
+      move*=1-Math.min(.46,Math.abs(corner)*.24)*(1-norm/3.5);
+     }
+     const turn=bearing-a.angle;
      this.steer=Math.atan2(Math.sin(turn),Math.cos(turn));
-     a.angle+=this.steer*(1-Math.exp(-dt*(van?10:18)));
-     dx=x/norm;dz=z/norm;
-   }else this.steer*=.82;
+     a.angle+=this.steer*(1-Math.exp(-dt*(van?13:18)));
+     a.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
+     if(van&&!guided){
+      // Turn into a joystick command instead of sliding sideways at full speed.
+      const alignment=Math.max(0,Math.cos(a.angle-bearing));
+      move*=alignment;
+      this.speed=Math.min(this.speed,max*alignment);
+      dx=Math.sin(a.angle);dz=Math.cos(a.angle);
+     }else{
+      dx=x/norm;dz=z/norm;
+     }
+   }else this.steer*=Math.exp(-dt*12);
+   const response=guided?18:van?(move<this.speed?11:6.5):15;
+   this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
+   if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.
    let left=Math.min(this.route.length?norm:Infinity,this.speed*dt);
-   const p=this.player;
+   const p=this.player,fromX=p.x,fromZ=p.z;
    while(left>1e-5){
      const step=Math.min(.2,left),nx=p.x+dx*step,nz=p.z+dz*step;left-=step;
      if(this.boating){
-      const scale=Math.max(1,Math.hypot((nx-19)/6.6,(nz-34)/12.6));
-      p.x=19+(nx-19)/scale;p.z=34+(nz-34)/scale;
+      const point=lakePoint({x:nx,z:nz});
+      p.x=point.x;p.z=point.z;
      }else{
-      const radius=van?1.48:.43;
+      const radius=van?vanRadius:.43;
       if(clear(nx,p.z,radius))p.x=nx;
       if(clear(p.x,nz,radius))p.z=nz;
      }
    }
-   if(!this.jump&&this.takeoff){
-     if(a.ride==='skate'&&distance(this.takeoff,p)>2){
-       this.line=(this.time-this.landed<2.3?this.line:0)+(this.spin?250:100);
-       this.landed=this.time;
-       const record=this.line>a.bestLine;
-       if(record){a.bestLine=this.line;this.changed=true;}
-       this.note((this.spin?'360 flip':'Kickflip')+' · '+this.line+' pts'+(record?' · Best line!':''));
-       this.feedback(this.spin?'clear':'chip');
-     }
-     this.takeoff=null;this.spin=false;
-   }
+   if(!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};
    for(const point of places)if(!a.visited.includes(point.id)&&distance(door(point.id),p)<6){
      a.visited.push(point.id);this.changed=true;

@@ -2,13 +2,17 @@
 
 import {useEffect,useReducer,useRef,useState,type CSSProperties,type PointerEvent} from 'react';
 import Link from 'next/link';
-import {ArrowRight,Backpack,Camera,Check,ChevronLeft,Compass,Footprints,MapPinned,MessageCircle,MoveUp,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
+import {ArrowRight,Backpack,Camera,Check,ChevronLeft,Compass,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
 import {ink,paint} from '../night-shift/view';
-import {Shift} from '../night-shift/game';
-import {NightAudio} from '../night-shift/audio';
+import {CityAudio} from './cityAudio';
+import {Adventure} from './adventure';
+import {tricks} from './skate';
+import Bonus,{Combo,TrickPad,type Extra} from './Bonus';
+import TroubleCall from './TroubleCall';
+import FieldLab from './FieldLab';
 import GridLab from '../night-shift/GridLab';
-import {City,gear,tasks,order,type Stash,door} from './cityGame';
-import {distance,type Point} from './travel';
+import {gear,tasks,order,type Stash,door} from './cityGame';
+import {distance,path,type Point} from './travel';
 import {places,byId,streetAt} from './cityMap';
 import SideJobs,{type JobKind} from './SideJobs';
 import {totals,restore} from './jobLogic';
@@ -20,13 +24,13 @@ const palette={
  '--arc-ink':ink(paint.edge),'--arc-edge':ink(paint.steel),'--arc-white':ink(paint.white),
  '--arc-blue':ink(paint.blue),'--arc-gold':ink(paint.gold),'--arc-mint':ink(paint.mint),'--arc-hot':ink(paint.hot)
 } as CSSProperties;
-type Screen='title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
+type Screen=Extra|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
 type World={draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void};
 const zero=()=>({x:0,z:0});
 const help='Drag to run or tap a street. Use the map to pick a job.';
 
 export default function DayShift(){
- const [game]=useState(()=>new City()),[audio]=useState(()=>new NightAudio()),[music]=useState(()=>new Shift());
+ const [game]=useState(()=>new Adventure()),[audio]=useState(()=>new CityAudio());
  const [screen,setScreen]=useState<Screen>('title'),[saved,setSaved]=useState(false);
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
  const [flatView,setFlat]=useState(false);
@@ -38,26 +42,64 @@ export default function DayShift(){
  const [job,setJob]=useState<{id:string;stash:Stash}|null>(null);
  const [receipt,setReceipt]=useState('');
  const open=screen!=='title';
- function release(){
-   pressed.current.clear();joy.current=zero();finger.current=-1;
+ const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
+ const [preview,setPreview]=useState<Point[]>([]);
+ const [result,setResult]=useState<number|null>(null);
+ function unstick(e?:PointerEvent<HTMLDivElement>){
+   if(e&&e.pointerId!==finger.current)return;
+   joy.current=zero();finger.current=-1;
    if(knob.current)knob.current.style.transform='';
+ }
+ function release(){
+   pressed.current.clear();unstick();
  }
  function show(mode:Screen){
    if(mode!=='camera')game.camera=null;
+   if(mode==='map'){
+     const g=game.goal;
+     setPreview(game.route.length?[...game.route]:g&&!game.boating?path(game.player,g,game.driving):[]);
+   }
    release();phase.current=mode;setScreen(mode);
-   if(mode!=='play'){game.stop();game.save();}
-   if(mode==='play')frame.current?.focus({preventScroll:true});
-   music.phase=mode==='play'?'run':mode==='pause'||mode==='title'?'paused':'lab';audio.update(music);
+   if(!['play','rush','jam','old'].includes(mode)){
+    if(!game.race&&!game.jam)game.stop();
+    game.save();
+   }
+   if(['play','jam','rush'].includes(mode))frame.current?.focus({preventScroll:true});
+   audio.update(game,mode==='break'||mode==='old'?'pause':mode);
    update();
  }
  function startJob(){
+   setResult(null);
    const id=game.data.current;
    if(id){setJob({id,stash:game.data.mini[id]});show('job');}
    else show('play');
  }
  function start(){
+   if(game.newer()){window.location.reload();return;}
    if(!saved){game.note(help);game.save();setSaved(true);}
-   startJob();
+   if(game.log.rally){game.launch(game.log.rally.id,game.log.rally);show('rush');}
+   else if(game.log.jam){game.session(game.log.jam);show('jam');}
+   else if(game.log.onCall)act('call');
+   else if(game.log.onLab)act('lab');
+   else startJob();
+ }
+ function act(action:'jam'|'rush'|'lab'|'call'|'leave'|'break'|'resume'|'moves'|'dispatch'|'quit',id=0){
+   if(action==='leave'||action==='dispatch'){
+    if(game.race||game.jam)game.leave();
+    show(action==='leave'?'play':'dispatch');
+   }else if(action==='quit'){setReady(false);show('title');}
+   else if(action==='resume')show(game.race?'rush':game.jam?'jam':'play');
+   else if(action==='break'||action==='moves')show(action);
+   else if(action==='jam'){game.session();show('jam');}
+   else if(action==='rush'){game.launch(id);show('rush');}
+   else{
+    setTask(action==='call'?game.beginCall():game.beginLab());show(action);
+   }
+ }
+ function endTask(type:'call'|'lab'){
+   const done=!game.log[type];
+   game.log.onCall=game.log.onLab=false;game.save();setTask(null);
+   show(done?'finish':'dispatch');
  }
  function exitJob(){
    game.data.current='';game.save();setJob(null);
@@ -109,12 +151,20 @@ export default function DayShift(){
  }
  function soundToggle(){
    if(sound){audio.mute();setSound(false);}
-   else if(audio.enable()){audio.update(music);audio.play('light');setSound(true);}
+   else if(audio.enable()){audio.update(game,screen);audio.play('light');setSound(true);}
  }
  useEffect(()=>{
    setSaved(game.load());
    game.feedback=event=>audio.play(event);
-   return ()=>{game.feedback=()=>{};audio.dispose();};
+   const notice=()=>{
+    if(!game.newer())return;
+    if(phase.current==='title')setSaved(game.load());
+    else show('old');
+   };
+   window.addEventListener('storage',notice);window.addEventListener('pageshow',notice);
+   return ()=>{window.removeEventListener('storage',notice);window.removeEventListener('pageshow',notice);game.feedback=()=>{};audio.dispose();};
+   // Stable game and audio instances hold the live state, including the active mode.
+   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[game,audio]);
  useEffect(()=>{
    if(!open||!holder.current)return;
@@ -154,32 +204,53 @@ export default function DayShift(){
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
     if(!world.current||document.hidden)return;
     const mode=phase.current;
-    if(mode==='play'){
+    if(game.stale&&mode!=='old'){show('old');return;}
+    if(mode==='play'||mode==='jam'||mode==='rush'){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
-     game.tick(dt,joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp'));
+     if(mode==='rush')game.raceTick(dt);
+     else game.tick(dt,joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp'));
      if(now-saveAt>850){game.save();saveAt=now;}
-     music.level=game.boating?3:game.driving?2:game.data.ride==='skate'?1:0;
-     music.combo=game.speed>7?2:0;
-     audio.update(music);
      if(game.win)show('win');
-     if(now-refresh>112){update();refresh=now;}
+     else if(game.race?.finished||game.jam?.left===0)show('finish');
+     if(now-refresh>(mode==='play'?110:58)){update();refresh=now;}
     }
-    if(mode==='play'||mode==='win'||mode==='camera'||now-old>700){
+    audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'?'play':mode);
+    if(['play','rush','jam','win','finish','camera'].includes(mode)||now-old>700){
      try{world.current.draw(now/1000,dt,false);}catch{useFlat();}
      old=now;
     }
    }
    function down(e:KeyboardEvent){
-    if(e.metaKey||e.altKey||e.ctrlKey||phase.current==='job'||phase.current==='camera'&&e.code!=='Escape')return;
+    if(e.metaKey||e.altKey||e.ctrlKey||['job','old','call','lab'].includes(phase.current)||phase.current==='camera'&&e.code!=='Escape')return;
     const k=e.code,m=phase.current;
     if(k==='Space'&&(e.target as HTMLElement)?.closest('button,a')?.matches(':focus-visible'))return;
+    const back=k==='KeyP'||k==='Escape';
+    if(m==='rush'){
+     if(!['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(k)&&!back)return;
+     e.preventDefault();if(e.repeat)return;
+     if(back)act('break');
+     else if(k==='Space'){if(game.race?.boost())game.feedback('boost');}
+     else game.race?.steer(k==='ArrowLeft'||k==='KeyA'?-1:1);
+     return;
+    }
+    if(['break','finish','dispatch','moves'].includes(m)){
+     if(back){e.preventDefault();act(m==='moves'||m==='break'?'resume':'leave');}
+     return;
+    }
+    if(m==='jam'&&back){e.preventDefault();act('break');return;}
+    if((m==='play'||m==='jam')&&game.data.ride==='skate'){
+     const index=tricks.findIndex(t=>'Key'+t.key===k);
+     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(index);return;}
+    }
+    if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
     if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))return;
-    if(m!=='play'&&k!=='Escape'&&k!=='KeyP'&&k!=='KeyM')return;
+    if(m!=='play'&&m!=='jam'&&k!=='Escape'&&k!=='KeyP'&&k!=='KeyM')return;
     e.preventDefault();if(e.repeat)return;
     if(k==='Escape'||k==='KeyP'){
      if(m==='win')after('play');else show(m==='play'?'pause':'play');
     }else if(k==='KeyM'&&(m==='play'||m==='map'))show(m==='map'?'play':'map');
-    else if(m==='play'){
+    else if(m==='play'||m==='jam'){
+     if(m==='jam'&&['KeyB','KeyV','KeyE','KeyM'].includes(k))return;
      if(k==='KeyV')game.toggleRide();
      else if(k==='KeyB')game.board();
      else if(k==='KeyE')talk(game.nearest);
@@ -189,7 +260,7 @@ export default function DayShift(){
    }
    function up(e:KeyboardEvent){pressed.current.delete(e.code);}
    function persist(){release();game.save();}
-   function hide(){if(document.hidden){persist();if(phase.current==='play')show('pause');}}
+   function hide(){if(document.hidden){persist();if(phase.current==='play')show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);
    window.addEventListener('pagehide',persist);window.addEventListener('blur',persist);
    document.addEventListener('visibilitychange',hide);
@@ -203,11 +274,12 @@ export default function DayShift(){
    };
    // The simulation, input refs and audio instances stay live across dialogs.
    // eslint-disable-next-line react-hooks/exhaustive-deps
- },[open,game,music,audio]);
+ },[open,game,audio]);
  function touch(e:PointerEvent<HTMLDivElement>){
-   if(!world.current||phase.current!=='play')return;
+   if(!world.current||!['play','jam'].includes(phase.current))return;
    const p=world.current.pick(e.clientX,e.clientY);
    if(!p)return;
+   if(game.jam){game.go(p);return;}
    const close=places.find(loc=>distance(door(loc.id),p)<1.55);
    if(close&&game.nearest===close.id)talk(close.id);
    else if(!game.driving&&!game.boating&&distance(p,game.data.van)<2.25&&game.canBoard)game.toggleRide();
@@ -229,10 +301,13 @@ export default function DayShift(){
  const current=byId[a.track],hasBoard=a.owned.includes('deck');
  const locked=speaker==='downtown'&&!game.hallReady;
  const jobs=Object.fromEntries(order.map(id=>[id,id==='downtown'&&!game.hallReady?'Finish the other ten stops':(a.started.includes(id)?'Resume · ':'')+tasks[id].title]));
- const mapProps={...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,extras:game.objectives,onSelect:track,onExit:()=>show('play')};
+ const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,extras:game.objectives,onSelect:track,onExit:()=>show('play')};
  const district=near?byId[near].district:streetAt(game.player.x,game.player.z)?.name||places.reduce((u,v)=>distance(u,game.player)<distance(v,game.player)?u:v).district;
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
  const done=a.completed.length,playing=screen==='play'&&ready;
+ const free=screen==='jam'&&ready;
+ const resumable=a.current?'Resume '+tasks[a.current].title:game.log.onCall?'Resume Trouble Call':game.log.onLab?'Resume Field Lab':game.log.rally?'Resume van rally':game.log.jam?'Resume street skate':'';
+ const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  const close=<button type="button" className={s.close} aria-label="Back to city" onClick={()=>show('play')}><X/></button>;
  const kind=job&&tasks[job.id].type;
@@ -244,23 +319,25 @@ export default function DayShift(){
    <div className={s.headline}>
     <div className={s.tag}><Zap fill="currentColor" size={17}/> Shaffer Construction</div>
     <h1 className="sc-display">Day Shift <em>LA</em></h1>
-    <p>{saved? (a.current?'Resume '+tasks[a.current].title:district)+' · '+done+'/11 jobs · $'+a.money:'Drive the van, find Pancake and get the lights on for opening night.'}</p>
+    <p>{saved? (resumable||district)+' · '+done+'/11 jobs · $'+a.money:'Drive the van, find Pancake and get the lights on for opening night.'}</p>
     {saved&&meter}
     <div className={s.row}><button className={s.primary} onClick={start}><Play fill="currentColor" size={18}/>{saved?'Continue':'Play now'}</button>
+     {!resumable&&!game.boating&&<button onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}
      <Link href="/games/night-shift/" prefetch={false}>Night Shift <ArrowRight size={17}/></Link></div>
     <small>{game.saving?'Autosaves in this browser':'Storage unavailable · Keep this page open'}</small>
    </div>
   </div>}
   {open&&<>
    <div ref={holder} className={s.world} onPointerDown={touch}/>
-   {!ready&&screen==='play'&&<div role="status" className={s.loading}><Zap/> Opening Los Angeles…</div>}
+   {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Zap/> Opening Los Angeles…</div>}
    {playing&&<>
     <div className={s.hud}>
      <button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>
      <div className={s.tools}>
       <button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear shop, $'+a.money}><Backpack size={19}/>${a.money}</button>
+      {!game.boating&&<button className={s.radio} aria-label="Side gigs" onClick={()=>show('dispatch')}><Radio size={18}/><span>Gigs</span></button>}
       {mute}
-      <button aria-label="Pause" onClick={()=>show('pause')}><Pause size={19} fill="currentColor"/></button>
+      <button aria-label="Pause"  onClick={()=>show('pause')}><Pause size={19} fill="currentColor"/></button>
      </div>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 size={21} fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
@@ -269,16 +346,25 @@ export default function DayShift(){
      </button>
     </div>
     {(game.hold>0||!game.saving)&&<div className={s.toast} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
-    <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={e=>{if(e.pointerId===finger.current)release();}}><span ref={knob}/></div>
+   </>}
+   {(playing||free)&&<>
+    {ride==='skate'&&<Combo game={game}/>}
+    <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onPointerUp={unstick} onPointerCancel={unstick} onLostPointerCapture={unstick}><span ref={knob}/></div>
     <div className={s.actions}>
-     {near&&!game.boating&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle size={19}/>Talk to {tasks[near].who}</button>}
-     <div>{game.boating?<button onClick={()=>{game.dock();update();}}>Dock</button>:<>
+     {!free&&near&&!game.boating&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle size={19}/>Talk to {tasks[near].who}</button>}
+     <div>{free?<TrickPad game={game}/>:game.boating?<button onClick={()=>{game.dock();update();}}>Dock</button>:<>
       {hasBoard&&!game.driving&&<button onClick={()=>game.board()}><Footprints/>{ride==='skate'?'Walk':'Skate'}</button>}
-      {!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>{ride==='skate'&&game.jump>0?'Spin':'Jump'}</button>}
+      {ride==='skate'?<TrickPad game={game}/>:!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
       <button onClick={()=>{game.toggleRide();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Call van'}</button>
      </>}</div>
     </div>
    </>}
+   {screen==='old'&&<div className={s.shade}><section className={s.panel}>
+    <h2 className="sc-display">Newer save found</h2><p>Your game was played in another tab. Reopen the latest save to keep that progress.</p>
+    <div className={s.row}><button autoFocus className={s.primary} onClick={()=>window.location.reload()}>Load latest save</button></div></section></div>}
+   {(free||screen==='rush'&&ready||['dispatch','break','moves','finish'].includes(screen))&&<Bonus game={game} screen={screen} act={act}/>}
+   {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
+   {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
    {screen==='camera'&&game.camera&&<div className={s.camera}>
     <div className={s.row}><span>{near?byId[near].name:district}<small>{a.photos.length}/11 stamps · {near?(a.photos.includes(near)?'Stamped':'New stop!'):'Stand by a neighbor for a stamp'}</small></span>
      <button aria-label="Close camera" onClick={play}><X size={18}/></button></div>
@@ -293,11 +379,14 @@ export default function DayShift(){
    </div>}
    {screen==='map'&&<MapBook {...mapProps} mini={false}/>}
    {screen==='job'&&job&&(typeof kind==='number'?
-    <GridLab level={kind} practice={false} location={byId[job.id].district} seed={job.stash.seed} initial={job.stash.board}
+    <GridLab onFeedback={feedback} level={kind} practice={false} location={byId[job.id].district} seed={job.stash.seed} initial={job.stash.board}
      onBoard={(board,solved)=>{job.stash.board=board;if(solved)reward(job.id);else game.save();}}
      onSolve={()=>{reward(job.id);exitJob();}} onExit={exitJob}/>:
-    <SideJobs kind={kind as JobKind} seed={job.stash.seed} initial={job.stash.text}
-     onChange={text=>{job.stash.text=text;const type=kind as JobKind;if(restore(type,job.stash.seed,text).step===totals[type])reward(job.id);else game.save();}}
+    <SideJobs onFeedback={feedback} onPad={note=>audio.playPad(note)} kind={kind as JobKind} seed={job.stash.seed} initial={job.stash.text}
+     onChange={text=>{job.stash.text=text;const type=kind as JobKind;const state=restore(type,job.stash.seed,text);
+      if(state.step===totals[type]){
+       setResult(state.score);game.log.scores[job.id]=Math.max(game.log.scores[job.id]||0,state.score);reward(job.id);
+      }else game.save();}}
      onWin={()=>{reward(job.id);exitJob();}} onExit={exitJob}/>)}
    {['talk','pause','kit','win'].includes(screen)&&<div className={s.shade} data-panel={screen}>
     <section className={s.panel} role="dialog" aria-modal="true" aria-labelledby="conversation">
@@ -315,10 +404,12 @@ export default function DayShift(){
       {close}<div className={s.tag}>{district} · {flatView?'2D':'3D'}</div>
       <h2 id="conversation" className="sc-display">On break</h2>
       <p>{done}/11 jobs · {a.visited.length} stops visited · ${a.money}</p>{meter}
-      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Jump while rolling and tap again in midair to spin. Chain landings before two seconds pass.</p>}
+      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Flick Trick while rolling. Tap again in midair for a clean catch.</p>}
       <p>Move with the stick, tap or WASD. E to talk, V for the van, B to skate, Space to jump. Pick a stop on the map and tap Go to get there.</p>
       <div className={s.row}><button autoFocus className={s.primary} onClick={play}><Play size={17}/>Resume</button>
        <button onClick={()=>show('map')}><MapPinned size={18}/>Map</button>
+       {!game.boating&&<button onClick={()=>show('dispatch')}><Radio size={18}/>Side gigs</button>}
+       {ride==='skate'&&<button onClick={()=>act('moves')}>Trick book</button>}
        <button onClick={()=>show('kit')}><Backpack size={18}/>Gear</button>
        {mute}
        <button onClick={()=>{setReceipt('');game.camera={yaw:0,range:6};show('camera');}}><Camera size={18}/>Postcards · {a.photos.length}/11</button>
@@ -338,6 +429,7 @@ export default function DayShift(){
      {screen==='win'&&<>
       <div className={s.tag}><Zap size={18} fill="currentColor"/>{done}/11 jobs · ${a.money}</div>
       <h2 id="conversation" className="sc-display">{done===11?'LA lights up!':'Job complete'}</h2>
+      {result!==null&&game.win in game.log.scores&&<p>Style {result}/100 · Best {game.log.scores[game.win]}/100</p>}
       <p>{game.message}{game.win==='echo'?' · Best lap '+a.lap.toFixed(1)+'s':''}</p>{meter}
       <p>{game.win==='station'?'Pancake can join you on walks and skate runs now. Choose whether to bring her in Pause.':done===11?'Opening night is a hit. Explore the lights or switch back to daytime from Pause.':current?'Next up at '+current.name+' in '+current.district+'. Or pick your own stop.':'Pick your next stop.'}</p>
       <div className={s.row}>

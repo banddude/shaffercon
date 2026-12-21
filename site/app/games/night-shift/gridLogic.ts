@@ -107,10 +107,14 @@ export function makeGrid(level:number,seed:number):GridPuzzle{
 function trace(board:Route,values:number[]){
   const {n,path,checkpoints}=board;
   const live:number[]=[];
+  // Retain actual direction of travel, including when the player builds a
+  // different valid route. The animated trace must stop at the first gap.
+  const flow:{cell:number;entry:number;out:number}[]=[];
   let cell=path[0],entry=8,arrived=false;
   while(cell>=0 && cell<n*n && !live.includes(cell) && (values[cell]&entry)){
     live.push(cell);
     const out=values[cell]^entry;
+    flow.push({cell,entry,out});
     if(out===2 && cell%n===n-1){arrived=cell===path[path.length-1];break;}
     if(out===8 && cell%n===0)break;
     cell+=[-n,1,n,-1][ports.indexOf(out)];
@@ -119,7 +123,7 @@ function trace(board:Route,values:number[]){
   const lit=checkpoints.filter(i=>live.includes(i)).length;
   const solved=arrived && lit===checkpoints.length;
   const hintIndex=path.find(i=>values[i]!==board.goal[i])??-1;
-  return {kind:'route' as const,live,arrived,lit,solved,hintIndex,hintStep:1};
+  return {kind:'route' as const,live,flow,arrived,lit,solved,hintIndex,hintStep:1};
 }
 
 export function inspectGrid(board:GridPuzzle,values:number[]){

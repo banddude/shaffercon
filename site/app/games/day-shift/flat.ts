@@ -1,6 +1,7 @@
 import { paint } from '../night-shift/view';
-import { lakes, lots, parks, places, river, roads, streetAt, type Pair } from './cityMap';
-import { door, shoreline, type City } from './cityGame';
+import { HALF_W as W, HALF_H as H, lakes, lots, parks, places, river, roads, streetAt, type Pair } from './cityMap';
+import type {Adventure} from './adventure';
+import { door, shoreline } from './cityGame';
 import { clear, type Point } from './travel';
 
 const colors = Object.fromEntries(Object.entries(paint).map(([name, value]) =>
@@ -14,13 +15,13 @@ const stops = [blue, mint, hot, gold, lamp, blue, violet, hot, white, mint, sun]
 // The same north-up coordinates as the dispatch map, including the pick ray.
 // Cache the pavement and plants once, then draw crisp buildings and actors at
 // screen resolution. No WebGL context or image downloads are needed.
-export function flat(canvas:HTMLCanvasElement, game:City) {
+export function flat(canvas:HTMLCanvasElement, game:Adventure) {
   const screen = canvas.getContext('2d', {alpha:false});
   if (!screen) throw new Error('A fresh canvas is needed for the 2D city');
   const terrain = document.createElement('canvas');
-  const grid = 9;
-  terrain.width = 240 * grid;
-  terrain.height = 200 * grid;
+  const grid = 8, tw=W+38, th=H+38;
+  terrain.width = 2*tw*grid;
+  terrain.height = 2*th*grid;
   let c = terrain.getContext('2d', {alpha:false})!;
   let w=0, h=0, scale=1, cx=0, cz=0;
   const visible = (x:number,z:number,r=8) => Math.abs(cx-x)<w/(2*scale)+r && Math.abs(cz-z)<h/(2*scale)+r;
@@ -69,11 +70,17 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
     oval(0,0,.21,.21,gold,.06);c.restore();
   }
   function ground() {
-    c.setTransform(grid,0,0,grid,120*grid,100*grid);
+    c.setTransform(grid,0,0,grid,tw*grid,th*grid);
     c.lineCap='round';c.lineJoin='round';
-    box(0,0,240,200,sun);
-    for(let x=-120;x<120;x+=4)line([[x,-100],[x,100]],.11,white+'94');
-    for(let z=-100;z<100;z+=4)line([[-120,z],[120,z]],.11,white+'94');
+    box(0,0,2*tw,2*th,mint);
+    for(let z=-th;z<th;z+=5)for(let x=-tw;x<tw;x+=5){
+      if(Math.abs(z)<H+2&&Math.abs(x)<W+2)continue;
+      oval(x,z,3.8,3.8,steel+'32');
+      if((x+z)%3===0)palm(x,z,.84);
+    }
+    box(0,0,2*W,2*H,sun,.5,.25);
+    for(let x=-W;x<W;x+=4)line([[x,-H],[x,H]],.11,white+'94');
+    for(let z=-H;z<H;z+=4)line([[-W,z],[W,z]],.11,white+'94');
     for(const p of parks){
       oval(p.x,p.z,p.rx,p.rz,white);
       oval(p.x,p.z,p.rx-.55,p.rz-.55,mint);
@@ -198,7 +205,7 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
   }
   function crew(t:number) {
     const a=game.data,p=a.position;
-    const height=1.5*Math.sin(game.jump*Math.PI/.62);
+    const height=a.ride==='skate'?game.skate.pose(game.jump).height:1.5*Math.sin(game.jump*Math.PI/.62);
     const step=Math.sin(t*14)*Math.min(.29,game.speed*.08);
     c.save();c.translate(p.x,p.z);
     oval(.16,.17,1.02,.74,shadow);
@@ -209,8 +216,9 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
       oval(0,1.55,.51,.67,white,.13);oval(0,2.18,.32,.3,gold,.07);
       for(const x of [-.22,.22])oval(x,1.77,.08,.08,edge);
     }else if(a.ride==='skate'){
+      const style=game.skate.pose(game.jump);c.save();c.rotate(-style.spin);c.scale(.3+.7*Math.abs(Math.cos(style.roll)),1);
       box(0,0,.83,2.63,hot,.37,.15);
-      for(const z of [-.8,.8])box(0,z,1.18,.33,edge,.13);
+      for(const z of [-.8,.8])box(0,z,1.18,.33,edge,.13);c.restore();c.rotate(-style.yaw);
     }
     for(const side of [-1,1]){
       box(side*.27,side*step,.4,1.11,edge,.18);
@@ -241,18 +249,39 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
     if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
     const a=game.data, player=game.player;
     scale=Math.min(w/27,h/25,34)*(game.driving ? .78 : 1);
-    cx=player.x;cz=player.z;
+    const race=game.race;
+    const center=race?race.course.pose(race.data.at):player;
+    cx=center.x;cz=center.z;
+    if(race)scale=Math.min(w/18,h/31,37);
+    else if(game.jam)scale*=1.28;
     c.setTransform(pw/w,0,0,ph/h,0,0);
     c.fillStyle=deck;c.fillRect(0,0,w,h);
-    c.translate(w/2,h/2);c.scale(scale,scale);c.translate(-cx,-cz);
+    c.translate(w/2,h*(race?.67:.5));c.scale(scale,scale);
+    if(race)c.rotate(Math.PI+a.angle);
+    c.translate(-cx,-cz);
     c.lineCap='round';c.lineJoin='round';
-    c.drawImage(terrain,-120,-100,240,200);
+    c.drawImage(terrain,-tw,-th,2*tw,2*th);
     for(const b of lots)if(visible(b.x,b.z))building(b.x,b.z,b.w,b.d,roofs[b.style],b.style);
     for(let i=0;i<places.length;i++)if(visible(places[i].x,places[i].z))landmark(i,t);
     if(a.night){
-      box(0,0,240,200,edge+'74');
+      box(0,0,2*tw,2*th,edge+'74');
       for(const p of places)if(visible(p.x,p.z)){
         for(let i=0;i<9;i++)oval(p.x-5+i*1.25,p.z+4.3+.22*Math.sin(i),.19,.19,[lamp,gold,mint][i%3]);
+      }
+    }
+    if(race){
+      const course=race.course;
+      for(const lane of [-1.52,1.52]){
+        const strip:Pair[]=[];
+        for(let at=Math.max(0,race.data.at-10);at<Math.min(race.data.at+32,course.length);at+=.6){
+         const q=course.pose(at,lane);strip.push([q.x,q.z]);
+        }
+        if(strip.length>1)line(strip,.16,mint);
+      }
+      for(const m of course.marks.slice(race.data.next,race.data.next+3)){
+       const q=course.pose(m.at,m.lane),b=course.pose(m.at,m.block);
+       c.save();c.translate(q.x,q.z);c.rotate(-a.angle-Math.PI);oval(0,0,1,1,gold,.14);bolt(0,0,.82,edge);c.restore();
+       c.save();c.translate(b.x,b.z);c.rotate(-a.angle-Math.PI);poly([[-.8,.68],[.8,.68],[.1,-1],[-.1,-1]],hot,.16);box(0,.1,.87,.24,white);c.restore();
       }
     }
     if(game.route.length) {
@@ -294,7 +323,14 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
         c.restore();
       }
     }
-    if(game.win){
+    if(game.skate.landing>0&&game.skate.perfect){
+      const k=1-game.skate.landing/.22;
+      for(let i=0;i<14;i++){
+        const u=i*tau/14,r=1.2+k*1.23;
+        oval(player.x+Math.cos(u)*r,player.z+Math.sin(u)*r,.19,.19,i%2?white:gold);
+      }
+    }
+    if(game.win||race?.finished||game.jam?.left===0){
       for(let i=0;i<48;i++){
         const drop=(i*.71+t*.48)%1;
         c.save();
@@ -309,7 +345,7 @@ export function flat(canvas:HTMLCanvasElement, game:City) {
     if(!b.width||!b.height||!w||!h)return null;
     const x=cx+((clientX-b.left)/b.width-.5)*w/scale;
     const z=cz+((clientY-b.top)/b.height-.5)*h/scale;
-    if(Math.abs(x)>120||Math.abs(z)>100)return null;
+    if(Math.abs(x)>W||Math.abs(z)>H)return null;
     if(!game.boating){
       const stop=places.find(p=>Math.abs(x-p.x)<6.2&&Math.abs(z-p.z)<4.95);
       if(stop)return door(stop.id);

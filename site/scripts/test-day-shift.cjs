@@ -31,7 +31,9 @@ function load(name,base=root){
   return api;
 }
 const {City,door,tasks,order,key,decode,shoreline}=load('cityGame');
-const {clear,distance,nearby}=load('travel');
+const {clear,distance,nearby,vanRadius,canPark,recoverPosition}=load('travel');
+const {HALF_W,HALF_H,lakes,roads}=load('cityMap');
+const pond=lakes[1];
 const {makeGrid,inspectGrid,playTile}=load('../night-shift/gridLogic');
 const side=load('jobLogic');
 const copy=obj=>JSON.parse(JSON.stringify(obj));
@@ -53,7 +55,7 @@ for(const ride of ['foot','van'])for(const [i,from] of order.entries())for(const
   const g=new City();
   g.data.ride=ride;
   if(i%2)g.data.owned.push('turbo','sprint');
-  g.data.position=nearby(door(from),g.driving?1.48:.43);
+  g.data.position=nearby(door(from),g.driving?vanRadius:.43);
   g.select(to);
   guide(g,[1/60,1/24,.1][(i+j)%3]);
   const arrived=copy(g.player);
@@ -74,9 +76,11 @@ function resume(g){
   return next;
 }
 function enterVan(g){
-  if(distance(g.player,g.data.van)>=4.7)g.toggleRide();
+  if(!g.canBoard)g.toggleRide();
+  for(let n=0;n<1200&&g.route.length;n++)g.tick(1/30,0,0);
+  assert.equal(g.route.length,0,'auto walk to curb must finish');
   const {x,z}=g.data.van;
-  assert.ok(clear(x,z,1.48),'unsafe van placement');
+  assert.ok(clear(x,z,vanRadius),'unsafe van placement');
   assert.ok(distance(g.player,g.data.van)<4.7,'delivered out of reach');
   g.toggleRide();
   assert.ok(g.driving);
@@ -97,16 +101,69 @@ for(const id of order){
   g.toggleRide();
   assert.ok(!g.driving);
 }
-// An alley near the northwest corner has a narrow vehicle exit.
+// The garage should start with a nearby dispatcher and space to call the van.
 {
   const g=new City();
-  g.data.position={x:-101.92929660133086,z:-61.288775043562055};
-  enterVan(g);g.select('river');guide(g,.1);
-  assert.equal(g.nearest,'river');
+  assert.equal(g.nearest,'shop');
+  assert.ok(!g.canBoard&&canPark(g.data.van,g.data.van.angle));
+  g.toggleRide();
+  assert.ok(!g.driving&&g.canBoard);
+  g.toggleRide();
+  assert.ok(g.driving);
+}
+// Start outside the original map bounds, then call the van and cross the city.
+for(const sign of [-1,1]){
+  const g=new City();
+  g.data.position=recoverPosition({x:sign*(HALF_W-8),z:sign*(HALF_H-8)},false);
+  assert.ok(Math.abs(g.player.x)>150);
+  enterVan(g);g.select(sign<0?'station':'hollywood');guide(g,.1);
+  assert.equal(g.nearest,g.data.track);
+}
+// Cross both northern bridges from the far bank. The routing grid must
+// leave enough room to drive off the bridge without catching the riverbank.
+for(const [road,id] of [['Hyperion Ave','lake'],['Fletcher Dr','stadium']]){
+  const g=new City();
+  const [x,z]=roads.find(r=>r.name===road).points.at(-1);
+  g.data.ride='van';
+  g.data.position=recoverPosition({x,z},true);
+  g.data.owned.push('turbo');
+  g.select(id);guide(g,.1);
+  assert.equal(g.nearest,id);
 }
 for(const text of [null,'{}','not json','{"version":2}', '{"version":1,"position":{}}'])
   assert.equal(decode(text),null);
 assert.equal(decode(JSON.stringify({...new City().data,completed:['downtown'],started:['downtown']})).completed.length,0);
+
+// Saves from the old map have no mapVersion. Migrate once, keeping the
+// player, parked van, jobs, rewards and boat progress independent.
+{
+  const legacy={version:1,position:{x:-42.65,z:-70.08},ride:'skate',owned:['deck'],
+    started:['griffith','echo','stadium'],completed:['shop','river'],money:185,
+    bestLine:350,tickets:[0,2],track:'griffith',mini:{griffith:{seed:74}},current:'griffith',
+    van:{x:100,z:56,angle:1.25},lapTime:11.5};
+  const migrate=data=>decode(JSON.stringify({...legacy,...data}));
+  const save=migrate({});
+  assert.equal(save.mapVersion,2);
+  assert.deepEqual(save.position,door('griffith'));
+  assert.ok(distance(save.van,door('station'))<4.7&&canPark(save.van,save.van.angle));
+  assert.equal(save.van.angle,legacy.van.angle);
+  for(const field of ['ride','owned','started','completed','money','bestLine','tickets','track','mini','current'])
+    assert.deepEqual(save[field],legacy[field],field);
+  assert.deepEqual(decode(JSON.stringify(save)),save);
+  const driving=migrate({ride:'van',current:'',angle:-1});
+  assert.ok(distance(driving.position,door('griffith'))<3.85);
+  assert.deepEqual(driving.van,{...driving.position,angle:-1});
+  const boat={boat:3,position:{x:22.3,z:30.85},angle:.7};
+  const afloat=migrate({...boat,ride:'foot',current:''});
+  assert.equal(afloat.boat,3);
+  assert.equal(afloat.lapTime,11.5);
+  assert.ok(distance(afloat.position,{x:pond.x+.5*(pond.rx-.4),z:pond.z-.25*(pond.rz-.4)})<.00001);
+  assert.deepEqual(afloat.van,save.van);
+  const docked=migrate({moored:boat,position:{x:31.35,z:31.92},ride:'foot',current:''});
+  assert.deepEqual(docked.position,door('echo'));
+  assert.deepEqual(docked.moored,{...boat,position:afloat.position});
+  assert.deepEqual(decode(JSON.stringify(docked)),docked);
+}
 
 function finishPuzzle(g,id){
   const kind=tasks[id].type;
@@ -211,11 +268,11 @@ for(const [i,id] of order.entries()){
   let g=new City();
   g.select('echo');guide(g);enterVan(g);g.accept('echo');
   const van=copy(g.data.van);
-  g.go({x:100,z:34});
+  g.go({x:pond.x+pond.rx*2,z:pond.z});
   for(let i=0;i<100;i++)g.tick(.1,0,0);
   assert.ok(!g.route.length);
   assert.equal(g.speed,0);
-  assert.ok(g.player.x>25);
+  assert.ok(Math.abs(g.player.x-(pond.x+pond.rx-.4))<.001);
   g=resume(g);
   guide(g);guide(g);
   assert.equal(g.data.boat,2);
@@ -261,22 +318,22 @@ for(const [i,id] of order.entries()){
 console.log('Day Shift passed '+routes+' guided routes and '+reloads+' reloads. All 11 jobs completed on foot and with the van.');
 {
   const g=new City();
-  g.data.ride='skate';g.data.owned.push('deck');
   assert.equal(g.stamp(),5);
   assert.equal(g.stamp(),0);
   g.jumpNow();
-  for(let i=0;i<14;i++){if(i===6)g.jumpNow();g.tick(.05,-1,0);}
-  assert.equal(g.data.bestLine,250);
+  g.tick(.05,0,0);
+  const remaining=g.jump;
+  assert.ok(remaining>0);
   g.jumpNow();
-  for(let i=0;i<14;i++)g.tick(.05,-1,0);
-  assert.equal(g.data.bestLine,350);
+  assert.equal(g.jump,remaining);
+  for(let i=0;i<14;i++)g.tick(.05,0,0);
+  assert.equal(g.jump,0);
   g.complete('station');
   assert.equal(g.following,true);
   for(const id of order)if(id!=='station')g.complete(id);
   const next=resume(g);
   assert.equal(next.data.night,true);
   assert.equal(next.following,true);
-  assert.equal(next.data.bestLine,350);
   assert.deepEqual(next.data.photos,['shop']);
-  console.log('Postcard, skating, companion and opening night saves passed.');
+  console.log('Postcard, jump, companion and opening night saves passed.');
 }

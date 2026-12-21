@@ -1,10 +1,14 @@
-import {lots,places,lakes,roads,river,distanceTo,segment} from './cityMap';
+import {HALF_W,HALF_H,byId,lots,places,lakes,roads,river,distanceTo,segment,type Pair} from './cityMap';
 export type Point={x:number;z:number};
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-const W=241,H=201;
-const index=(x:number,z:number)=>(Math.round(z)+100)*W+Math.round(x)+120;
-const point=(i:number)=>({x:i%W-120,z:Math.floor(i/W)-100});
+// The bumper is 2.2 units ahead of the pivot with a 1.0 unit half-width.
+// Keep room for the whole sweep while turning, even if the camera is zoomed out.
+export const vanRadius=2.43;
+const W=2*HALF_W+1,H=2*HALF_H+1;
+export const garageCurb={x:byId.shop.x+5.3,z:byId.shop.z+8};
+const index=(x:number,z:number)=>(Math.round(z)+HALF_H)*W+Math.round(x)+HALF_W;
+const point=(i:number)=>({x:i%W-HALF_W,z:Math.floor(i/W)-HALF_H});
 const shapes=[...places.map(p=>({...p,w:12,d:9})),...lots];
 const buckets=new Map<number,typeof shapes[number][]>();
 const bucket=(x:number,z:number)=>Math.floor(x/12)+Math.floor(z/12)*50;
@@ -13,43 +17,61 @@ for(const b of shapes)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
  if(!buckets.has(key))buckets.set(key,[]);
  buckets.get(key)!.push(b);
 }
-const surface=new Uint8Array(W*H);
-for(const road of roads)for(let n=1;n<road.points.length;n++){
- const a=road.points[n-1],b=road.points[n],r=road.width/2;
- for(let z=Math.max(-100,Math.floor(Math.min(a[1],b[1])-r));z<=Math.min(100,Math.max(a[1],b[1])+r);z++)
-  for(let x=Math.max(-120,Math.floor(Math.min(a[0],b[0])-r));x<=Math.min(120,Math.max(a[0],b[0])+r);x++)
-   if(segment(x,z,a,b)<=r)surface[index(x,z)]=1;
+function rasterize(line:Pair[],r:number,paint:(i:number,d:number)=>void){
+ for(let n=1;n<line.length;n++){
+  const a=line[n-1],b=line[n];
+  const minZ=Math.max(-HALF_H,Math.floor(Math.min(a[1],b[1])-r)),maxZ=Math.min(HALF_H,Math.max(a[1],b[1])+r);
+  const minX=Math.max(-HALF_W,Math.floor(Math.min(a[0],b[0])-r)),maxX=Math.min(HALF_W,Math.max(a[0],b[0])+r);
+  for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+   const d=segment(x,z,a,b);
+   if(d<=r)paint(index(x,z),d);
+  }
+ }
 }
+const surface=new Uint8Array(W*H),bridge=new Uint8Array(W*H),nearRiver=new Uint8Array(W*H);
+for(const road of roads)rasterize(road.points,road.width/2,(i,d)=>{
+ surface[i]=1;
+ if(d<=road.width/2-2.1)bridge[i]=1;
+});
+// Include a margin for rounding to a grid cell. Only check the exact river
+// distance in these cells, so loading a route needn't scan every river bend.
+const bankWidth=3.55;
+rasterize(river,bankWidth+vanRadius+1,i=>{nearRiver[i]=1;});
 export function clear(x:number,z:number,r=.43){
- if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>119-r||Math.abs(z)>98-r)return false;
- if(x>22&&distanceTo(x,z,river)<3.55+r&&!surface[index(x,z)])return false;
- if(lakes.some(a=>Math.hypot((x-a.x)/(a.rx+r),(z-a.z)/(a.rz+r))<1))return false;
+ if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>HALF_W-1-r||Math.abs(z)>HALF_H-2-r)return false;
+ // Only the middle of a bridge is wide enough to carry the van.
+ const i=index(x,z);
+ if(nearRiver[i]&&!(r>=vanRadius?bridge:surface)[i]&&distanceTo(x,z,river)<bankWidth+r)return false;
+ if(lakes.some(a=>((x-a.x)/(a.rx+r))**2+((z-a.z)/(a.rz+r))**2<1))return false;
  const blocks=buckets.get(bucket(x,z));
  return !blocks||!blocks.some(b=>Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r);
 }
 export function nearby(goal:Point,r=.43){
  if(clear(goal.x,goal.z,r))return {...goal};
- const x=clamp(goal.x,-116,116),z=clamp(goal.z,-95,95);
+ const x=clamp(goal.x,4-HALF_W,HALF_W-4),z=clamp(goal.z,5-HALF_H,HALF_H-5);
+ if(clear(x,z,r))return {x,z};
  for(let k=.5;k<20;k+=.5)for(let i=0;i<32;i++){
   const a=x+k*Math.sin(i*Math.PI/16),b=z+k*Math.cos(i*Math.PI/16);
   if(clear(a,b,r))return {x:a,z:b};
  }
- return {x:0,z:16};
+ return {...garageCurb};
 }
-// Prefer roomy routes. If a parked van is in a tight alley, try again
-// at its actual collision radius so the player can get back to a road.
+// The routing grid and the manual collision solver must agree on clearance.
 const meshes=new Map<number,Uint8Array>();
 function mesh(drive:boolean,r:number){
  const found=meshes.get(r);if(found)return found;
  const a=new Uint8Array(W*H);
  for(let i=0;i<a.length;i++){
   const p=point(i);
+  // A bridge ends at a cell edge, while the bank is continuous. Require a
+  // full dry cell at each approach to avoid gaps between legal waypoints.
+  if(nearRiver[i]&&!(drive?bridge:surface)[i]&&distanceTo(p.x,p.z,river)<bankWidth+r+Math.SQRT1_2)continue;
   if(clear(p.x,p.z,r))a[i]=surface[i]?1:drive?4:2;
  }
  // Isolated courtyards can be wide enough for a vehicle without an
  // exit. Keep the connected component that includes the garage.
  const linked=new Uint8Array(a.length);
- const queue=[index(0,17)];
+ const queue=[index(garageCurb.x,garageCurb.z)];
  linked[queue[0]]=a[queue[0]];
  for(const i of queue)for(const j of [i-1,i+1,i-W,i+W]){
    if(a[j]&&!linked[j]){linked[j]=a[j];queue.push(j);}
@@ -58,7 +80,7 @@ function mesh(drive:boolean,r:number){
 }
 export function visible(a:Point,b:Point,r:number){
  const length=distance(a,b);
- if(!Number.isFinite(length)||length>320)return false;
+ if(!Number.isFinite(length)||length>Math.hypot(W,H))return false;
  const steps=Math.ceil(length*5);
  // The simulation resolves movement along X then Z. Checking only the
  // diagonal misses pairs of corners that a vehicle cannot squeeze through.
@@ -74,7 +96,7 @@ function closest(p:Point,m:Uint8Array,r=0){
  const ox=Math.round(p.x),oz=Math.round(p.z);
  let best=-1,d=Infinity;
  for(let z=oz-8;z<=oz+8;z++)for(let x=ox-8;x<=ox+8;x++){
-  if(Math.abs(x)>119||Math.abs(z)>99)continue;
+  if(Math.abs(x)>=HALF_W||Math.abs(z)>=HALF_H)continue;
   const i=index(x,z);if(!m[i])continue;
   const a=Math.hypot(x-p.x,z-p.z);
   if(a<d&&(!r||visible(p,{x,z},r))){best=i;d=a;}
@@ -82,17 +104,40 @@ function closest(p:Point,m:Uint8Array,r=0){
  return best;
 }
 export function canPark(p:Point,angle:number){
- if(!clear(p.x,p.z,1.7))return false;
- for(const end of [-1.15,1.15]){
-  if(!clear(p.x+Math.sin(angle)*end,p.z+Math.cos(angle)*end,1.12))return false;
+ return Number.isFinite(angle)&&clear(p.x,p.z,vanRadius)&&closest(p,mesh(true,vanRadius),vanRadius)>=0;
+}
+function nearestStreet(p:Point,m:Uint8Array){
+ let best=-1,cost=Infinity;
+ for(let i=0;i<m.length;i++)if(m[i]){
+  const q=point(i),d=(q.x-p.x)**2+(q.z-p.z)**2+(surface[i]?0:36);
+  if(d<cost){best=i;cost=d;}
  }
- return closest(p,mesh(true,1.81),1.48)>=0 || closest(p,mesh(true,1.48),1.48)>=0;
+ return point(best);
+}
+// Older saves may put the player in an isolated courtyard. Restore the exact
+// coordinates whenever there's a way out, otherwise use the closest street.
+export function recoverPosition(p:Point,drive:boolean){
+ const r=drive?vanRadius:.43, m=mesh(drive,r);
+ if(clear(p.x,p.z,r)&&closest(p,m,r)>=0)return {x:p.x,z:p.z};
+ return nearestStreet(p,m);
+}
+// Where a van can't fit, call it to the curb, then actually walk there.
+// Face its side door toward the approaching player.
+export function curbPickup(p:Point){
+ const q=nearestStreet(p,mesh(true,vanRadius));
+ const bearing=Math.atan2(p.x-q.x,p.z-q.z);
+ return {
+  van:{...q,angle:bearing+Math.PI/2},
+  approach:{x:q.x+2*Math.sin(bearing),z:q.z+2*Math.cos(bearing)}
+ };
 }
 export function path(start:Point,end:Point,drive:boolean):Point[]{
- if(![start.x,start.z,end.x,end.z].every(n=>Number.isFinite(n)&&Math.abs(n)<=150))return [];
- const radius=drive?1.48:.43;
- const route=findPath(start,end,radius,mesh(drive,drive?1.81:.74));
- return route.length?route:findPath(start,end,radius,mesh(drive,radius));
+ if(![start,end].every(p=>Math.abs(p.x)<=HALF_W&&Math.abs(p.z)<=HALF_H))return [];
+ const radius=drive?vanRadius:.43;
+ // Honor short taps exactly, without turning toward an unrelated grid point first.
+ if(distance(start,end)<8&&clear(end.x,end.z,radius)&&visible(start,end,radius))return [{x:end.x,z:end.z}];
+ const route=findPath(start,end,radius,mesh(drive,drive?vanRadius:.74));
+ return drive||route.length?route:findPath(start,end,radius,mesh(false,radius));
 }
 function findPath(start:Point,end:Point,r:number,m:Uint8Array){
  const from=closest(start,m,r),to=closest(end,m);
@@ -135,7 +180,7 @@ function findPath(start:Point,end:Point,r:number,m:Uint8Array){
     route.reverse();
     if(clear(end.x,end.z,r)&&visible(goal,end,r)&&distance(goal,end)>.001)
      route.push({x:end.x,z:end.z});
-    return route;
+    return soften(start,route,r);
   }
   if(done[i])continue;
   done[i]=1;
@@ -149,4 +194,29 @@ function findPath(start:Point,end:Point,r:number,m:Uint8Array){
   }
  }
  return [];
+}
+
+// Remove staircase turns while retaining street preference and checking
+// both sides of the path. Avoid shortcuts over parks on long guided drives.
+function soften(start:Point,route:Point[],r:number){
+ const output:Point[]=[];
+ let base=start;
+ for(let i=0;i<route.length;i++){
+  let take=i;
+  for(let n=Math.min(i+6,route.length-1);n>i;n--){
+   const to=route[n],length=distance(base,to);
+   if(length>19)continue;
+   if(r===vanRadius&&length>5){
+    const count=Math.ceil(length);
+    let onRoad=0;
+    for(let k=1;k<=count;k++){
+     if(surface[index(base.x+(to.x-base.x)*k/count,base.z+(to.z-base.z)*k/count)])onRoad++;
+    }
+    if(onRoad<count*.8)continue;
+   }
+   if(visible(base,to,r)){take=n;break;}
+  }
+  base=route[take];output.push(base);i=take;
+ }
+ return output;
 }

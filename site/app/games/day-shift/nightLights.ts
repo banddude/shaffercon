@@ -32,11 +32,14 @@ export function nightLights(scene:T.Scene) {
     kinds.push(kind,phase);
   }
   const town=scene.getObjectByName('Los Angeles streets');
+  const focus:T.Vector2=town?.userData.focus??new T.Vector2();
+  let sky:T.IUniform<number>|undefined;
   const seen=new Set<T.Material>();
   town?.traverse(node=>{
     if(!(node instanceof T.Mesh))return;
     const m=node.material;
     if(m instanceof T.ShaderMaterial && node.name==='Golden hour'){
+      sky=m.uniforms.night;
       set(m.uniforms.horizon.value,color.horizon);
       set(m.uniforms.zenith.value,color.sky);
       set(m.uniforms.solar.value,color.glow);
@@ -47,39 +50,21 @@ export function nightLights(scene:T.Scene) {
       const tint=node.name==='Hills and skyline'?color.indigo:node.name==='Road and shop lettering'?color.moon:color.street;
       set(m.color,tint,true);
     }
-    if(node.name==='Street lights and bridges'){
-      const pos=node.geometry.getAttribute('position');
-      // Each ceiling fixture has an underside panel at 3.864. Reuse the
-      // actual positions instead of guessing the procedural road layout.
-      for(let i=0;i<pos.count-3;i++) {
-        if(Math.abs(pos.getY(i)-3.864)>.001||Math.abs(pos.getY(i+3)-3.864)>.001)continue;
-        const x=(pos.getX(i)+pos.getX(i+2))*.5,z=(pos.getZ(i)+pos.getZ(i+2))*.5;
-        lamp(x,3.79,z,1.24,color.window);
-        lamp(x,.041,z,3.22,color.window,1);
-        i+=3;
-      }
+    // Read the fixtures and lit panes emitted with the geometry. Guessing
+    // these from heights and paint colors also picked out foliage and trim.
+    for(const [x,y,z] of node.geometry.userData.fixtures||[]){
+      const bridge=y<2;
+      lamp(x,y,z,bridge?.61:1.24,color.window);
+      lamp(x,.041,z,bridge?1.44:3.22,color.window,1);
     }
-    if(node.name.startsWith('Block ')){
-      // Select the window quads in the building batch, leaving their mullions
-      // and reflection triangles in place. The same camera cutaway still works.
-      const pos=node.geometry.getAttribute('position');
+    const starts:number[]|undefined=node.geometry.userData.windowStarts;
+    if(starts){
       const data=node.geometry.getAttribute('color');
-      const indices=node.geometry.index?.array;
-      if(!indices)return;
       const offsets:number[]=[],original:number[]=[];
-      for(let i=0;i<indices.length-5;i+=3) {
-        const n=indices[i];
-        if(indices[i+3]!==n || indices[i+4]!==n+2 || indices[i+5]!==n+3)continue;
-        i+=3;
-        const h=pos.getY(n+2)-pos.getY(n);
-        if(h<.66||h>3.2||pos.getY(n)<.15)continue;
-        if(data.getX(n)>.11 || data.getZ(n)<.095 || data.getZ(n)<data.getX(n)*1.6)continue;
-        if((n*883+17)%101>57)continue;
-        for(let j=n;j<n+4;j++) {
-          offsets.push(j);original.push(data.getX(j),data.getY(j),data.getZ(j));
-        }
+      for(const n of starts)for(let j=n;j<n+4;j++) {
+        offsets.push(j);original.push(data.getX(j),data.getY(j),data.getZ(j));
       }
-      if(offsets.length)panes.push({data,offsets,original});
+      panes.push({data,offsets,original});
     }
   });
 
@@ -105,7 +90,22 @@ export function nightLights(scene:T.Scene) {
   }
   const wire=new T.BufferGeometry();
   wire.setAttribute('position',new T.Float32BufferAttribute(leads,3));
-  party.add(new T.LineSegments(wire,new T.LineBasicMaterial({color:color.metal})));
+  const cable=new T.LineBasicMaterial({color:color.metal});
+  cable.onBeforeCompile=shader=>{
+    shader.uniforms.focus={value:focus};
+    shader.vertexShader='varying vec3 wirePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      wirePoint=position;
+    `);
+    shader.fragmentShader='varying vec3 wirePoint; uniform vec2 focus;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+      #include <clipping_planes_fragment>
+      vec3 target=vec3(focus.x,1.2,focus.y);
+      vec3 eye=cameraPosition-target;
+      float t=clamp(dot(wirePoint-target,eye)/max(.01,dot(eye,eye)),0.,1.);
+      if(length(wirePoint-target-eye*t)<1.67)discard;
+    `);
+  };
+  party.add(new T.LineSegments(wire,cable));
 
   if(!reduced){
     const hall=byId.downtown;
@@ -127,13 +127,14 @@ export function nightLights(scene:T.Scene) {
   g.setAttribute('kind',new T.InstancedBufferAttribute(new Float32Array(kinds),2));
   g.instanceCount=lights.length/4;
   const mat=new T.ShaderMaterial({
-    uniforms:{clock:{value:0}},side:T.DoubleSide,forceSinglePass:true,
+    uniforms:{clock:{value:0},focus:{value:focus}},side:T.DoubleSide,forceSinglePass:true,
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,
     vertexShader:`
       attribute vec4 lamp;
       attribute vec3 shade;
       attribute vec2 kind;
       uniform float clock;
+      uniform vec2 focus;
       varying vec2 local;
       varying vec3 light;
       varying float dotScale;
@@ -160,7 +161,15 @@ export function nightLights(scene:T.Scene) {
           v+=modelViewMatrix*vec4(position.x*r,0.,position.y*r,0.);
           power*=.47;
           dotScale=0.;
-        } else v.xy+=position.xy*r;
+        } else {
+          // Avoid bleaching the driver or the pedestrian when passing
+          // below a lamp or through a string of plaza lights.
+          vec3 target=vec3(focus.x,1.2,focus.y);
+          vec3 eye=cameraPosition-target;
+          float t=clamp(dot(pt-target,eye)/max(.01,dot(eye,eye)),0.,1.);
+          power*=smoothstep(1.55,2.55,length(pt-target-eye*t));
+          v.xy+=position.xy*r;
+        }
         local=position.xy;
         light=shade*power*(1.-smoothstep(38.,140.,-v.z));
         gl_Position=projectionMatrix*v;
@@ -186,6 +195,7 @@ export function nightLights(scene:T.Scene) {
   return (t:number,enabled:boolean)=>{
     if(party.visible!==enabled) {
       party.visible=enabled;
+      if(sky)sky.value=Number(enabled);
       for(const shift of shifts)shift.value.copy(enabled?shift.night:shift.day);
       for(const {data,offsets,original} of panes) {
         for(let i=0;i<offsets.length;i++){

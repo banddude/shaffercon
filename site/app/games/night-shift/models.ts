@@ -198,8 +198,23 @@ export function electrician() {
       elbow.rotation.x = -.25 - .64*stride - work*(.29+.16*side*turn);
     }
   }
+  function skate(lift:number,compress:number,lean:number,push:number){
+    const crouch=.27+.4*lift+.44*compress;
+    hips.position.y=.63-.17*lift-.067*compress;
+    spine.rotation.x=.19+.27*compress;
+    spine.rotation.y=-.43;spine.rotation.z=lean*.19;
+    head.rotation.y=-.76;head.rotation.x=-.12;
+    for(const {side,thigh,shin,arm,elbow} of limbs){
+      const stride=side<0?push:0;
+      thigh.rotation.x=-crouch-.24*lift-.32*stride;
+      shin.rotation.x=crouch*1.69+.31*lift+.57*stride;
+      arm.rotation.z=side*(.57+.69*lift+.25*compress)-lean*.27;
+      arm.rotation.x=side*.49+.31*lean;
+      elbow.rotation.x=-.33-.55*lift;
+    }
+  }
   animate(0,0,0,false);
-  return {root,animate};
+  return {root,animate,skate};
 }
 
 // The indicator on the roof and the gauge on the door both reflect the same

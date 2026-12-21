@@ -395,7 +395,7 @@ export default function NightShift(){
     {menu&&!practice&&<Dispatch lab={menu==='lab'} best={Math.max(record.level,roof)} stats={stats} run={current} notice={notice} onSelect={select} back={exit}/>}
     {(lab||practice)&&<GridLab key={practice?'practice-'+practice.seed:'repair-'+ui.stage}
       level={practice?.level??ui.stage} seed={practice?.seed??puzzleSeed.current} practice={!!practice} daily={!!practice?.daily} initial={practice?(draft?.seed===practice.seed?draft.board:undefined):board.current}
-      onBoard={saveBoard} onSolve={leavePuzzle} onExit={leavePuzzle}/>}
+      onFeedback={event=>audio.play(event)} onBoard={saveBoard} onSolve={leavePuzzle} onExit={leavePuzzle}/>}
     {!menu&&!puzzle&&<div className={s.actions}>
       <button type="button" onClick={toggleAudio} aria-label={muted?'Turn sound on':'Mute sound'}>{muted?<VolumeX/>:<Volume2/>}</button>
       {playing&&<button onClick={pause} aria-label="Pause game"><Pause fill="currentColor"/></button>}

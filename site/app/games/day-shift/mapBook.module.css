@@ -37,7 +37,6 @@
 .book .pin {
   position:absolute;
   transform:translate(-50%,-50%);
-  width:clamp(33px,9%,64px);
   height:auto;
   aspect-ratio:1;
   display:block;
@@ -118,4 +117,28 @@
   .key { gap:.55rem; font-size:.72rem; padding-top:.45rem; }
   .key span { gap:.2rem; }
   .key svg { width:13px; }
+}
+.book .pin::after {
+  content:attr(data-name);
+  display:none;
+  position:absolute;
+  pointer-events:none;
+  bottom:calc(100% + 4px);
+  width:max-content;
+  max-width:30vw;
+  padding:.37rem .56rem;
+  border-radius:.5rem;
+  color:var(--arc-ink);
+  background:var(--arc-white);
+  box-shadow:0 3px 10px var(--arc-ink);
+  font:800 .8rem/1.2 Manrope,Arial,sans-serif;
+}
+.book .pin[data-edge=left]::after { left:0; }
+.book .pin[data-edge=right]::after { right:0; }
+.book .pin[data-low=false]::after { top:calc(100% + 4px); bottom:auto; }
+.book .pin:focus-visible { z-index:1; }
+.book .pin:focus-visible::after { display:block; }
+@media (hover:hover) {
+  .book .pin:hover { z-index:1; }
+  .book .pin:hover::after { display:block; }
 }
