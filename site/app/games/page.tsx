@@ -22,7 +22,7 @@ export default function Arcade(){
       <Link className={s.banner} href="/games/night-shift/" prefetch={false}>
         <img alt="An electrician on a rooftop above Silver Lake in Night Shift LA" width={1248} height={736} src={withBasePath('/games/covers/night-shift.webp')} fetchPriority="high" />
         <div><span>Featured · 3D adventure</span><h2 className="sc-display">Night Shift LA</h2>
-          <p>Five roofs went dark. Race across LA, dodge patrol drones and restore the lights before sunrise.</p>
+          <p>Dash past drones, solve power puzzles and face a giant transformer high above Downtown LA.</p>
           <strong><Play size={16} fill="currentColor"/> Play Night Shift</strong>
         </div>
       </Link>

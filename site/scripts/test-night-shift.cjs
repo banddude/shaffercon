@@ -66,6 +66,11 @@ for (const [level, steps] of routes.entries()) {
     travel(g,step);
     if (g.active >= 0) align(g);
   }
+  assert.equal(g.phase,'lab');
+  const before = g.elapsed;
+  g.tick(1);
+  assert.equal(g.elapsed,before);
+  g.completeLab(0);
   const end = level === jobs.length - 1 ? 'won' : 'clear';
   assert.equal(g.phase,end,g.job.place);
   assert.equal(sounds[sounds.length-1],end);
@@ -143,3 +148,38 @@ assert.deepEqual(getRecord(),{best:0,level:jobs.length-1,finished:false});
 stored = JSON.stringify({best:300,level:2,finished:true});
 assert.deepEqual(getRecord(),{best:300,level:2,finished:true});
 console.log('Night Shift passed all '+jobs.length+' rooftops and '+total+' repairs, miss/recovery, pause, stun, loss, retry and saved progress.');
+
+// A center hit awards the short boost and charges the Surge ability.
+g.begin(0);
+travel(g,'f0');travel(g,'b0');
+for(let i=0;i<120 && !g.perfect;i++)g.tick(dt);
+assert.ok(g.perfect);
+g.action();
+assert.equal(g.perfects,1);
+assert.equal(g.energy,100);
+assert.ok(g.boost);
+g.surge();
+assert.equal(g.energy,0);
+assert.ok(g.drones.every(d=>d.stun>0));
+for(let i=0;i<300;i++)g.tick(dt);
+assert.equal(g.boost,false);
+
+// A strike announces its target before firing. Immunity expires between
+// strikes. The boss cannot follow a moving player after targeting.
+g.begin(4);
+for(let i=0;i<245;i++)g.tick(dt);
+assert.ok(g.strike && g.strike.remaining>0);
+const zone={...g.strike};
+g.action();
+for(let i=0;i<110;i++)g.tick(dt);
+assert.equal(g.strike,null);
+assert.ok(Math.hypot(zone.x-g.player.x,zone.z-g.player.z)>zone.radius);
+assert.ok(sounds.includes('blast'));
+g.begin(4);
+for(let i=0;i<245;i++)g.tick(dt);
+g.energy=100;g.surge();
+assert.equal(g.strike,null);
+assert.equal(g.energy,0);
+g.completeLab(0);
+assert.equal(g.phase,'run');
+console.log('Overdrive, surge, boss targeting, dodge and cancellation passed.');

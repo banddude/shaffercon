@@ -22,8 +22,17 @@ export const jobs:Job[] = [
     boxes:[[2,1.3],[8,-4.5],[-5.9,4.6],[-6.6,-4.6],[2.6,-5.4]],
     vents:[[-2,-.3],[4.9,-1.8],[-4,-2.6]], drones:[[0,0,7,0,8],[0,-2.5,-4.5,2.5,11],[4.1,.5,0,4,12],[-5,.1,0,4,11]] },
 ];
-export type Phase = 'intro'|'run'|'paused'|'clear'|'lost'|'won';
-export type Sound = 'start'|'fuse'|'dash'|'miss'|'light'|'hit'|'stun'|'clear'|'lost'|'won';
+// Bonus cells are off the shortest route. They charge a surge without
+// forcing anyone to collect them in order to solve the rooftop.
+const bonuses: Pair[][]=[
+  [[-5,4.6],[3.3,-1.3],[-8,-1.8]],
+  [[5.5,1.1],[-3.6,3],[-2.3,-5.6]],
+  [[-7.4,1.5],[2.1,3.8],[-3,-4.7]],
+  [[0,2.4],[-4,3],[5.6,-4.8]],
+  [[-4.2,.3],[6.6,4.5],[-2,-5.6]],
+];
+export type Phase = 'lab'|'intro'|'run'|'paused'|'clear'|'lost'|'won';
+export type Sound = 'perfect'|'surge'|'warning'|'blast'|'chip'|'boost'|'start'|'fuse'|'dash'|'miss'|'light'|'hit'|'stun'|'clear'|'lost'|'won';
 export const clamp = (x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
 const point=([x,z]:Pair)=>({x,z});
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -60,6 +69,20 @@ export class Shift {
   active=-1;
   lockDelay=0;
   needle=0;
+  perfects=0;
+  energy=45;
+  overdrive=0;
+  surgePulse=0;
+  bossHit=0;
+  chips=bonuses[0].map(p=>({...point(p),used:false}));
+  strike: (Point & {remaining:number;radius:number})|null=null;
+  private strikeTimer=3.8;
+  get bossX(){return Math.sin(this.motion*.78)*4.15;}
+  get bossCharge(){return this.strike ? clamp(1-this.strike.remaining/1.8,0,1) : 0;}
+  get perfect(){return Math.abs(this.needle-.5)<=.07;}
+  route:Point[]=[];
+  get boost(){return this.overdrive>0;}
+  get labReady(){return this.done===this.boxes.length;}
   alert='';
   hold=0;
   boxes=jobs[0].boxes.map(p=>({...point(p),lit:false}));
@@ -85,14 +108,41 @@ export class Shift {
     this.fuses=this.job.fuses.map(p=>({...point(p),used:false}));
     this.boxes=this.job.boxes.map(p=>({...point(p),lit:false}));
     this.vents=this.job.vents.map(point);
+    this.chips=bonuses[this.level].map(b=>({...point(b),used:false}));
     this.drones=this.job.drones.map(([x,z])=>({x,z,stun:0}));
     this.invuln=1.6;
     this.emit('start',this.player);
   }
   toast(words:string,seconds=1.35){this.alert=words;this.hold=seconds;}
-  release(){this.axis={x:0,z:0};this.velocity={x:0,z:0};}
+  release(){this.route=[];this.axis={x:0,z:0};this.velocity={x:0,z:0};}
   pause(){
     if(this.phase==='run'){this.phase='paused';this.release();}
+  }
+  completeLab(mistakes:number){
+    if(this.phase!=='lab'||!this.labReady)return;
+    this.stars=1+Number(this.elapsed<=this.job.par)+Number(this.hearts===3 && !this.misses && mistakes===0);
+    this.score+=100*this.stars+Math.max(0,Math.ceil((this.job.par-this.elapsed)*5));
+    this.phase=this.level===jobs.length-1?'won':'clear';
+    this.emit(this.phase,this.player);
+  }
+  surge(){
+    if(this.phase!=='run'||this.active>=0||this.energy<100)return;
+    this.energy=0;
+    this.surgePulse=.72;
+    this.invuln=Math.max(this.invuln,2);
+    this.cooldown=0;
+    this.drones.forEach(d=>d.stun=4);
+    this.strike=null;
+    this.strikeTimer=4;
+    this.toast('Surge! Drones disabled',1.2);
+    this.emit('surge',this.player);
+  }
+  private charge(n:number){this.energy=Math.min(100,this.energy+n);}
+  private damage(message:string){
+    if(this.invuln>0||this.phase!=='run'||this.dash||this.boost)return;
+    this.hearts--;this.combo=0;this.invuln=2.25;this.toast(message);
+    this.emit('hit',this.player);
+    if(!this.hearts){this.phase='lost';this.release();this.emit('lost',this.player);}
   }
   action(){
     if(this.phase!=='run')return;
@@ -110,22 +160,27 @@ export class Shift {
       this.active=-1;
       this.combo++;
       this.invuln=1.6;
-      this.score+=200+50*this.combo;
-      this.toast('Power on!  +'+(200+50*this.combo));
-      this.emit('light',b);
-      if(this.done===this.boxes.length){
-        this.stars=1+Number(this.elapsed<=this.job.par)+Number(this.hearts===3 && !this.misses);
-        this.score+=100*this.stars+Math.max(0,Math.ceil((this.job.par-this.elapsed)*5));
-        this.phase=this.level===jobs.length-1?'won':'clear';
+      this.cooldown=0;
+      const amount=200+50*this.combo+(this.perfect?200:0);
+      this.score+=amount;
+      this.charge(this.perfect?55:30);
+      this.bossHit=1;
+      if(this.perfect){
+        this.overdrive=4;
+        this.perfects++;
+      }
+      this.toast((this.perfect?'Perfect!  ':this.combo>1?'Chain ×'+this.combo+'  ':'Power on!  ')+'+'+amount);
+      this.emit(this.perfect?'perfect':'light',b);
+      if(this.labReady){
+        this.phase='lab';
         this.release();
-        this.emit(this.phase,this.player);
       }
     }else if(this.cooldown<=0){
       if(Math.hypot(this.axis.x,this.axis.z)<.1){
-        const t=this.target, d=dist(t,this.player)||1;
+        const t=this.route[0]||this.target, d=dist(t,this.player)||1;
         this.facing={x:(t.x-this.player.x)/d,z:(t.z-this.player.z)/d};
       }else this.faceAxis();
-      this.dash=.21;this.cooldown=1.65;this.invuln=Math.max(.38,this.invuln);
+      this.dash=.21;this.cooldown=this.boost?.48:1.12;this.invuln=Math.max(.38,this.invuln);
       this.emit('dash',this.player);
     }
   }
@@ -143,6 +198,8 @@ export class Shift {
   }
   private step(dt:number){
     this.elapsed+=dt;
+    this.bossHit=Math.max(0,this.bossHit-dt*1.5);
+    this.surgePulse=Math.max(0,this.surgePulse-dt);
     this.hold=Math.max(0,this.hold-dt);
     this.invuln=Math.max(0,this.invuln-dt);
     this.cooldown=Math.max(0,this.cooldown-dt);
@@ -153,9 +210,18 @@ export class Shift {
     }
     const p=this.player;
     this.motion+=dt;
+    this.overdrive=Math.max(0,this.overdrive-dt);
+    if(this.route.length){
+      while(this.route.length && dist(p,this.route[0])<.17)this.route.shift();
+      const next=this.route[0];
+      if(next){
+        const d=Math.max(.32,dist(p,next));
+        this.axis={x:(next.x-p.x)/d,z:(next.z-p.z)/d};
+      }else this.axis={x:0,z:0};
+    }
     this.dash=Math.max(0,this.dash-dt);
     if(!this.dash)this.faceAxis();
-    const speed=Math.min(1,Math.hypot(this.axis.x,this.axis.z))*5.35;
+    const speed=Math.min(1,Math.hypot(this.axis.x,this.axis.z))*(this.boost?6.7:5.35);
     const move=this.dash?14.3:speed;
     const f=this.dash?1:1-Math.exp(-dt*24);
     const v=this.velocity;
@@ -170,10 +236,15 @@ export class Shift {
         else p.z=obstacle.z+Math.sign(dz||1)*depth;
       }
     }
+    for(const chip of this.chips)if(!chip.used && dist(chip,p)<(this.boost?1.45:.92)){
+      chip.used=true;this.charge(45);this.score+=100;
+      this.toast(this.energy===100?'Surge ready!  +100':'Charge cell  +100',.85);
+      this.emit('chip',chip);
+    }
     if(!this.carrying){
-      const pickup=this.fuses.find(f=>!f.used&&dist(p,f)<1.05);
+      const pickup=this.fuses.find(f=>!f.used&&dist(p,f)<(this.boost?1.75:1.05));
       if(pickup){
-        this.carrying=pickup.used=true;this.score+=50;
+        this.carrying=pickup.used=true;this.score+=50;this.charge(10);
         this.toast('Fuse collected  +50',.85);this.emit('fuse',pickup);
       }
     }
@@ -186,19 +257,32 @@ export class Shift {
         this.hold=0;return;
       }
     }
+    // The boss marks the player's position before each strike. The target
+    // stays fixed, never tracks mid-warning, and freezes during a repair.
+    if(this.level===4){
+      if(this.strike){
+        this.strike.remaining-=dt;
+        if(this.strike.remaining<=0){
+          const spot=this.strike;
+          this.emit('blast',spot);
+          if(dist(p,spot)<=spot.radius)this.damage('Strike! Escape the red circle');
+          this.strike=null;
+          this.strikeTimer=3.45-this.done*.36;
+        }
+      }else if((this.strikeTimer-=dt)<=0){
+        this.strike={x:p.x,z:p.z,remaining:1.8-this.done*.11,radius:1.9+this.done*.14};
+        this.emit('warning',p);
+      }
+    }
     this.drones.forEach((d,i)=>{
       if(this.phase!=='run')return;
       const [x,z,dx,dz,pace]=this.job.drones[i];
       const progress=Math.sin(this.motion*pace*Math.PI/30+i*1.8);
       d.x=x+dx*progress;d.z=z+dz*progress;d.stun=Math.max(0,d.stun-dt);
       if(d.stun>0||dist(p,d)>.99)return;
-      if(this.dash){
-        d.stun=3;this.score+=125;this.toast('Drone stunned  +125');this.emit('stun',d);
-      }else if(!this.invuln){
-        this.hearts--;this.combo=0;this.invuln=2.25;this.toast('Drone hit! Move away');
-        this.emit('hit',p);
-        if(!this.hearts){this.phase='lost';this.release();this.emit('lost',p);}
-      }
+      if(this.dash||this.boost){
+        this.charge(30);d.stun=3;this.score+=125;this.toast('Drone stunned  +125');this.emit('stun',d);
+      }else this.damage('Drone hit! Dash through it');
     });
   }
   private since=0;

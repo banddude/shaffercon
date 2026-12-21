@@ -1,10 +1,12 @@
 import * as T from 'three';
+import {effects} from './electric';
+import {overlord} from './overlord';
 import {makeCity} from './city';
 import {electrician, cabinet, drone} from './models';
 import {paint as p, ink, type View} from './view';
 import {clamp,type Shift,type Sound,type Point} from './game';
 
-function deck(){
+function deck(level:number){
   const canvas=document.createElement('canvas');
   canvas.width=1600; canvas.height=1120;
   const ctx=canvas.getContext('2d')!;
@@ -20,6 +22,18 @@ function deck(){
   ctx.setLineDash([]);
   ctx.textAlign='center';ctx.fillStyle=ink(p.paint);ctx.font='900 50px sans-serif';
   ctx.fillText('S H A F F E R',800,1025);
+  const accent=[p.blue,p.mint,p.gold,p.violet,p.hot][level];
+  ctx.globalAlpha=.24;ctx.lineWidth=6;ctx.strokeStyle=ink(accent);
+  for(const side of [-1,1]){
+    ctx.beginPath();ctx.moveTo(800+side*735,130);ctx.lineTo(800+side*705,100);
+    ctx.lineTo(800+side*105,100);ctx.lineTo(800+side*64,59);ctx.stroke();
+    for(let i=0;i<6;i++){
+      const x=800+side*(450+42*i);
+      ctx.beginPath();ctx.moveTo(x,1010);ctx.lineTo(x+side*20,1030);ctx.lineTo(x,1050);ctx.stroke();
+    }
+  }
+  ctx.fillStyle=ink(accent);ctx.font='900 122px sans-serif';ctx.fillText('0'+(level+1),800,608);
+  ctx.globalAlpha=1;
   for(let i=0;i<30;i++){
     const x=60+50*i;
     ctx.fillStyle=ink(i%2?p.gold:p.edge);
@@ -69,7 +83,7 @@ export function render3d(canvas:HTMLCanvasElement,game:Shift):View{
     scene.add(m);return m;
   }
   const playerShadow=shadow(0,0,.63);
-  const floor=new T.Mesh(new T.PlaneGeometry(20,14),new T.MeshLambertMaterial({map:deck()}));
+  const floor=new T.Mesh(new T.PlaneGeometry(20,14),new T.MeshLambertMaterial({map:deck(game.level)}));
   floor.rotation.x=-Math.PI/2;scene.add(floor);
   block(scene,0,-4.55,0,20,9,14,p.deck);
   for(const side of [-1,1]){
@@ -138,11 +152,44 @@ export function render3d(canvas:HTMLCanvasElement,game:Shift):View{
     line.computeLineDistances();scene.add(line);
     return {bot,shadow:shadow(x,z,.61),danger:ring(scene,x,z,.69,p.hot)};
   });
+  const boss=game.level===4||game.level===0?overlord():null;
+  if(boss)scene.add(boss.root);
+  const danger=ring(scene,0,0,1,p.hot,.064);
+  const zone=ring(scene,0,0,1,p.hot,1);
+  zone.material.transparent=true;zone.material.depthWrite=false;
+  const reticle=ring(scene,0,0,1,p.hot,.11);reticle.position.y=.08;
+  const fire=block(scene,0,0,0,.14,1,.14,p.hot,true);
+  const head=new T.Vector3(),foot=new T.Vector3(),up=new T.Vector3(0,1,0);
+  let flash=0,impact=0,kick=0;
+  const pathDots=new T.InstancedMesh(new T.SphereGeometry(.056,5,4),new T.MeshBasicMaterial({color:p.mint}),72);
+  pathDots.frustumCulled=false;scene.add(pathDots);
+  const goal=ring(scene,0,0,.45,p.mint,.062);
+  const cells=game.chips.map(()=>{
+    const g=new T.Group();
+    const coin=new T.Mesh(new T.CylinderGeometry(.26,.26,.09,12),new T.MeshBasicMaterial({color:p.gold}));
+    coin.rotation.x=Math.PI/2;g.add(coin);
+    for(const side of [-1,1]){
+      block(g,0,0,side*.052,.29,.067,.015,p.deck,true);
+      block(g,0,0,side*.052,.067,.29,.015,p.deck,true);
+    }
+    scene.add(g);return g;
+  });
+  const fx=effects(scene,game);
   const spark=new T.InstancedMesh(new T.BoxGeometry(.1,.1,.1),new T.MeshBasicMaterial(),96);
   spark.frustumCulled=false;spark.count=0;scene.add(spark);
   const dummy=new T.Object3D(),trace=new T.Color();
   const sparks:{x:number;y:number;z:number;vx:number;vy:number;vz:number;life:number;col:number}[]=[];
   function burst(sound:Sound,pos:Point){
+    fx.burst(sound,pos);
+    if(sound==='hit'||sound==='perfect'||sound==='surge')impact=sound==='hit'?.13:.066;
+    if(sound==='dash')kick=1;
+    if(sound==='blast'){
+      flash=.26;foot.set(pos.x,.05,pos.z);head.set(game.bossX,2.45,-7.8);
+      const dir=head.clone().sub(foot);
+      fire.position.lerpVectors(head,foot,.5);
+      fire.scale.y=dir.length();fire.quaternion.setFromUnitVectors(up,dir.normalize());
+    }
+    if(sound==='warning')return;
     const many=sound==='won'||sound==='clear';
     const col=sound==='hit'||sound==='miss'?p.hot:sound==='fuse'||sound==='dash'?p.blue:p.gold;
     for(let i=0;i<(many?64:sound==='dash'?9:20);i++){
@@ -154,15 +201,40 @@ export function render3d(canvas:HTMLCanvasElement,game:Shift):View{
   let width=0,height=0,axisX=0,axisZ=0;
   const eye=new T.Vector3(),aim=new T.Vector3();
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ray=new T.Raycaster(), ground=new T.Plane(up,0), spot=new T.Vector3();
+  function pick(x:number,y:number):Point|null{
+    const rect=canvas.getBoundingClientRect();
+    const nx=(x-rect.left)/rect.width*2-1,ny=1-(y-rect.top)/rect.height*2;
+    ray.setFromCamera(new T.Vector2(nx,ny),camera);
+    // Hit the visible top of the cabinet or fuse as well as its footprint.
+    let snap:Point|null=null,best=Math.max(20,Math.min(44,rect.height*.045));
+    for(const obj of game.carrying?game.boxes.filter(v=>!v.lit):game.fuses.filter(v=>!v.used)){
+      spot.set(obj.x,.9,obj.z).project(camera);
+      const d=Math.hypot((spot.x-nx)*rect.width*.5,(spot.y-ny)*rect.height*.5);
+      if(d<best){snap=obj;best=d;}
+    }
+    if(snap)return {x:snap.x,z:snap.z};
+    if(!ray.ray.intersectPlane(ground,spot))return null;
+    return {x:spot.x,z:spot.z};
+  }
+  let ratio=1,slow=0;
   function draw(t:number,dt:number){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     if(w!==width||h!==height){
       width=w;height=h;
-      renderer.setPixelRatio(Math.max(.65,Math.min(devicePixelRatio||1,1.65,Math.sqrt(1630000/(w*h)))));
+      ratio=Math.max(.65,Math.min(devicePixelRatio||1,1.65,Math.sqrt(1620000/(w*h))));
+      renderer.setPixelRatio(ratio);
       renderer.setSize(w,h,false);camera.aspect=w/h;
     }
     const pos=game.player,intro=game.phase==='intro',view=w/h;
+    if(game.phase==='run'&&dt>0&&ratio>.76){
+      slow=dt>.041?slow+1:Math.max(0,slow-1);
+      if(slow>=21){slow=0;ratio=Math.max(.75,ratio*.8);renderer.setPixelRatio(ratio);}
+    }
+    kick=Math.max(0,kick-dt*3.9);
+    impact*=Math.exp(-dt*9);
+    flash=Math.max(0,flash-dt);
     if(intro){
       const wave=reduced?0:Math.sin(t*.4);
       const narrow=view<1.12;
@@ -172,16 +244,63 @@ export function render3d(canvas:HTMLCanvasElement,game:Shift):View{
     }else{
       const k=1-Math.exp(-dt*8);
       const zoom=view<.93?1.14:view>1.92?.86:1;
+      const bossView=game.level===4;
       const cx=clamp(pos.x*.88,-Math.max(0,10-view*6.4),Math.max(0,10-view*6.4));
       const cz=clamp(pos.z*.58,-2.9,2.9);
       axisX+=(cx-axisX)*k;axisZ+=(cz-axisZ)*k;
       eye.set(axisX+.8,zoom*13.9,axisZ+zoom*12.8);
       aim.set(axisX,.48,axisZ);
-      camera.fov=49;
+      if(bossView){eye.y+=2.95;eye.z-=.8;aim.z-=3.1;}
+      if(!reduced){
+        eye.x+=Math.sin(t*79)*impact;
+        eye.y+=Math.sin(t*60)*impact;
+      }
+      camera.fov=49+(reduced?0:kick*3.6);
     }
     camera.position.copy(eye);camera.lookAt(aim);camera.updateProjectionMatrix();
     city.update(t,dt,intro?.78:game.done/game.boxes.length);
     windows.count=Math.floor(66*game.done/game.boxes.length);
+    if(boss){
+      boss.root.visible=intro||game.level===4;
+      if(boss.root.visible){
+        boss.root.position.set(intro?(view<1.12?-5.9:-5.58):game.bossX,intro?(view<1.12?1.42:2.03):2.45,-7.8);
+        boss.root.rotation.y=intro?.32:Math.atan2(pos.x-game.bossX,pos.z+7.8)*.35;
+        boss.root.scale.setScalar(intro?(view<1.12?.69:.82):1);
+        boss.animate(t,dt,intro?1:1-game.done/game.boxes.length,intro?.6:game.bossCharge,game.bossHit);
+      }
+    }
+    const a=game.strike;
+    danger.visible=zone.visible=reticle.visible=!!a;
+    if(a){
+      for(const m of [danger,zone,reticle]){
+        m.position.x=a.x;m.position.z=a.z;m.scale.setScalar(a.radius);
+      }
+      zone.material.opacity=.14+.22*game.bossCharge;
+      reticle.scale.setScalar(a.radius*(1-game.bossCharge));
+    }
+    fire.visible=flash>0;
+    pathDots.count=0;
+    goal.visible=game.route.length>0;
+    if(goal.visible){
+      const dest=game.route[game.route.length-1];
+      goal.position.set(dest.x,.07,dest.z);
+      let last=pos;
+      matrix.scale.setScalar(1);
+      for(const node of game.route){
+        const length=Math.hypot(node.x-last.x,node.z-last.z);
+        for(let at=.26;at<length&&pathDots.count<72;at+=.32){
+          matrix.position.set(last.x+(node.x-last.x)*at/length,.09,last.z+(node.z-last.z)*at/length);
+          matrix.updateMatrix();pathDots.setMatrixAt(pathDots.count++,matrix.matrix);
+        }
+        last=node;
+      }
+      pathDots.instanceMatrix.needsUpdate=true;
+    }
+    cells.forEach((cell,i)=>{
+      const q=game.chips[i];
+      cell.visible=!intro&&!q.used;
+      cell.position.set(q.x,.58+.11*Math.cos(t*3+i),q.z);cell.rotation.set(-.43,t*1.8,.12);
+    });
     const avatar=character.root;
     avatar.position.set(pos.x,game.dash?Math.sin(game.dash/.21*Math.PI)*.35:0,pos.z);
     avatar.rotation.y=intro?.28:game.angle;
@@ -225,7 +344,8 @@ export function render3d(canvas:HTMLCanvasElement,game:Shift):View{
       spark.setMatrixAt(i,dummy.matrix);spark.setColorAt(i,trace.setHex(q.col));
     });
     spark.instanceMatrix.needsUpdate=true;if(spark.instanceColor)spark.instanceColor.needsUpdate=true;
+    fx.draw(t,dt);
     renderer.render(scene,camera);
   }
-  return {draw,burst,close:()=>{dispose(scene);spark.dispose();windows.dispose();renderer.dispose();}};
+  return {draw,pick,burst,close:()=>{fx.dispose();pathDots.dispose();dispose(scene);spark.dispose();windows.dispose();renderer.dispose();}};
 }
