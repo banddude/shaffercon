@@ -7,7 +7,7 @@ import s from './guide.module.css';
 const href = '/games/day-shift/';
 const preview = '/games/covers/day-shift.webp?v=2';
 const title = 'Day Shift LA | Free 3D Electrician Adventure Game';
-const description = 'Play a free 3D electrician game with 11 stops across Los Angeles. Skate in Frogtown, race the van and learn how EV charging affects peak demand.';
+const description = 'Play a free 3D electrician game with 11 stops across Los Angeles. Grind rails at six skate spots, race a van and learn about EV charging.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -52,7 +52,7 @@ export default function GamePage() {
             <p>How much energy does a car use in two hours of charging? Try the meter, solve an Ohm’s law puzzle and find the best time to charge on a 15-minute demand graph. Each round lets you check your math.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />
-              <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown. Land three tricks to keep the board. You can also try a 60-second Street skate run right away in Side gigs.</p>
+              <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown. Land three tricks to keep the board. To borrow one now, open Side gigs. Choose Free skate to practice or Street skate to chase a high score in 60 seconds.</p>
             </div>
           </div>
           <div>
@@ -68,9 +68,10 @@ export default function GamePage() {
               <div><dt>Open the city map</dt><dd><kbd>M</kbd></dd></div>
               <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
             </dl>
-            <h3>Land a combo</h3>
-            <p>While rolling, flick Trick left for a kickflip, right for a heelflip or down and left for a tre flip. Tap again at the top of your jump for a clean catch. Mix tricks before the bar runs out to earn up to 5× points.</p>
-            <p>On a keyboard, try J, L, K, I, U and O. Open Tricks during Street skate to see all seven moves.</p>
+            <h3>Your first grind</h3>
+            <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try.</p>
+            <p>Try Nose for a nollie, or flick either pad to flip the board. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
+            <p>Open Tricks for the full move list. On a keyboard, try Space for an ollie, J for a kickflip or U for a tre flip. Hold Shift to pop from the nose. Use 1–4 to pick a rail move, R to line up and T to switch practice spots.</p>
             <p className={s.note}>Play free without an account. Progress stays in this browser when storage is available. The map places landmarks by their LA coordinates. Streets are simplified and the businesses and jobs are fictional. The puzzles teach concepts and do not provide instructions for electrical work.</p>
           </div>
         </section>

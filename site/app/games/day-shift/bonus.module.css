@@ -50,8 +50,14 @@
 .steer .boost{display:flex;flex-direction:column;width:6.4rem;gap:.15rem}
 .boost:disabled{color:var(--paper)}
 .boost:disabled svg{color:var(--gold)}
-button.flick{touch-action:none!important;background:var(--mint);color:var(--ink);min-width:73px;min-height:73px}
-.flick span{max-width:90px}
 @media(max-width:800px){.lanes{top:calc(var(--top) + 5.22rem)}}
 @media(max-height:500px){.tip,.combo{top:auto;bottom:1.5rem;max-width:40%}.count{top:29%}.count strong{font-size:2rem}.flash{bottom:6rem}.lanes{top:var(--top)}.moves div{padding:.38rem}}
 @media(max-width:350px){.sheet{padding:.78rem}.sheet p{font-size:.85rem}.picks button{font-size:.96rem;padding:.55rem}.picks small{font-size:.74rem}.select button{font-size:.74rem}.strip button{padding:.5rem;font-size:.81rem}.stat{padding:.42rem .54rem}.stat span{font-size:.7rem}}
+
+@media(max-width:380px){.strip .stat{max-width:52vw}.strip .stat span{font-size:.66rem}.strip .stat em{font-size:.75rem}}
+
+.strip [aria-pressed=true]{color:var(--ink);background:var(--mint)}
+@media(max-width:400px){
+ .strip{gap:4px}.strip button{padding:.3rem .44rem}
+ .strip .stat{min-width:0;padding:.45rem .55rem}
+}

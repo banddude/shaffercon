@@ -99,4 +99,52 @@ const robot=new Adventure();robot.load();assert.ok(robot.log.onCall);
 robot.fix('fixed',true);const once=robot.data.money;robot.fix('again',true);assert.equal(robot.data.money,once);
 robot.beginLab();robot.study('practice',false);
 const lab=new Adventure();lab.load();assert.ok(lab.log.onLab);lab.study('done',true);assert.equal(lab.data.money,once+120);
-console.log('PASS: all seven tricks, three rallies, repeat rewards, lesson and robot saves, recovery and stale-tab protection.');
+const {rails}=load('rails');
+const {bank}=load('skate');
+const wallet=lab.data.money;
+lab.session(undefined,true);
+const game=lab;
+assert.equal(tricks.length,18);
+assert.equal(bank,9);
+assert.deepEqual([[-30,-30],[30,-30]].map(a=>flick(...a)),[7,8]);
+for(const dt of [1/60,1/30,.07,.1])for(const [i,r] of rails.entries())for(let kind=0;kind<4;kind++){
+ game.resetLine(i);game.skate.setMode(kind);
+ game.jumpNow(kind===0?1:0);
+ for(let step=0;step<100&&game.jump;step++)game.tick(dt,0,0);
+ const st=game.skate;
+ assert.equal(st.lock?.rail.id,r.id,'missed '+r.name+' at '+dt);
+ assert.equal(st.lock.kind,kind);
+ const pose=st.pose(game.jump);
+ assert.ok(kind===3?Math.abs(Math.abs(pose.spin)-Math.PI/2)<.001:pose.spin===0);
+ assert.equal(Math.sign(pose.pitch)+0,kind===1?-1:kind===2?1:0);
+ if(dt===.1&&i===0){
+   game.save();const again=new Adventure();again.load();again.session(again.log.jam);
+   assert.equal(again.skate.lock?.rail.id,r.id);assert.equal(again.skate.lock?.kind,kind);
+ }
+ for(let step=0;step<500&&st.lock;step++)game.tick(dt,kind?-st.balance*2:0,0);
+ assert.notEqual(st.label,'Lost balance');assert.ok(st.spots.includes(r.id));
+}
+assert.equal(game.jam.left,60);
+assert.equal(game.jam.moves.length,4);assert.equal(game.log.spots.length,rails.length);
+for(const side of [1,-1]){
+ game.resetLine(0);game.skate.setMode(0);game.jumpNow(1);
+ for(let i=0;i<51;i++)game.tick(.02,0,0);
+ assert.ok(game.skate.lock);game.jumpNow(2);game.skate.toggleManual(side);
+ for(let i=0;i<55;i++)game.tick(.02,0,0);
+ assert.equal(game.skate.manual,side);
+ assert.equal(game.skate.lock,null);
+ game.skate.toggleManual(side);game.tick(.02,0,0);
+ assert.ok(game.skate.streak>=4);
+}
+assert.equal(game.jam.moves.length,6);
+game.resetLine(0);game.jumpNow(1);
+for(let i=0;i<10;i++)game.tick(.02,0,0);
+game.jumpNow(3);
+for(let i=0;i<38;i++)game.tick(.02,0,0);
+assert.ok(game.skate.switched);assert.match(game.skate.name,/Backside flip/);
+game.skate.lean=1;
+for(let i=0;i<37;i++)game.tick(.02,0,0);
+assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);
+game.leave();assert.equal(game.data.money,wallet);
+console.log('All 6 rails × 4 moves × 4 frame rates, mid-grind reload, balance loss, manuals, late rotations and practice mode passed.');
+console.log('PASS: all 18 pops, three rallies, repeat rewards, lesson and robot saves, recovery and stale-tab protection.');

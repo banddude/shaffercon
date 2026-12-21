@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {rails} from './rails';
 import {garageCurb} from './travel';
 import { HALF_W, HALF_H, fromLatLng, byId, lots, roads, parks, lakes, places, river, type Lot } from './cityMap';
 
@@ -694,8 +695,17 @@ export function streets(scene:T.Scene) {
     lakes.some(l=>Math.hypot((x-l.x)/(l.rx+safe),(z-l.z)/(l.rz+safe))<1)||
     channel.some(l=>clearance(x,z,l)<safe);
   const busy:XZ[]=[];
+  // Keep both approaches clear of palms, benches and street furniture.
+  const skateLines=rails.map(({a,b})=>{
+    const length=Math.hypot(b.x-a.x,b.z-a.z);
+    return {a,length,dx:(b.x-a.x)/length,dz:(b.z-a.z)/length};
+  });
   function free(x:number,z:number,r=.8) {
     return Math.abs(x)<HALF_W-1 && Math.abs(z)<HALF_H-1 && !onWater(x,z,r) &&
+      !skateLines.some(({a,length,dx,dz})=>{
+        const along=(x-a.x)*dx+(z-a.z)*dz;
+        return along>=-9-r && along<=length+9+r && Math.abs((z-a.z)*dx-(x-a.x)*dz)<1.48+r;
+      }) &&
       !places.some(h=>Math.abs(x-h.x)<7.4+r && Math.abs(z-h.z-1.6)<7.6+r) &&
       !lots.some(l=>Math.abs(x-l.x)<l.w*.5+r&&Math.abs(z-l.z)<l.d*.5+r) &&
       !busy.some(([a,b])=>(a-x)**2+(b-z)**2<(1.74+r)**2);

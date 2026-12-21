@@ -1,17 +1,19 @@
 import type {Sound} from '../night-shift/game';
-import {StreetSkate,airtime,tricks} from './skate';
-import {nearby} from './travel';
-import {City,decode,key,door,type Profile} from './cityGame';
+import {StreetSkate,airtime,tricks,type RideCheckpoint} from './skate';
+import {nearby,clamp,distance} from './travel';
+import {dropIn,rails} from './rails';
+import {City,decode,key,type Profile} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
 
 type RaceRecord={best:number;stars:number;bolts:number};
-type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number[]};
+type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number[];practice:boolean;moves:number[];spots:string[];mode:number;mark:number;ride:RideCheckpoint|null;switched:boolean;cam:boolean;best:number;started:boolean};
 type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
-  jam:Jam|null;high:number;
+  jam:Jam|null;high:number;spots:string[];
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
+const spots=(v:unknown)=>rails.filter(r=>Array.isArray(v)&&v.includes(r.id)).map(r=>r.id);
 const jobIds=['tacos','hollywood','griffith','river'];
 const amount=(n:unknown,max=99999)=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.min(n,max)):0;
 function read(raw?:string|null):Log{
@@ -28,8 +30,10 @@ function read(raw?:string|null):Log{
  const s=value?.jam;
  const jam=s&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&Number.isFinite(s.left)&&s.left>0?
    {x:s.x,z:s.z,left:amount(s.left,60),angle:Number.isFinite(s.angle)?s.angle:0,points:amount(s.points,1e7),
+    ride:s.ride||null,practice:s.practice===true,moves:[0,1,2,3,4,5].filter(i=>Array.isArray(s.moves)&&s.moves.includes(i)),spots:spots(s.spots),
+    mode:Math.floor(amount(s.mode,3)),mark:Math.floor(amount(s.mark,rails.length-1)),switched:s.switched===true,cam:s.cam===true,best:Math.floor(amount(s.best,1e7)),started:s.started!==false,
     landed:tricks.map((_,i)=>i).filter(i=>Array.isArray(s.landed)&&s.landed.includes(i))}:null;
- return {lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -77,6 +81,10 @@ export class Adventure extends City{
    const shared=this.fetch();
    if(this.stored&&shared!==this.last&&shared!==null){this.stale=true;return;}
    if(this.stale)return;
+   if(this.jam){
+    this.jam.ride=this.skate.checkpoint();this.jam.mode=this.skate.mode;
+    this.jam.points=this.skate.score;this.jam.best=this.skate.best;
+   }
    this.log.jam=this.jam&&this.jam.left>0?this.jam:null;
    this.log.rally=this.race&&!this.race.finished?this.race.data:null;
    const payload={...this.home||this.data,dispatch:this.log};
@@ -124,46 +132,87 @@ export class Adventure extends City{
    }else this.log.call.text=text;
    this.save();
  }
- session(resume?:Jam){
+ session(resume?:Jam,practice=false){
    this.home??=this.data;this.stop();this.skate=new StreetSkate();
-   const p=door('river');
-   this.jam=resume||{x:p.x+1.8,z:p.z+1.45,angle:Math.PI/2,left:60,points:0,landed:[]};
-   this.skate.score=this.jam.points;this.prizeCash=0;
-   const {x,z,angle}=this.jam;
+   this.jam=resume||{...dropIn,left:60,points:0,landed:[],practice,spots:[],moves:[],mode:0,mark:0,ride:null,switched:false,cam:practice,best:0,started:false};
+   const j=this.jam,st=this.skate;
+   st.score=j.points;st.landed=j.landed;st.railMoves=j.moves;st.mode=j.mode;
+   st.spots=j.spots;st.switched=j.switched;st.best=j.best;this.prizeCash=0;
+   const {x,z,angle}=j;
    this.data={...this.home,position:nearby({x,z}),angle,ride:'skate',started:[],track:'',found:false,current:'',owned:['deck'],visited:[...this.home.visited]};
+   st.restoreRide(j.ride,this.player,angle);
+   if(st.lock)this.speed=st.lock.pace;
    this.win='';this.hold=0;this.save();
+ }
+ get viewAngle(){
+   if(!this.jam?.cam)return 0;
+   const {a,b}=rails[this.jam.mark];
+   return Math.PI-Math.atan2(b.x-a.x,b.z-a.z);
+ }
+ get atMark(){
+   const j=this.jam;
+   if(!j||this.speed>.2||this.jump)return false;
+   const {a,b}=rails[j.mark],len=distance(a,b);
+   return distance(this.player,{x:a.x-(b.x-a.x)*9/len,z:a.z-(b.z-a.z)*9/len})<.3;
+ }
+ resetLine(mark=this.jam?.mark??0){
+   const j=this.jam,r=rails[mark];
+   if(!j||!r||j.left<=0)return;
+   const {a,b}=r,d=distance(a,b);
+   this.stop();j.mark=mark;
+   const angle=Math.atan2(b.x-a.x,b.z-a.z);
+   const p=nearby({x:a.x-(b.x-a.x)*9/d,z:a.z-(b.z-a.z)*9/d});
+   this.data.position=p;this.data.angle=angle;this.skate.switched=false;
+   Object.assign(j,p,{angle,switched:false});this.save();
  }
  override stop(){super.stop();this.skate?.clear();}
  override jumpNow(trick=0){
    if(this.data.ride!=='skate'){super.jumpNow();return;}
+   // At a marked run-up the first pop carries the player onto the line.
+   const rollIn=this.atMark,wasCaught=this.skate.caught;
    if(this.skate.pick(trick,this.player,this.jump)){
+    if(rollIn)this.speed=12;
     this.jump=airtime;this.feedback('dash');
-   }else if(this.skate.perfect)this.feedback('light');
+   }else if(!wasCaught&&this.skate.caught)this.feedback('light');
  }
  override tick(dt:number,x:number,z:number){
-   super.tick(dt,x,z);
+   if(this.data.ride!=='skate'){super.tick(dt,x,z);return;}
+   dt=clamp(dt,0,.1);
+   const st=this.skate,jam=this.jam,from={...this.player},l=st.lock;
+   if(l){
+     this.time+=dt;this.data.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
+     this.speed=l.pace;this.steer=st.balance;this.route=[];
+     st.grind(dt,this.player,x,z);
+   }else super.tick(dt,x,z);
    if(this.data.ride!=='skate')return;
-   const points=this.skate.step(dt,this.jump,this.player);
-   if(points){
-    this.feedback(this.skate.perfect?'perfect':'chip');
-    this.data.bestLine=Math.max(this.data.bestLine,this.skate.line);
-    if(this.home)this.home.bestLine=this.data.bestLine;
+   if(st.step(dt,this.jump,this.player,this.data.angle,this.speed,distance(from,this.player))&&st.lock){
+     this.jump=0;this.route=[];this.speed=st.lock.pace;
+     this.data.angle=Math.atan2(st.lock.ux,st.lock.uz);
    }
-   const jam=this.jam;
+   const earned=st.score>(jam?.points??this.lastSkate);
+   this.lastSkate=st.score;
+   if(earned){
+    this.feedback(st.perfect?'perfect':'chip');
+    this.data.bestLine=Math.max(this.data.bestLine,st.best);
+    if(this.home)this.home.bestLine=this.data.bestLine;
+    this.log.spots=spots([...this.log.spots,...st.spots]);
+   }
    if(jam&&this.home&&jam.left>0){
     jam.x=this.player.x;jam.z=this.player.z;jam.angle=this.data.angle;
-    jam.left=Math.max(0,jam.left-dt);
-    if(points&&!jam.landed.includes(this.skate.trick))jam.landed.push(this.skate.trick);
-    jam.points=this.skate.score;
+    jam.mode=st.mode;jam.switched=st.switched;jam.best=st.best;
+    jam.started=jam.started||this.speed>.05||!!this.jump||!!st.score;
+    if(jam.started&&!jam.practice)jam.left=Math.max(0,jam.left-dt);
+    jam.points=st.score;
     if(!jam.left){
       this.newBest=jam.points>this.log.high;this.log.high=Math.max(this.log.high,jam.points);
-      this.prizeCash=jam.landed.length*5+Math.min(65,Math.floor(jam.points/180));
+      this.prizeCash=jam.landed.length*5+jam.moves.length*8+Math.min(65,Math.floor(jam.points/180));
       this.home.money+=this.prizeCash;this.data.money=this.home.money;
       this.feedback('clear');this.save();
     }
    }
-   if(points)this.save();
+   if(earned)this.save();
  }
+ private lastSkate=0;
  launch(id:number,resume?:RaceSave){
   if(!courses[id]||this.boating||this.data.current)return;
   this.stop();this.win='';this.hold=0;this.prizeCash=0;
@@ -175,7 +224,7 @@ export class Adventure extends City{
  }
  leave(){
   if(this.home)this.data=this.home;
-  this.home=null;this.race=null;this.jam=null;this.skate=new StreetSkate();
+  this.home=null;this.race=null;this.jam=null;this.skate=new StreetSkate();this.lastSkate=0;
   this.stop();this.hold=0;this.save();
  }
  raceTick(dt:number){

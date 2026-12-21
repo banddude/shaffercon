@@ -6,8 +6,10 @@ import {ArrowRight,Backpack,Camera,Check,ChevronLeft,Compass,Footprints,MapPinne
 import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
-import {tricks} from './skate';
-import Bonus,{Combo,TrickPad,type Extra} from './Bonus';
+import {rails} from './rails';
+import {SkateControls,SkateMeter} from './SkateHUD';
+import {tricks,bank} from './skate';
+import Bonus,{type Extra} from './Bonus';
 import TroubleCall from './TroubleCall';
 import FieldLab from './FieldLab';
 import GridLab from '../night-shift/GridLab';
@@ -51,7 +53,7 @@ export default function DayShift(){
    if(knob.current)knob.current.style.transform='';
  }
  function release(){
-   pressed.current.clear();unstick();
+   pressed.current.clear();unstick();game.skate.charging=false;game.skate.lean=0;
  }
  function show(mode:Screen){
    if(mode!=='camera')game.camera=null;
@@ -83,14 +85,14 @@ export default function DayShift(){
    else if(game.log.onLab)act('lab');
    else startJob();
  }
- function act(action:'jam'|'rush'|'lab'|'call'|'leave'|'break'|'resume'|'moves'|'dispatch'|'quit',id=0){
+ function act(action:'practice'|'jam'|'rush'|'lab'|'call'|'leave'|'break'|'resume'|'moves'|'dispatch'|'quit',id=0){
    if(action==='leave'||action==='dispatch'){
     if(game.race||game.jam)game.leave();
     show(action==='leave'?'play':'dispatch');
    }else if(action==='quit'){setReady(false);show('title');}
    else if(action==='resume')show(game.race?'rush':game.jam?'jam':'play');
    else if(action==='break'||action==='moves')show(action);
-   else if(action==='jam'){game.session();show('jam');}
+   else if(action==='jam'||action==='practice'){game.session(undefined,action==='practice');show('jam');}
    else if(action==='rush'){game.launch(id);show('rush');}
    else{
     setTask(action==='call'?game.beginCall():game.beginLab());show(action);
@@ -154,7 +156,13 @@ export default function DayShift(){
    else if(audio.enable()){audio.update(game,screen);audio.play('light');setSound(true);}
  }
  useEffect(()=>{
-   setSaved(game.load());
+   const hasSave=game.load();
+   setSaved(hasSave);
+   // The practice link respects any interrupted job or timed session.
+   if(window.location.hash==='#skate'&&!game.data.current&&!game.boating&&!game.log.rally&&!game.log.onLab&&!game.log.onCall){
+    setSaved(true);game.session(game.log.jam||undefined,true);show('jam');
+    history.replaceState(history.state,'',location.pathname+location.search);
+   }
    game.feedback=event=>audio.play(event);
    const notice=()=>{
     if(!game.newer())return;
@@ -208,7 +216,12 @@ export default function DayShift(){
     if(mode==='play'||mode==='jam'||mode==='rush'){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
      if(mode==='rush')game.raceTick(dt);
-     else game.tick(dt,joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp'));
+     else {
+       const x=joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
+       const z=joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
+       const theta=slow||game.skate.lock?0:game.viewAngle;
+       game.tick(dt,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
+     }
      if(now-saveAt>850){game.save();saveAt=now;}
      if(game.win)show('win');
      else if(game.race?.finished||game.jam?.left===0)show('finish');
@@ -223,7 +236,7 @@ export default function DayShift(){
    function down(e:KeyboardEvent){
     if(e.metaKey||e.altKey||e.ctrlKey||['job','old','call','lab'].includes(phase.current)||phase.current==='camera'&&e.code!=='Escape')return;
     const k=e.code,m=phase.current;
-    if(k==='Space'&&(e.target as HTMLElement)?.closest('button,a')?.matches(':focus-visible'))return;
+    if(k==='Space'&&!((m==='jam'||m==='play')&&game.data.ride==='skate')&&(e.target as HTMLElement)?.closest('button,a')?.matches(':focus-visible'))return;
     const back=k==='KeyP'||k==='Escape';
     if(m==='rush'){
      if(!['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(k)&&!back)return;
@@ -239,8 +252,17 @@ export default function DayShift(){
     }
     if(m==='jam'&&back){e.preventDefault();act('break');return;}
     if((m==='play'||m==='jam')&&game.data.ride==='skate'){
-     const index=tricks.findIndex(t=>'Key'+t.key===k);
-     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(index);return;}
+     if(k==='KeyZ'||k==='KeyX'){game.skate.lean=k==='KeyZ'?-1:1;return;}
+     if(['Digit1','Digit2','Digit3','Digit4','KeyF','KeyR','KeyT'].includes(k)){
+       e.preventDefault();if(e.repeat)return;
+       if(k==='KeyF')game.skate.toggleManual(e.shiftKey?-1:1);
+       else if(k==='KeyR'&&game.jam)game.resetLine();
+       else if(k==='KeyT'&&game.jam?.practice)game.resetLine((game.jam.mark+1)%rails.length);
+       else if(k.startsWith('Digit'))game.skate.setMode(Number(k.slice(-1))-1);
+       return;
+     }
+     const index=k==='Space'?0:tricks.findIndex(t=>'Key'+t.key===k);
+     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(index+(e.shiftKey?bank:0));return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
     if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))return;
@@ -258,7 +280,7 @@ export default function DayShift(){
      else pressed.current.add(k);
     }
    }
-   function up(e:KeyboardEvent){pressed.current.delete(e.code);}
+   function up(e:KeyboardEvent){pressed.current.delete(e.code);if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
    function persist(){release();game.save();}
    function hide(){if(document.hidden){persist();if(phase.current==='play')show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);
@@ -279,7 +301,7 @@ export default function DayShift(){
    if(!world.current||!['play','jam'].includes(phase.current))return;
    const p=world.current.pick(e.clientX,e.clientY);
    if(!p)return;
-   if(game.jam){game.go(p);return;}
+   if(game.jam){if(!game.skate.lock)game.go(p);return;}
    const close=places.find(loc=>distance(door(loc.id),p)<1.55);
    if(close&&game.nearest===close.id)talk(close.id);
    else if(!game.driving&&!game.boating&&distance(p,game.data.van)<2.25&&game.canBoard)game.toggleRide();
@@ -306,7 +328,7 @@ export default function DayShift(){
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
  const done=a.completed.length,playing=screen==='play'&&ready;
  const free=screen==='jam'&&ready;
- const resumable=a.current?'Resume '+tasks[a.current].title:game.log.onCall?'Resume Trouble Call':game.log.onLab?'Resume Field Lab':game.log.rally?'Resume van rally':game.log.jam?'Resume street skate':'';
+ const resumable=a.current?'Resume '+tasks[a.current].title:game.log.onCall?'Resume Trouble Call':game.log.onLab?'Resume Field Lab':game.log.rally?'Resume van rally':game.log.jam?(game.log.jam.practice?'Resume free skate':'Resume street skate'):'';
  const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  const close=<button type="button" className={s.close} aria-label="Back to city" onClick={()=>show('play')}><X/></button>;
@@ -348,21 +370,21 @@ export default function DayShift(){
     {(game.hold>0||!game.saving)&&<div className={s.toast} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
    {(playing||free)&&<>
-    {ride==='skate'&&<Combo game={game}/>}
+    {ride==='skate'&&<><SkateMeter game={game}/><SkateControls game={game}/></>}
     <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onPointerUp={unstick} onPointerCancel={unstick} onLostPointerCapture={unstick}><span ref={knob}/></div>
-    <div className={s.actions}>
+    {!free&&<div className={s.actions} data-skate={ride==='skate'}>
      {!free&&near&&!game.boating&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle size={19}/>Talk to {tasks[near].who}</button>}
-     <div>{free?<TrickPad game={game}/>:game.boating?<button onClick={()=>{game.dock();update();}}>Dock</button>:<>
+     <div>{game.boating?<button onClick={()=>{game.dock();update();}}>Dock</button>:<>
       {hasBoard&&!game.driving&&<button onClick={()=>game.board()}><Footprints/>{ride==='skate'?'Walk':'Skate'}</button>}
-      {ride==='skate'?<TrickPad game={game}/>:!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
+      {ride!=='skate'&&!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
       <button onClick={()=>{game.toggleRide();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Call van'}</button>
      </>}</div>
-    </div>
+    </div>}
    </>}
    {screen==='old'&&<div className={s.shade}><section className={s.panel}>
     <h2 className="sc-display">Newer save found</h2><p>Your game was played in another tab. Reopen the latest save to keep that progress.</p>
     <div className={s.row}><button autoFocus className={s.primary} onClick={()=>window.location.reload()}>Load latest save</button></div></section></div>}
-   {(free||screen==='rush'&&ready||['dispatch','break','moves','finish'].includes(screen))&&<Bonus game={game} screen={screen} act={act}/>}
+   {(free||screen==='rush'&&ready||['dispatch','break','moves','finish'].includes(screen))&&<Bonus game={game} screen={screen} act={act} canRotate={!flatView}/>}
    {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
    {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
    {screen==='camera'&&game.camera&&<div className={s.camera}>
@@ -404,7 +426,7 @@ export default function DayShift(){
       {close}<div className={s.tag}>{district} · {flatView?'2D':'3D'}</div>
       <h2 id="conversation" className="sc-display">On break</h2>
       <p>{done}/11 jobs · {a.visited.length} stops visited · ${a.money}</p>{meter}
-      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Flick Trick while rolling. Tap again in midair for a clean catch.</p>}
+      {hasBoard&&<p>Best skate line · {a.bestLine} pts. Use the Tail and Nose pads. Tap again in midair for a clean catch.</p>}
       <p>Move with the stick, tap or WASD. E to talk, V for the van, B to skate, Space to jump. Pick a stop on the map and tap Go to get there.</p>
       <div className={s.row}><button autoFocus className={s.primary} onClick={play}><Play size={17}/>Resume</button>
        <button onClick={()=>show('map')}><MapPinned size={18}/>Map</button>

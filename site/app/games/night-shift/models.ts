@@ -70,6 +70,149 @@ function pivot(parent: THREE.Object3D, x = 0, y = 0, z = 0) {
   return joint;
 }
 
+export type BoardPose = {
+  yaw:number; spin:number; roll:number; pitch:number; height:number;
+  tuck:number; crouch:number; air:number; flip:number; push:number;
+  nollie:boolean; locked:boolean; sliding:boolean;
+};
+
+// Skate in the board's travel frame. A separate ankle joint keeps the outsole
+// parallel to the grip even as the knee moves forward over the toes.
+function skatingLeg(parent: THREE.Group, side: number) {
+  const thigh = pivot(parent), shin = pivot(parent), foot = pivot(parent);
+  const upper = new Parts(), lower = new Parts(), boot = new Parts();
+  upper.box(p.denim,0,-.15,0,.212,.382,.233,.065);
+  upper.box(p.shirt,.103*side,-.153,-.01,.042,.148,.149,.015);
+  lower.box(p.denim,0,-.135,0,.189,.338,.202,.054);
+  lower.box(p.rubber,0,0,.091,.168,.158,.08,.037);
+  lower.box(p.shirt,0,-.207,0,.202,.042,.218,.012);
+  // The pivot sits on the sole, centered between the toe and heel.
+  boot.box(p.ink,0,.024,0,.195,.048,.358,.017);
+  boot.box(p.leather,0,.088,0,.188,.112,.345,.034);
+  boot.box(p.boot,0,.151,-.061,.185,.128,.208,.033);
+  boot.box(p.safety,0,.204,-.062,.189,.027,.212,.011);
+  boot.box(p.boot,0,.083,.128,.193,.092,.103,.025);
+  for (let i=0; i<3; i++) boot.box(p.sun,0,.15+.013*i,.083-.026*i,.112,.014,.014);
+  upper.mesh(thigh);
+  lower.mesh(shin);
+  boot.mesh(foot);
+  return {thigh,shin,foot,side};
+}
+
+function boardRider(root: THREE.Group, hips: THREE.Group, spine: THREE.Group, head: THREE.Group) {
+  const legs = pivot(root);
+  const feet = [-1,1].map(side => skatingLeg(legs,side));
+  const {smoothstep,clamp,lerp} = THREE.MathUtils;
+  const yAxis = new THREE.Vector3(0,1,0);
+  const hip = new THREE.Vector3(), ankle = new THREE.Vector3(), knee = new THREE.Vector3();
+  const axis = new THREE.Vector3(), pole = new THREE.Vector3(), hinge = new THREE.Vector3();
+  const up = new THREE.Vector3(), forward = new THREE.Vector3(), frame = new THREE.Matrix4();
+  const deck = new THREE.Quaternion(), turn = new THREE.Quaternion(), angle = new THREE.Euler();
+  let lastPush = 0, look = 0, lastTime = -Infinity;
+  function bone(part: THREE.Group, start: THREE.Vector3, end: THREE.Vector3, length: number) {
+    up.subVectors(start,end);
+    part.position.copy(start);
+    part.scale.y = up.length()/length;
+    up.normalize();
+    forward.crossVectors(hinge,up);
+    part.quaternion.setFromRotationMatrix(frame.makeBasis(hinge,up,forward));
+  }
+  function pose(b: BoardPose, speed: number, steering: number, t: number, dt: number) {
+    const push = b.air || b.locked ? 0 : clamp(b.push,0,1);
+    const stroke = Math.asin(push)/Math.PI;
+    const phase = push < lastPush ? 1-stroke : stroke;
+    lastPush = push;
+    const stance = Math.cos(b.yaw);
+    const lead = stance >= 0 ? 1 : -1;
+    const coast = clamp(Math.abs(speed)/8,0,1);
+    const carve = steering * coast;
+    const weight = b.air ? 0 : clamp(b.pitch/.235,-1,1);
+    const low = Math.max(b.crouch,b.locked ? .35 : .27*Math.abs(weight));
+    const tuck = b.tuck;
+    const face = b.yaw-halfPi;
+    const balance = b.locked ? Math.sin(t*5)*.14 : 0;
+    const breathe = Math.sin(3.6*t);
+    const yaw = Math.atan2(-Math.sin(face),Math.cos(face));
+    const target = clamp(yaw + steering*.34,-1.87,1.87);
+    look = t-lastTime < .15 ? lerp(look,target,1-Math.exp(-16*dt)) : target;
+    lastTime = t;
+    legs.visible = true;
+    const open = .63*push*lead;
+    hips.rotation.y = face + open;
+    hips.position.set(.094+.074*low+.042*tuck-.155*push, .85-.155*low-.067*tuck+.007*breathe, .015*stance)
+      .applyAxisAngle(yAxis,b.yaw);
+    hips.position.x += .085*carve*(1-push);
+    // Shift pressure to the loaded truck on nosegrinds, 5-0s and manuals.
+    hips.position.z += .073*push + .145*weight;
+    hips.position.y -= .19*push;
+    spine.position.y = 0;
+    spine.rotation.set(.16+.36*low+.24*tuck+.14*push+coast*.056,
+      look*(.32+.21*push)+balance-open, -.06*look*coast-.19*push*lead+.14*carve+balance,'YXZ');
+    head.rotation.set(-.079-.19*low+.07*tuck-.09*push, look-spine.rotation.y-open,
+      -.51*spine.rotation.z,'YXZ');
+
+    // Follow the board through an ollie or grind. During a flip or a shove
+    // the deck turns independently below the feet, then meets both soles.
+    const loose = b.air && (b.flip || Math.abs(Math.sin(b.spin-b.yaw)) > .001)
+      ? smoothstep(b.air,.06,.24)*(1-smoothstep(b.air,.60,.79)) : 0;
+    deck.setFromEuler(angle.set(b.pitch,b.spin,b.roll,'YXZ'))
+      .multiply(turn.setFromAxisAngle(yAxis,b.yaw-b.spin))
+      .slerp(turn.setFromAxisAngle(yAxis,b.yaw),loose);
+    const flick = smoothstep(b.air,.06,.25)*(1-smoothstep(b.air,.25,.54));
+    for (const {thigh,shin,foot,side} of feet) {
+      const front = .5+.5*side*stance;
+      const drag = b.nollie ? 1-front : front;
+      const kick = drag*flick*b.flip;
+      const toe = side*lerp(.075,.42,front);
+      foot.position.set(-kick*.145,.031,side*(lerp(.373,.313,front)+lerp(-.058*tuck,.086*flick,drag)));
+      foot.position.applyQuaternion(deck);
+      foot.position.y += .16 + loose*lerp(.255,.305,drag);
+      foot.quaternion.setFromEuler(angle.set(.29*kick, -halfPi + toe, kick*.28,'YXZ'))
+        .premultiply(deck);
+      if (push) {
+        if (side === lead) {
+          foot.position.z -= push*.034;
+          foot.quaternion.slerp(turn.identity(),push*.91);
+        } else {
+          // Swing clear of the rail, plant next to the front truck, pull
+          // back through contact, then roll off the toe and recover.
+          const stride = smoothstep(push,0,.62);
+          const drive = smoothstep(phase,.29,.72);
+          const plant = smoothstep(phase,.21,.34)*(1-smoothstep(phase,.63,.81));
+          const toeOff = smoothstep(phase,.52,.73)*(1-smoothstep(phase,.73,.94));
+          foot.position.x = lerp(foot.position.x,-lead*.375,stride);
+          foot.position.z = lerp(foot.position.z,.218-.656*drive,smoothstep(push,0,.81));
+          foot.position.y = lerp(foot.position.y+.091*stride,0,plant)+.112*toeOff;
+          foot.quaternion.slerp(turn.setFromEuler(angle.set(.68*toeOff,0,0)),stride);
+        }
+      }
+
+      // Two-link IK in the plane defined by hip, ankle and toe direction.
+      // Projection along the hip–ankle line gives the knee's station. Its
+      // perpendicular offset follows from the fixed thigh and shin lengths.
+      hip.set(.143*side,-.015,0).applyQuaternion(hips.quaternion).add(hips.position);
+      ankle.set(0,.13,-.056).applyQuaternion(foot.quaternion).add(foot.position);
+      axis.subVectors(ankle,hip);
+      const dist = Math.max(.001,axis.length());
+      axis.normalize();
+      pole.set(.27*side,0,1).applyQuaternion(foot.quaternion);
+      hinge.crossVectors(pole,axis).normalize();
+      pole.crossVectors(axis,hinge);
+      const a = .318, c = .312;
+      const reach = Math.min(dist,a+c-.004);
+      const along = (reach*reach+a*a-c*c)/(2*reach);
+      knee.copy(hip).addScaledVector(axis,along*dist/reach)
+        .addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+      bone(thigh,hip,knee,a);
+      bone(shin,knee,ankle,c);
+    }
+    // The arm on the pushing side swings back as that foot comes forward.
+    return balance + .38*push*Math.cos(Math.PI*phase);
+  }
+  legs.visible = false;
+  return {legs,pose};
+}
+
 export function electrician() {
   const root = new THREE.Group();
   const hips = pivot(root,0,.63);
@@ -166,8 +309,17 @@ export function electrician() {
     return {side,thigh,shin,arm,elbow};
   });
 
+  let rider: ReturnType<typeof boardRider> | undefined;
   let phase = 0, stride = 0, work = 0;
   function animate(elapsed: number, dt: number, speedFraction: number, working: boolean) {
+    if (rider?.legs.visible) {
+      rider.legs.visible = false;
+      hips.position.set(0,.63,0);
+      hips.rotation.y = 0;
+      spine.rotation.set(0,0,0,'XYZ');
+      head.rotation.set(0,0,0,'XYZ');
+      for (const {thigh} of limbs) thigh.visible = true;
+    }
     const step = Math.min(.08,Math.max(0,dt));
     const blend = 1 - Math.exp(-18*step);
     work += ((working ? 1 : 0) - work) * blend;
@@ -198,23 +350,19 @@ export function electrician() {
       elbow.rotation.x = -.25 - .64*stride - work*(.29+.16*side*turn);
     }
   }
-  function skate(lift:number,compress:number,lean:number,push:number){
-    const crouch=.27+.4*lift+.44*compress;
-    hips.position.y=.63-.17*lift-.067*compress;
-    spine.rotation.x=.19+.27*compress;
-    spine.rotation.y=-.43;spine.rotation.z=lean*.19;
-    head.rotation.y=-.76;head.rotation.x=-.12;
-    for(const {side,thigh,shin,arm,elbow} of limbs){
-      const stride=side<0?push:0;
-      thigh.rotation.x=-crouch-.24*lift-.32*stride;
-      shin.rotation.x=crouch*1.69+.31*lift+.57*stride;
-      arm.rotation.z=side*(.57+.69*lift+.25*compress)-lean*.27;
-      arm.rotation.x=side*.49+.31*lean;
-      elbow.rotation.x=-.33-.55*lift;
+  function rideBoard(b: BoardPose, speed: number, steering: number, t: number, dt: number) {
+    rider ??= boardRider(root,hips,spine,head);
+    const sway = rider.pose(b,speed,steering,t,dt);
+    const reach = .42+.65*b.tuck+.31*b.crouch+(b.locked ? .54 : 0)+.65*Math.abs(b.pitch);
+    for (const {side,thigh,arm,elbow} of limbs) {
+      thigh.visible = false;
+      arm.rotation.z = side*reach - .31*steering + sway;
+      arm.rotation.x = side*(.24+.24*b.push-sway)-.15*b.crouch+.24*steering;
+      elbow.rotation.x = -.36-.33*b.tuck-.24*b.push;
     }
   }
   animate(0,0,0,false);
-  return {root,animate,skate};
+  return {root,animate,rideBoard};
 }
 
 // The indicator on the roof and the gauge on the door both reflect the same

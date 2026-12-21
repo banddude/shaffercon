@@ -1,5 +1,6 @@
 import { paint } from '../night-shift/view';
 import { HALF_W as W, HALF_H as H, lakes, lots, parks, places, river, roads, streetAt, type Pair } from './cityMap';
+import {rails} from './rails';
 import type {Adventure} from './adventure';
 import { door, shoreline } from './cityGame';
 import { clear, type Point } from './travel';
@@ -218,7 +219,8 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     }else if(a.ride==='skate'){
       const style=game.skate.pose(game.jump);c.save();c.rotate(-style.spin);c.scale(.3+.7*Math.abs(Math.cos(style.roll)),1);
       box(0,0,.83,2.63,hot,.37,.15);
-      for(const z of [-.8,.8])box(0,z,1.18,.33,edge,.13);c.restore();c.rotate(-style.yaw);
+      for(const z of [-.8,.8])box(0,z,1.18,.33,edge,.13);c.restore();c.rotate(-style.yaw+Math.PI/2);
+      for(const side of [-1,1])box(side*.56,0,.35,.7,edge,.12);
     }
     for(const side of [-1,1]){
       box(side*.27,side*step,.4,1.11,edge,.18);
@@ -253,7 +255,7 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     const center=race?race.course.pose(race.data.at):player;
     cx=center.x;cz=center.z;
     if(race)scale=Math.min(w/18,h/31,37);
-    else if(game.jam)scale*=1.28;
+    else if(game.jam){scale*=1.48;cx+=Math.sin(a.angle)*game.speed*.16;cz+=Math.cos(a.angle)*game.speed*.16;}
     c.setTransform(pw/w,0,0,ph/h,0,0);
     c.fillStyle=deck;c.fillRect(0,0,w,h);
     c.translate(w/2,h*(race?.67:.5));c.scale(scale,scale);
@@ -263,6 +265,19 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     c.drawImage(terrain,-tw,-th,2*tw,2*th);
     for(const b of lots)if(visible(b.x,b.z))building(b.x,b.z,b.w,b.d,roofs[b.style],b.style);
     for(let i=0;i<places.length;i++)if(visible(places[i].x,places[i].z))landmark(i,t);
+    for(const rail of rails){
+      const {a:u,b:v}=rail;
+      const axis:Pair[]=[[u.x,u.z],[v.x,v.z]];
+      const dx=(v.x-u.x),dz=(v.z-u.z),len=Math.hypot(dx,dz);
+      const active=game.data.ride==='skate'&&game.skate.spot?.id===rail.id;
+      const width=rail.kind==='ledge'?.78:.37;
+      line([[u.x+.22,u.z+.3],[v.x+.22,v.z+.3]],width+.2,shadow);
+      line(axis,width+.14,edge);line(axis,width,active?mint:aluminum);line(axis,.08,white);
+      c.save();c.translate(u.x,u.z);c.rotate(Math.atan2(dz,dx));
+      for(const x of [.2,len*.5,len-.2])box(x,0,.22,width+.14,gold);
+      for(const x of [-6.8,-6.1])line([[x-.33,-.45],[x+.04,0],[x-.33,.45]],.21,hot);
+      c.restore();
+    }
     if(a.night){
       box(0,0,2*tw,2*th,edge+'74');
       for(const p of places)if(visible(p.x,p.z)){
@@ -310,7 +325,7 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     }
     if(game.dog)puppy(game.dog,t);
     if(game.following)puppy({x:cx-2.5*Math.sin(a.angle),z:cz-2.5*Math.cos(a.angle)},t);
-    van();
+    if(!game.jam)van();
     if(!game.driving)crew(t);
     const goal=game.goal;
     if(goal&&!game.camera){
@@ -323,7 +338,7 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
         c.restore();
       }
     }
-    if(game.skate.landing>0&&game.skate.perfect){
+    if(a.ride==='skate'&&game.skate.landing>0&&game.skate.perfect){
       const k=1-game.skate.landing/.22;
       for(let i=0;i<14;i++){
         const u=i*tau/14,r=1.2+k*1.23;

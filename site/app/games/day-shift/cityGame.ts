@@ -275,7 +275,7 @@ export class City {
   if(this.boating||!this.data.owned.includes('deck'))return;
   if(this.driving){this.toggleRide();if(this.driving)return;}
   this.data.ride=this.data.ride==='skate'?'foot':'skate';this.stop();this.save();
-  if(this.data.ride==='skate')this.note('Flick Trick to flip. Tap again in the air for a clean catch!');
+  if(this.data.ride==='skate')this.note('Flick Tail or Nose. Pause for the trick book.');
  }
  spin=false;
  stop(){this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
@@ -350,6 +350,7 @@ export class City {
    const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:a.ride==='skate'?10.6:a.owned.includes('sprint')?8.9:6.8;
    const guided=this.route.length>0;
    let move=norm>.0001?(guided?1:Math.min(1,norm))*max:0;
+   const skating=a.ride==='skate'&&!guided;
    let dx=Math.sin(a.angle),dz=Math.cos(a.angle);
    if(move){
      let bearing=Math.atan2(x,z);
@@ -363,7 +364,9 @@ export class City {
      }
      const turn=bearing-a.angle;
      this.steer=Math.atan2(Math.sin(turn),Math.cos(turn));
-     a.angle+=this.steer*(1-Math.exp(-dt*(van?13:18)));
+     a.angle+=skating&&this.speed>1.5
+      ?clamp(this.steer,-dt*(this.jump?1.9:7.8),dt*(this.jump?1.9:7.8))
+      :this.steer*(1-Math.exp(-dt*(van?13:18)));
      a.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
      if(van&&!guided){
       // Turn into a joystick command instead of sliding sideways at full speed.
@@ -371,11 +374,15 @@ export class City {
       move*=alignment;
       this.speed=Math.min(this.speed,max*alignment);
       dx=Math.sin(a.angle);dz=Math.cos(a.angle);
+     }else if(skating){
+      dx=Math.sin(a.angle);dz=Math.cos(a.angle);
+      if(!this.jump)move*=1-.53*Math.min(1,Math.abs(this.steer)/Math.PI);
      }else{
       dx=x/norm;dz=z/norm;
      }
    }else this.steer*=Math.exp(-dt*12);
-   const response=guided?18:van?(move<this.speed?11:6.5):15;
+   // Wheels coast after you let go. Airborne steering only carves slightly.
+   const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?8:2.1):15;
    this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
    if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.

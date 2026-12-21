@@ -132,6 +132,13 @@
  .camera .row button{font-size:.82rem;padding:.5rem}
 }
 .tools button.radio{display:flex;flex-direction:column;color:var(--mint);gap:0;font-size:.69rem;min-width:46px}
-.actions button[aria-label="Trick pad"]{background:var(--mint);color:var(--ink);touch-action:none;overflow:visible}
+
 @media (max-width:710px){.headline .row{gap:.4rem}.headline .row>*{font-size:.84rem;padding:.6rem}.headline .row svg{width:14px}.headline .row a{border:0;box-shadow:none;background:none}}
-@media(max-width:380px){.tools{gap:.25rem}.tools .wallet{padding:.32rem}.tools .wallet svg{display:none}.actions button[aria-label="Trick pad"]{min-width:56px}.actions button{min-width:53px}.actions>div{gap:3px}.headline .row>*{padding:.5rem;font-size:.78rem}.headline .row a svg{display:none}.headline .row{gap:.26rem}.headline .row>*{gap:.24rem;padding:.45rem .39rem}.headline{padding-left:.86rem;padding-right:.86rem}}
+@media(max-width:380px){.tools{gap:.25rem}.tools .wallet{padding:.32rem}.tools .wallet svg{display:none}.actions button{min-width:53px}.actions>div{gap:3px}.headline .row>*{padding:.5rem;font-size:.78rem}.headline .row a svg{display:none}.headline .row{gap:.26rem}.headline .row>*{gap:.24rem;padding:.45rem .39rem}.headline{padding-left:.86rem;padding-right:.86rem}}
+
+.actions[data-skate=true]{bottom:calc(var(--bottom) + clamp(64px,18.5vw,85px) + 3.5rem);gap:.35rem}
+.actions[data-skate=true] button{min-height:44px;padding:.32rem .65rem;font-size:.77rem}
+.actions[data-skate=true] button svg{display:none}
+@media(max-height:540px) and (orientation:landscape){
+ .actions[data-skate=true]{bottom:calc(var(--bottom) + 88px)}
+}

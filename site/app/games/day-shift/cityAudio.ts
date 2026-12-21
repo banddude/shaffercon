@@ -47,7 +47,8 @@ function instruments(ctx:AudioContext){
         +(.23*sin(tau*441*t)+.7*(high-low))*exp(-22*t)),
     hat:render(.19,(t,n)=>(n-body)*(.48*exp(-34*t)+.22*exp(-125*t))),
     step:render(.14,t=>.61*sin(tau*113*t-3*exp(-40*t))*exp(-35*t)+1.2*(body-high)*exp(-32*t)),
-    roll:render(1.37,()=>.52*body+low*1.5),
+    roll:render(1.37,t=>(.55*body+low*1.45+.09*(high-body))
+      *(.88+.08*sin(tau*19*t)+.06*sin(tau*32*t)+.12*sin(tau*3*t))),
     splash:render(.51,t=>(body+2.5*low)*exp(-8*t)*Math.min(1,t*22)
         +.11*sin(tau*(270*t+220*t*t))*exp(-13*t)),
     motor:render(1,t=>(.44*sin(tau*48*t)+.2*sin(tau*96*t)+.15*sin(tau*144*t)
@@ -56,12 +57,25 @@ function instruments(ctx:AudioContext){
       const p=tau*587.33*t;
       return .58*sin(p)*exp(-5*t)+.26*sin(2.015*p)*exp(-10*t)+.11*sin(3.5*p)*exp(-17*t);
     }),
-    chirp:render(.23,t=>sin(tau*(1150*t+1700*t*t))*.48*sin(t*pi/.23)**2)
+    chirp:render(.23,t=>sin(tau*(1150*t+1700*t*t))*.48*sin(t*pi/.23)**2),
+    // A maple deck rings briefly after the initial tail strike. The softer
+    // wheel impacts have a lower resonance and a short loose bearing rattle.
+    deck:render(.17,t=>.72*(high-low)*exp(-123*t)+.39*sin(tau*267*t)*exp(-33*t)
+      +.24*sin(tau*637*t)*exp(-52*t)+.18*sin(tau*1411*t)*exp(-88*t)),
+    wheel:render(.13,t=>.52*sin(tau*138*t-2.2*exp(-85*t))*exp(-46*t)
+      +(.72*body+.25*high)*exp(-73*t)+.23*(high-body)*exp(-41*Math.abs(t-.024))),
+    rail:render(.32,t=>.63*(high-low)*exp(-96*t)+.34*sin(tau*493*t)*exp(-15*t)
+      +.24*sin(tau*1253*t)*exp(-21*t)+.16*sin(tau*2131*t)*exp(-34*t)),
+    // Truck chatter over steel has a much sharper edge than wood sliding.
+    grind:render(1.23,t=>(.54*(high-body)+.45*body+.36*low)
+      *(.67+.22*sin(tau*51*t+sin(tau*7*t))+.12*sin(tau*87*t))),
+    slide:render(1.41,t=>(1.25*low+.5*body+.17*(high-body))
+      *(.86+.13*sin(tau*16*t)+.11*sin(tau*5*t)))
   };
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;
-type Loop='motor'|'roll';
+type Loop='motor'|'roll'|'grind'|'slide';
 
 // Right-hand stabs, soft keys, lead and drums share a short room. The lead
 // also hits a pair of discrete repeats. The sends have no feedback cycle.
@@ -138,6 +152,71 @@ class Mixer {
   }
 }
 
+type SkateState={lock?:{kind:number}|null;manual?:number;landing:number;perfect:boolean};
+
+// Read transitions every frame so a pop or catch never waits on the slower
+// loop-volume updates. Only the audio clock controls spacing between axles.
+class BoardAudio {
+  private air=false;
+  private caught=false;
+  private landing=0;
+  private rail=-1;
+  private manual=0;
+  private nextContact=0;
+  private nextMix=0;
+  update(m:Mixer,t:number,game:City){
+    const state=(game as City&{skate?:SkateState}).skate;
+    const rail=state?.lock?.kind??-1,slide=rail===3;
+    const air=game.jump>0&&rail<0,manual=state?.manual??0;
+    const caught=!!state?.perfect,landing=state?.landing??0;
+    const speed=game.speed,v=clamp(speed/11);
+    const changed=air!==this.air||rail!==this.rail||manual!==this.manual;
+    const pitch=.96+.08*Math.random();
+    if(air&&!this.air&&game.jump>.6){
+      m.hit(t,'deck',pitch,.26,.16);
+      m.hit(t+.014,'wheel',1.23*pitch,.13,.095);
+      m.hit(t+.043,'slide',1.4,.046,.077,'fx',4);
+    }
+    if(air&&this.air&&caught&&!this.caught){
+      m.hit(t,'deck',1.18*pitch,.135,.067);
+      m.hit(t+.009,'wheel',.92,.114,.082);
+    }
+    if(rail>=0&&rail!==this.rail){
+      m.hit(t,'rail',pitch,slide?.084:.17,.28);
+      m.hit(t+.006,'deck',slide?.82:1,slide?.19:.1,.11);
+      this.nextContact=t+.089;
+    }else if(!air&&rail<0){
+      if(this.air||this.rail>=0||landing>this.landing){
+        m.hit(t,'wheel',.84*pitch,.24,.14);
+        m.hit(t+.006,'deck',.77*pitch,.13,.12);
+        if(!manual)m.hit(t+(caught?.014:.032),'wheel',pitch,.18,.12);
+        this.nextContact=t+.19;
+      }else if(!manual&&this.manual)m.hit(t,'wheel',pitch,.112,.1);
+    }
+    if(changed||t>=this.nextMix){
+      this.nextMix=t+.05;
+      if(air||speed<.5)m.drive(t,null);
+      else if(rail>=0)m.drive(t,slide?'slide':'grind',.65+.58*v,(slide?.091:.102)*Math.sqrt(v));
+      else m.drive(t,'roll',.52+.68*v,(manual?.05:.069)*Math.sqrt(v));
+    }
+    if(!air&&speed>1.25&&t>=this.nextContact){
+      // Rail joints are close together. Pavement seams trigger two small
+      // knocks a wheelbase apart unless one truck is lifted in a manual.
+      if(rail>=0){
+        m.hit(t,'rail',pitch*(rail===2?1.1:.97),(.024+.037*v)*(slide?.45:1),.095);
+        if(rail===0)m.hit(t+.029,'rail',pitch,.026*v,.073);
+        this.nextContact=t+1.26/Math.min(speed,13);
+      }else{
+        const level=(.021+.046*v)*(.62+.38*Math.random());
+        m.hit(t,'wheel',pitch*1.25,level,.084);
+        if(!manual)m.hit(t+Math.min(.1,.39/speed),'wheel',pitch*1.1,level*.85,.091);
+        this.nextContact=t+(3.6+Math.random()*2.3)/speed;
+      }
+    }
+    this.air=air;this.caught=caught;this.landing=landing;this.rail=rail;this.manual=manual;
+  }
+}
+
 // D major, one bar per voicing. A different eight-bar bridge comes in at
 // night. The last number of each voicing is the bass pickup into the next bar.
 const day=[
@@ -175,13 +254,14 @@ export class CityAudio {
   private footAt=0;
   private foot=false;
   private jumped=false;
+  private board?:BoardAudio;
   private bpm=104;
   private retrigger=new Map<Sound,number>();
 
   // Disable the full graph on pause and blur, including already scheduled
   // hits, room tails and the looping engine. Restore only after focus.
   private silence(){
-    this.mixer?.retire();this.mixer=undefined;this.jumped=false;
+    this.mixer?.retire();this.mixer=undefined;this.jumped=false;this.board=undefined;
     this.next=this.rollAt=this.footAt=0;this.retrigger.clear();
   }
   private blur=()=>{this.away=true;this.silence();};
@@ -240,22 +320,24 @@ export class CityAudio {
     const active=roam&&game.speed>1.25;
     const work=mode==='call'||mode==='job';
     m.mix(now,roam?.88:work?.34:.48);
-    if(now>=this.rollAt){
+    if(skate&&roam){
+      (this.board??=new BoardAudio()).update(m,now,game);
+      this.jumped=false;
+    }else if(this.board||now>=this.rollAt){
+      this.board=undefined;
       this.rollAt=now+.05;
       const speed=active?game.speed:0;
       if(van&&roam)m.drive(now,'motor',.84+.087*speed,.045+.003*speed);
-      else if(skate&&active&&!game.jump)m.drive(now,'roll',.44+speed*.07,.046);
       else m.drive(now,null);
       if(roam&&this.jumped&&!game.jump){
-        m.hit(now,'step',skate?1.48:.79,.16,.14);
-        if(skate)m.hit(now+.022,'rim',.65,.07,.084);
+        m.hit(now,'step',.79,.16,.14);
       }
       this.jumped=roam&&game.jump>0;
       if(active&&!van&&!game.jump&&now>=this.footAt){
         this.foot=!this.foot;
-        this.footAt=now+(skate?.48:boat?.42:.23)*Math.min(1.8,6.5/speed);
+        this.footAt=now+(boat?.42:.23)*Math.min(1.8,6.5/speed);
         const key=boat?'splash':'step';
-        m.hit(now,key,(this.foot?1.07:.94)*(skate?1.72:1),skate?.042:boat?.15:.092,boat?.43:.13);
+        m.hit(now,key,this.foot?1.07:.94,boat?.15:.092,boat?.43:.13);
       }
     }
     // A short audio-clock horizon keeps the pocket steady on slower devices.
@@ -326,6 +408,7 @@ export class CityAudio {
   }
 
   play(event:Sound){
+    if(this.board&&(event==='dash'||event==='light'||event==='perfect'||event==='chip'))return;
     const m=this.bus();if(!m)return;
     const t=this.ctx!.currentTime+.004;
     if(t<(this.retrigger.get(event)??-1)+.055)return;

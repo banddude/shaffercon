@@ -6,6 +6,7 @@ import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
 import {person,puppy,skateboard,van,car} from './motion';
 import {places,roads,lakes,byId} from './cityMap';
+import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
@@ -53,9 +54,11 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const hemi=new T.HemisphereLight(0xfffafa,0xd9c3df,1.99);scene.add(hemi,sun);
  const shop=byId.shop;
  const cut=streets(scene);landmarks(scene);
+ const highlights=railArt(scene);
  const lights=nightLights(scene),circuit=raceArt(scene);let dusk=false;
  const plots=scene.children.filter(o=>o.userData.place);
  const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
+ const pivotCorrection=new T.Vector3();
  const actor=electrician(),truck=van(),deck=skateboard(),dog=puppy(),boat=swan();
  scene.add(actor.root,truck.root,deck,dog.root,boat);
  const badgeMat=[badge(false),badge(true)];
@@ -90,7 +93,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     if(moving)pos=next;
     obj.position.set(x+pos*dx-side*dz,0,z+pos*dz+side*dx);
     const echo=lakes[1];
-    obj.visible=!game.race&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
+    obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
     if(obj.visible){obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.animate(t,moving);}
    };
  });
@@ -114,7 +117,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const color=new T.Color(),matrix=new T.Object3D();
  for(let i=0;i<68;i++)sparkle.setColorAt(i,color.setHex([paint.blue,paint.hot,paint.gold,paint.mint][i%4]));
  sparkle.material=material(0xffffff);scene.add(sparkle);sparkle.frustumCulled=false;
- let w=0,h=0,zoom=0,lastTitle=true,first=true;
+ let w=0,h=0,zoom=0,lastTitle=true,first=true,lastSpot=-1,groundLift=0;
  const focus=new T.Vector3(),eye=new T.Vector3();
  function draw(t:number,dt:number,intro:boolean){
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
@@ -136,6 +139,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    zoom+=((game.driving?.44:game.boating?.21:0)+Math.min(.26,game.speed*.013)-zoom)*blend;
    const shot=game.camera,race=game.race;
    circuit(race,t);
+   highlights(skating&&game.skate.spot?game.skate.spot.id:'',t);
    if(race){
      const at=race.data.at,c=race.course;
      const front=c.pose(at+7),back=c.pose(at-4),center=c.pose(at);
@@ -143,6 +147,17 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      const factor=clamp(.79+.27/camera.aspect,.94,1.3);
      camera.position.set(center.x-Math.sin(dir)*10.3*factor,7.75*factor,center.z-Math.cos(dir)*10.3*factor);
      camera.lookAt(center.x+Math.sin(dir)*6.65,.53,center.z+Math.cos(dir)*6.65);
+   }else if(game.jam?.cam){
+     // Keep the camera on the approach axis for the full line. The controls
+     // project through the same angle, even after a 180 or a boardslide.
+     const yaw=game.viewAngle,dx=Math.sin(yaw),dz=-Math.cos(yaw);
+     const k=clamp(.83+.14/camera.aspect,.94,1.24);
+     const lift=game.skate.lock?.rail.height||0;
+     groundLift+= (lift-groundLift)*blend;
+     eye.set(p.x,groundLift*.54,p.z);
+     focus.lerp(eye,snap||game.jam.mark!==lastSpot?1:1-Math.exp(-16*dt));
+     camera.position.set(focus.x-dx*6.12*k,focus.y+3.55*k,focus.z-dz*6.12*k);
+     camera.lookAt(focus.x+dx*1.6,focus.y+1,focus.z+dz*1.6);
    }else if(shot){
      const radius=shot.range*(game.driving?1.5:1);
      camera.position.set(p.x+Math.sin(shot.yaw)*radius,1.6+radius*.18,p.z+Math.cos(shot.yaw)*radius);
@@ -150,16 +165,16 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    }else if(intro){
      camera.position.set(shop.x+4.1,2.62,shop.z+11.65);camera.lookAt(shop.x-.07,1.37,shop.z+5.5);
    }else{
-     const factor=(1+zoom+clamp((1-camera.aspect)*.48,0,.3))*(game.jam?.71:skating?.89:1);
-     eye.set(p.x+Math.sin(a.angle)*game.speed*.088,0,p.z+Math.cos(a.angle)*game.speed*.088);
+     const factor=(1+zoom+clamp((1-camera.aspect)*.48,0,.3))*(game.jam?.68:skating?.87:1);
+     eye.set(p.x+Math.sin(a.angle)*game.speed*(skating?clamp(camera.aspect*.16,.06,.155):.088),0,p.z+Math.cos(a.angle)*game.speed*(skating?.14:.088));
      focus.lerp(eye,blend);
-     camera.position.set(focus.x,(game.jam?7.1:9.25)*factor,focus.z+10.6*factor);
-     camera.lookAt(focus.x,game.jam?.92:.37,focus.z-1.38*factor);
+     camera.position.set(focus.x,(game.jam?5.8:9.25)*factor,focus.z+10.6*factor);
+     camera.lookAt(focus.x,game.jam?1.02+(game.skate.lock?.rail.height||0)*.53:.37,focus.z-1.38*factor);
    }
-   first=false;lastTitle=intro;cut(p.x,p.z,t,game.boating,game.driving||game.boating?undefined:a.van);
+   lastSpot=game.jam?.mark??-1;first=false;lastTitle=intro;cut(p.x,p.z,t,game.boating,game.driving||game.boating?undefined:a.van);
    for(const plot of plots){
     const {x,z}=plot.position;
-    if(shot||race){
+    if(shot||race||game.jam?.cam){
       // A close-up should never put the lens inside the neighbor’s building.
       const dx=camera.position.x-p.x,dz=camera.position.z-p.z;
       const k=clamp(((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz),0,1);
@@ -169,14 +184,19 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    const style=game.skate?.pose(game.jump);
    const jump=skating&&style?style.height:1.27*Math.sin(pi*game.jump/.62);
    actor.root.visible=!game.driving||intro;
-   actor.root.position.set(intro?shop.x+1.22:p.x,intro?0:jump+(skating?.19+(style?.tuck||0)*.17:game.boating?.58:0),intro?shop.z+7.3:p.z);
-   actor.root.rotation.y=intro?.32:shot&&!game.boating?shot.yaw:a.angle+(skating?1.38+(style?.yaw||0):0);
+   actor.root.position.set(intro?shop.x+1.22:p.x,intro?0:jump+(game.boating?.58:0),intro?shop.z+7.3:p.z);
+   actor.root.rotation.y=intro?.32:shot&&!game.boating?shot.yaw:a.angle;
    actor.animate(t,dt,skating||game.boating||intro?0:Math.min(1,game.speed/5.36),false);
-   if(skating&&style)actor.skate(style.tuck,style.crouch,clamp(game.steer,-1,1),game.jump?0:Math.max(0,Math.sin(t*5))*Math.min(1,game.speed/6));
+   if(skating&&style)actor.rideBoard(style,game.speed,clamp(game.steer,-1,1),t,dt);
    feet.position.set(actor.root.position.x,0,actor.root.position.z);feet.visible=actor.root.visible&&!game.boating;
    deck.visible=skating&&!intro;deck.position.set(p.x,jump,p.z);
-   if(style)deck.rotation.set(style.pitch,a.angle+style.spin,style.roll,'YXZ');
+   if(style&&skating){
+    deck.rotation.set(style.pitch,a.angle+style.spin,style.roll,'YXZ');
+    deck.position.y+=.16;
+    deck.position.add(pivotCorrection.set(0,-.16,0).applyQuaternion(deck.quaternion));
+   }
    boat.visible=game.boating;boat.position.set(p.x,Math.sin(t*4)*.046,p.z);boat.rotation.y=a.angle;
+   truck.root.visible=!game.jam;
    truck.root.position.set(intro?shop.x+4.63:a.van.x,0,intro?shop.z+5.7:a.van.z);
    truck.root.rotation.y=intro?-.53:a.van.angle;
    truck.animate(t,game.driving?game.speed:0,clamp(game.steer,-1,1));
@@ -191,7 +211,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    for(const contact of contacts){
     const {id,p:pt,npc,mark}=contact;
     const d=distance(p,pt);
-    npc.root.visible=mark.visible=!intro&&!race&&d<46;
+    npc.root.visible=mark.visible=!intro&&!race&&!game.jam&&d<46;
     if(!npc.root.visible)continue;
     // Guided routes end at the pinned doorstep. Give the neighbor a
     // spot next to the visitor, including when the van is left at the curb.
@@ -235,7 +255,19 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    }
    const clean=skating&&game.skate.perfect&&game.skate.landing>0;
    sparkle.visible=!!game.win||!!race?.finished||!!game.jam&&!game.jam.left||clean;
-   if(clean){
+   if(game.skate.lock&&skating){
+    const grind=game.skate.lock;
+    sparkle.visible=grind.kind!==3;
+    sparkle.count=14;
+    for(let i=0;i<sparkle.count;i++){
+      const f=(t*5+i*.404)%1,r=(i%2?1:-1)*f*.24;
+      const rear=grind.kind===2?-.393:grind.kind===1?.393:i%3?.393:-.393;
+      const trail=rear+f*.91;
+      matrix.position.set(p.x-grind.ux*trail+grind.uz*r,grind.rail.height+.04+Math.sin(f*Math.PI)*.19,p.z-grind.uz*trail-grind.ux*r);
+      matrix.rotation.set(t+i,a.angle,f*8);matrix.scale.set(.33,.49,.3);matrix.updateMatrix();sparkle.setMatrixAt(i,matrix.matrix);
+    }
+    matrix.scale.setScalar(1);sparkle.instanceMatrix.needsUpdate=true;
+   }else if(clean){
     const k=1-game.skate.landing/.22;
     sparkle.count=18;
     for(let i=0;i<sparkle.count;i++){
