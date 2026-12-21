@@ -134,7 +134,7 @@ export default async function ToolPage({ params }: Props) {
                   t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :
                   'Shaffer Construction handles load studies, EV installations, panel upgrades, rewiring and rebuilds across Greater LA.'}
               </p>
-              <Link prefetch={false} className="sc-button" href={'/contact-us/?service=' + t.service}>
+              <Link prefetch={false} className="sc-button" href={'/contact-us/?service=' + t.service + '&tool=' + slug}>
                 Request a quote <ArrowRight size={17} />
               </Link>
             </div>

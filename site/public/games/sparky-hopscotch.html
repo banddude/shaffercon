@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Sparky's Hopscotch - Shaffer Construction</title>
+    <title>Sparky’s Hopscotch | Shaffer Arcade</title>
+    <meta name="description" content="Climb the glowing boxes in order. Steer with the arrows, jump with Space or the up button. You can also hold the sides and swipe up.">
+    <link rel="canonical" href="https://shaffercon.com/games/sparky-hopscotch.html">
     <style>
         * {
             margin: 0;
@@ -367,22 +369,31 @@
             .btn { font-size: 18px; padding: 12px 36px; }
         }
     </style>
+    <link rel="stylesheet" href="arcade.css">
 </head>
-<body>
-    <nav id="game-nav">
-        <a href="#" id="home-link" class="nav-logo">&#9889; SHAFFER CONSTRUCTION</a>
+<body class="hopper">
+    <nav id="game-nav" aria-label="Game controls">
+        <a href="/" id="home-link"><img src="/images/shaffer-logo-header.webp" alt="Shaffer Construction home"></a>
         <div class="nav-links">
-            <a href="#" id="games-link">&larr; Back to Games</a>
+            <a href="/games/" id="games-link">← Arcade</a>
+            <button type="button" id="arcade-sound" aria-pressed="false">Sound off</button>
+            <button type="button" id="pause-match" hidden>Pause</button>
         </div>
     </nav>
+    <dialog id="arcade-pause" aria-label="Game paused">
+        <p>Paused</p>
+        <button type="button">Resume</button>
+        <a href="/games/">Back to arcade</a>
+    </dialog>
+    <script src="arcade.js"></script>
     <script src="base-path-config.js"></script>
     <script>
         document.getElementById('home-link').href = withBasePath('');
-        document.getElementById('games-link').href = withBasePath('games');
+        document.getElementById('games-link').href = withBasePath('games/');
     </script>
 
     <div id="gameContainer">
-        <canvas id="gameCanvas"></canvas>
+        <canvas id="gameCanvas" aria-label="Sparky’s Hopscotch"></canvas>
         <div id="screenFlash" class="screen-flash"></div>
 
         <div id="ui">
@@ -397,22 +408,15 @@
         </div>
 
         <div class="mobile-controls" id="mobileControls" style="display:none;">
-            <button class="control-btn" id="leftBtn">&#8592;</button>
-            <button class="control-btn" id="jumpBtn">&#8593;</button>
-            <button class="control-btn" id="rightBtn">&#8594;</button>
+            <button class="control-btn" id="leftBtn" aria-label="Left">&#8592;</button>
+            <button class="control-btn" id="jumpBtn" aria-label="Jump">&#8593;</button>
+            <button class="control-btn" id="rightBtn" aria-label="Right">&#8594;</button>
         </div>
 
         <div id="startScreen">
-            <div class="game-title">&#9889; SPARKY'S HOPSCOTCH</div>
+            <h1 class="game-title">SPARKY’S HOPSCOTCH</h1>
             <div class="game-subtitle">Shaffer Construction</div>
-            <p class="instructions">
-                Help <strong>Sparky the Electrician</strong> jump through numbered junction boxes!<br><br>
-                <strong>Arrows / Buttons</strong> to move left &amp; right<br>
-                <strong>Space / Up</strong> to jump<br>
-                <strong>Touch:</strong> tap screen sides to move, center to jump<br><br>
-                Land on each box <strong>in order: 1, 2, 3...</strong><br>
-                Don't fall off the circuit!
-            </p>
+            <p class="arcade-help">Climb the glowing boxes in order. Steer with the arrows, jump with Space or the up button. You can also hold the sides and swipe up.</p>
             <button class="btn" id="startBtn">START GAME</button>
             <div class="leaderboard" id="startLeaderboard"></div>
         </div>
@@ -427,11 +431,11 @@
         </div>
 
         <div id="nameEntryScreen">
-            <div class="game-title">NEW HIGH SCORE!</div>
+            <div class="game-title">RUN COMPLETE</div>
             <div class="entry-score" id="entryScore">0</div>
-            <div class="entry-label">Enter your name for the leaderboard:</div>
-            <input type="text" id="nameInput" maxlength="20" placeholder="Your Name">
-            <button class="btn" id="submitNameBtn">SUBMIT</button>
+            <div class="entry-label">Nickname on this device (optional)</div>
+            <input type="text" aria-label="Optional nickname" id="nameInput" maxlength="20" placeholder="Your Name">
+            <button class="btn" id="submitNameBtn">SAVE OR SKIP</button>
         </div>
 
         <div id="levelCompleteScreen">
@@ -460,8 +464,9 @@
         }
 
         function resizeCanvas() {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
+            // Logical dimensions keep jump reach and platform positions fixed as phone UI resizes.
+            canvas.width = 390;
+            canvas.height = 670;
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
@@ -556,18 +561,7 @@
         // ---- BUTTON HELPERS (touch + click for all UI buttons) ----
 
         function addButtonHandler(id, handler) {
-            const btn = document.getElementById(id);
-            if (!btn) return;
-            let touched = false;
-            btn.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                touched = true;
-                handler();
-            }, { passive: false });
-            btn.addEventListener('click', (e) => {
-                if (touched) { touched = false; return; }
-                handler();
-            });
+            document.getElementById(id).addEventListener('click', handler);
         }
 
         addButtonHandler('startBtn', () => startGame());
@@ -583,7 +577,7 @@
         let canvasTouchStartY = 0;
 
         canvas.addEventListener('touchstart', (e) => {
-            if (!gameRunning) return;
+            if (!gameRunning || Arcade.paused) return;
             e.preventDefault();
             const touch = e.changedTouches[0];
             canvasTouchId = touch.identifier;
@@ -612,7 +606,7 @@
         }, { passive: false });
 
         canvas.addEventListener('touchmove', (e) => {
-            if (!gameRunning) return;
+            if (!gameRunning || Arcade.paused) return;
             e.preventDefault();
             const touch = Array.from(e.changedTouches).find(t => t.identifier === canvasTouchId);
             if (!touch) return;
@@ -628,7 +622,7 @@
         }, { passive: false });
 
         canvas.addEventListener('touchend', (e) => {
-            if (!gameRunning) return;
+            if (!gameRunning || Arcade.paused) return;
             e.preventDefault();
             keys['ArrowLeft'] = false;
             keys['ArrowRight'] = false;
@@ -1034,11 +1028,13 @@
 
         // Screen effects
         function triggerFlash(color) {
+            if (Arcade.reduced) return;
             flashColor = color;
             flashAlpha = 0.4;
         }
 
         function triggerShake(intensity) {
+            if (Arcade.reduced) return;
             screenShake = intensity;
         }
 
@@ -1050,8 +1046,8 @@
             arcParticles = [];
             const boxWidth = 100;
             const boxHeight = 32;
-            const verticalSpacing = 100 + level * 5;
-            const boxCount = 8 + level * 2;
+            const verticalSpacing = Math.min(138, 100 + level * 5);
+            const boxCount = Math.min(34, 8 + level * 2);
 
             currentTarget = 1;
             targetCameraY = 0;
@@ -1070,7 +1066,7 @@
             });
 
             player.x = canvas.width / 2 - player.width / 2;
-            player.y = canvas.height - 100 - boxHeight - player.height;
+            player.y = canvas.height - 100 - player.height;
             player.vx = 0;
             player.vy = 0;
             player.onGround = true;
@@ -1088,7 +1084,7 @@
                 }
 
                 let x;
-                const maxOffset = Math.min(canvas.width / 2 - boxWidth / 2 - 10, 120 + level * 10);
+                const maxOffset = Math.min(132, 95 + level * 6);
 
                 if (pattern === 0) {
                     x = canvas.width / 2 - boxWidth / 2;
@@ -1123,11 +1119,11 @@
         // ---- LEADERBOARD ----
 
         function saveScore(name, finalScore) {
-            let leaderboard = JSON.parse(localStorage.getItem('hopscotch-leaderboard') || '[]');
+            let leaderboard = Arcade.store.scores('hopscotch-leaderboard');
             leaderboard.push({ name: name, score: finalScore, level: level, date: Date.now() });
             leaderboard.sort((a, b) => b.score - a.score);
             leaderboard = leaderboard.slice(0, 10);
-            localStorage.setItem('hopscotch-leaderboard', JSON.stringify(leaderboard));
+            Arcade.store.setItem('hopscotch-leaderboard', JSON.stringify(leaderboard));
         }
 
         function escapeHTML(str) {
@@ -1137,7 +1133,7 @@
         function renderLeaderboard(containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
-            const leaderboard = JSON.parse(localStorage.getItem('hopscotch-leaderboard') || '[]');
+            const leaderboard = Arcade.store.scores('hopscotch-leaderboard');
             if (leaderboard.length === 0) {
                 container.innerHTML = '';
                 return;
@@ -1193,7 +1189,7 @@
             }
 
             // Fell off screen
-            if (player.y - cameraY > canvas.height + 80) {
+            if (player.y - cameraY > canvas.height + 40 || player.y > canvas.height) {
                 gameOver();
                 return;
             }
@@ -1204,7 +1200,7 @@
                 if (player.x + player.width > box.x &&
                     player.x < box.x + box.width &&
                     player.y + player.height >= box.y &&
-                    player.y + player.height <= box.y + box.height + 12 &&
+                    player.y + player.height - player.vy <= box.y + 1 &&
                     player.vy >= 0) {
 
                     player.y = box.y - player.height;
@@ -1217,6 +1213,7 @@
                         box.completed = true;
                         currentTarget++;
                         score += 10 * level;
+                        Arcade.tone(380 + (currentTarget % 10) * 70, .14);
                         navigator.vibrate && navigator.vibrate(30);
 
                         createLandingParticles(box.x + box.width / 2, box.y);
@@ -1238,6 +1235,7 @@
                             triggerShake(8);
 
                             gameRunning = false;
+                            Arcade.finish();
                             setTimeout(() => {
                                 document.getElementById('levelBonus').textContent = `+${bonus} BONUS`;
                                 document.getElementById('nextLevelLabel').textContent = `Next: Level ${level + 1}`;
@@ -1338,10 +1336,9 @@
 
         let loopRunning = false;
 
-        function gameLoop() {
-            update();
-            draw();
-            if (gameRunning || screenShake > 0.1 || flashAlpha > 0.01 || particles.length > 0) {
+        function gameLoop(timestamp) {
+            if (Arcade.step(timestamp, update)) draw();
+            if (gameRunning) {
                 requestAnimationFrame(gameLoop);
             } else {
                 loopRunning = false;
@@ -1357,12 +1354,13 @@
 
         function updateUI() {
             document.getElementById('score').textContent = score;
-            document.getElementById('level').textContent = `LVL ${level}`;
+            document.getElementById('level').textContent = 'L' + level + '  ·  ' + (currentTarget-1) + '/' + (boxes.length-1);
         }
 
         function startGame() {
             document.getElementById('startScreen').style.display = 'none';
             if (isMobile) showMobileControls();
+            Arcade.begin(() => { for (const key in keys) keys[key] = false; });
             gameRunning = true;
             score = 0;
             level = 1;
@@ -1376,12 +1374,14 @@
             level++;
             initLevel();
             updateUI();
+            Arcade.begin(() => { for (const key in keys) keys[key] = false; });
             gameRunning = true;
             ensureLoop();
         }
 
         function gameOver() {
             gameRunning = false;
+            Arcade.finish();
             navigator.vibrate && navigator.vibrate([100, 50, 100, 50, 200]);
             triggerShake(10);
             triggerFlash('#ff4444');
@@ -1393,7 +1393,7 @@
                 document.getElementById('nameEntryScreen').style.display = 'flex';
                 const inp = document.getElementById('nameInput');
                 inp.value = '';
-                setTimeout(() => inp.focus(), 100);
+
             }, 400);
         }
 
@@ -1435,6 +1435,7 @@
 
             initLevel();
             updateUI();
+            Arcade.begin(() => { for (const key in keys) keys[key] = false; });
             gameRunning = true;
             ensureLoop();
         }
@@ -1447,25 +1448,5 @@
         draw();
     </script>
 
-    <footer style="background:#0a0a0a;color:#fff;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;border-top:1px solid #222;text-align:center;line-height:1.6;">
-        <div style="max-width:1200px;margin:0 auto;">
-            <div style="margin-bottom:16px;">
-                <a href="/" style="color:#fff;text-decoration:none;margin:0 12px;">Home</a>
-                <a href="/service-areas/" style="color:#fff;text-decoration:none;margin:0 12px;">Service Areas</a>
-                <a href="/industry-insights/" style="color:#fff;text-decoration:none;margin:0 12px;">Industry Insights</a>
-                <a href="/about-us/" style="color:#fff;text-decoration:none;margin:0 12px;">About</a>
-                <a href="/contact-us/" style="color:#fff;text-decoration:none;margin:0 12px;">Contact</a>
-                <a href="/residential-ev-charger/" style="color:#fff;text-decoration:none;margin:0 12px;">Residential EV</a>
-                <a href="/commercial-electric-vehicle-chargers/" style="color:#fff;text-decoration:none;margin:0 12px;">Commercial EV</a>
-            </div>
-            <div style="margin-bottom:8px;">
-                <strong>Shaffer Construction</strong> &mdash; Los Angeles Licensed Electrical &amp; General Contractor &mdash; CSLB #994593
-            </div>
-            <div>
-                <a href="tel:+13236428509" style="color:#3aa0ff;text-decoration:none;font-weight:600;">(323) 642-8509</a> &middot;
-                <a href="mailto:hello@shaffercon.com" style="color:#3aa0ff;text-decoration:none;">hello@shaffercon.com</a>
-            </div>
-        </div>
-    </footer>
 </body>
 </html>

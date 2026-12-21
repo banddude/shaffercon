@@ -33,6 +33,7 @@ export function EVScope({home}:{home:boolean}) {
       ['Plan the second phase','Price installed ports separately from spare raceway and future capacity. Check whether a future expansion would reopen pavement or require a change to distribution equipment.','/tools/ev-site-planner/'],
     ]}/>
     <div className="sc-actions">
+      {home && <Link className="sc-link" prefetch={false} href="/tools/ev-charging-cost-calculator/">Compare home charging, public charging and gas →</Link>}
       <Link className="sc-link" prefetch={false} href={'/tools/electrical-bid-checklist/?project='+(home?'ev':'shared')}>Check an installation quote →</Link>
       {home ? <Link className="sc-link" prefetch={false} href="/tools/compare-ev-charger-quotes/">Compare managed charging with a panel upgrade →</Link> :
         <Link className="sc-link" prefetch={false} href="/tools/load-study-checker/">Check whether you need a load study →</Link>}

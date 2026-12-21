@@ -27,6 +27,24 @@ const shortcuts = [
   { title: "Residential electrical", Icon: House, href: "#residential" },
 ];
 
+const planning = [
+  {
+    question: "Can I use a power bill for a load study?",
+    answer: "A monthly kWh total shows energy use. Look for peak demand in kW or a download of readings with dates and times. Check which meter covers the equipment you want to add.",
+    label: "Check my utility records", href: "/tools/load-study-checker/",
+  },
+  {
+    question: "How much will it cost to charge at home?",
+    answer: "A car that uses 30 kWh per 100 miles needs about 9 kWh for a 30-mile commute. Multiply that by your electricity rate during charging hours to price the trip.",
+    label: "Compare charging with gas", href: "/tools/ev-charging-cost-calculator/",
+  },
+  {
+    question: "Why are my panel upgrade quotes so different?",
+    answer: "Check whether each bid includes the same meter location, trenching, permit fees and wall repairs. Ask who pays for work left out of the price.",
+    label: "Compare panel quotes", href: "/tools/los-angeles-electrical-cost-report/",
+  },
+];
+
 const services = [
   {
     title: "Commercial & industrial",
@@ -116,6 +134,24 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="planning" className={`sc-shell sc-section ${styles.planning}`}>
+        <div>
+          <p className="sc-eyebrow">Free electrical tools</p>
+          <h2 className="sc-heading">Before you get a quote</h2>
+          <p>Work through the numbers and save a PDF. No sign-up required.</p>
+          <Link href="/tools/" prefetch={false} className="sc-link">Find all electrical tools <ArrowRight size={18} aria-hidden="true" /></Link>
+        </div>
+        <div>
+          {planning.map(item => (
+            <article key={item.href}>
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+              <Link className="sc-link" prefetch={false} href={item.href}>{item.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section id="services" className="sc-shell sc-section">
         <p className="sc-eyebrow">Our services</p>
         <h2 className="sc-heading">Electrical work in Los Angeles</h2>
@@ -147,6 +183,7 @@ export default function Home() {
             <Link prefetch={false} href="/service-areas/altadena/#rebuild" className="sc-link">Altadena · Eaton Fire <ArrowRight size={17}/></Link>
             <Link prefetch={false} href="/service-areas/pacific-palisades/#rebuild" className="sc-link">Pacific Palisades · Palisades Fire <ArrowRight size={17}/></Link>
             <Link prefetch={false} href="/tools/electrical-bid-checklist/?project=rebuild" className="sc-link">Check a rebuild bid <ArrowRight size={17}/></Link>
+            <Link prefetch={false} href="/tools/compare-electrical-rebuild-bids/" className="sc-link">Compare rebuild prices <ArrowRight size={17}/></Link>
           </div>
         </div>
       </section>
@@ -164,7 +201,11 @@ export default function Home() {
             <p className={styles.license}><ShieldCheck size={22} aria-hidden="true" /> <a className="text-inherit underline underline-offset-4" href={CSLB_LOOKUP}>CSLB #994593</a> · A, B &amp; C-10</p>
             <div className="sc-actions">
               <a className="sc-button" href={telHref(contact.phone)}>Call {contact.phone}</a>
-              <Link href="/about-us/" prefetch={false} className="sc-link">About Shaffer <ArrowRight size={17} /></Link>
+              <Link href="/contact-us/" prefetch={false} className="sc-button sc-button--outline">Get a quote <ArrowRight size={17} /></Link>
+            </div>
+            <div className={styles.officeLinks}>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              <Link href="/about-us/" prefetch={false}>About Shaffer <ArrowUpRight size={16} /></Link>
             </div>
           </div>
         </div>

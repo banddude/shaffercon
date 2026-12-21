@@ -89,6 +89,7 @@ export function serviceCategoryForPath(path: string) {
 
   if (value.startsWith('/tools/')) {
     const slug = value.split('/')[2];
+    if (slug === 'ev-charging-cost-calculator') return 'residential_ev_charging';
     if (slug === 'compare-electrical-rebuild-bids') return 'general_construction';
     if (slug === 'interval-data-analyzer' || slug === 'electrical-load-letter-template') return 'electrical_load_studies';
     if (['ev-site-planner', 'ev-charger-capacity', 'hoa-ev-charging'].includes(slug)) return 'commercial_ev_charging';
@@ -236,6 +237,11 @@ export function trackServiceView(serviceName: string, location: string) {
 }
 
 // Record fixed tool IDs and actions only. Never log file names, inputs or results.
-export function trackTool(tool: string, action: 'use' | 'pdf' | 'link' | 'print' | 'image') {
+export function trackTool(tool: string, action: 'use' | 'pdf' | 'link' | 'print' | 'image' | 'share') {
   trackEvent('electrical_tool_' + action, { tool });
+}
+
+// Action and mission number only. Never transmit high scores or names.
+export function trackShift(action:'start'|'complete'|'retry'|'win',level:number) {
+  try { trackEvent('night_shift_' + action, { level: level + 1 }); } catch { /* Play offline. */ }
 }

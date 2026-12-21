@@ -3,11 +3,15 @@ import Link from "next/link";
 import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
 import ContactForm from "@/app/components/ContactForm";
+import catalog from "@/app/tools/catalog.json";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { COMPANY_SHARE_IMAGE, CSLB_LOOKUP, ENGINEER_URL, PRECON_URL, STUDY_URL, telHref } from "@/app/config";
 import styles from "./Contact.module.css";
 
 const title = "Request an Electrical Quote | Shaffer Construction";
+// Pass only the public labels and slugs needed for a quote. Keep tool logic,
+// entries, PDFs and the full catalog out of the contact form client bundle.
+const tools = catalog.map(({ slug, title, service }) => ({ slug, title, service }));
 const description = "Call (323) 642-8509 or send project details for a Los Angeles load study, EV installation, panel upgrade or commercial electrical estimate.";
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -31,17 +35,17 @@ export default function ContactPage() {
       <div className={styles.background}>
         <div className={`sc-shell ${styles.layout}`}>
           <div className={styles.intro}>
-            <p className="sc-eyebrow">Shaffer Construction · Los Angeles</p>
+            <p className="sc-eyebrow">Los Angeles · CSLB #994593</p>
             <h1 className="sc-display">Request a quote</h1>
-            <p className="sc-intro">Tell us where the job is and what you’re planning. Our office will follow up to confirm the scope and next steps.</p>
+            <p className="sc-intro">Tell us what you need. Our Los Angeles office will follow up about your project.</p>
             <div className={styles.direct}>
-              <a href={telHref(phone)}><Phone size={20} /> {phone}</a>
-              <a href={`mailto:${email}`}><Mail size={20} /> {email}</a>
+              <a href={telHref(phone)}><Phone size={20} aria-hidden="true" /> {phone}</a>
+              <a href={`mailto:${email}`}><Mail size={20} aria-hidden="true" /> {email}</a>
             </div>
             <p className={styles.hours}>{workingHours} Pacific</p>
           </div>
           <div className={styles.form}>
-            <ContactForm siteConfig={siteConfig} />
+            <ContactForm siteConfig={siteConfig} tools={tools} />
           </div>
           <div className={styles.more}>
             <h2>Sending plans or photos?</h2>

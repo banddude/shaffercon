@@ -71,11 +71,42 @@
       ]
     ],
     "related": [
+      "ev-charging-cost-calculator",
       "ev-charger-speed",
       "ev-charger-installation-cost",
       "electrical-bid-checklist",
       "panel-upgrade-checker",
       "load-study-checker"
+    ]
+  },
+  {
+    "slug": "ev-charging-cost-calculator",
+    "title": "EV charging cost calculator vs. gas",
+    "group": "Home & service",
+    "description": "How much will charging an EV add to your electric bill? Compare home and public charging with gas per mile, by month and by year. Test off-peak rates.",
+    "question": "Is charging an EV at home cheaper than gas in Los Angeles?",
+    "answer": "Compare the cost of the same 100 miles. For example, an EV using 30 kWh at $0.25 per kWh costs $7.50 to charge for those miles. A 30 mpg car at $4.50 per gallon costs $15. At $0.50 per kWh they break even. These are examples. Check the rate for your charging hours on your LADWP, SCE or other utility bill.",
+    "service": "residential_ev_charging",
+    "sources": [
+      [
+        "LADWP residential electricity rates",
+        "https://www.ladwp.com/account/customer-service/electric-rates/residential-rates"
+      ],
+      [
+        "SCE time-of-use plans",
+        "https://www.sce.com/save-money/rates-financing/residential-rate-plans/time-of-use-plans"
+      ],
+      [
+        "EPA label energy use and charging losses (PDF, p. E-3)",
+        "https://www.epa.gov/system/files/documents/2022-12/420r22029.pdf#page=151"
+      ]
+    ],
+    "related": [
+      "ev-charger-speed",
+      "ev-charger-installation-cost",
+      "compare-ev-charger-quotes",
+      "panel-upgrade-checker",
+      "hoa-ev-charging"
     ]
   },
   {
@@ -101,6 +132,7 @@
       ]
     ],
     "related": [
+      "ev-charging-cost-calculator",
       "compare-ev-charger-quotes",
       "panel-upgrade-checker",
       "ev-charger-installation-cost",
@@ -127,6 +159,7 @@
       ]
     ],
     "related": [
+      "ev-charging-cost-calculator",
       "compare-ev-charger-quotes",
       "ev-charger-speed",
       "panel-upgrade-checker",
@@ -250,6 +283,7 @@
       ]
     ],
     "related": [
+      "ev-charging-cost-calculator",
       "load-study-checker",
       "ev-charger-capacity",
       "ev-site-planner",

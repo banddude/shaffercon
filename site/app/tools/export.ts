@@ -33,7 +33,8 @@ async function raster(svg: SVGSVGElement, ink: string, paper: string, blue: stri
 
 const clean = (str: string) =>
   str.normalize('NFKC').replace(/≥/g, '>=').replace(/→|↗/g, '').replace(/\s+/g, ' ').trim();
-export async function savePdf(root: HTMLElement, title: string, slug: string, link: string) {
+// Produce the exact same PDF for the download button and the device share sheet.
+export async function createPdf(root: HTMLElement, title: string, slug: string, link: string) {
   const theme = getComputedStyle(root);
   const color = (key: string) => theme.getPropertyValue('--' + key).trim();
   const ink = color('text'),
@@ -220,15 +221,23 @@ export async function savePdf(root: HTMLElement, title: string, slug: string, li
     if (!svg) for (const [label, href] of lookup(slug)?.sources || []) block(label + '  ' + href);
   }
   const bytes = await pdf.save();
-  const handle = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
+  const name = slug === 'los-angeles-electrical-cost-report'
+    ? 'shaffer-panel-quote-comparison.pdf'
+    : 'shaffer-' + slug + '.pdf';
+  return new File([new Uint8Array(bytes)], name, { type: 'application/pdf' });
+}
+
+export function downloadPdf(file: File) {
+  const handle = URL.createObjectURL(file);
   const anchor = document.createElement('a');
   anchor.href = handle;
-  anchor.download =
-    slug === 'los-angeles-electrical-cost-report'
-      ? 'shaffer-panel-quote-comparison.pdf'
-      : 'shaffer-' + slug + '.pdf';
+  anchor.download = file.name;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(handle), 60000);
+}
+
+export async function savePdf(root: HTMLElement, title: string, slug: string, link: string) {
+  downloadPdf(await createPdf(root, title, slug, link));
 }

@@ -6,10 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { serviceCategoryForPath, trackFormSubmit, trackGenerateLead, trackStudyInquiry } from "@/app/lib/analytics";
 import type { SiteConfig } from "@/lib/db";
 
+type PublicTool = { slug: string; title: string; service: string };
 interface ContactFormProps {
   title?: string;
   siteConfig: SiteConfig;
+  tools?: PublicTool[];
 }
+const noTools: PublicTool[] = [];
 
 interface LeadAttribution {
   pageUrl: string;
@@ -47,6 +50,11 @@ const services = {
 };
 type Service = keyof typeof services;
 
+function serviceKey(value: string | null | undefined): Service | null {
+  if (value === "load-study") return "electrical_load_studies";
+  return value && Object.hasOwn(services, value) ? value as Service : null;
+}
+
 const scopes = {
   estimating: "Electrical estimating",
   takeoff: "Electrical quantity takeoff",
@@ -62,17 +70,25 @@ const guidance: Partial<Record<Service, string>> = {
 };
 // Read query and session state only after hydration. The rest of the form is
 // rendered in the static HTML, including on direct visits with ?service=...
-function ServiceFromURL({ select, message, deliverable }: {
+function ServiceFromURL({ select, message, deliverable, tools, source }: {
   deliverable: (value:string) => void;
   select: (service: Service) => void;
   message: React.RefObject<HTMLTextAreaElement | null>;
+  tools: PublicTool[];
+  source: (tool: PublicTool | null) => void;
 }) {
   const params = useSearchParams();
   const requested = params.get("service");
+  const hasTool = params.has("tool");
+  const slug = params.getAll("tool").length === 1 ? params.get("tool") : null;
   const scope = params.get("scope");
   const points = params.get("points");
   const start = params.get("start");
   useEffect(() => {
+    // Resolve only a single exact slug against the server-supplied catalog.
+    const tool = tools.find(item => item.slug === slug) || null;
+    const chosen = serviceKey(requested) ?? serviceKey(tool?.service);
+    source(tool && chosen === serviceKey(tool.service) ? tool : null);
     deliverable(requested === "precon" && scope && Object.hasOwn(scopes,scope) ? scopes[scope as keyof typeof scopes] : "");
     if (requested === "general_construction" && (scope === "altadena" || scope === "pacific-palisades")) {
       const place = message.current?.form?.elements.namedItem("address") as HTMLInputElement | null;
@@ -81,41 +97,63 @@ function ServiceFromURL({ select, message, deliverable }: {
     if (requested === "load-study") {
       select("electrical_load_studies");
       // Only construct a draft from bounded planner fields. Never replace typed text.
-      if (points && message.current && !message.current.value) {
+      if (!hasTool && points && message.current && !message.current.value) {
         const plan = planWindow(points, start || "");
         if (plan) message.current.value = plan.request;
       }
       return;
     }
-    if (requested && Object.hasOwn(services, requested)) {
-      select(requested as Service);
+    if (chosen) {
+      select(chosen);
       return;
     }
     try {
       const category = window.sessionStorage.getItem("shaffercon_landing_service_category");
       if (category && Object.hasOwn(services, category)) select(category as Service);
     } catch { /* Browsers that block storage can still request a quote. */ }
-  }, [requested, select, message, points, start, scope, deliverable]);
+  }, [requested, select, message, points, start, scope, deliverable, tools, slug, source, hasTool]);
   return null;
 }
 
-function readLeadAttribution(serviceCategory: Service): LeadAttribution {
-  const pageUrl = window.location.href;
-  const pagePath = window.location.pathname + window.location.search;
+// Strip links down to their public path. A tool link, file URL, or referrer
+// can include private query text, a draft or a fragment containing inputs.
+function readLeadAttribution(serviceCategory: Service, omitTool: boolean): LeadAttribution {
+  const pagePath = window.location.pathname;
+  const pageUrl = window.location.origin + pagePath;
   let landingPage = pageUrl;
-  let landingServiceCategory = serviceCategoryForPath(pagePath);
+  let landingServiceCategory = serviceKey(serviceCategoryForPath(pagePath)) || serviceCategory;
   let original = new URLSearchParams();
   try {
     const storage = window.sessionStorage;
-    landingPage = storage.getItem("shaffercon_landing_page") || pageUrl;
-    landingServiceCategory = storage.getItem("shaffercon_landing_service_category") || landingServiceCategory;
-    original = new URL(landingPage, pageUrl).searchParams;
+    const initial = new URL(storage.getItem("shaffercon_landing_page") || pageUrl, pageUrl);
+    if (initial.origin === window.location.origin) {
+      original = initial.searchParams;
+      landingServiceCategory = serviceKey(storage.getItem("shaffercon_landing_service_category"))
+        || serviceKey(serviceCategoryForPath(initial.pathname)) || landingServiceCategory;
+      // The existing delivery service infers the subject using the landing
+      // path. A changed selection should not pick up unrelated service terms.
+      if (omitTool && initial.pathname.startsWith("/tools/")) {
+        landingPage = initial.origin + "/tools/";
+      } else if (landingServiceCategory === serviceCategory && /^\/[a-z0-9/_-]{0,360}$/.test(initial.pathname)) {
+        landingPage = initial.origin + initial.pathname;
+      } else {
+        landingPage = "";
+      }
+    }
   } catch { /* Attribution is optional. */ }
+  let referrer = "";
+  try {
+    const previous = new URL(document.referrer);
+    if (previous.protocol === "https:" || previous.protocol === "http:") referrer = previous.origin;
+  } catch { /* A direct visit has no referrer. */ }
   const current = new URLSearchParams(window.location.search);
-  const field = (key: string) => current.get(key) || original.get(key) || "";
+  const field = (key: string) => {
+    const candidate = current.get(key) || original.get(key) || "";
+    return /^[a-zA-Z0-9._+~-][a-zA-Z0-9._+~ -]{0,199}$/.test(candidate) ? candidate : "";
+  };
   return {
     pageUrl, pagePath, pageTitle: document.title,
-    referrer: document.referrer || "", landingPage,
+    referrer, landingPage,
     utmSource: field("utm_source"), utmMedium: field("utm_medium"),
     utmCampaign: field("utm_campaign"), utmTerm: field("utm_term"),
     utmContent: field("utm_content"), gclid: field("gclid"),
@@ -143,8 +181,10 @@ const preconFields = [
   { name: "preconDeadline", label: "Submittal or bid deadline", placeholder: "Date or timeframe" },
 ];
 
-export default function ContactForm({ title, siteConfig }: ContactFormProps) {
+export default function ContactForm({ title, siteConfig, tools = noTools }: ContactFormProps) {
   const [service, setService] = useState<Service>("general_electrical");
+  const [sourceTool, setSourceTool] = useState<PublicTool | null>(null);
+  const tool = sourceTool && serviceKey(sourceTool.service) === service ? sourceTool : null;
   const [selectedScope,setSelectedScope] = useState("");
   const isStudy = service === "electrical_load_studies";
   const isPrecon = service === "precon";
@@ -153,6 +193,8 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fallbackEmail, setFallbackEmail] = useState<string | null>(null);
+  const [deliveryHint, setDeliveryHint] = useState("");
+  const [attempted, setAttempted] = useState(false);
   const message = useRef<HTMLTextAreaElement>(null);
   const sending = useRef(false);
   const feedback = useRef<HTMLDivElement>(null);
@@ -168,28 +210,44 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (sending.current) return;
+    if (sending.current || !ready) return;
     const form = e.currentTarget;
+    if (!form.reportValidity()) return;
     // Read native form values, including browser/password-manager autofill.
     const data = new window.FormData(form);
     const value = (name: string) => String(data.get(name) || "").trim();
     if (value("website")) {
-      setSubmitted(true);
+      // Some autofill extensions also fill the bot trap. Never give a real
+      // visitor a receipt for a request that has not reached the office.
+      const trap = form.elements.namedItem("website");
+      if (trap instanceof window.HTMLInputElement) trap.value = "";
+      setSubmitted(false);
+      setDeliveryHint("A hidden field was filled automatically. Try sending once more.");
+      setFallbackEmail(`mailto:${email}`);
       return;
     }
     sending.current = true;
     setIsSubmitting(true);
     setSubmitted(false);
     setFallbackEmail(null);
+    setDeliveryHint("");
 
-    const attribution = readLeadAttribution(service);
-    const details = isStudy ? Object.fromEntries(studyFields.map(({ name }) => [name, value(name)])) : null;
-    const preconSummary = isPrecon ? preconFields.flatMap(({ name, label }) => value(name) ? [`${label}: ${value(name)}`] : []) : [];
+    const selectedService = serviceKey(value("service")) || service;
+    if (selectedService !== service) setService(selectedService);
+    const sharedTool = tool && selectedService === service && value("includeTool") === "yes" ? tool : null;
+    const attribution = readLeadAttribution(selectedService, !sharedTool);
+    const details = selectedService === "electrical_load_studies" ?
+      Object.fromEntries(studyFields.map(({ name }) => [name, value(name)])) : null;
+    const preconSummary = selectedService === "precon" ?
+      preconFields.flatMap(({ name, label }) => value(name) ? [`${label}: ${value(name)}`] : []) : [];
     const fields = {
       firstName: value("firstName"), lastName: value("lastName"), email: value("email"),
       phone: value("phone"), address: value("address"),
       // The existing delivery Worker also reads plain text to route the subject.
-      message: [service === "general_electrical" ? "" : services[service], ...preconSummary, value("message")].filter(Boolean).join("\n"),
+      message: [
+        services[selectedService], ...preconSummary, value("message"),
+        sharedTool ? `${sharedTool.title}\nhttps://shaffercon.com/tools/${sharedTool.slug}/` : "",
+      ].filter(Boolean).join("\n"),
       attribution, loadStudyIntake: details,
     };
     const controller = new AbortController();
@@ -201,19 +259,23 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.success !== true || result?.accepted !== true) {
+        if (response.status === 429) setDeliveryHint("Please wait ten minutes before trying again.");
+        if (response.status === 413) setDeliveryHint("Try shortening the project details.");
+        if (response.status === 400) setDeliveryHint("Check your name and email before trying again.");
         throw new Error("Email delivery not accepted");
       }
       form.reset();
       // reset() also restores the static default on a controlled select in some browsers.
       const selected = form.elements.namedItem("service");
-      if (selected instanceof window.HTMLSelectElement) selected.value = service;
+      if (selected instanceof window.HTMLSelectElement) selected.value = selectedService;
+      setAttempted(false);
       setSubmitted(true);
       try {
         // Send only a known category and path. Never forward form text to GA.
         const location = window.location.pathname;
-        trackFormSubmit("Contact form", location, service);
-        trackGenerateLead("contact_form", location, service, attribution.landingServiceCategory, value("preconDeliverable"));
-        if (isStudy) trackStudyInquiry(location);
+        trackFormSubmit("Contact form", location, selectedService);
+        trackGenerateLead("contact_form", location, selectedService, attribution.landingServiceCategory, value("preconDeliverable"));
+        if (details) trackStudyInquiry(location);
       } catch { /* Analytics must never turn an accepted request into a retry. */ }
     } catch {
       const info = studyFields.flatMap(({ name, label }) => details?.[name] ? [`${label}: ${details[name]}`] : []);
@@ -221,7 +283,7 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
         `${fields.firstName} ${fields.lastName}`, fields.email, fields.phone, fields.address,
         ...info, fields.message,
       ].filter(Boolean).join("\n");
-      setFallbackEmail(`mailto:${email}?subject=${encodeURIComponent(services[service] + " request")}&body=${encodeURIComponent(body)}`);
+      setFallbackEmail(`mailto:${email}?subject=${encodeURIComponent(services[selectedService] + " request")}&body=${encodeURIComponent(body)}`);
     } finally {
       window.clearTimeout(timer);
       sending.current = false;
@@ -231,15 +293,17 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
 
   return (
     <>
-      <Suspense fallback={null}><ServiceFromURL deliverable={setSelectedScope} select={setService} message={message} /></Suspense>
+      <Suspense fallback={null}><ServiceFromURL deliverable={setSelectedScope} select={setService} message={message} tools={tools} source={setSourceTool} /></Suspense>
       {title && <h2>{title}</h2>}
       <noscript>Call the office or email {email} to request a quote without JavaScript.</noscript>
-      <form onSubmit={handleSubmit} method="post" aria-label="Request a quote" onInput={() => {
-        if (submitted) setSubmitted(false);
-        if (fallbackEmail) setFallbackEmail(null);
-      }}>
+      <form onSubmit={handleSubmit} method="post" aria-label="Request a quote"
+        data-attempted={attempted} onInvalidCapture={() => setAttempted(true)}
+        onInput={() => {
+          if (submitted) setSubmitted(false);
+          if (fallbackEmail) setFallbackEmail(null);
+        }}>
         <fieldset disabled={isSubmitting}>
-          <div className="sr-only" aria-hidden="true">
+          <div hidden aria-hidden="true">
             <label htmlFor="website">Website (leave blank)</label>
             <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
@@ -248,20 +312,32 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
               {Object.entries(services).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
+          {tool && <label key={tool.slug} data-public-tool="">
+            <input name="includeTool" type="checkbox" value="yes" defaultChecked />
+            <span>Include the link to “{tool.title}”
+              <small>Only the public tool link and title are shared. Your inputs and PDF stay private.</small>
+            </span>
+          </label>}
           <label htmlFor="firstName" data-half="name">First name *
-            <input id="firstName" name="firstName" autoComplete="given-name" maxLength={128} pattern=".*\S.*" required />
+            <input id="firstName" name="firstName" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next"
+              maxLength={128} pattern=".*\S.*" required aria-describedby="first-help" />
+            <small data-error="" id="first-help">Enter your first name.</small>
           </label>
           <label htmlFor="lastName" data-half="name">Last name *
-            <input id="lastName" name="lastName" autoComplete="family-name" maxLength={128} pattern=".*\S.*" required />
+            <input id="lastName" name="lastName" autoComplete="family-name" autoCapitalize="words" enterKeyHint="next"
+              maxLength={128} pattern=".*\S.*" required aria-describedby="last-help" />
+            <small data-error="" id="last-help">Enter your last name.</small>
           </label>
-          <label htmlFor="email" data-half="wide">Email *
-            <input id="email" name="email" type="email" autoComplete="email" maxLength={254} pattern=".+@.+\..+" required />
+          <label htmlFor="email">Email *
+            <input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+              enterKeyHint="next" maxLength={254} pattern=".+@.+\..+" required aria-describedby="email-help" />
+            <small data-error="" id="email-help">Enter an email like name@example.com.</small>
           </label>
-          <label htmlFor="phone" data-half="wide">Phone
-            <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={80} />
+          <label htmlFor="phone" data-half="contact">Phone
+            <input id="phone" name="phone" type="tel" autoComplete="tel" enterKeyHint="next" maxLength={80} />
           </label>
-          <label htmlFor="address">Job address or city
-            <input id="address" name="address" autoComplete="street-address" maxLength={500} />
+          <label htmlFor="address" data-half="contact">Job city or address
+            <input id="address" name="address" autoComplete="address-level2" enterKeyHint="next" maxLength={500} />
           </label>
           <label htmlFor="message">Project details
             <textarea ref={message} id="message" name="message" rows={3} maxLength={5000}
@@ -307,22 +383,25 @@ export default function ContactForm({ title, siteConfig }: ContactFormProps) {
               </fieldset>
             </details>
           )}
+          <p data-note="">* Only your name and email are required.</p>
           <button type="submit" disabled={!ready || isSubmitting} aria-busy={isSubmitting} className="sc-button">
             {isSubmitting ? "Sending…" : isStudy ? "Request a load study" : isPrecon ? "Request pre-con pricing" : "Send quote request"}
           </button>
-          <p>* Only your name and email are required.</p>
         </fieldset>
       </form>
 
       {fallbackEmail && (
         <div role="alert" ref={feedback} tabIndex={-1}>
-          We couldn’t confirm delivery. Please try again or{" "}
-          <a href={fallbackEmail}>email us directly</a>. Your form details are still here.
+          <strong>We couldn’t confirm delivery.</strong>
+          <p>{deliveryHint || "Your form details are still here. You can try again."}</p>
+          <a href={fallbackEmail}>Email the office directly</a>
         </div>
       )}
       {submitted && (
         <div role="status" ref={feedback} tabIndex={-1}>
-          <strong>Thank you for your submission!</strong> Our office will follow up about your project.
+          <strong>Thank you for your submission.</strong>
+          <p>Your request was sent to our office. We’ll follow up about your project.</p>
+          <a href={`mailto:${email}?subject=Additional%20project%20details`}>Email plans or photos</a>
         </div>
       )}
     </>

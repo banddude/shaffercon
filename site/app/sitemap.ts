@@ -73,6 +73,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
   );
 
+  for (const path of ['/games/', '/games/night-shift/']) {
+    sitemap.push({ url: baseUrl + path, changeFrequency: 'monthly', priority: .55 });
+  }
+
   // Add service landing pages
   const landingPages = [
     'commercial-electric-vehicle-chargers',

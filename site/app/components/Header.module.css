@@ -78,15 +78,19 @@
   .dropdown a { padding-block: .65rem; }
   .nav .mobileQuote { display: flex; margin-top: 1rem; }
 }
+.quote b { display:none; }
 @media (max-width: 690px) {
-  .actions .quote { display: none; }
+  .actions .quote { min-height:44px; padding: .45rem .72rem; font-size:.86rem; }
+  .quote span, .quote svg { display:none; }
+  .quote b { display:inline; font-weight:800; }
   .logo { width: clamp(7.6rem, 34.7vw, 9.15rem); }
   .actions { gap: .55rem; }
   .call { font-size: .85rem; gap: .3rem; }
   .call svg { width: 16px; }
   .inner { gap: .4rem; }
 }
-@media (max-width: 365px) {
+@media (max-width: 502px) {
+  .actions { gap: .18rem; }
   .call span { display: none; }
   .call { width: 44px; justify-content: center; }
   .call svg { width: 21px; }

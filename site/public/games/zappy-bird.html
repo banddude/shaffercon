@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>ZappyBird - Electrician Edition | Shaffer Construction</title>
+    <title>ZappyBird | Shaffer Arcade</title>
+    <meta name="description" content="Tap or press Space to flap through conduit gaps. Keep a steady rhythm as the city speeds up.">
+    <link rel="canonical" href="https://shaffercon.com/games/zappy-bird.html">
     <link rel="stylesheet" href="style.css">
     <style>
         #game-nav {
@@ -50,21 +52,30 @@
             padding-top: calc(60px + env(safe-area-inset-top, 0px));
         }
     </style>
+    <link rel="stylesheet" href="arcade.css">
 </head>
-<body>
-    <nav id="game-nav">
-        <a href="#" id="home-link" class="nav-logo">&#9889; SHAFFER CONSTRUCTION</a>
+<body class="bird">
+    <nav id="game-nav" aria-label="Game controls">
+        <a href="/" id="home-link"><img src="/images/shaffer-logo-header.webp" alt="Shaffer Construction home"></a>
         <div class="nav-links">
-            <a href="#" id="games-link">&larr; Back to Games</a>
+            <a href="/games/" id="games-link">← Arcade</a>
+            <button type="button" id="arcade-sound" aria-pressed="false">Sound off</button>
+            <button type="button" id="pause-match" hidden>Pause</button>
         </div>
     </nav>
+    <dialog id="arcade-pause" aria-label="Game paused">
+        <p>Paused</p>
+        <button type="button">Resume</button>
+        <a href="/games/">Back to arcade</a>
+    </dialog>
+    <script src="arcade.js"></script>
     <script src="base-path-config.js"></script>
     <script>
         document.getElementById('home-link').href = withBasePath('');
-        document.getElementById('games-link').href = withBasePath('games');
+        document.getElementById('games-link').href = withBasePath('games/');
     </script>
     <div id="game-container">
-        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        <canvas id="gameCanvas" aria-label="ZappyBird" width="400" height="600"></canvas>
         <div id="start-screen" class="screen">
             <div class="title-wrap">
                 <h1 id="title-text">ZAPPYBIRD</h1>
@@ -74,13 +85,9 @@
                 </div>
             </div>
             <p class="subtitle">Electrician Edition</p>
-            <p class="tagline">Navigate the electrical hazards!</p>
+            <p class="arcade-help">Tap or press Space to flap through conduit gaps. Keep a steady rhythm as the city speeds up.</p>
             <button id="start-btn" class="game-btn">START GAME</button>
-            <div class="instructions">
-                <p>Tap, Click, or press Space to flap</p>
-                <p>Fly through the conduit gaps!</p>
-                <p>How far can you go?</p>
-            </div>
+
         </div>
         <div id="game-over-screen" class="screen hidden">
             <h2 id="gameover-title">SHOCKED!</h2>
@@ -94,11 +101,15 @@
                     <span class="stat-value" id="high-score">0</span>
                 </div>
                 <div class="stat-row">
-                    <span class="stat-label">Pipes Cleared</span>
+                    <span class="stat-label">Center passes</span>
                     <span class="stat-value" id="pipes-cleared">0</span>
                 </div>
             </div>
             <div id="new-best" class="new-best hidden">NEW BEST!</div>
+            <div id="alias" hidden>
+                <input id="bird-name" type="text" maxlength="20" placeholder="Optional nickname" aria-label="Nickname for this device">
+                <button type="button" id="bird-save">Save score</button>
+            </div>
             <button id="restart-btn" class="game-btn">TRY AGAIN</button>
         </div>
         <div id="hud">
@@ -107,25 +118,5 @@
     </div>
     <script src="game.js"></script>
 
-    <footer style="background:#0a0a0a;color:#fff;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;border-top:1px solid #222;text-align:center;line-height:1.6;">
-        <div style="max-width:1200px;margin:0 auto;">
-            <div style="margin-bottom:16px;">
-                <a href="/" style="color:#fff;text-decoration:none;margin:0 12px;">Home</a>
-                <a href="/service-areas/" style="color:#fff;text-decoration:none;margin:0 12px;">Service Areas</a>
-                <a href="/industry-insights/" style="color:#fff;text-decoration:none;margin:0 12px;">Industry Insights</a>
-                <a href="/about-us/" style="color:#fff;text-decoration:none;margin:0 12px;">About</a>
-                <a href="/contact-us/" style="color:#fff;text-decoration:none;margin:0 12px;">Contact</a>
-                <a href="/residential-ev-charger/" style="color:#fff;text-decoration:none;margin:0 12px;">Residential EV</a>
-                <a href="/commercial-electric-vehicle-chargers/" style="color:#fff;text-decoration:none;margin:0 12px;">Commercial EV</a>
-            </div>
-            <div style="margin-bottom:8px;">
-                <strong>Shaffer Construction</strong> &mdash; Los Angeles Licensed Electrical &amp; General Contractor &mdash; CSLB #994593
-            </div>
-            <div>
-                <a href="tel:+13236428509" style="color:#3aa0ff;text-decoration:none;font-weight:600;">(323) 642-8509</a> &middot;
-                <a href="mailto:hello@shaffercon.com" style="color:#3aa0ff;text-decoration:none;">hello@shaffercon.com</a>
-            </div>
-        </div>
-    </footer>
 </body>
 </html>

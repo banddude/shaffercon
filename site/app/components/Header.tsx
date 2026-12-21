@@ -22,6 +22,7 @@ const companyLinks = [
   { label: "About Shaffer", href: "/about-us/" },
   { label: "Industry insights", href: "/industry-insights/" },
   { label: "For realtors", href: "/realtors/" },
+  { label: "Electrician arcade", href: "/games/" },
   { label: "Contact us", href: "/contact-us/" },
 ];
 
@@ -126,7 +127,7 @@ export default function Header({ phone, services, areas }: HeaderProps) {
           <a className={styles.call} href={telHref(phone)} aria-label={`Call ${phone}`}>
             <Phone size={19} strokeWidth={2.2} aria-hidden="true" /> <span>{phone}</span>
           </a>
-          <Link href={quote} className={`sc-button ${styles.quote}`} prefetch={false}>Get a quote <ArrowUpRight size={18} /></Link>
+          <Link href={quote} className={`sc-button ${styles.quote}`} prefetch={false} aria-label="Get a quote"><span>Get a quote</span><b>Quote</b> <ArrowUpRight size={18} /></Link>
           <button ref={toggle} type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"}
             className={styles.toggle} aria-expanded={mobileOpen} aria-controls="main-nav"
             onClick={() => { if (mobileOpen) closeMenus(); else setMobileOpen(true); }}>

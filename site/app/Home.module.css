@@ -113,3 +113,24 @@
 
 .services article:last-child img {object-position: 50% 43%;}
 @media(min-width:691px) and (max-width:1050px){.hero::after{background:linear-gradient(90deg,var(--sc-ink) 38%,color-mix(in srgb,var(--sc-ink) 80%,transparent) 53%,transparent 82%)}.heroCopy h1{font-size:clamp(3.25rem,6.5vw,4rem)}}
+
+.planning {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr);
+  gap: clamp(1.25rem, 5.5vw, 5rem);
+  align-items: start;
+  border-bottom: 1px solid var(--sc-border);
+}
+.planning h2 { max-width: 14ch; }
+.planning h3 { font-size: clamp(1.12rem, 1.6vw, 1.35rem); font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
+.planning h2 + p, .planning h3 + p { color: var(--sc-muted); margin-top: .55rem; max-width: 64ch; }
+.planning h2 + p { margin-block: 1rem .5rem; max-width: 34ch; }
+.planning article + article { border-top: 1px solid var(--sc-border); padding-top: 1.15rem; margin-top: .6rem; }
+.planning a { text-align: left; }
+.officeLinks { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .85rem; }
+.officeLinks a { color: inherit; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; text-decoration: underline; text-underline-offset: .28rem; font-weight: 700; }
+@media (max-width: 900px) {
+  .planning { grid-template-columns: minmax(0,1fr); }
+  .planning h2, .planning h2 + p { max-width: none; }
+  .planning h2 + p { margin-block: .75rem .15rem; }
+}

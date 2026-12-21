@@ -67,6 +67,39 @@ const { analyze } = pureModule('intervals');
 const near = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' vs ' + expected);
 
+const { chargingCosts, exampleDrive } = pureModule('chargingCosts');
+const priceDrive = changes => chargingCosts({ ...exampleDrive, ...changes });
+const blend = priceDrive({});
+near(blend.homeKWh,240);
+near(blend.home,60);
+near(blend.away,30);
+near(blend.mixed,90);
+near(blend.gas,150);
+near(blend.parityRate,0.5);
+near(blend.per100,9);
+near(blend.gasPer100,15);
+assert.equal(blend.payback,null);
+assert.equal(priceDrive({install:'600'}).payback,10);
+assert.equal(priceDrive({install:'600.01'}).payback,11);
+const tou = priceDrive({mode:'tou'});
+near(tou.mixed,102);
+near(tou.allOffPeakChange,12);
+near(priceDrive({mode:'tou',offPeakShare:'0'}).home,108);
+near(priceDrive({mode:'tou',offPeakShare:'100'}).mixed,90);
+near(priceDrive({homeShare:'0'}).mixed,blend.allPublic);
+near(priceDrive({homeShare:'100'}).mixed,75);
+near(priceDrive({homeRate:'0',homeShare:'100'}).mixed,0);
+near(priceDrive({gasRate:'0'}).gas,0);
+assert.equal(priceDrive({homeRate:'0.7',install:'2000'}).payback,null);
+assert.equal(priceDrive({homeShare:'0',install:'900'}).payback,null);
+assert.equal(priceDrive({homeRate:'0.5',install:'2000'}).payback,null);
+for (const bad of [{homeRate:''},{publicRate:'-0.1'},{gasRate:'Infinity'},{homeShare:'101'},
+    {install:'-1'},{mode:'unknown'},{miles:'0'},{mpg:'0'},{consumption:'0'},
+    {mode:'tou',offPeakShare:'-1'},{mode:'tou',peakRate:''}]) {
+  assert.equal(priceDrive(bad),null);
+}
+console.log('Passed EV costs, time-of-use weighting, gas parity, zero prices and home installation payback.');
+
 const zeroEV = dwelling(1000, 2, 1, 0, 0, 0);
 assert.deepEqual(zeroEV, { general: 7500, ev: 0, before: 31.25, total: 7500, amps: 31.25 });
 assert.equal(dwelling(1000, 2, 1, 0, 4000, 3840).total, 15880);
@@ -150,6 +183,12 @@ for (const entry of [null, ...catalog]) {
     assert.ok(doc.querySelector('a[href="/resources/panel-upgrade-quote-checklist.pdf"]'));
     assert.equal(doc.querySelectorAll('main select').length, 20);
   }
+  if (entry?.slug === 'ev-charging-cost-calculator') {
+    const result = doc.querySelector('main [data-result]');
+    assert.match(result.textContent,/\$90\.00/);
+    assert.ok(result.querySelector('a[href="/contact-us/?service=residential_ev_charging&tool=ev-charging-cost-calculator"]'));
+    assert.equal(doc.querySelectorAll('main input[type=range]').length,1);
+  }
   if (entry?.slug === 'electrical-load-letter-template') {
     assert.ok(doc.querySelector('a[href="/resources/electrical-load-letter-worksheet.pdf"]'));
   }
@@ -160,7 +199,7 @@ for (const entry of [null, ...catalog]) {
   if (entry) {
     assert.equal(doc.querySelector('main h1').textContent, entry.title);
     assert.ok(doc.querySelector('main').textContent.includes('Download PDF'));
-    assert.ok(links.includes('/contact-us/?service=' + entry.service));
+    assert.ok(links.includes('/contact-us/?service=' + entry.service + '&tool=' + entry.slug));
     assert.ok(links.includes('/electrical-load-studies/'));
     for (const id of entry.related) assert.ok(slugs.has(id) && links.includes('/tools/' + id + '/'), id);
   } else {

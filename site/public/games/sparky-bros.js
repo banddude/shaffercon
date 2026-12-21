@@ -7,33 +7,16 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-let isMobile = window.innerWidth < 768;
+// Keep level geometry and the camera stable through device rotation.
 const GAME_HEIGHT = 600;
-
-function getGameWidth() { return isMobile ? 400 : 800; }
-
+function getGameWidth() { return canvas.width; }
 function resizeCanvas() {
-    isMobile = window.innerWidth < 768;
-    const gw = getGameWidth();
-    const ww = window.innerWidth;
-    const wh = window.innerHeight;
-    const ar = gw / GAME_HEIGHT;
-    if (ww / wh > ar) {
-        canvas.height = wh;
-        canvas.width = wh * ar;
-    } else {
-        canvas.width = ww;
-        canvas.height = ww / ar;
-    }
-    const scale = canvas.width / gw;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    canvas.width = Math.max(400, Math.min(860, Math.round(GAME_HEIGHT * ratio)));
+    canvas.height = GAME_HEIGHT;
 }
 resizeCanvas();
-window.addEventListener('resize', () => {
-    const wasMobile = isMobile;
-    resizeCanvas();
-    if (wasMobile !== isMobile && gameState === 'playing') loadLevel(currentLevel);
-});
+window.addEventListener('resize', resizeCanvas);
 
 // ---- Game state ----
 let gameState = 'start'; // start | playing | dead | win | gameOver | nameEntry | gameComplete
@@ -57,14 +40,14 @@ let gameTime = 0; // master clock ticks
 
 // ---- Leaderboard ----
 function getLeaderboard() {
-    return JSON.parse(localStorage.getItem('sparkybros-leaderboard') || '[]');
+    return Arcade.store.scores('sparkybros-leaderboard');
 }
 function saveToLeaderboard(name, sc) {
     let lb = getLeaderboard();
     lb.push({ name, score: sc });
     lb.sort((a, b) => b.score - a.score);
     lb = lb.slice(0, 10);
-    localStorage.setItem('sparkybros-leaderboard', JSON.stringify(lb));
+    Arcade.store.setItem('sparkybros-leaderboard', JSON.stringify(lb));
 }
 function isTopScore(sc) {
     const lb = getLeaderboard();
@@ -116,6 +99,8 @@ const player = {
 // ---- Input ----
 const keys = {};
 let jumpPressed = false;
+let buffer = 0;
+const distanceMeter = document.getElementById('distance');
 let jumpJustPressed = false;
 
 // ---- Level data ----
@@ -812,9 +797,7 @@ function loadLevel(level) {
     powerUps = [];
     decorations = [];
 
-    const gw = getGameWidth();
-    // All levels are wider than screen for side-scrolling
-    // Level widths scale relative to the game viewport
+    const gw = 610; // Fixed course geometry across aspect ratios
 
     if (level === 1) {
         // ---- LEVEL 1: Residential Wiring ----
@@ -1010,6 +993,11 @@ function startGame() {
     hideAllScreens();
     showLevelTransition(currentLevel, () => {
         gameState = 'playing';
+        Arcade.begin(() => {
+            for (const key in keys) keys[key] = false;
+            jumpPressed = jumpJustPressed = false;
+            buffer = 0;
+        });
         loadLevel(currentLevel);
         updateHUD();
         ensureLoop();
@@ -1030,7 +1018,7 @@ function nextLevel() {
         if (isTopScore(score) && score > 0) {
             highScoreValue.textContent = `Score: ${score}`;
             nameEntryScreen.classList.remove('hidden');
-            setTimeout(() => playerNameInput.focus(), 100);
+            
         } else {
             showGameCompleteScreen();
         }
@@ -1040,6 +1028,11 @@ function nextLevel() {
     loopRunning = false;
     showLevelTransition(currentLevel, () => {
         gameState = 'playing';
+        Arcade.begin(() => {
+            for (const key in keys) keys[key] = false;
+            jumpPressed = jumpJustPressed = false;
+            buffer = 0;
+        });
         loadLevel(currentLevel);
         updateHUD();
         ensureLoop();
@@ -1054,9 +1047,9 @@ function showLevelTransition(level, callback) {
     transitionTimer = 0;
 
     let ticking = true;
-    function tick() {
-        transitionTimer++;
-        if (transitionTimer > 90) { // ~1.5 seconds
+    const since = performance.now();
+    function tick(time) {
+        if (time - since > 730) {
             levelTransition.classList.add('hidden');
             ticking = false;
             callback();
@@ -1168,7 +1161,10 @@ function update() {
     if (p.coyoteTime > 0) p.coyoteTime--;
 
     // -- Jumping (variable height) --
-    if (jumpJustPressed && (p.onGround || p.coyoteTime > 0)) {
+    if (jumpJustPressed) buffer = 7;
+    if (buffer > 0 && (p.onGround || p.coyoteTime > 0)) {
+        buffer = 0;
+        Arcade.tone(350, .12, 670);
         p.vy = -p.jumpPower;
         p.onGround = false;
         p.coyoteTime = 0;
@@ -1178,6 +1174,7 @@ function update() {
         p.stretch = 0.85;
     }
     jumpJustPressed = false;
+    buffer = Math.max(0, buffer - 1);
 
     // Variable jump height - cut jump short if button released
     if (!jumpPressed && p.vy < -3 && !p.jumpCut) {
@@ -1233,7 +1230,7 @@ function update() {
         }
 
         // Head bonk: was below platform bottom, now head inside, rising
-        if (p.vy < 0 && prevY >= plat.y + plat.height - 2 &&
+        if (plat.type === 'ground' && p.vy < 0 && prevY >= plat.y + plat.height - 2 &&
             p.y < plat.y + plat.height && currBottom > plat.y + plat.height) {
             p.y = plat.y + plat.height;
             p.vy = 0;
@@ -1254,6 +1251,7 @@ function update() {
         return;
     }
 
+    distanceMeter.value = Math.min(100, Math.round(100 * p.x / (levelWidth-80)));
     // -- Camera --
     const targetCam = p.x - gw / 2 + p.width / 2;
     cameraX += (targetCam - cameraX) * 0.1;
@@ -1265,6 +1263,7 @@ function update() {
         if (!nut.collected && checkCollision(p, nut)) {
             nut.collected = true;
             coins++;
+            Arcade.tone(790,.11);
             score += 100;
             safeVibrate(30);
             updateHUD();
@@ -1368,6 +1367,8 @@ function update() {
 //  LOSE / WIN / GAME OVER
 // =============================================================
 function loseLife() {
+    if (!player.alive) return;
+    Arcade.tone(240, .19, 60);
     lives--;
     safeVibrate([100, 50, 100, 50, 200]);
     updateHUD();
@@ -1380,11 +1381,12 @@ function loseLife() {
 
 function gameOver() {
     gameState = 'gameOver';
+    Arcade.finish();
     if (isTopScore(score) && score > 0) {
         setTimeout(() => {
             highScoreValue.textContent = `Score: ${score}`;
             nameEntryScreen.classList.remove('hidden');
-            setTimeout(() => playerNameInput.focus(), 100);
+            
         }, 300);
     } else {
         finalScoreDisplay.textContent = `Score: ${score}`;
@@ -1395,6 +1397,8 @@ function gameOver() {
 
 function winLevel() {
     gameState = 'win';
+    Arcade.finish();
+    Arcade.tone(650,.26,1200);
     score += 1000;
     safeVibrate([50, 30, 50, 30, 100]);
     updateHUD();
@@ -1437,7 +1441,7 @@ function winLevel() {
 }
 
 function submitName() {
-    const name = playerNameInput.value.trim();
+    const name = playerNameInput.value.trim() || 'Guest';
     if (name) {
         saveToLeaderboard(name.substring(0, 20), score);
         nameEntryScreen.classList.add('hidden');
@@ -1503,9 +1507,8 @@ function drawFrame() {
 // =============================================================
 let loopRunning = false;
 
-function gameLoop() {
-    update();
-    drawFrame();
+function gameLoop(timestamp) {
+    if (Arcade.step(timestamp, update)) drawFrame();
 
     // Continue loop while playing (including death animation before game-over)
     if (gameState === 'playing') {

@@ -44,21 +44,21 @@ function safeVibrate(pattern) { if (navigator.vibrate) navigator.vibrate(pattern
 // ---- State ----
 let state      = 'start';   // start | playing | dying | gameOver
 let score      = 0;
-let highScore  = parseInt(localStorage.getItem('zappybird-highscore')) || 0;
+let highScore  = parseInt(Arcade.store.getItem('zappybird-highscore')) || 0;
 let lastTime   = 0;
 let animTime   = 0;         // total elapsed for animations (seconds)
 let frameCount = 0;
 
 // ---- Leaderboard (preserved) ----
 function getLeaderboard() {
-    return JSON.parse(localStorage.getItem('zappybird-leaderboard') || '[]');
+    return Arcade.store.scores('zappybird-leaderboard');
 }
 function saveToLeaderboard(name, s) {
     let lb = getLeaderboard();
     lb.push({ name, score: s });
     lb.sort((a, b) => b.score - a.score);
     lb = lb.slice(0, 10);
-    localStorage.setItem('zappybird-leaderboard', JSON.stringify(lb));
+    Arcade.store.setItem('zappybird-leaderboard', JSON.stringify(lb));
 }
 function isTopScore(s) {
     const lb = getLeaderboard();
@@ -88,7 +88,14 @@ const BASE_SPEED     = 140;    // px / s
 const MAX_SPEED      = 250;
 const GRACE_FRAMES   = 20;     // frames before first pipe
 const PIPE_INTERVAL  = 100;    // frames between spawns
-let pipeTimer        = 0;
+let pipeTimer = 0;
+let centerPasses = 0;
+let ready = false;
+const readyMsg = document.createElement('span');
+readyMsg.className = 'bird-ready';
+readyMsg.textContent = 'Tap or press Space to launch';
+readyMsg.hidden = true;
+document.getElementById('game-container').appendChild(readyMsg);
 
 function currentSpeed() {
     return Math.min(BASE_SPEED + score * 3, MAX_SPEED);
@@ -377,7 +384,9 @@ function spawnPipe() {
     const gap = currentGap();
     const minTop = 60;
     const maxTop = GAME_H - GROUND_H - gap - 60;
-    const topH = Math.floor(Math.random() * (maxTop - minTop)) + minTop;
+    // Keep successive gaps within a comfortable climb, especially on the first pass.
+    const previous = pipes.at(-1)?.topH ?? 165;
+    const topH = Math.round(Math.max(minTop, Math.min(maxTop, previous + (Math.random() - .5) * (score < 5 ? 126 : 210))));
 
     pipes.push({
         x: GAME_W + 10,
@@ -767,6 +776,7 @@ function drawTrail() {
 //  SCREEN SHAKE
 // =============================================================
 function triggerShake(dur, intensity) {
+    if (Arcade.reduced) return;
     shakeDur = dur;
     shakeIntensity = intensity;
 }
@@ -800,6 +810,10 @@ function checkCollision(p) {
 //  GAME ACTIONS
 // =============================================================
 function startGame() {
+    if (state === 'playing' || state === 'dying') return;
+    Arcade.begin();
+    ready = true; centerPasses = 0;
+    readyMsg.hidden = false;
     state       = 'playing';
     score       = 0;
     frameCount  = 0;
@@ -824,7 +838,10 @@ function startGame() {
 }
 
 function flap() {
-    if (state !== 'playing' || !bird.alive) return;
+    if (Arcade.paused || state !== 'playing' || !bird.alive) return;
+    ready = false;
+    readyMsg.hidden = true;
+    Arcade.tone(390, .07, 650);
     bird.vy = bird.jumpV;
     bird.flapPhase = Math.PI * 0.8; // snap arms up
     spawnParticles(bird.x + bird.w / 2, bird.y + bird.h, COL.gold, 4, 3, 15);
@@ -833,6 +850,8 @@ function flap() {
 function die() {
     if (state !== 'playing') return;
     state = 'dying';
+    Arcade.tone(240, .26, 70);
+    Arcade.finish();
     bird.alive = false;
     bird.deathVy = bird.vy;
     bird.deathRot = bird.rotation;
@@ -845,7 +864,7 @@ function die() {
     let isNewBest = false;
     if (score > highScore) {
         highScore = score;
-        localStorage.setItem('zappybird-highscore', highScore);
+        Arcade.store.setItem('zappybird-highscore', highScore);
         isNewBest = true;
     }
 
@@ -854,20 +873,21 @@ function die() {
         state = 'gameOver';
         finalScoreEl.textContent   = score;
         highScoreEl.textContent    = highScore;
-        pipesCleared.textContent   = score;
+        pipesCleared.textContent   = centerPasses;
         newBestEl.classList.toggle('hidden', !isNewBest);
 
-        // leaderboard
-        if (isTopScore(score) && score > 0) {
-            const name = prompt('You made the leaderboard! Enter your name:');
-            if (name && name.trim()) {
-                saveToLeaderboard(name.trim().substring(0, 20), score);
-            }
-        }
+        const alias = document.querySelector('#alias');
+        alias.hidden = !(isTopScore(score) && score > 0);
+        document.querySelector('#bird-save').onclick = () => {
+            const input = document.querySelector('#bird-name');
+            saveToLeaderboard(input.value.trim().slice(0, 20) || 'Guest', score);
+            input.value = '';
+            alias.hidden = true;
+        };
 
         gameOverScreen.classList.remove('hidden');
         hudWrap.style.display = 'none';
-    }, 1200);
+    }, 690);
 }
 
 // =============================================================
@@ -890,6 +910,11 @@ function update(dt) {
     }
 
     if (state !== 'playing') return;
+
+    if (ready) {
+        bird.y = 250 + Math.sin(animTime * 3) * 8;
+        return;
+    }
 
     // ---- Bird physics ----
     bird.vy += bird.gravity * dt;
@@ -924,6 +949,10 @@ function update(dt) {
         if (!p.scored && p.x + PIPE_W < bird.x) {
             p.scored = true;
             score++;
+            const centered = Math.abs(bird.y + bird.h / 2 - (p.topH + p.gap / 2)) <= 21;
+            if (centered) centerPasses++;
+            Arcade.tone(centered ? 1050 : 840, .15);
+            scoreHUD.title = centerPasses + ' center passes';
             safeVibrate(30);
             scoreHUD.textContent = score;
             // score bump animation
@@ -1005,8 +1034,7 @@ function gameLoop(timestamp) {
     // clamp delta to avoid spiral of death
     if (dt > 0.05) dt = 0.05;
 
-    update(dt);
-    draw(dt);
+    if (Arcade.step(timestamp, update)) draw(dt);
 
     if (state === 'playing' || state === 'dying') {
         requestAnimationFrame(gameLoop);
@@ -1066,7 +1094,7 @@ restartBtn.addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', e => {
-    if (e.code === 'Space') {
+    if (e.code === 'Space' && !e.repeat) {
         e.preventDefault();
         if (state === 'playing') flap();
         else if (state === 'start') { startBtn.click(); }

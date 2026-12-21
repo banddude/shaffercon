@@ -152,6 +152,88 @@ async function respond(body, status = 200) {
   window.history.pushState(null,'','/contact-us/?service=general_construction&scope=pacific-palisades');
   await React.act(async()=>{root.render(React.createElement(ContactForm,{siteConfig:config}));});
   assert.equal(document.getElementById('address').value,'Existing city');
+  const tools = require('../app/tools/catalog.json').map(({slug,title,service}) => ({slug,title,service}));
+  const renderTool = async query => {
+    window.history.pushState(null, '', '/contact-us/?' + query);
+    await React.act(async () => { root.render(React.createElement(ContactForm, { siteConfig:config, tools })); });
+  };
+  const selectService = async value => {
+    const picker = document.getElementById('service');
+    await React.act(async () => {
+      picker.value = value;
+      picker.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  };
+  const source = () => document.querySelector('input[name="includeTool"]');
+  const query = 'service=load-study&tool=load-study-checker';
+  const sentBeforeTools = sends;
+  await renderTool(query+'&points=3&title=private_notes&reading=private_peak#secret');
+  assert.equal(document.getElementById('message').value,'', 'a tool cannot set a planner draft');
+  assert.equal(document.querySelectorAll('input[required]').length,3);
+  assert.equal(source().checked,true);
+  assert.match(document.body.textContent,/Do I need a load study/);
+  assert.match(document.body.textContent,/public tool link/);
+  assert.doesNotMatch(document.body.textContent,/private_notes/);
+  await submit();
+  assert.equal(sends,sentBeforeTools, 'do not send incomplete contact details');
+  assert.equal(document.querySelector('form').dataset.attempted,'true');
+  await fill('firstName','Synthetic'); await fill('lastName','Customer'); await fill('email','customer@example.com');
+  await fill('message','Review my meter records');
+  window.sessionStorage.setItem('shaffercon_landing_page','https://shaffercon.com/tools/load-study-checker/?reading=private_peak&utm_source=tools#secret');
+  await submit();
+  assert.equal(lastPayload.message,'Electrical load study\nReview my meter records\nDo I need a load study?\nhttps://shaffercon.com/tools/load-study-checker/');
+  assert.equal(lastPayload.attribution.utmSource,'tools');
+  assert.equal(lastPayload.attribution.landingPage,'https://shaffercon.com/tools/load-study-checker/');
+  assert.doesNotMatch(JSON.stringify(lastPayload),/private_peak|private_notes|secret|points=3/);
+  await respond('{}',429);
+  assert.match(document.querySelector('[role="alert"]').textContent,/ten minutes/);
+  assert.equal(document.getElementById('message').value,'Review my meter records');
+  await React.act(async () => {source().click();});
+  assert.equal(source().checked,false);
+  await submit();
+  assert.doesNotMatch(JSON.stringify(lastPayload),/load-study-checker|private_peak|private_notes/);
+  await respond('{}',413);
+  assert.match(document.querySelector('[role="alert"]').textContent,/shortening/);
+  await selectService('residential_ev_charging');
+  assert.equal(source(),null);
+  await submit();
+  assert.equal(lastPayload.message,'Home EV charger\nReview my meter records');
+  assert.equal(lastPayload.attribution.serviceCategory,'residential_ev_charging');
+  assert.equal(lastPayload.loadStudyIntake,null);
+  assert.doesNotMatch(JSON.stringify(lastPayload),/load-study-checker|private_peak|private_notes/);
+  await respond(JSON.stringify({success:true,accepted:true}));
+  assert.equal(document.querySelector('form').dataset.attempted,'false');
+  for(const q of ['tool=__proto__','tool=made-up','tool=https%3A%2F%2Fexample.org','tool=load-study-checker&tool=wire-sizing','service=rewiring&tool=load-study-checker']) {
+    await renderTool(q);
+    assert.equal(source(),null,q);
+  }
+  // Every public tool works even if only its ID is provided.
+  for(const item of tools){
+    await renderTool('tool='+item.slug);
+    assert.ok(source(),item.slug);
+    assert.equal(document.getElementById('service').value,item.service==='load-study'?'electrical_load_studies':item.service);
+  }
+  await renderTool('service=panel_upgrades&tool=panel-upgrade-checker');
+  await fill('firstName','Synthetic'); await fill('lastName','Customer'); await fill('email','customer@example.com');
+  const beforeTrap = sends;
+  const beforeAnalytics = leads.length;
+  await fill('website','autofill');
+  await submit();
+  assert.equal(sends,beforeTrap);
+  assert.equal(leads.length,beforeAnalytics);
+  assert.equal(document.querySelector('[role="status"]'),null);
+  assert.match(document.querySelector('[role="alert"]').textContent,/hidden field/);
+  assert.equal(document.getElementById('website').value,'');
+  // A native autofill change without a React change event is still authoritative.
+  document.getElementById('service').value='commercial_electrical';
+  await submit();
+  assert.equal(lastPayload.message,'Commercial electrical work');
+  assert.equal(lastPayload.attribution.serviceCategory,'commercial_electrical');
+  assert.equal(lastPayload.attribution.landingServiceCategory,'electrical_load_studies');
+  await respond(JSON.stringify({success:true,accepted:true}));
+  assert.equal(leads.at(-1)[3],'commercial_electrical');
+  assert.doesNotMatch(JSON.stringify(leads), /customer@example|private_peak|private_notes|Synthetic|Review my meter records/);
+  console.log('Verified '+tools.length+' public tool routes, opt-out, safe attribution, validation, autofill and delivery recovery.');
   await React.act(async () => root.unmount());
   dom.window.close();
   console.log('Contact form behavior: fast submit, duplicate guard, malformed response, rejected receipt, provider failure, retained draft, analytics isolation and study attribution passed.');

@@ -124,6 +124,8 @@ landingPages.push(
 );
 const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, "app/tools/catalog.json"), "utf8"));
 landingPages.push(
+  { slug: "games", page_title: "Electrician arcade", meta_description: "Six free browser games for phones and computers." },
+  { slug: "games/night-shift", page_title: "Night Shift LA", meta_description: "Original 3D arcade game about lighting up five LA rooftops." },
   { slug: "tools", page_title: "Free electrical tools", meta_description: "Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required." },
   ...catalog.map(tool => ({ slug: "tools/" + tool.slug, page_title: tool.title, meta_description: tool.description })),
 );

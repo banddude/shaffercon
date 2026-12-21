@@ -14,6 +14,8 @@ import { PLANNER_URL, STUDY_URL, ENGINEER_URL } from '../config';
 import catalog from './catalog.json';
 import { hub, url, origin, toolMeta, publisher } from './catalog';
 import s from './tools.module.css';
+import finder from './ToolFinder.module.css';
+import ToolFinder from './ToolFinder';
 
 const title = 'Free electrical tools for panels, load studies & EV charging';
 const description =
@@ -44,17 +46,17 @@ export default function ToolIndex() {
     <main className={'sc-light ' + s.tools}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(index) }} />
       <BreadcrumbSchema items={[{ label: 'Home', href: '/' }, { label: 'Electrical tools' }]} />
-      <div className={'sc-shell ' + s.lead}>
-        <section>
+      <div className={['sc-shell',s.lead,finder.lead].join(' ')}>
+        <section className={finder.intro}>
           <p className="sc-eyebrow">Shaffer Construction · Los Angeles</p>
           <h1 className="sc-display">
             Free electrical <br />
             tools
           </h1>
           <p className="sc-intro">
-            Compare electrical bids, plan EV charging, price a drawing revision or check a month of load data. Save your results
-            as a PDF. No account required.
+            Choose from {catalog.length} calculators, checklists and drawing tools. Save your results as a PDF without signing up.
           </p>
+          <ToolFinder tools={catalog.map(({title,description,slug}) => ({title,description,slug}))} />
           <nav className={s.pills} aria-label="Jump to tool category">
             {groups.map((g, i) => (
               <Link prefetch={false} key={g} href={'#group-' + i}>
@@ -63,7 +65,7 @@ export default function ToolIndex() {
             ))}
           </nav>
         </section>
-        <Link href={url('ev-site-planner')} prefetch={false} className={s.feature}>
+        <Link href={url('ev-site-planner')} prefetch={false} className={s.feature + ' ' + finder.feature}>
           <span className={s.kicker}>
             <Ruler size={17} /> Featured tool
           </span>
@@ -130,6 +132,16 @@ export default function ToolIndex() {
             </section>
           );
         })}
+        <section className={finder.service}>
+          <div>
+            <h2>Need an electrician in Los Angeles?</h2>
+            <p>Tell us where the work is and what you’re adding. Mention any plans or estimates you already have.</p>
+          </div>
+          <div>
+            <Link href="/contact-us/" prefetch={false} className="sc-button">Request a quote <ArrowRight size={17} /></Link>
+            <Link href="/games/" prefetch={false} className="sc-link">Play the electrician arcade <ArrowUpRight size={17} /></Link>
+          </div>
+        </section>
         <section className={s.group}>
           <h2>
             <FileText />

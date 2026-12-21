@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Classic Hopscotch - Shaffer Construction</title>
+    <title>Classic Hopscotch | Shaffer Arcade</title>
+    <meta name="description" content="Tap glowing squares or jump with Space. Use left or right on split rows. Skip the wire nut, collect it on the way down and return to START.">
+    <link rel="canonical" href="https://shaffercon.com/games/classic-hopscotch.html">
     <style>
         * {
             margin: 0;
@@ -398,22 +400,31 @@
             .btn { font-size: 17px; padding: 12px 32px; }
         }
     </style>
+    <link rel="stylesheet" href="arcade.css">
 </head>
-<body>
-    <nav id="game-nav">
-        <a href="#" id="home-link" class="nav-logo">&#9889; SHAFFER CONSTRUCTION</a>
+<body class="chalk">
+    <nav id="game-nav" aria-label="Game controls">
+        <a href="/" id="home-link"><img src="/images/shaffer-logo-header.webp" alt="Shaffer Construction home"></a>
         <div class="nav-links">
-            <a href="#" id="games-link">&larr; Back to Games</a>
+            <a href="/games/" id="games-link">← Arcade</a>
+            <button type="button" id="arcade-sound" aria-pressed="false">Sound off</button>
+            <button type="button" id="pause-match" hidden>Pause</button>
         </div>
     </nav>
+    <dialog id="arcade-pause" aria-label="Game paused">
+        <p>Paused</p>
+        <button type="button">Resume</button>
+        <a href="/games/">Back to arcade</a>
+    </dialog>
+    <script src="arcade.js"></script>
     <script src="base-path-config.js"></script>
     <script>
         document.getElementById('home-link').href = withBasePath('');
-        document.getElementById('games-link').href = withBasePath('games');
+        document.getElementById('games-link').href = withBasePath('games/');
     </script>
 
     <div id="gameContainer">
-        <canvas id="gameCanvas"></canvas>
+        <canvas id="gameCanvas" aria-label="Classic Hopscotch"></canvas>
         <div id="screenFlash" class="screen-flash"></div>
 
         <div id="ui">
@@ -431,9 +442,9 @@
         </div>
 
         <div class="mobile-controls" id="mobileControls" style="display:none;">
-            <button class="control-btn" id="leftBtn" type="button">&#8592;</button>
-            <button class="control-btn" id="jumpBtn" type="button">&#8593;</button>
-            <button class="control-btn" id="rightBtn" type="button">&#8594;</button>
+            <button class="control-btn" id="leftBtn" aria-label="Left" type="button">&#8592;</button>
+            <button class="control-btn" id="jumpBtn" aria-label="Jump" type="button">&#8593;</button>
+            <button class="control-btn" id="rightBtn" aria-label="Right" type="button">&#8594;</button>
         </div>
 
         <div id="tutorialOverlay" class="tutorial-overlay">
@@ -445,31 +456,21 @@
         </div>
 
         <div id="startScreen">
-            <div class="game-title">&#9889; CLASSIC HOPSCOTCH</div>
+            <h1 class="game-title">CLASSIC HOPSCOTCH</h1>
             <div class="game-subtitle">Shaffer Construction</div>
-            <p class="instructions">
-                Play traditional hopscotch on the job site!<br><br>
-                <span class="step-num">1.</span> Land on the glowing square to <strong>throw your wire nut</strong><br>
-                <span class="step-num">2.</span> Hop through all squares <strong>except</strong> the marked one<br>
-                <span class="step-num">3.</span> Reach <strong>square 10</strong>, then hop back<br>
-                <span class="step-num">4.</span> <strong>Pick up</strong> the wire nut on your way down<br>
-                <span class="step-num">5.</span> Return to <strong>START</strong> to complete the round<br>
-                <span class="step-num">6.</span> Complete all <strong>10 rounds</strong> to win!
-            </p>
+            <p class="arcade-help">Tap glowing squares or jump with Space. Use left or right on split rows. Skip the wire nut, collect it on the way down and return to START.</p>
             <button class="btn" id="tutorialStartBtn">HOW TO PLAY</button>
             <button class="btn" id="startGameBtn">START GAME</button>
-            <p class="instructions" id="controlHint" style="margin-top:10px; color:#4ade80; font-size:13px;">
-                <strong>Controls:</strong> Arrow keys or on-screen buttons to move &amp; jump
-            </p>
+            
             <div class="leaderboard" id="startLeaderboard"></div>
         </div>
 
         <div id="nameEntryScreen">
-            <div class="game-title" id="entryTitle">NEW HIGH SCORE!</div>
+            <div class="game-title" id="entryTitle">RUN COMPLETE</div>
             <div class="entry-score" id="entryScore">0</div>
-            <div class="entry-label">Enter your name for the leaderboard:</div>
-            <input type="text" id="nameInput" maxlength="20" placeholder="Your Name">
-            <button class="btn" id="submitNameBtn" type="button">SUBMIT</button>
+            <div class="entry-label">Nickname on this device (optional)</div>
+            <input type="text" aria-label="Optional nickname" id="nameInput" maxlength="20" placeholder="Your Name">
+            <button class="btn" id="submitNameBtn" type="button">SAVE OR SKIP</button>
         </div>
 
         <div id="gameOverScreen">
@@ -492,8 +493,8 @@
         // They start hidden and are revealed when game starts
 
         function resizeCanvas() {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
+            canvas.width = 380;
+            canvas.height = 760;
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
@@ -526,74 +527,66 @@
             walkTimer: 0
         };
 
-        // Physics
-        const gravity = 0.7;
-        const jumpPower = -16;
-        const moveSpeed = 6;
-        const friction = 0.82;
+        // The court is a sequence of landings. A jump can only settle once, even if
+        // a player waits on the same tile for several seconds.
+        let landing = 0;
+        let flight = null;
 
-        // Controls
-        const keys = {};
+        const rows = [[0], [1], [2,3], [4], [5,6], [7], [8,9], [10]];
+        const rowOf = n => rows.findIndex(row => row.includes(n));
+        function nextChoices() {
+            if (gamePhase === 'THROW_SETUP') return [targetSquare];
+            const step = gamePhase === 'HOP_UP' ? 1 : -1;
+            let next = rowOf(landing) + step;
+            while (rows[next] && rows[next].every(n => marker && n === markerSquare)) next += step;
+            return (rows[next] || []).filter(n => !(marker && n === markerSquare));
+        }
 
-        window.addEventListener('keydown', (e) => {
-            keys[e.code] = true;
-            if (gameRunning && (e.code === 'Space' || e.code === 'ArrowUp') && player.onGround) {
-                player.vy = jumpPower;
-                player.onGround = false;
+        function hop(number) {
+            if (!gameRunning || Arcade.paused || flight) return;
+            if (marker && number === markerSquare) {
+                gameOver(false);
+                return;
             }
-            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+            if (!nextChoices().includes(number)) {
+                const bar = document.getElementById('instructionBar');
+                bar.textContent = 'Next landing · ' + nextChoices().map(n => n || 'START').join(' or ');
+                return;
+            }
+            const tile = squares[number];
+            const dx = tile.x + tile.width/2 - player.width/2 - player.x;
+            const dy = tile.y - player.height - player.y;
+            flight = { x: player.x, y: player.y, dx, dy, number, frame: 0 };
+            player.facing = dx < 0 ? -1 : 1;
+            Arcade.tone(300, .15, 560);
+        }
+
+        function steer(side) {
+            const choices = nextChoices();
+            hop(side > 0 ? choices.at(-1) : choices[0]);
+        }
+        const direction = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, Space: 0, ArrowUp: 0, KeyW: 0 };
+        window.addEventListener('keydown', e => {
+            if (gameRunning && e.code in direction) {
                 e.preventDefault();
+                if (!e.repeat) steer(direction[e.code]);
             }
         });
-
-        window.addEventListener('keyup', (e) => {
-            keys[e.code] = false;
+        for (const [id,side] of [['jumpBtn',0],['leftBtn',-1],['rightBtn',1]]) {
+            document.getElementById(id).addEventListener('click', () => steer(side));
+        }
+        canvas.addEventListener('pointerdown', event => {
+            const rect = canvas.getBoundingClientRect();
+            const scale = Math.min(rect.width/canvas.width, rect.height/canvas.height);
+            const x = (event.clientX - rect.left - rect.width/2)/scale + canvas.width/2;
+            const y = (event.clientY - rect.top - rect.height/2)/scale + canvas.height/2;
+            const tile = squares.find(s => x >= s.x-4 && x <= s.x+s.width+4 && y >= s.y-13 && y <= s.y+s.height+13);
+            if (tile) hop(tile.number);
         });
 
         // Helper: bind both click and touch to a button action (for UI buttons)
-        function bindButtonAction(id, action) {
-            const btn = document.getElementById(id);
-            if (!btn) return;
-            let touchFired = false;
-            btn.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                touchFired = true;
-                action(e);
-            }, { passive: false });
-            btn.addEventListener('click', (e) => {
-                if (touchFired) { touchFired = false; return; }
-                e.preventDefault();
-                action(e);
-            });
-        }
-
-        // Setup directional control buttons (held down while pressed)
-        function setupTouchBtn(id, keyCode) {
-            const btn = document.getElementById(id);
-            if (!btn) return;
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); keys[keyCode] = true; }, { passive: false });
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); keys[keyCode] = false; }, { passive: false });
-            btn.addEventListener('touchcancel', (e) => { e.preventDefault(); e.stopPropagation(); keys[keyCode] = false; }, { passive: false });
-            btn.addEventListener('mousedown', (e) => { e.preventDefault(); keys[keyCode] = true; });
-            btn.addEventListener('mouseup', (e) => { e.preventDefault(); keys[keyCode] = false; });
-            btn.addEventListener('mouseleave', () => { keys[keyCode] = false; });
-        }
-        setupTouchBtn('leftBtn', 'ArrowLeft');
-        setupTouchBtn('rightBtn', 'ArrowRight');
-
-        // Jump button - special handling (trigger jump on press)
-        const jumpBtn = document.getElementById('jumpBtn');
-        if (jumpBtn) {
-            jumpBtn.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (gameRunning && player.onGround) { player.vy = jumpPower; player.onGround = false; }
-            }, { passive: false });
-            jumpBtn.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                if (gameRunning && player.onGround) { player.vy = jumpPower; player.onGround = false; }
-            });
+        function bindButtonAction(id, handler) {
+            document.getElementById(id).addEventListener('click', handler);
         }
 
         // Bind all UI buttons with both click and touch support
@@ -609,15 +602,15 @@
         const tutorialSteps = [
             {
                 title: 'Step 1: Throw the Wire Nut',
-                text: 'Each round, land on the highlighted square to throw your wire nut marker. The wire nut will stay on that square.'
+                text: 'Tap the glowing number to place your wire nut. Sparky returns to START for the climb.'
             },
             {
                 title: 'Step 2: Hop Up',
-                text: 'Jump through all the squares going UP to 10, but SKIP the square with your wire nut on it! Landing on it means game over.'
+                text: 'Hop up the glowing rows. Choose a side when two tiles glow. Tapping the wire nut ends the run.'
             },
             {
                 title: 'Step 3: Hop Back Down',
-                text: 'After reaching 10, hop back DOWN through the squares. Pick up the wire nut by landing next to it.'
+                text: 'At the top, reverse direction. Sparky picks up the nut when you pass its row on the way down.'
             },
             {
                 title: 'Step 4: Complete the Round',
@@ -1051,11 +1044,13 @@
 
         // Screen effects
         function triggerFlash(color) {
+            if (Arcade.reduced) return;
             flashColor = color;
             flashAlpha = 0.35;
         }
 
         function triggerShake(intensity) {
+            if (Arcade.reduced) return;
             screenShake = intensity;
         }
 
@@ -1066,8 +1061,9 @@
             const squareSize = 80;
             const squareHeight = 30;
             const centerX = canvas.width / 2;
-            const startY = canvas.height - 80;
-            const gap = 85;
+            const startY = canvas.height - 120;
+            landing = 0; flight = null;
+            const gap = 72;
 
             // Classic hopscotch pattern: 1, 2-3, 4, 5-6, 7, 8-9, 10
             const pattern = [
@@ -1091,7 +1087,7 @@
             });
 
             player.x = centerX - player.width / 2;
-            player.y = startY - squareHeight - player.height;
+            player.y = startY - player.height;
             player.vx = 0;
             player.vy = 0;
             player.onGround = true;
@@ -1132,11 +1128,11 @@
         // ---- LEADERBOARD ----
 
         function saveScore(name, finalScore) {
-            let leaderboard = JSON.parse(localStorage.getItem('classic-hopscotch-leaderboard') || '[]');
+            let leaderboard = Arcade.store.scores('classic-hopscotch-leaderboard');
             leaderboard.push({ name: name, score: finalScore, round: currentRound, date: Date.now() });
             leaderboard.sort((a, b) => b.score - a.score);
             leaderboard = leaderboard.slice(0, 10);
-            localStorage.setItem('classic-hopscotch-leaderboard', JSON.stringify(leaderboard));
+            Arcade.store.setItem('classic-hopscotch-leaderboard', JSON.stringify(leaderboard));
         }
 
         function escapeHTML(str) {
@@ -1146,7 +1142,7 @@
         function renderLeaderboard(containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
-            const leaderboard = JSON.parse(localStorage.getItem('classic-hopscotch-leaderboard') || '[]');
+            const leaderboard = Arcade.store.scores('classic-hopscotch-leaderboard');
             if (leaderboard.length === 0) {
                 container.innerHTML = '';
                 return;
@@ -1162,140 +1158,53 @@
 
         function update() {
             if (!gameRunning) return;
-
-            // Player movement
-            if (keys['ArrowLeft']) {
-                player.vx = -moveSpeed;
-                player.facing = -1;
-            } else if (keys['ArrowRight']) {
-                player.vx = moveSpeed;
-                player.facing = 1;
-            } else {
-                player.vx *= friction;
-            }
-
-            if (player.onGround && Math.abs(player.vx) > 0.5) {
-                player.walkTimer++;
-                if (player.walkTimer > 4) {
-                    player.walkFrame++;
-                    player.walkTimer = 0;
+            if (flight) {
+                const q = flight;
+                const t = Math.min(1, ++q.frame/20);
+                player.x = q.x + q.dx*t;
+                player.y = q.y + q.dy*t - 4*t*(1-t)*44;
+                player.walkFrame = Math.floor(t*6);
+                if (t === 1) {
+                    flight = null;
+                    landing = q.number;
+                    settle(squares[landing]);
                 }
             }
-
-            player.x += player.vx;
-            player.vy += gravity;
-            player.y += player.vy;
-
-            // Bounds
-            if (player.x < 0) player.x = 0;
-            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
-
-            // Fell off
-            if (player.y > canvas.height + 80) {
-                gameOver(false);
-                return;
-            }
-
-            // Collision
-            player.onGround = false;
-            squares.forEach(square => {
-                if (player.x + player.width > square.x &&
-                    player.x < square.x + square.width &&
-                    player.y + player.height >= square.y &&
-                    player.y + player.height <= square.y + square.height + 12 &&
-                    player.vy >= 0) {
-
-                    player.y = square.y - player.height;
-                    player.vy = 0;
-                    player.onGround = true;
-
-                    handleLanding(square);
-                }
-            });
-
-            // Screen shake decay
-            if (screenShake > 0) screenShake *= 0.85;
-            if (screenShake < 0.1) screenShake = 0;
-
-            // Flash decay
-            if (flashAlpha > 0) flashAlpha *= 0.9;
-
+            screenShake *= .85;
+            flashAlpha *= .9;
             updateParticles();
         }
 
-        function handleLanding(square) {
-            if (gamePhase === 'THROW_SETUP' && square.number === targetSquare) {
-                // Throw marker
-                marker = {
-                    x: square.x + square.width / 2,
-                    y: square.y - 20,
-                    square: targetSquare
-                };
-                markerSquare = targetSquare;
-                createParticles(marker.x, marker.y + 10, '#FF6600', 15);
-                triggerFlash('#FF6600');
-                triggerShake(3);
-                if (navigator.vibrate) navigator.vibrate(30);
+        function settle(square) {
+            if (gamePhase === 'THROW_SETUP') {
+                markerSquare = square.number;
+                marker = { x:square.x+square.width/2, y:square.y-20, square:markerSquare };
+                createParticles(marker.x, marker.y, flashColor, 16);
+                landing = 0;
+                player.x = squares[0].x + (squares[0].width-player.width)/2;
+                player.y = squares[0].y - player.height;
                 gamePhase = 'HOP_UP';
-                visitedSquares.clear();
-                score += 10;
-                updateUI();
-                updateInstruction();
-            } else if (gamePhase === 'HOP_UP') {
-                if (square.number === markerSquare && square.number !== 0) {
-                    // Stepped on marker square!
-                    triggerFlash('#ff0000');
-                    triggerShake(10);
-                    createParticles(square.x + square.width / 2, square.y, '#ff4444', 30);
-                    setTimeout(() => gameOver(false), 300);
-                    return;
-                }
-
-                if (square.number > 0 && !visitedSquares.has(square.number)) {
-                    visitedSquares.add(square.number);
-                    createParticles(square.x + square.width / 2, square.y, '#2b7fbd', 10);
-                    if (navigator.vibrate) navigator.vibrate(30);
-                    score += 10;
-                    updateUI();
-                }
-
-                if (square.number === 10) {
+            } else {
+                visitedSquares.add(square.number);
+                if (gamePhase === 'HOP_UP' && !nextChoices().length) {
                     gamePhase = 'HOP_DOWN';
-                    triggerFlash('#4ade80');
-                    updateInstruction();
                 }
-            } else if (gamePhase === 'HOP_DOWN') {
-                if (square.number === markerSquare && square.number !== 0) {
-                    triggerFlash('#ff0000');
-                    triggerShake(10);
-                    createParticles(square.x + square.width / 2, square.y, '#ff4444', 30);
-                    setTimeout(() => gameOver(false), 300);
-                    return;
-                }
-
-                // Pickup marker (land adjacent)
-                if (marker && Math.abs(player.x + player.width / 2 - marker.x) < 50 &&
-                    Math.abs(player.y + player.height - marker.y) < 60) {
-                    createParticles(marker.x, marker.y, '#FFD700', 20);
-                    triggerFlash('#FFD700');
-                    triggerShake(3);
-                    if (navigator.vibrate) navigator.vibrate(30);
-                    marker = null;
+                if (gamePhase === 'HOP_DOWN' && marker && rowOf(landing) <= rowOf(markerSquare)) {
+                    createParticles(marker.x, marker.y, flashColor, 18);
                     score += 50;
-                    updateUI();
+                    marker = null;
                     gamePhase = 'RETURN';
-                    updateInstruction();
                 }
-
-                // Check if back at start (without marker needed for old path)
-                if (square.number === 0 && square.isStart && !marker) {
+                if (landing === 0) {
+                    Arcade.tone(780, .26, 1100);
                     roundComplete();
-                }
-            } else if (gamePhase === 'RETURN') {
-                if (square.number === 0 && square.isStart) {
-                    roundComplete();
+                    return;
                 }
             }
+            score += 10;
+            Arcade.tone(410 + square.number*42, .1);
+            updateUI();
+            updateInstruction();
         }
 
         function roundComplete() {
@@ -1321,24 +1230,10 @@
 
         function updateInstruction() {
             const inst = document.getElementById('instructionBar');
-            switch(gamePhase) {
-                case 'THROW_SETUP':
-                    inst.textContent = `Land on square ${targetSquare} to throw your wire nut`;
-                    inst.style.borderColor = '#FFD700';
-                    break;
-                case 'HOP_UP':
-                    inst.textContent = `Hop UP to 10 - SKIP square ${markerSquare}!`;
-                    inst.style.borderColor = '#2b7fbd';
-                    break;
-                case 'HOP_DOWN':
-                    inst.textContent = marker ? `Hop back & pick up wire nut near ${markerSquare}` : `Hop back to START`;
-                    inst.style.borderColor = '#FF6600';
-                    break;
-                case 'RETURN':
-                    inst.textContent = 'Return to START to complete the round!';
-                    inst.style.borderColor = '#4ade80';
-                    break;
-            }
+            const action = gamePhase === 'THROW_SETUP' ? 'Place the nut on ' :
+                gamePhase === 'HOP_UP' ? 'Up to ' : 'Back to ';
+            inst.textContent = action + nextChoices().map(n => n || 'START').join(' or ') +
+                (marker ? ' · Skip ' + markerSquare : '');
         }
 
         // ---- DRAW ----
@@ -1361,12 +1256,12 @@
 
             // Draw squares
             squares.forEach(square => {
-                const isTarget = (gamePhase === 'THROW_SETUP' && square.number === targetSquare);
+                const isTarget = nextChoices().includes(square.number);
                 const hasMarker = (square.number === markerSquare && square.number !== 0 && marker !== null);
                 const isVisited = visitedSquares.has(square.number);
 
                 let state = 'normal';
-                if (square.isStart) state = 'start';
+                if (square.isStart && !isTarget) state = 'start';
                 else if (hasMarker) state = 'marker';
                 else if (isTarget) state = 'target';
                 else if (isVisited) state = 'visited';
@@ -1405,10 +1300,9 @@
 
         let loopRunning = false;
 
-        function gameLoop() {
-            update();
-            draw();
-            if (gameRunning || screenShake > 0.1 || flashAlpha > 0.01 || particles.length > 0) {
+        function gameLoop(timestamp) {
+            if (Arcade.step(timestamp, update)) draw();
+            if (gameRunning) {
                 requestAnimationFrame(gameLoop);
             } else {
                 loopRunning = false;
@@ -1430,6 +1324,7 @@
         function startGame() {
             document.getElementById('startScreen').style.display = 'none';
             document.getElementById('mobileControls').style.display = 'flex';
+            Arcade.begin();
             gameRunning = true;
             score = 0;
             currentRound = 1;
@@ -1447,6 +1342,7 @@
 
         function gameOver(won) {
             gameRunning = false;
+            Arcade.finish();
             document.getElementById('mobileControls').style.display = 'none';
 
             if (won) {
@@ -1471,7 +1367,7 @@
                 document.getElementById('nameEntryScreen').style.display = 'flex';
                 const inp = document.getElementById('nameInput');
                 inp.value = '';
-                setTimeout(() => inp.focus(), 100);
+
             }, won ? 800 : 400);
         }
 
@@ -1503,13 +1399,11 @@
             screenShake = 0;
             flashAlpha = 0;
 
-            for (let key in keys) {
-                keys[key] = false;
-            }
 
             initSquares();
             updateUI();
             updateInstruction();
+            Arcade.begin();
             gameRunning = true;
             ensureLoop();
         }
@@ -1527,25 +1421,5 @@
         renderLeaderboard('startLeaderboard');
     </script>
 
-    <footer style="background:#0a0a0a;color:#fff;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;border-top:1px solid #222;text-align:center;line-height:1.6;">
-        <div style="max-width:1200px;margin:0 auto;">
-            <div style="margin-bottom:16px;">
-                <a href="/" style="color:#fff;text-decoration:none;margin:0 12px;">Home</a>
-                <a href="/service-areas/" style="color:#fff;text-decoration:none;margin:0 12px;">Service Areas</a>
-                <a href="/industry-insights/" style="color:#fff;text-decoration:none;margin:0 12px;">Industry Insights</a>
-                <a href="/about-us/" style="color:#fff;text-decoration:none;margin:0 12px;">About</a>
-                <a href="/contact-us/" style="color:#fff;text-decoration:none;margin:0 12px;">Contact</a>
-                <a href="/residential-ev-charger/" style="color:#fff;text-decoration:none;margin:0 12px;">Residential EV</a>
-                <a href="/commercial-electric-vehicle-chargers/" style="color:#fff;text-decoration:none;margin:0 12px;">Commercial EV</a>
-            </div>
-            <div style="margin-bottom:8px;">
-                <strong>Shaffer Construction</strong> &mdash; Los Angeles Licensed Electrical &amp; General Contractor &mdash; CSLB #994593
-            </div>
-            <div>
-                <a href="tel:+13236428509" style="color:#3aa0ff;text-decoration:none;font-weight:600;">(323) 642-8509</a> &middot;
-                <a href="mailto:hello@shaffercon.com" style="color:#3aa0ff;text-decoration:none;">hello@shaffercon.com</a>
-            </div>
-        </div>
-    </footer>
 </body>
 </html>

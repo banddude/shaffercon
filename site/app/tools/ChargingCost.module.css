@@ -1,0 +1,61 @@
+label.slider[data-field] {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .1rem .7rem;
+}
+.slider b {
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.slider input[type="range"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  height: 44px;
+  grid-column: 1/-1;
+  border: 0;
+  background-color: transparent;
+}
+.chart {
+  margin: 1.2rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.chart div {
+  position: relative;
+  padding-bottom: .9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-block: .92rem;
+  font-size: .92rem;
+}
+.chart dt { margin-right: auto; }
+.chart dd { font-weight: 800; }
+.track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: .3rem;
+  overflow: hidden;
+  background-color: var(--section-border);
+}
+.track span {
+  display: block;
+  height: .56rem;
+  background-color: var(--text);
+}
+.chart div:first-child .track span { background-color: var(--primary); }
+.target { scroll-margin-top: 7rem; }
+.jump { display: none; }
+@media screen and (max-width:760px) {
+  .jump { display: block; margin-bottom: .75rem; }
+  .jump a { min-height: 44px; }
+}
+@media print {
+  .track { display: none; }
+  .slider input[type="range"] { display: none; }
+}

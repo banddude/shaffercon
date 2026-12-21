@@ -1,0 +1,72 @@
+.finder { margin-top: 1.35rem; min-width: 0; }
+.finder label { display: block; font-weight: 800; margin-bottom: .4rem; }
+.field {
+  display: flex;
+  align-items: center;
+  padding: 0 .3rem 0 .9rem;
+  border: 1px solid var(--sc-muted);
+  gap: .55rem;
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--background);
+}
+.field svg, .finder a svg { color: var(--primary); flex-shrink: 0; }
+.field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 52px;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  appearance: none;
+  scroll-margin-top: 6rem;
+}
+.field input::placeholder { color: var(--sc-muted); }
+.field input::-webkit-search-cancel-button { display: none; }
+.field:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.finder input:focus-visible { outline: none; }
+.field button { display: grid; place-items: center; width: 44px; height: 44px; }
+.status:not(:empty) { margin: 1.1rem 0 .4rem; color: var(--sc-muted); font-size: .9rem; font-weight: 700; }
+.finder a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  min-height: 48px;
+  padding-block: .6rem;
+  line-height: 1.35;
+  font-weight: 750;
+  border-bottom: 1px solid var(--sc-border);
+}
+.finder a:hover { text-decoration: underline; text-underline-offset: .22em; }
+.intro { min-width: 0; }
+.lead { align-items: start; }
+.lead .intro h1 { font-size: clamp(2.65rem, 5.2vw, 5rem); }
+.lead .intro nav { margin-top: 1rem; }
+.lead .intro nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.service {
+  display: flex;
+  gap: .9rem 1.5rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1.35rem;
+  border-top: 2px solid var(--primary);
+}
+.service p { max-width: 50ch; line-height: 1.5; }
+.service h2 { font-size: 1.25rem; font-weight: 800; }
+.service div:last-child { display: flex; align-items: center; gap: .6rem 1.5rem; flex-wrap: wrap; }
+@media (max-width: 960px) {
+  .lead .feature { gap: .45rem; padding: 1.15rem; }
+  .lead .feature > svg { display: none; }
+  .lead .intro h1 br { display: none; }
+}
+@media (max-width: 540px) {
+  .lead { padding-block: 1.5rem; }
+  .lead { align-items: start; }
+.lead .intro h1 { font-size: 2.5rem; }
+  .lead .intro p { font-size: 1rem; margin-top: .75rem; }
+  .lead .intro nav a { padding: .4rem .65rem; font-size: .8rem; }
+}
+@media (scripting: none) { .finder { display: none; } }

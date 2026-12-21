@@ -1,0 +1,107 @@
+/* Standalone arcade pages use system paper and ink around the original canvas artwork. */
+:root {
+    color-scheme: light;
+    --background: Canvas;
+    --text: CanvasText;
+    --line: color-mix(in srgb, var(--text) 21%, var(--background));
+    --bar: calc(52px + env(safe-area-inset-top, 0px));
+    --bottom: env(safe-area-inset-bottom, 0px);
+}
+@font-face {font-family: Manrope; font-style: normal; font-weight: 400 800; font-display: swap; src:url('/fonts/manrope-latin.woff2') format('woff2');}
+html,html body {position:static; margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; touch-action:auto; background:var(--text)}
+html body {display:block}
+body #game-nav {
+    position:fixed; top:0; left:0; right:0; height:var(--bar); z-index:1000;
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--background); color:var(--text); border-bottom:1px solid var(--line);
+    padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));
+}
+body #game-nav :is(a,button),#arcade-pause :is(a,button) {
+    min-height:44px; align-items:center; justify-content:center; padding:0 6px;
+    font:800 .84rem/1.25 Manrope, sans-serif; letter-spacing:0; text-decoration:none;
+    background:var(--background); color:var(--text); border:none; cursor:pointer;
+    box-shadow:none; white-space:nowrap; touch-action:manipulation;
+}
+body #game-nav a {display:inline-flex}
+#game-nav #home-link img {width:96px; height:auto}
+#game-nav #pause-match {background:var(--text); color:var(--background); border-radius:6px; padding-inline:14px}
+body #game-nav .nav-links {display:flex;gap:4px;align-items:center}
+#arcade-pause {margin:auto; padding:30px; border:none; border-radius:12px; color:var(--text); background:var(--background); text-align:center; font:800 1.6rem Manrope,sans-serif}
+#arcade-pause::backdrop {background:color-mix(in srgb,var(--text) 74%,transparent)}
+#arcade-pause :is(a,button) {display:block; margin-top:12px; line-height:44px; width:100%; padding-inline:24px}
+#arcade-pause button {border-radius:6px; background:var(--text); color:var(--background)}
+body :is(#game-container,#gameContainer) {
+    position:relative; top:var(--bar); padding:0; margin:auto; overflow:hidden;
+    height:calc(100% - var(--bar) - var(--bottom)); width:100%;
+}
+body #gameCanvas {object-fit:contain; touch-action:none; margin:auto}
+body :is(input[type=text], #player-name-input, #nameInput) {user-select:text; -webkit-user-select:text; touch-action:auto}
+body :is(.screen,#startScreen,#levelCompleteScreen,#gameOverScreen,#nameEntryScreen,.tutorial-overlay) {
+    max-height:100%; overflow:auto; touch-action:pan-y; overscroll-behavior:contain;
+    justify-content:safe center; padding:18px; scrollbar-width:thin;
+}
+body :is(.screen,#startScreen,#levelCompleteScreen,#gameOverScreen,#nameEntryScreen) > * {flex-shrink:0}
+body :is(.game-btn,.pixel-btn,.btn,.control-btn) {touch-action:manipulation;min-height:44px}
+body :is(.control-btn,.mobile-controls) {touch-action:none}
+body :is(.screen,#startScreen,#nameEntryScreen) p.arcade-help {
+    font:600 .99rem/1.55 Manrope,sans-serif; max-width:34ch; margin:1em auto;
+    color:var(--background); text-align:center; letter-spacing:0
+}
+body:not(.in-play) :is(#mobile-controls-game,#ui,#hud,#mobileControls),
+body #mobile-controls,body #rotate-hint {display:none!important}
+body #mobileControls {bottom:8px}
+body #ui {top:7px;left:10px;right:10px}
+#ui .ui-badge {font-size:14px;padding:4px 10px}
+#ui #instructionBar {margin-top:4px;padding:5px;font-size:13px}
+body.bros #mobile-controls-game {bottom:7px;z-index:9}
+body.bros #hud {top:7px;position:absolute;z-index:8}
+body.bros #hud > div {font-size:12px; padding:5px}
+body.bros.in-play #mobile-controls-game {display:none}
+body.bros #level-transition {inset:0}
+body.bird #hud {position:absolute;top:12px}
+body.bird .title-bolts {display:none}
+body.bird #title-text {font-size:clamp(30px,9vw,56px)}
+body.plant #gameCanvas {width:100%;height:100%;max-width:none}
+body.plant #hud {position:absolute;bottom:0;z-index:48;pointer-events:none}
+body.plant #minimap {top:calc(var(--bar) + 5px);right:10px;width:clamp(76px,21vmin,152px);height:auto}
+body.plant #btn-weapon-touch {top:auto;bottom:calc(90px + var(--bottom));right:max(16px,env(safe-area-inset-right));width:56px;height:52px}
+body.plant #btn-use-touch {bottom:calc(90px + var(--bottom));min-height:46px}
+body.plant #message-display {pointer-events:none;top:calc(var(--bar) + 20px);max-width:48vw;font-size:14px}
+body.plant #mobile-tutorial {display:none}
+#game-nav :is(a,button):focus-visible,button:focus-visible {outline:3px solid Highlight;outline-offset:1px}
+@media (pointer:coarse),(max-width:767px) {
+    body.bros.in-play #mobile-controls-game {display:flex!important}
+    body.bros #gameCanvas {margin-top:26px; height:calc(100% - 102px)}
+}
+@media (max-height:540px) {
+    :root {--bar:calc(46px + env(safe-area-inset-top, 0px))}
+    body :is(.screen,#startScreen,#gameOverScreen,#nameEntryScreen,.tutorial-overlay) {padding:10px}
+    body :is(.screen,#startScreen,#gameOverScreen,#nameEntryScreen) :is(.game-title,h1,h2,#title-text) {font-size:24px;margin:4px}
+    body :is(.game-subtitle,.subtitle,.title-bolts) {display:none}
+    body :is(.screen,#startScreen,#nameEntryScreen) p.arcade-help {max-width:58ch;margin:6px auto;font-size:.88rem}
+    body :is(.btn,.pixel-btn,.game-btn) {margin:6px;padding:10px 20px;font-size:16px}
+    body #mobileControls {left:50%;right:auto; transform:translateX(-50%); width:min(96%,640px);justify-content:space-between; padding:0 12px}
+    body #mobileControls #jumpBtn {order:3;margin-left:auto}
+    body #gameContainer {max-width:100%}
+    body #ui {top:4px}
+    body #instructionBar {width:62%; margin:auto}
+    body.plant #hud {height:56px;padding:5px}
+    body.plant #level-display,body.plant #face-display {display:none}
+    body.plant #minimap {width:70px}
+    body.plant #btn-use-touch,body.plant #btn-weapon-touch {bottom:calc(62px + var(--bottom))}
+    body.bros #gameCanvas {margin-top:0; height:100%}
+}
+@media (max-width:375px) {
+    #game-nav #home-link img {width:70px}
+    body #game-nav :is(a,button) {font-size:.75rem;padding:0 4px}
+    body.plant #hud-center {display:none}
+}
+@media (prefers-reduced-motion:reduce) {* {animation:none!important;transition:none!important}}
+.bird-ready {position:absolute; top:61%; left:50%; transform:translateX(-50%); white-space:nowrap; font:800 15px Manrope,sans-serif; border-radius:12px; background:var(--text); color:var(--background); padding:10px 16px; pointer-events:none}
+.bird #alias {margin:12px auto}
+.bird #alias :is(input,button) {padding:8px;max-width:55vw; height:44px; font-size:16px; border-radius:6px}
+.bird #alias button {margin:5px; cursor:pointer}
+.route-meter {position:absolute;top:48px;left:50%;transform:translateX(-50%);width:min(210px,55%);pointer-events:none}
+#distance {display:block; width:100%; height:9px}
+body:not(.in-play) .route-meter {display:none}
+.bros #leaderboard-display,.bros #complete-leaderboard-display {max-height:24vh; overflow:auto; overflow-wrap:anywhere}

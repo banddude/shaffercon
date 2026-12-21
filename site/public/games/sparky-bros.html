@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Sparky Bros - Electrician Adventure</title>
+    <title>Sparky Bros | Shaffer Arcade</title>
+    <meta name="description" content="Run to the exit across three job sites. Collect wire nuts and bounce on hazards. Use arrows or A and D. Hold Jump or Space to leap higher.">
+    <link rel="canonical" href="https://shaffercon.com/games/sparky-bros.html">
     <link rel="stylesheet" href="sparky-bros.css">
     <style>
         #game-nav {
@@ -50,43 +52,37 @@
             padding-top: calc(60px + env(safe-area-inset-top, 0px));
         }
     </style>
+    <link rel="stylesheet" href="arcade.css">
 </head>
-<body>
-    <nav id="game-nav">
-        <a href="#" id="home-link" class="nav-logo">⚡ SHAFFER CONSTRUCTION</a>
+<body class="bros">
+    <nav id="game-nav" aria-label="Game controls">
+        <a href="/" id="home-link"><img src="/images/shaffer-logo-header.webp" alt="Shaffer Construction home"></a>
         <div class="nav-links">
-            <a href="#" id="games-link">&#8592; Back to Games</a>
+            <a href="/games/" id="games-link">← Arcade</a>
+            <button type="button" id="arcade-sound" aria-pressed="false">Sound off</button>
+            <button type="button" id="pause-match" hidden>Pause</button>
         </div>
     </nav>
+    <dialog id="arcade-pause" aria-label="Game paused">
+        <p>Paused</p>
+        <button type="button">Resume</button>
+        <a href="/games/">Back to arcade</a>
+    </dialog>
+    <script src="arcade.js"></script>
     <script src="base-path-config.js"></script>
     <script>
         document.getElementById('home-link').href = withBasePath('');
-        document.getElementById('games-link').href = withBasePath('games');
+        document.getElementById('games-link').href = withBasePath('games/');
     </script>
     <div id="game-container">
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <canvas id="gameCanvas" aria-label="Sparky Bros" width="800" height="600"></canvas>
 
         <!-- START SCREEN -->
         <div id="start-screen" class="screen">
             <h1>SPARKY BROS</h1>
             <p class="subtitle">The Electrician's Adventure</p>
             <button id="start-btn" class="pixel-btn">START GAME</button>
-            <div class="instructions">
-                <p><strong>CONTROLS</strong></p>
-                <p><span class="key-hint">Arrow Keys</span> or <span class="key-hint">WASD</span> to move</p>
-                <p><span class="key-hint">Space</span> to jump (hold for higher)</p>
-                <p>Reach the conduit exit to clear each level!</p>
-                <p>Collect wire nuts and stomp enemies for points!</p>
-            </div>
-            <div id="mobile-controls">
-                <div class="d-pad">
-                    <button id="left-btn" class="control-btn" aria-label="Move Left">&#9664;</button>
-                    <button id="right-btn" class="control-btn" aria-label="Move Right">&#9654;</button>
-                </div>
-                <div class="action-buttons">
-                    <button id="jump-btn" class="control-btn" aria-label="Jump">JUMP</button>
-                </div>
-            </div>
+            <p class="arcade-help">Run to the exit across three job sites. Collect wire nuts and bounce on hazards. Use arrows or A and D. Hold Jump or Space to leap higher.</p>
         </div>
 
         <!-- GAME OVER SCREEN -->
@@ -118,8 +114,8 @@
             <h2>NEW HIGH SCORE!</h2>
             <p id="high-score-value" style="font-size: 32px; color: #FFD700; margin: 16px 0;">Score: 0</p>
             <p style="font-size: 16px; margin-bottom: 16px; color: #8899aa;">Enter your name for the leaderboard:</p>
-            <input type="text" id="player-name-input" maxlength="20" placeholder="Your Name">
-            <button id="submit-name-btn" class="pixel-btn">SUBMIT</button>
+            <input type="text" id="player-name-input" aria-label="Optional nickname" maxlength="20" placeholder="Optional nickname">
+            <button id="submit-name-btn" class="pixel-btn">SAVE OR SKIP</button>
         </div>
 
         <!-- LEVEL TRANSITION -->
@@ -129,6 +125,7 @@
         </div>
 
         <!-- HUD -->
+        <div class="route-meter" aria-label="Course progress"><progress id="distance" max="100" value="0" aria-label="Course progress"></progress></div>
         <div id="hud">
             <div id="score">SCORE: 0</div>
             <div id="lives">LIVES: 3</div>
@@ -148,25 +145,5 @@
     </div>
     <script src="sparky-bros.js"></script>
 
-    <footer style="background:#0a0a0a;color:#fff;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;border-top:1px solid #222;text-align:center;line-height:1.6;">
-        <div style="max-width:1200px;margin:0 auto;">
-            <div style="margin-bottom:16px;">
-                <a href="/" style="color:#fff;text-decoration:none;margin:0 12px;">Home</a>
-                <a href="/service-areas/" style="color:#fff;text-decoration:none;margin:0 12px;">Service Areas</a>
-                <a href="/industry-insights/" style="color:#fff;text-decoration:none;margin:0 12px;">Industry Insights</a>
-                <a href="/about-us/" style="color:#fff;text-decoration:none;margin:0 12px;">About</a>
-                <a href="/contact-us/" style="color:#fff;text-decoration:none;margin:0 12px;">Contact</a>
-                <a href="/residential-ev-charger/" style="color:#fff;text-decoration:none;margin:0 12px;">Residential EV</a>
-                <a href="/commercial-electric-vehicle-chargers/" style="color:#fff;text-decoration:none;margin:0 12px;">Commercial EV</a>
-            </div>
-            <div style="margin-bottom:8px;">
-                <strong>Shaffer Construction</strong> &mdash; Los Angeles Licensed Electrical &amp; General Contractor &mdash; CSLB #994593
-            </div>
-            <div>
-                <a href="tel:+13236428509" style="color:#3aa0ff;text-decoration:none;font-weight:600;">(323) 642-8509</a> &middot;
-                <a href="mailto:hello@shaffercon.com" style="color:#3aa0ff;text-decoration:none;">hello@shaffercon.com</a>
-            </div>
-        </div>
-    </footer>
 </body>
 </html>

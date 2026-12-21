@@ -6,8 +6,8 @@
 // Canvas Setup
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const SCREEN_WIDTH = 960;
-const SCREEN_HEIGHT = 600;
+const SCREEN_WIDTH = (navigator.maxTouchPoints || innerWidth < 700) ? 640 : 960;
+const SCREEN_HEIGHT = SCREEN_WIDTH * 5 / 8;
 canvas.width = SCREEN_WIDTH;
 canvas.height = SCREEN_HEIGHT;
 
@@ -21,7 +21,8 @@ const DELTA_ANGLE = FOV / NUM_RAYS;
 let gameState = 'menu'; // menu, playing, levelComplete, gameOver, victory
 let currentLevel = 1;
 let gameTime = 0;
-let levelStartTime = 0;
+let levelTicks = 0;
+let exitHint = 0;
 let totalKills = 0;
 let totalItems = 0;
 let totalSecrets = 0;
@@ -29,7 +30,7 @@ let showMinimap = true;
 
 // Leaderboard functions
 function getLeaderboard() {
-    return JSON.parse(localStorage.getItem('doom-leaderboard') || '[]');
+    return Arcade.store.scores('doom-leaderboard');
 }
 
 function saveToLeaderboard(name, level, kills, time) {
@@ -38,7 +39,7 @@ function saveToLeaderboard(name, level, kills, time) {
     leaderboard.push({ name, level, kills, time, score });
     leaderboard.sort((a, b) => b.score - a.score);
     leaderboard = leaderboard.slice(0, 10);
-    localStorage.setItem('doom-leaderboard', JSON.stringify(leaderboard));
+    Arcade.store.setItem('doom-leaderboard', JSON.stringify(leaderboard));
     window.dispatchEvent(new Event('storage'));
 }
 
@@ -375,11 +376,11 @@ const levels = [
             [1,1,1,2,1,1,0,0,1,1,1,1,0,0,1,1,2,1,1,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,1],
+            [1,0,0,0,0,0,1,1,1,2,1,1,1,1,0,0,0,0,0,1],
             [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1],
             [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1],
             [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1],
-            [1,0,0,0,0,0,1,1,1,2,1,1,1,1,0,0,0,0,9,1],
+            [1,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
         start: { x: 2.5, y: 2.5, angle: 0 },
@@ -403,7 +404,7 @@ const levels = [
             { x: 16, y: 4, vertical: false, locked: false },
             { x: 5, y: 3, vertical: true, locked: true, key: 'yellow' },
             { x: 14, y: 3, vertical: true, locked: true, key: 'yellow' },
-            { x: 9, y: 11, vertical: false, locked: false }
+            { x: 9, y: 7, vertical: false, locked: false }
         ]
     },
 
@@ -421,7 +422,7 @@ const levels = [
             [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
             [1,0,1,0,1,1,1,1,0,0,1,1,1,1,0,1,0,1],
             [1,0,1,0,0,0,0,1,0,0,1,0,0,0,0,1,0,1],
-            [1,0,1,1,1,1,0,1,0,0,1,0,1,1,1,1,0,1],
+            [1,0,0,1,1,1,0,1,0,0,1,0,1,1,1,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
@@ -455,11 +456,11 @@ const levels = [
         name: 'E1M4: HIGH VOLTAGE ZONE',
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
             [1,0,1,0,0,0,0,1,0,2,0,1,0,0,0,0,0,1,0,1],
             [1,0,1,0,0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,1],
-            [1,0,1,0,0,0,0,3,0,1,0,1,0,0,0,0,0,2,0,1],
+            [1,0,1,0,0,0,0,3,0,0,0,1,0,0,0,0,0,2,0,1],
             [1,0,1,1,1,2,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
             [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,1],
@@ -549,12 +550,12 @@ const levels = [
             [1,0,1,1,0,1,0,1,1,1,1,0,1,0,1,1,0,1],
             [1,0,1,0,0,2,0,0,0,0,0,0,2,0,0,1,0,1],
             [1,0,1,0,1,1,1,1,2,1,1,1,1,1,0,1,0,1],
-            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],
-            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
-            [1,0,1,0,1,1,1,1,2,1,1,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,1,1,1,2,0,1,1,1,1,0,1,0,1],
             [1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
@@ -593,13 +594,13 @@ const levels = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1],
+            [1,0,0,0,1,1,1,1,0,0,1,1,1,1,1,1,1,0,0,1],
             [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1],
             [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1],
             [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1],
             [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1],
-            [1,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,1,2,2,1],
-            [1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],
+            [1,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,1,2,1,1],
+            [1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
@@ -643,13 +644,13 @@ const levels = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,1],
             [1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],
-            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1],
             [1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1],
-            [1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
             [1,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,1],
             [1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1],
-            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
@@ -676,8 +677,8 @@ const levels = [
             { type: 'fullGear', x: 15.5, y: 9.5 },
             { type: 'ammo5', x: 7.5, y: 6.5 },
             { type: 'ammo5', x: 10.5, y: 6.5 },
-            { type: 'medkit', x: 8.5, y: 1.5 },
-            { type: 'medkit', x: 9.5, y: 1.5 }
+            { type: 'medkit', x: 7.5, y: 1.5 },
+            { type: 'medkit', x: 10.5, y: 1.5 }
         ],
         doors: [
             { x: 8, y: 1, vertical: true, locked: true, key: 'red' },
@@ -692,14 +693,14 @@ const levels = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1],
+            [1,0,0,0,0,1,1,1,1,1,0,0,1,1,1,1,1,0,0,0,0,1],
             [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
             [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
             [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
             [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
-            [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
-            [1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1],
+            [1,0,0,0,0,1,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
@@ -809,7 +810,8 @@ document.addEventListener('keydown', (e) => {
         }
     }
 
-    if (e.key === 'Enter') {
+    if (gameState === 'playing' && (e.key === ' ' || e.key.startsWith('Arrow'))) e.preventDefault();
+    if (e.key === 'Enter' && !e.repeat && e.target === document.body) {
         if (gameState === 'menu') startGame();
         else if (gameState === 'levelComplete') nextLevel();
         else if (gameState === 'gameOver') restartLevel();
@@ -846,7 +848,8 @@ canvas.addEventListener('click', () => {
                 weaponCooldown = weapons[player.currentWeapon].fireRate;
             }
         } else {
-            canvas.requestPointerLock();
+            if (canvas.requestPointerLock) canvas.requestPointerLock()?.catch(() => {});
+            else if (weaponCooldown <= 0) { shoot(); weaponCooldown = weapons[player.currentWeapon].fireRate; }
         }
     }
 });
@@ -862,7 +865,7 @@ document.addEventListener('mousemove', (e) => {
 });
 
 // Mobile dual-zone touch controls
-const isTouchDevice = 'ontouchstart' in window;
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 let leftTouch = null;   // { id, startX, startY, currentX, currentY }
 let rightTouch = null;  // { id, startX, startY, currentX, currentY, startTime }
 const DEAD_ZONE = 15;
@@ -901,20 +904,6 @@ function updateWeaponButton() {
     if (weaponIconText) {
         weaponIconText.textContent = (player.currentWeapon + 1).toString();
     }
-}
-
-function showTutorialIfNeeded() {
-    if (localStorage.getItem('doom-mobile-tutorial-seen')) return;
-    mobileTutorial.classList.remove('hidden');
-    const dismiss = () => {
-        mobileTutorial.classList.add('hidden');
-        localStorage.setItem('doom-mobile-tutorial-seen', '1');
-    };
-    mobileTutorial.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        dismiss();
-    }, { passive: false, once: true });
-    setTimeout(dismiss, 3000);
 }
 
 if (isTouchDevice) {
@@ -1010,7 +999,7 @@ if (isTouchDevice) {
                 const totalDx = Math.abs(rightTouch.currentX - rightTouch.startX);
                 const totalDy = Math.abs(rightTouch.currentY - rightTouch.startY);
                 // Tap to shoot: short duration and minimal movement
-                if (elapsed < 200 && totalDx < 15 && totalDy < 15) {
+                if (e.type !== 'touchcancel' && elapsed < 200 && totalDx < 15 && totalDy < 15) {
                     if (weaponCooldown <= 0 && gameState === 'playing') {
                         shoot();
                         weaponCooldown = weapons[player.currentWeapon].fireRate;
@@ -1088,6 +1077,8 @@ function startGame() {
 function loadLevel(levelNum) {
     currentLevel = levelNum;
     currentLevelData = levels[levelNum - 1];
+    const row = currentLevelData.map.findIndex(line => line.includes(9));
+    currentLevelData.exit = { x: currentLevelData.map[row].indexOf(9)+.5, y:row+.5 };
 
     player.x = currentLevelData.start.x;
     player.y = currentLevelData.start.y;
@@ -1145,7 +1136,12 @@ function loadLevel(levelNum) {
     weaponCooldown = 0;
     weaponFireAnim = 0;
     muzzleFlashIntensity = 0;
-    levelStartTime = Date.now();
+    levelTicks = exitHint = 0;
+    Arcade.begin(() => {
+        clearTouchState();
+        moveStickRing.classList.remove('active');
+        for (const key in keys) keys[key] = false;
+    });
     gameState = 'playing';
 
     startScreen.classList.add('hidden');
@@ -1158,7 +1154,7 @@ function loadLevel(levelNum) {
     // Show mobile touch controls if on touch device
     if (isTouchDevice) {
         showMobileControls();
-        if (currentLevel === 1) showTutorialIfNeeded();
+
     }
 
     updateHUD();
@@ -1202,7 +1198,7 @@ function showVictory() {
         document.getElementById('name-entry-kills').textContent = totalKills;
         document.getElementById('name-entry-time').textContent = formatTime(gameTime);
         nameEntryScreen.classList.remove('hidden');
-        setTimeout(() => playerNameInput.focus(), 100);
+        
     } else {
         document.getElementById('victory-kills').textContent = totalKills;
         document.getElementById('victory-items').textContent = totalItems;
@@ -1213,7 +1209,7 @@ function showVictory() {
 }
 
 function submitName() {
-    const name = playerNameInput.value.trim();
+    const name = playerNameInput.value.trim() || 'Guest';
     if (name) {
         saveToLeaderboard(name.substring(0, 20), currentLevel, totalKills, gameTime);
         nameEntryScreen.classList.add('hidden');
@@ -1227,12 +1223,14 @@ function submitName() {
 }
 
 function levelComplete() {
+    Arcade.tone(600,.38,1200);
+    Arcade.finish();
     gameState = 'levelComplete';
     if (isTouchDevice) hideMobileControls();
     safeVibrate([50, 30, 50, 30, 100]);
     if (document.pointerLockElement) document.exitPointerLock();
 
-    const levelTime = Math.floor((Date.now() - levelStartTime) / 1000);
+    const levelTime = Math.floor(levelTicks / 60);
     totalKills += player.kills;
     totalItems += player.items;
     totalSecrets += player.secrets;
@@ -1251,6 +1249,8 @@ function levelComplete() {
 }
 
 function gameOver() {
+    Arcade.tone(250,.24,80);
+    Arcade.finish();
     gameState = 'gameOver';
     if (isTouchDevice) hideMobileControls();
     safeVibrate([100, 50, 100, 50, 200]);
@@ -1260,8 +1260,8 @@ function gameOver() {
     document.getElementById('total-kills').textContent = totalKills + player.kills;
 
     setTimeout(() => {
-        gameOverScreen.classList.remove('hidden');
-    }, 1000);
+        if (gameState === 'gameOver') gameOverScreen.classList.remove('hidden');
+    }, 450);
 }
 
 function formatTime(seconds) {
@@ -1270,10 +1270,12 @@ function formatTime(seconds) {
     return mins + ':' + (secs < 10 ? '0' : '') + secs;
 }
 
-function showMessage(text, duration = 3000) {
+let messageTimeout;
+function showMessage(text, duration = 1900) {
+    clearTimeout(messageTimeout);
     messageDisplay.textContent = text;
     messageDisplay.classList.remove('hidden');
-    setTimeout(() => {
+    messageTimeout = setTimeout(() => {
         messageDisplay.classList.add('hidden');
     }, duration);
 }
@@ -1373,8 +1375,8 @@ function castRayDDA(angle) {
             }
             const hitX = player.x + cosA * depth;
             const hitY = player.y + sinA * depth;
-            const doorPos = door.vertical ? hitX - mapX : hitY - mapY;
-            if (doorPos > door.openAmount) {
+            const doorPos = side === 0 ? hitY - mapY : hitX - mapX;
+            if (door.openAmount === 0 || doorPos > door.openAmount) {
                 hitDoor = true;
                 wallType = door.locked ? 3 : 2;
                 texX = doorPos;
@@ -1515,7 +1517,7 @@ function render() {
     drawWeapon(time);
 
     // Damage vignette overlay
-    if (player.damageFlash > 0) {
+    if (player.damageFlash > 0 && !Arcade.reduced) {
         ctx.save();
         const grad = ctx.createRadialGradient(
             SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_WIDTH * 0.2,
@@ -1529,7 +1531,7 @@ function render() {
     }
 
     // Pickup flash
-    if (player.pickupFlash > 0) {
+    if (player.pickupFlash > 0 && !Arcade.reduced) {
         ctx.save();
         ctx.fillStyle = player.pickupFlashColor;
         ctx.globalAlpha = player.pickupFlash * 0.15;
@@ -1537,6 +1539,20 @@ function render() {
         ctx.restore();
     }
 
+    // Reticle, plus a bearing to the actual exit or the final boss.
+    const objective = enemies.find(e => e.alive && e.boss) || currentLevelData.exit;
+    if (objective) {
+        const bearing = Math.atan2(objective.y - player.y, objective.x - player.x) - player.angle;
+        ctx.save();
+        ctx.translate(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
+        ctx.fillStyle = player.pickupFlashColor;
+        ctx.fillRect(-6,-1,12,2); ctx.fillRect(-1,-6,2,12);
+        ctx.translate(0,-SCREEN_HEIGHT * .34);
+        ctx.rotate(bearing);
+        ctx.beginPath(); ctx.moveTo(0,-11); ctx.lineTo(8,8); ctx.lineTo(0,3); ctx.lineTo(-8,8); ctx.closePath();
+        ctx.stroke(); ctx.fill();
+        ctx.restore();
+    }
     // Draw minimap
     if (showMinimap && gameState === 'playing') {
         drawMinimap();
@@ -1977,9 +1993,9 @@ function drawMinimap() {
     const map = currentLevelData.map;
     const mmW = minimapCanvas.width;
     const mmH = minimapCanvas.height;
-    const cellSize = 8;
-    const offsetX = player.x * cellSize - mmW / 2;
-    const offsetY = player.y * cellSize - mmH / 2;
+    const cellSize = Math.min(mmW / map[0].length, mmH / map.length);
+    const offsetX = (map[0].length * cellSize - mmW) / 2;
+    const offsetY = (map.length * cellSize - mmH) / 2;
 
     minimapCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
     minimapCtx.fillRect(0, 0, mmW, mmH);
@@ -1992,6 +2008,7 @@ function drawMinimap() {
             if (sx < -cellSize || sx > mmW || sy < -cellSize || sy > mmH) continue;
 
             const cell = map[y][x];
+            if (doors.some(d => d.x === x && d.y === y && d.open)) continue;
             if (cell > 0 && cell !== 9) {
                 minimapCtx.fillStyle = cell === 1 ? '#444' : cell === 2 ? '#886600' : '#880000';
                 minimapCtx.fillRect(sx, sy, cellSize, cellSize);
@@ -2025,8 +2042,8 @@ function drawMinimap() {
     });
 
     // Draw player
-    const px = mmW / 2;
-    const py = mmH / 2;
+    const px = player.x * cellSize - offsetX;
+    const py = player.y * cellSize - offsetY;
     minimapCtx.fillStyle = '#FFD700';
     minimapCtx.beginPath();
     minimapCtx.arc(px, py, 3, 0, Math.PI * 2);
@@ -2063,7 +2080,8 @@ function drawMinimap() {
 function update(deltaTime) {
     if (gameState !== 'playing') return;
 
-    const moveSpeed = 0.05;
+    levelTicks++;
+    const moveSpeed = 0.065;
     const rotSpeed = 0.05;
 
     // Update bob phase when moving
@@ -2110,7 +2128,12 @@ function update(deltaTime) {
 
     // Check exit
     const exitCell = currentLevelData.map[Math.floor(player.y)]?.[Math.floor(player.x)];
-    if (exitCell === 9) {
+    if (exitCell === 9 && enemies.some(enemy => enemy.alive && enemy.boss)) {
+        if (levelTicks >= exitHint) {
+            showMessage('Defeat the Master Breaker first');
+            exitHint = levelTicks + 120;
+        }
+    } else if (exitCell === 9) {
         levelComplete();
         return;
     }
@@ -2213,6 +2236,7 @@ function updateDoors() {
 }
 
 function shoot() {
+    Arcade.tone(170, .07, 64);
     const weapon = weapons[player.currentWeapon];
 
     if (!weapon.infinite) {
@@ -2387,7 +2411,7 @@ function updateEnemies() {
         if (!enemy.alerted && distance > enemy.range) return;
         enemy.alerted = true;
 
-        if (distance < enemy.range) {
+        if (distance < enemy.range && castRayDDA(Math.atan2(-dy, -dx)).depth + .05 >= distance) {
             enemy.shootTimer--;
 
             if (enemy.shootTimer <= 0) {
@@ -2574,6 +2598,7 @@ function checkPickups() {
 
         if (distance < 0.5) {
             pickup.collected = true;
+            Arcade.tone(690,.14);
             player.items++;
             player.pickupFlash = 1.0;
             player.pickupFlashColor = pickup.color;
@@ -2627,19 +2652,9 @@ function checkPickups() {
 // GAME LOOP
 // ====================================
 
-let lastTime = Date.now();
-
-function gameLoop() {
-    const currentTime = Date.now();
-    const deltaTime = currentTime - lastTime;
-    lastTime = currentTime;
-
-    update(deltaTime);
-    render();
-
-    if (gameState === 'playing') {
-        requestAnimationFrame(gameLoop);
-    }
+function gameLoop(timestamp) {
+    if (Arcade.step(timestamp, update)) render();
+    if (gameState === 'playing') requestAnimationFrame(gameLoop);
 }
 
 // Show start screen

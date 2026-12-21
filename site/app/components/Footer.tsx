@@ -20,6 +20,7 @@ const services = [
 
 const resources = [
   { label: "Free electrical tools", href: "/tools/" },
+  { label: "Electrician arcade", href: "/games/" },
   { label: "Load study case studies", href: "/electrical-load-studies/case-studies/" },
   { label: "Altadena rebuilds", href: "/service-areas/altadena/#rebuild" },
   { label: "Pacific Palisades rebuilds", href: "/service-areas/pacific-palisades/#rebuild" },
