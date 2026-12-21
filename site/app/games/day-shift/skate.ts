@@ -15,10 +15,19 @@ const tail=[
  {name:'Hardflip',hint:'↗',key:'N',points:200,flip:1,shove:1,turn:0}
 ];
 export const bank=tail.length;
+// Mirror horizontal directions at the other end of the deck. Translate
+// inputs, never renumber tricks already recorded in a player's log.
+const noseMap=[0,2,1,3,4,6,5,8,7];
+export function trickIndex(dir:number,nose=false){return nose?bank+noseMap[dir]:dir;}
 export const tricks=[...tail,...tail.map((item,i)=>({
-  ...item,key:'Shift + '+item.key,points:item.points+40,
+  ...item,shove:item.turn?item.shove:-item.shove,hint:tail[noseMap[i]].hint,key:'Shift + '+tail[noseMap[i]].key,points:item.points+40,
   name:['Nollie','Nollie kickflip','Nollie heelflip','Nollie shove-it','Nollie 180','Nollie 360 flip','Nollie varial heelflip','Nollie varial kickflip','Nollie hardflip'][i]
 }))];
+export function trickName(index:number,switched=false){
+ const name=tricks[index].name;
+ if(!switched)return name;
+ return index>=bank?'Fakie '+(name.replace(/^Nollie ?/,'')||'ollie'):'Switch '+name.toLowerCase();
+}
 export const grindNames=['50-50','5-0','Nosegrind','Boardslide'];
 export const manuals=['Manual','Nose manual'];
 export const airtime=.82;
@@ -85,10 +94,9 @@ export class StreetSkate{
  get chosen(){return this.lock?.kind??this.mode;}
  get stance(){return this.switched?'Switch':'Regular';}
  get name(){
-   const item=tricks[this.trick];
    const modifier=this.startStance?(this.trick>=bank?'Fakie ':'Switch '):'';
    if(this.extraTurn)return modifier+(this.extraTurn>0?'Frontside ':'Backside ')+(['180','flip','heelflip'][this.trick%bank]||'180');
-   return modifier+(this.startStance&&this.trick>=bank?item.name.replace(/^Nollie ?/,'')||'ollie':item.name);
+   return trickName(this.trick,this.startStance);
  }
  setMode(i:number){if(!this.lock&&grindNames[i])this.mode=i;}
  toggleManual(side:number){
@@ -235,7 +243,7 @@ export class StreetSkate{
    const yaw=Math.PI*Number(this.switched)+turn+cross;
    const lift=this.manual?.076:this.lock?baseHeight(this.lock.rail.height,kind):this.start?1.29*hop+this.airFrom*(1-air):this.dropFrom*(1-(1-this.descent/.32)**2);
    const tilt=this.manual*-.19+railPitch(kind)*contact+this.exitPitch*exit;
-   return {height:lift,roll:tr.flip*stance*spin*2*Math.PI+(this.lock||this.manual?this.balance*.095:0),
+   return {height:lift,roll:-tr.flip*stance*spin*2*Math.PI+(this.lock||this.manual?this.balance*.095:0),
     spin:(tr.shove*spin+this.extraTurn*late)*stance*Math.PI+cross,
     pitch:pitch+tilt+this.offPitch*(this.start?1-smooth(air*5):0),
     yaw,tuck:hop,crouch:clamp(bend*.75+this.load*.68+(this.bail>0?.63:0),0,1),air,

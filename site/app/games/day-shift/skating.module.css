@@ -66,3 +66,5 @@
 .lean{position:absolute;left:-49px;right:-49px;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between}
 .lean button{min-width:44px;min-height:44px;pointer-events:auto;touch-action:none!important;background:var(--glass);color:var(--mint);font-size:1.32rem;border:1px solid var(--edge);border-radius:50%}
 @media(max-width:380px){.gauge{font-size:.79rem}}
+
+.tabs button[aria-pressed]{transition:none}

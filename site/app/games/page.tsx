@@ -23,7 +23,7 @@ export default function Arcade(){
       <Link className={s.banner} href="/games/day-shift/" prefetch={false}>
         <img alt="An electrician and a dog beside a work van at Shaffer’s Silver Lake garage" width={1248} height={736} src={withBasePath('/games/covers/day-shift.webp?v=2')} fetchPriority="high" />
         <div><span>Featured · 3D adventure</span><h2 className="sc-display">Day Shift LA</h2>
-          <p>Fix a Silver Lake blackout, land a tre flip in Frogtown or race the van across LA. Try real electrical puzzles in the Field Lab.</p>
+          <p>Bend conduit in Silver Lake, run an EV depot or solve the City Hall blackout. Land a tre flip in Frogtown and grab tacos for a boost.</p>
           <strong><Play size={16} fill="currentColor"/> <DayShiftLabel/></strong>
         </div>
       </Link>

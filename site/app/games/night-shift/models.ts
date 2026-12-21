@@ -164,7 +164,7 @@ function boardRider(root: THREE.Group, hips: THREE.Group, spine: THREE.Group, he
       const drag = b.nollie ? 1-front : front;
       const kick = drag*flick*b.flip;
       const toe = side*lerp(.075,.42,front);
-      foot.position.set(-kick*.145,.031,side*(lerp(.373,.313,front)+lerp(-.058*tuck,.086*flick,drag)));
+      foot.position.set(kick*.145,.031,side*(lerp(.373,.313,front)+lerp(-.058*tuck,.086*flick,drag)));
       foot.position.applyQuaternion(deck);
       foot.position.y += .16 + loose*lerp(.255,.305,drag);
       foot.quaternion.setFromEuler(angle.set(.29*kick, -halfPi + toe, kick*.28,'YXZ'))

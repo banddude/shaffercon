@@ -61,3 +61,7 @@
  .strip{gap:4px}.strip button{padding:.3rem .44rem}
  .strip .stat{min-width:0;padding:.45rem .55rem}
 }
+.sheet[data-menu=true]{width:min(100%,49rem)}
+.picks button[data-gig]{background:linear-gradient(115deg,color-mix(in srgb,var(--arc-blue) 12%,var(--ink)),var(--ink));border-color:color-mix(in srgb,var(--arc-blue) 50%,var(--ink))}
+.picks button[data-gig=tacos]>svg:first-child{color:var(--arc-hot)}
+@media(min-width:650px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}

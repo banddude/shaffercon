@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, MapPinned, Zap } from 'lucide-react';
+import Updates from './Updates';
 import DayShift from './DayShift';
 import s from './guide.module.css';
 
@@ -45,15 +46,19 @@ export default function GamePage() {
           <div>
             <p className="sc-eyebrow">11 stops · Los Angeles</p>
             <h2 className="sc-heading" id="how-to-play">Your first call</h2>
-            <p>Half the Shaffer garage is dark. Talk to Jo in Silver Lake and turn the tiles until power flows from the bolt to the city. Then pick your next stop on the map.</p>
-            <p>Drive to Hollywood to bring a movie marquee back to life, or head to Echo Park Lake and steer a swan boat through six rings. After ten jobs, balance the grids at City Hall to light up the skyline.</p>
+            <p>Pick up three conduit orders from Jo in Silver Lake. Mark the bend, work the lever and check each piece against the jig. Then pick your next stop on the map.</p>
+            <p>Drive to Hollywood to bring a movie marquee back to life, or head to Echo Park Lake and steer a swan boat through six rings. After ten jobs, track down the fault behind City Hall’s blackout.</p>
             <p>Take Pancake for a walk after her rescue. Open Pause for postcards and earn a stamp beside each neighbor. For a quick game, pick Side gigs from the title screen. Borrow a board, race the van on three courses or trace a fault in Pip the robot.</p>
+            <h3>Four jobs to try right now</h3>
+            <p>In <a href="#shop">Bend Bench</a>, figure out why bending right on the height mark leaves a stub too tall. In <a href="#lake">Charge Rush</a>, split a depot’s limited power between EVs before the drivers head out.</p>
+            <p>In <a href="#downtown">Blackout Detective</a>, compare the voltage clues and lights in series and parallel circuits. For <a href="#tacos">Taco Break</a>, run a food cart without overloading it, then eat lunch for a 90-second speed boost.</p>
             <h3>Field Lab</h3>
             <p>How much energy does a car use in two hours of charging? Try the meter, solve an Ohm’s law puzzle and find the best time to charge on a 15-minute demand graph. Each round lets you check your math.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />
               <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown. Land three tricks to keep the board. To borrow one now, open Side gigs. Choose Free skate to practice or Street skate to chase a high score in 60 seconds.</p>
             </div>
+            <Updates/>
           </div>
           <div>
             <h3>How to play</h3>
@@ -70,9 +75,9 @@ export default function GamePage() {
             </dl>
             <h3>Your first grind</h3>
             <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try.</p>
-            <p>Try Nose for a nollie, or flick either pad to flip the board. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
-            <p>Open Tricks for the full move list. On a keyboard, try Space for an ollie, J for a kickflip or U for a tre flip. Hold Shift to pop from the nose. Use 1–4 to pick a rail move, R to line up and T to switch practice spots.</p>
-            <p className={s.note}>Play free without an account. Progress stays in this browser when storage is available. The map places landmarks by their LA coordinates. Streets are simplified and the businesses and jobs are fictional. The puzzles teach concepts and do not provide instructions for electrical work.</p>
+            <p>Tap Nose to nollie. Flick Nose left for a nollie heelflip or right for a nollie kickflip. Tail is the reverse. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
+            <p>Open Tricks for the full move list. On a keyboard, try Space for an ollie, J for a kickflip or U for a tre flip. Use Shift + J for nollie heel or Shift + L for nollie kickflip. Use 1–4 to pick a rail move, R to line up and T to switch practice spots.</p>
+            <p className={s.note}>Play free without an account. Progress autosaves in this browser. To switch devices, open Game saves, choose Save online and keep your private code. Use Update online before switching again. The map places landmarks by their LA coordinates. Streets are simplified and the businesses and jobs are fictional. The puzzles teach concepts and do not provide instructions for electrical work.</p>
           </div>
         </section>
         <nav className={'sc-shell ' + s.more} aria-label="More from Shaffer">

@@ -142,3 +142,7 @@
 @media(max-height:540px) and (orientation:landscape){
  .actions[data-skate=true]{bottom:calc(var(--bottom) + 88px)}
 }
+.tools .wallet .boost{display:block;font-size:.65rem;line-height:1.15;color:var(--mint);white-space:nowrap}
+@media(max-width:380px){.tools .wallet .boost{font-size:.57rem}}
+
+.cover .back.saves{right:var(--right);left:auto}

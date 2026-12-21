@@ -1,8 +1,9 @@
 'use client';
 
 import {useState} from 'react';
-import {Camera,ArrowLeft,ArrowRight,ChevronRight,Flag,Footprints,GraduationCap,Pause,Play,Radio,Truck,Wrench,X,Zap} from 'lucide-react';
+import {Ruler,BatteryCharging,Lightbulb,Utensils,Camera,ArrowLeft,ArrowRight,ChevronRight,Flag,Footprints,GraduationCap,Pause,Play,Radio,Truck,Wrench,X,Zap} from 'lucide-react';
 import type {Adventure} from './adventure';
+import {activities,gigs,lunchPerk,type Activity} from './cityGame';
 import {courses,medal,raceTime} from './rally';
 import {TrickBook} from './SkateHUD';
 import {rails} from './rails';
@@ -11,8 +12,9 @@ import s from './bonus.module.css';
 
 export type Extra='dispatch'|'lab'|'call'|'rush'|'jam'|'finish'|'break'|'moves';
 type Act='practice'|'jam'|'rush'|'lab'|'call'|'leave'|'break'|'resume'|'moves'|'dispatch'|'quit';
-type Props={game:Adventure;screen:string;canRotate:boolean;act:(action:Act,id?:number)=>void};
-export default function Bonus({game,screen,act,canRotate}:Props){
+const symbols={shop:Ruler,lake:BatteryCharging,downtown:Lightbulb,tacos:Utensils};
+type Props={game:Adventure;openDesk:()=>void;startGig:(id:Activity)=>void;screen:string;canRotate:boolean;act:(action:Act,id?:number)=>void};
+export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Props){
  const {race,jam,log}=game;
  const [course,setCourse]=useState(0);
  const lab=!!log.lab,call=!!log.call;
@@ -53,8 +55,9 @@ export default function Bonus({game,screen,act,canRotate}:Props){
   </>;
  const paused=screen==='break',showMoves=screen==='moves',finished=screen==='finish';
  const record=log.records[course],chosen=courses[course],completed=!!jam||!!race;
+ const gig=completed?null:game.lastGig;
  return <div className={s.backdrop}>
-  <section role="dialog" aria-modal="true" aria-labelledby="bonusHeading" className={s.sheet}>
+  <section role="dialog" aria-modal="true" aria-labelledby="bonusHeading" className={s.sheet} data-menu={screen==='dispatch'}>
    <header><span><Radio size={17}/> Shaffer · LA dispatch</span>
     <button aria-label="Close" autoFocus={showMoves} onClick={()=>act(paused||showMoves?'resume':'leave')}><X size={19}/></button>
    </header>
@@ -65,19 +68,30 @@ export default function Bonus({game,screen,act,canRotate}:Props){
     <p>{race?'Use the arrows or A and D to switch lanes. Gold bolts fill the battery. Hit Boost or Space when all three light up. Orange cones slow the van.':'Flick Tail or Nose to flip. Tap again at the top for a clean catch. Pick a rail move before you pop.'}</p>
     <button className={s.primary} autoFocus onClick={()=>act('resume')}><Play size={17}/>Resume</button>
     {jam&&<button onClick={()=>act('moves')}>Trick book</button>}
+    <button onClick={openDesk}>Game saves</button>
     <button onClick={()=>act('quit')}>Save &amp; exit</button>
     <button onClick={()=>act('leave')}>End run and return to LA</button></>:
-   finished?<><h2 id="bonusHeading" className="sc-display">{race?medal(race.data)+' finish':jam?'Time’s up!':'Job complete'}</h2>
+   finished?<><h2 id="bonusHeading" className="sc-display">{race?medal(race.data)+' finish':jam?'Time’s up!':gig?gigs[gig].title:'Job complete'}</h2>
     <div className={s.payout}>+${game.prizeCash}{completed&&game.newBest?' · New personal best':''}</div>
     {race&&<p>{race.course.name} · {raceTime(race.data.clock)} · {race.data.pickups}/{race.course.marks.length} bolts · {race.data.hits} cones hit. Get every bolt and avoid all cones for gold.</p>}
     {jam&&<p>{jam.points.toLocaleString()} points · {jam.landed.length}/{tricks.length} pops · {jam.moves.length}/6 rail and balance moves · Best line {jam.best.toLocaleString()} · Best run {log.high.toLocaleString()}</p>}
+    {gig&&<>
+      <p>{log.gigWins[gig]} completed · Next round +${game.gigPay(gig)}{gig==='tacos'?' · '+lunchPerk:''}</p>
+      <button className={s.primary} autoFocus onClick={()=>startGig(gig)}>Play again <ChevronRight size={17}/></button>
+    </>}
     {completed&&<button className={s.primary} autoFocus onClick={()=>act(race?'rush':'jam',race?.data.id)}>Run again <ChevronRight size={17}/></button>}
-    <button className={!completed?s.primary:undefined} onClick={()=>act('leave')}>Back to LA</button>
+    <button className={!completed&&!gig?s.primary:undefined} onClick={()=>act('leave')}>Back to LA</button>
     <button onClick={()=>act('dispatch')}>More games</button></>:
    <>
     <h2 id="bonusHeading" className="sc-display">Side gigs</h2>
     <p>Earn cash between calls. Your spot in the city is saved.</p>
     <div className={s.picks}>
+     {activities.map(id=>{
+       const Icon=symbols[id];
+       return <button key={id} data-gig={id} onClick={()=>startGig(id)}>
+        <Icon/><span>{log.activities[id]?'Resume ':''}{gigs[id].title}<small>{gigs[id].detail} · +${game.gigPay(id)}</small></span><ChevronRight/>
+       </button>;
+     })}
      <button onClick={()=>act('practice')}><Footprints/><span>Free skate<small>Untimed · Six spots · {log.spots.length} ridden</small></span><ChevronRight/></button>
      <button onClick={()=>act('jam')}><Footprints/><span>Street skate<small>Loaner board · 60 seconds{log.high?' · Best '+log.high:''}</small></span><ChevronRight/></button>
      <button onClick={()=>act('lab')}><GraduationCap/><span>{lab?'Resume Field Lab':'Field Lab'}<small>Ohm’s law, EV energy &amp; peak load · +${log.lessons?45:120}</small></span><ChevronRight/></button>

@@ -2,12 +2,13 @@ import type {Sound} from '../night-shift/game';
 import {StreetSkate,airtime,tricks,type RideCheckpoint} from './skate';
 import {nearby,clamp,distance} from './travel';
 import {dropIn,rails} from './rails';
-import {City,decode,key,type Profile} from './cityGame';
+import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
 
 type RaceRecord={best:number;stars:number;bolts:number};
 type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number[];practice:boolean;moves:number[];spots:string[];mode:number;mark:number;ride:RideCheckpoint|null;switched:boolean;cam:boolean;best:number;started:boolean};
 type Log={
+  activities:Partial<Record<Activity,Stash>>;activeGig:Activity|null;gigWins:Record<Activity,number>;
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
@@ -21,6 +22,16 @@ function read(raw?:string|null):Log{
  try{value=raw?JSON.parse(raw)?.dispatch:null;}catch{}
  const call=Number.isSafeInteger(value?.call?.seed)&&value?.call?{seed:value.call!.seed as number,text:typeof value.call!.text==='string'&&value.call!.text.length<20000?value.call!.text as string:undefined}:null;
  const lab=Number.isSafeInteger(value?.lab?.seed)&&value?.lab?{seed:value.lab.seed,text:typeof value.lab.text==='string'&&value.lab.text.length<20000?value.lab.text:undefined}:null;
+ const pending:Log['activities']={},gigWins={} as Log['gigWins'];
+ for(const id of activities){
+   const saved=value?.activities?.[id];
+   if(saved&&Number.isSafeInteger(saved.seed)){
+     pending[id]={activity:id,seed:saved.seed};
+     if(typeof saved.text==='string'&&saved.text.length<20000)pending[id].text=saved.text;
+   }
+   gigWins[id]=Math.floor(amount(value?.gigWins?.[id]));
+ }
+ const activeGig=isActivity(value?.activeGig)&&pending[value.activeGig]?value.activeGig:null;
  const records=courses.map((c,i)=>{
   const v=value?.records?.[i];
   return {best:amount(v?.best,3600),stars:Math.floor(amount(v?.stars,3)),bolts:Math.floor(amount(v?.bolts,c.marks.length))};
@@ -33,7 +44,7 @@ function read(raw?:string|null):Log{
     ride:s.ride||null,practice:s.practice===true,moves:[0,1,2,3,4,5].filter(i=>Array.isArray(s.moves)&&s.moves.includes(i)),spots:spots(s.spots),
     mode:Math.floor(amount(s.mode,3)),mark:Math.floor(amount(s.mark,rails.length-1)),switched:s.switched===true,cam:s.cam===true,best:Math.floor(amount(s.best,1e7)),started:s.started!==false,
     landed:tricks.map((_,i)=>i).filter(i=>Array.isArray(s.landed)&&s.landed.includes(i))}:null;
- return {spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -73,6 +84,7 @@ export class Adventure extends City{
    this.data=profile;this.stop();this.win='';this.hold=0;this.changed=false;
    if(this.data.current||this.boating){this.log.rally=null;this.log.jam=null;this.log.onCall=false;this.log.onLab=false;}
    if(this.log.rally)this.log.onCall=false;
+   if(this.data.current||this.boating||this.log.rally||this.log.jam||this.log.onCall||this.log.onLab)this.log.activeGig=null;
    return true;
  }
  // A background tab should never replace another tab's newer checkpoint
@@ -107,7 +119,29 @@ export class Adventure extends City{
   if(shared&&shared!==this.last&&decode(shared))this.stale=true;
   return this.stale;
  }
+ lastGig:Activity|null=null;
+ gigPay(id:Activity){return this.log.gigWins[id]?gigs[id].repeat:gigs[id].cash;}
+ beginGig(id:Activity){
+   const stash=this.log.activities[id]??={activity:id,seed:Math.floor(Math.random()*1e6)};
+   this.lastGig=null;this.prizeCash=0;this.log.activeGig=id;
+   this.save();this.feedback('start');
+   return stash;
+ }
+ updateGig(stash:Stash,text:string,solved:boolean){
+   const id=this.log.activeGig;
+   // Only the session that owns the active slot may post a move or payout.
+   if(!id||this.log.activities[id]!==stash)return;
+   if(solved){
+     this.prizeCash=this.gigPay(id);this.data.money+=this.prizeCash;
+     if(id==='tacos')this.data.lunchBoost=90;
+     this.log.gigWins[id]++;this.lastGig=id;
+     delete this.log.activities[id];this.log.activeGig=null;
+     this.feedback('clear');
+   }else stash.text=text;
+   this.save();
+ }
  beginLab(){
+   this.lastGig=null;
    this.log.lab??={seed:Math.floor(Math.random()*1e6)};
    this.log.onLab=true;this.save();this.feedback('start');return this.log.lab;
  }
@@ -120,6 +154,7 @@ export class Adventure extends City{
    this.save();
  }
  beginCall(){
+   this.lastGig=null;
    this.log.call??={seed:Math.floor(Math.random()*1e6)};
    this.log.onCall=true;this.save();this.feedback('start');
    return this.log.call;

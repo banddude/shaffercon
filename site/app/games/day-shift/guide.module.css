@@ -36,3 +36,13 @@
   .guide { grid-template-columns: minmax(0, 1fr); }
   .more { align-items: flex-start; flex-direction: column; }
 }
+.guide a,.updates summary{font-weight:750;text-decoration:underline;text-underline-offset:.18em}
+.updates{border-top:2px solid var(--sc-border);padding-top:1rem;margin-top:1.5rem}
+.updates summary{cursor:pointer}
+.updates p,.updates form{font-size:1rem;margin-top:1rem}
+.updates form{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.updates label{min-width:0;font-weight:600;line-height:1.4}
+.updates :is(label:nth-of-type(n+3),button,p){grid-column:1/-1}
+.updates input:not([type=checkbox]):not([hidden]){display:block;border:1px solid currentColor;border-radius:8px;width:100%;padding:.65rem;color:inherit;background:var(--section-gray);font-size:16px;margin-top:6px}
+.updates input[type=checkbox]{margin-right:.55rem;width:1.1rem;height:1.1rem;vertical-align:middle}
+.updates button{justify-self:start;border-radius:99px;color:#fff;background:#142e39;cursor:pointer;padding:.78rem 1.15rem;font-weight:800}

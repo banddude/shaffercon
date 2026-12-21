@@ -19,6 +19,18 @@ export const tasks:Record<string,Mission>={
  station:{who:'Kai',title:'Find Pancake',pitch:'My dog Pancake chased a pigeon toward City Hall. Find her by the front steps, then bring her back here.',verb:'Look for Pancake',type:'dog',pay:80},
  downtown:{who:'Sam',title:'City of lights',pitch:'The neighborhoods are ready for opening night. Balance the last two grids to light the skyline and start the celebration.',verb:'Power the city',type:4,pay:150},
 };
+// Existing untagged mini saves still use the original missions above. Only a
+// fresh acceptance writes an activity tag, including replays of those stops.
+export const activities=['shop','lake','downtown','tacos'] as const;
+export type Activity=typeof activities[number];
+export const isActivity=(id:unknown):id is Activity=>activities.some(key=>key===id);
+export const gigs={
+ shop:{title:'Bend Bench',pitch:'Three conduit stubs for the crew before we roll out. Mark each piece, bend it and see if it fits the jig.',verb:'Try the bender',detail:'Mark and bend conduit',cash:75,repeat:30},
+ lake:{title:'Charge Rush',pitch:'I’ve got three charging depots on the radio. Can you share the available power and get every EV out on time?',verb:'Dispatch the chargers',detail:'Share power across three EV bays',cash:110,repeat:45},
+ downtown:{title:'Blackout Detective',pitch:'Our City Hall light show went dark. Follow the voltage clues on the model and find the faults before opening night.',verb:'Trace the blackout',detail:'Find the fault and light City Hall',cash:95,repeat:35},
+ tacos:{title:'Taco Break',pitch:'The grill and blender share one little power cart. Get lunch ready, then grab a bite for a 90-second running boost.',verb:'Make lunch',detail:'Power the cart and eat for a speed boost',cash:50,repeat:20},
+};
+export const lunchPerk='Run 20% faster for 90 seconds on foot';
 export const order=['shop','tacos','hollywood','griffith','lake','river','stadium','echo','market','station','downtown'];
 export const key='shaffer-day-shift-v1';
 const offset=(p:Point,x:number,z:number)=>({x:p.x+x,z:p.z+z});
@@ -67,10 +79,10 @@ export const gear:{id:Kit;name:string;cost:number;detail:string}[]=[
  {id:'sprint',name:'Running shoes',cost:65,detail:'Move 30% faster on foot'},
  {id:'deck',name:'Cruiser board',cost:130,detail:'Skate anywhere or earn it for free at the river'}
 ];
-export type Stash={seed:number;text?:string;board?:BoardSave};
+export type Stash={seed:number;activity?:Activity;text?:string;board?:BoardSave};
 function first(){
  return {version:1,mapVersion:2,position:{...spawn},angle:0,van:{...vanStart},ride:'foot' as 'foot'|'van'|'skate',elapsed:0,
-  money:0,owned:[] as string[],completed:[] as string[],visited:[] as string[],track:'shop',
+  money:0,lunchBoost:0,owned:[] as string[],completed:[] as string[],visited:[] as string[],track:'shop',
   started:[] as string[],found:false,tickets:[] as number[],lap:0,boat:-1,lapTime:0,
   moored:null as null|{boat:number;position:Point;angle:number},
   companion:false,night:false,bestLine:0,photos:[] as string[],mini:{} as Record<string,Stash>,current:'',days:0};
@@ -98,6 +110,7 @@ export function decode(raw:string|null):Profile|null{
   a.companion=s.companion===true&&a.completed.includes('station');
   a.night=s.night===true&&a.completed.includes('downtown');
   a.bestLine=Math.floor(amount(s.bestLine));
+  a.lunchBoost=Math.min(90,amount(s.lunchBoost));
   a.days=Math.floor(amount(s.days));a.money=Math.floor(amount(s.money));a.elapsed=amount(s.elapsed);a.lap=amount(s.lap);a.lapTime=amount(s.lapTime);
   a.found=s.found===true&&a.started.includes('station');
   if(a.started.includes('stadium')&&Array.isArray(s.tickets))for(const ticket of s.tickets){
@@ -124,6 +137,7 @@ export function decode(raw:string|null):Profile|null{
    const save=s.mini?.[id],kind=tasks[id].type;
    if(!save||!Number.isSafeInteger(save.seed)||!a.started.includes(id))continue;
    const resume:Stash={seed:save.seed};
+   if(isActivity(id)&&save.activity===id)resume.activity=id;
    if(typeof save.text==='string'&&save.text.length<20000)resume.text=save.text;
    if(typeof kind==='number'&&save.board)resume.board=readBoard(makeGrid(kind,save.seed),save.board)??undefined;
    a.mini[id]=resume;
@@ -283,6 +297,10 @@ export class City {
   if(this.driving||this.boating||this.jump)return;
   this.jump=.62;this.feedback('dash');
  }
+ mission(id:string):Mission{
+  const stash=this.data.mini[id];
+  return isActivity(id)&&(!stash||stash.activity===id)?{...tasks[id],...gigs[id]}:tasks[id];
+ }
  get prize(){return this.win?(this.data.completed.length===11?'All eleven stops complete!':tasks[this.win].title):'';}
  complete(id:string){
   if(!valid(id)||(id==='downtown'&&!this.hallReady))return;
@@ -295,12 +313,14 @@ export class City {
   if(id==='downtown')a.night=true;
   if(id==='stadium')a.tickets=[];
   const reward=repeat?15:tasks[id].pay;
+  const title=this.mission(id).title,lunch=a.mini[id]?.activity==='tacos';
+  if(lunch)a.lunchBoost=90;
   a.money+=reward;
   a.started=a.started.filter(k=>k!==id);
   delete a.mini[id];a.current='';
   if(id===a.track)a.track=order.find(k=>!a.completed.includes(k))||'';
   this.win=id;
-  this.note('+$'+reward+' · '+(id==='river'&&!repeat?'Skateboard unlocked':tasks[id].title));
+  this.note('+$'+reward+' · '+(id==='river'&&!repeat?'Skateboard unlocked':title)+(lunch?' · '+lunchPerk:''));
   this.stop();this.save();this.feedback(a.completed.length===11?'won':'clear');
  }
  accept(id:string){
@@ -322,7 +342,7 @@ export class City {
   }else if(type==='hunt'||type==='delivery'||type==='dog'){
    this.note(this.goal?.name||tasks[id].title);
   }else{
-   a.mini[id]??={seed:Math.floor(Math.random()*1e6)};
+   a.mini[id]??={seed:Math.floor(Math.random()*1e6),...(isActivity(id)?{activity:id}:{})};
    a.current=id;
   }
   this.save();this.feedback('start');
@@ -347,7 +367,9 @@ export class City {
     else {this.stop();x=z=0;}
    }
    const norm=Math.hypot(x,z);
-   const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:a.ride==='skate'?10.6:a.owned.includes('sprint')?8.9:6.8;
+   const onFoot=a.ride==='foot'&&!this.boating;
+   const pace=(a.owned.includes('sprint')?8.9:6.8)*(a.lunchBoost>0?1.2:1);
+   const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:a.ride==='skate'?10.6:pace;
    const guided=this.route.length>0;
    let move=norm>.0001?(guided?1:Math.min(1,norm))*max:0;
    const skating=a.ride==='skate'&&!guided;
@@ -399,6 +421,7 @@ export class City {
       if(clear(p.x,nz,radius))p.z=nz;
      }
    }
+   if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
    if(!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};
    for(const point of places)if(!a.visited.includes(point.id)&&distance(door(point.id),p)<6){

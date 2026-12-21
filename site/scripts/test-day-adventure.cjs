@@ -100,7 +100,23 @@ robot.fix('fixed',true);const once=robot.data.money;robot.fix('again',true);asse
 robot.beginLab();robot.study('practice',false);
 const lab=new Adventure();lab.load();assert.ok(lab.log.onLab);lab.study('done',true);assert.equal(lab.data.money,once+120);
 const {rails}=load('rails');
-const {bank}=load('skate');
+const {bank,trickIndex,trickName,StreetSkate}=load('skate');
+for(const [nose,left,right] of [[false,1,2],[true,11,10]]){
+ assert.equal(trickIndex(flick(-40,0),nose),left);
+ assert.equal(trickIndex(flick(40,0),nose),right);
+ for(let dir=0;dir<bank;dir++){
+  const index=trickIndex(dir,nose),t=tricks[index],sk=new StreetSkate();
+  assert.equal(t.key,(nose?'Shift + ':'')+tricks[dir].key);
+  assert.equal(t.hint,tricks[dir].hint);
+  sk.pick(index,{x:0,z:0},0);
+  assert.equal(sk.name,t.name);
+  const shot=sk.pose(.60);
+  assert.ok(t.flip ? shot.roll*t.flip<0 : !shot.roll);
+  assert.ok(shot.pitch*(nose?1:-1)>0);
+ }
+}
+assert.equal(trickName(11,true),'Fakie heelflip');
+assert.equal(trickName(10),'Nollie kickflip');
 const wallet=lab.data.money;
 lab.session(undefined,true);
 const game=lab;
@@ -148,3 +164,38 @@ assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);
 game.leave();assert.equal(game.data.money,wallet);
 console.log('All 6 rails × 4 moves × 4 frame rates, mid-grind reload, balance loss, manuals, late rotations and practice mode passed.');
 console.log('PASS: all 18 pops, three rallies, repeat rewards, lesson and robot saves, recovery and stale-tab protection.');
+const {activities,gigs}=load('cityGame');
+for(const id of activities){
+ local.clear();session.clear();
+ const town=new Adventure();town.load();
+ if(id==='downtown')town.data.completed=order.filter(place=>place!==id);
+ town.accept(id);
+ assert.equal(town.mission(id).title,gigs[id].title);
+ const story=town.data.mini[id];
+ assert.equal(story.activity,id);
+ story.text='story';town.data.current='';town.save();
+ const round=town.beginGig(id);town.updateGig(round,'another round',false);
+ const again=new Adventure();assert.ok(again.load());
+ assert.equal(again.log.activeGig,id);
+ assert.equal(again.data.mini[id].text,'story');
+ const resumed=again.beginGig(id);
+ assert.equal(resumed.text,'another round');
+ again.updateGig(resumed,'finished',true);
+ again.updateGig(resumed,'finished',true);
+ assert.equal(again.data.money,gigs[id].cash);
+ assert.equal(again.log.gigWins[id],1);
+ assert.equal(again.log.activeGig,null);
+ if(id==='tacos')assert.equal(again.data.lunchBoost,90);
+ const next=again.beginGig(id);
+ again.updateGig(resumed,'duplicate',true);
+ assert.equal(again.log.activeGig,id);
+ again.updateGig(next,'finished',true);
+ assert.equal(again.data.money,gigs[id].cash+gigs[id].repeat);
+ delete again.data.mini[id].activity;
+ again.save();
+ const classic=new Adventure();assert.ok(classic.load());
+ classic.accept(id);
+ assert.equal(classic.mission(id).title,tasks[id].title);
+ assert.equal(classic.data.mini[id].activity,undefined);
+}
+console.log('PASS: story and side gig saves, classic checkpoints, single payouts, lunch boost and replays.');

@@ -1,9 +1,9 @@
 'use client';
 
 import {useRef,useState,type PointerEvent} from 'react';
-import {ChevronRight,RotateCcw,Footprints} from 'lucide-react';
+import {ChevronRight,RotateCcw,Footprints,ArrowRight} from 'lucide-react';
 import type {Adventure} from './adventure';
-import {bank,flick,grindNames,manuals,tricks} from './skate';
+import {trickIndex,trickName,flick,grindNames,manuals,tricks} from './skate';
 import {rails} from './rails';
 import s from './skating.module.css';
 
@@ -12,7 +12,7 @@ type Props={game:Adventure};
 function Pad({game,nose=false}:Props&{nose?:boolean}){
  const touch=useRef<{x:number;y:number;id:number}|null>(null);
  const [dir,setDir]=useState(-1);
- const st=game.skate,offset=nose?bank:0;
+ const st=game.skate,offset=trickIndex(0,nose);
  const cancel=()=>{touch.current=null;st.charging=false;setDir(-1);};
  function read(e:PointerEvent<HTMLButtonElement>){
    const a=touch.current;
@@ -26,7 +26,7 @@ function Pad({game,nose=false}:Props&{nose?:boolean}){
     touch.current={x:e.clientX,y:e.clientY,id:e.pointerId};st.charging=!st.start;setDir(0);
    }}
    onPointerMove={e=>{const n=read(e);if(n>=0)setDir(n);}}
-   onPointerUp={e=>{const n=read(e);if(n<0)return;cancel();game.jumpNow(n+offset);}}
+   onPointerUp={e=>{const n=read(e);if(n<0)return;cancel();game.jumpNow(trickIndex(n,nose));}}
    onPointerCancel={cancel} onLostPointerCapture={cancel}
    onClick={e=>{if(e.detail===0)game.jumpNow(offset);}}>
     <svg viewBox="0 0 50 22" width="44" height="21" aria-hidden="true">
@@ -35,7 +35,7 @@ function Pad({game,nose=false}:Props&{nose?:boolean}){
      <path d={nose?'M33 4H40L47 0V4L40 10H33Z':'M17 4H10L3 0V4L10 10H17Z'} fill="var(--arc-hot)"/>
     </svg>
     <span>{st.start?'Catch':nose?'Nose':'Tail'}</span>
-    {dir>=0&&<strong>{st.start&&dir===0?'Catch':tricks[dir+offset].name}</strong>}
+    {dir>=0&&<strong>{st.start&&dir===0?'Catch':trickName(trickIndex(dir,nose),st.switched)}</strong>}
  </button>;
 }
 export function SkateControls({game}:Props){
@@ -85,6 +85,9 @@ export function SkateMeter({game}:Props){
    </div>:clue?<div className={s.clue}>{clue}</div>:null}
  </div>;
 }
+// Diagonal Unicode arrows have missing glyphs on some phones.
+const directions=['tap','left','right','down','up','down left','down right','up left','up right'];
+const angles=[0,180,0,90,-90,135,45,-135,-45];
 export function TrickBook({game}:Props){
  const [tab,setTab]=useState(0);
  const st=game.skate;
@@ -102,11 +105,11 @@ export function TrickBook({game}:Props){
     <p>Tap Manual or flick it up for a nose manual. You can queue one in the air. Level out or pop again before you tip.</p>
     <p>Use Line up (R) for another try. Tap the camera in 3D to switch between the rail view and the street view. Free skate lets you jump between all six spots with Next spot (T).</p>
   </div>:<>
-    <p>{nose?'Pop off the nose with the front foot. On a keyboard hold Shift with the keys below.':'Tap or flick Tail to pop off your back foot. Tap again at the top of the jump for a clean catch.'}</p>
+    <p>{nose?'Flick left for heel, right for kick. Hold Shift on a keyboard. In switch stance, Nose gives you fakie tricks.':'Tap or flick Tail to pop off your back foot. Tap again at the top of the jump for a clean catch.'}</p>
     <div className={s.read}>
      {[0,4,8,2,6,3,5,1,7].map(i=>{
-      const n=i+bank*tab,u=tricks[n];
-      return <div key={n}><b>{u.hint}</b><span>{u.name}{st.landed.includes(n)?' ✓':''}</span><kbd>{nose?'⇧ ':''}{tricks[i].key}</kbd></div>;
+      const n=trickIndex(i,nose);
+      return <div key={n}><b>{i===0?'Tap':<ArrowRight role="img" aria-label={'Flick '+directions[i]} size={19} strokeWidth={3} style={{transform:'rotate('+angles[i]+'deg)'}}/>}</b><span>{trickName(n,st.switched)}{st.landed.includes(n)?' ✓':''}</span><kbd>{nose?'⇧ ':''}{tricks[i].key}</kbd></div>;
      })}
     </div>
     <p>After an ollie, kickflip or heelflip, quickly flick Tail up or down to add a frontside or backside 180. On a keyboard, press I or K in the air.</p>
