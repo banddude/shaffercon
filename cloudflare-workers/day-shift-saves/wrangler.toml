@@ -1,0 +1,17 @@
+name = "shaffercon-day-shift-saves"
+main = "index.js"
+compatibility_date = "2025-10-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shaffercon-day-shift-saves"
+database_id = "a12abb28-2ac0-4761-8b2b-73194ce2ecec"
+
+[[ratelimits]]
+name = "SAVE_LIMIT"
+namespace_id = "852069"
+[ratelimits.simple]
+limit = 60
+period = 60

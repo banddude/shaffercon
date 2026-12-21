@@ -1,14 +1,14 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
-import {Cloud,Copy,Download,Upload,X} from 'lucide-react';
+import {Cloud,Copy,Download,FolderOpen,Save,Share,Upload,X} from 'lucide-react';
 import {decode,gigs,isActivity,key} from './cityGame';
 import type {Adventure} from './adventure';
 import s from './saveDesk.module.css';
 
-const endpoint='https://shaffer-arcade.banddude.chatgpt.site/api/save';
+const endpoint:string='https://shaffercon-day-shift-saves.mikejshaffer.workers.dev/api/save';
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const slot=key+'-cloud',backup=key+'-undo';
+const slot=key+'-cloud-v2',backup=key+'-undo';
 type Link={code:string;revision:number;modified:number};
 type Candidate={link:Link|null;raw:string;summary:string};
 const display=(v:string)=>v.match(/.{1,4}/g)?.join('-')||'';
@@ -17,10 +17,15 @@ const create=()=>Array.from(crypto.getRandomValues(new Uint8Array(26)),n=>alphab
 const normalize=(v:string)=>v.replace(/[\s-]/g,'').toUpperCase();
 const read=(name:string)=>{try{return localStorage.getItem(name);}catch{return null;}};
 function savedLink():Link|null{
+ if(!endpoint)return null;
  try{
   const link=JSON.parse(read(slot)||'null');
   return link&&valid(link.code)&&Number.isSafeInteger(link.revision)&&link.revision>0?link:null;
  }catch{return null;}
+}
+function saveFile(raw:string){
+ const stamp=new Date().toISOString().slice(0,19).replace(/:/g,'-');
+ return new File([raw],'Day-Shift-LA-'+stamp+'.json',{type:'application/json'});
 }
 function describe(raw:string){
  const data=decode(raw);
@@ -41,10 +46,12 @@ function describe(raw:string){
  return (playing?playing+' · ':'')+data.completed.length+'/11 jobs · $'+data.money+' · '+data.photos.length+' stamps';
 }
 async function request(action:'get'|'put'|'remove',code:string,revision=0,raw?:string){
+ if(!endpoint)throw new Error('Use a save file instead.');
  const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),18000);
  try{
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',redirect:'error',
    referrerPolicy:'no-referrer',signal:timeout.signal,body:JSON.stringify({action,code,revision,snapshot:raw?JSON.parse(raw):undefined})});
+  if(res.status===429)throw new Error('Too many requests. Wait a minute, then try again.');
   if(res.status===409)throw new Error('The online copy changed. Check it before continuing. Your local game is safe.');
   if(res.status===404)throw new Error('No save found. Check your code or try a backup file.');
   if(!res.ok)throw new Error('Couldn’t reach the save desk. Try again or use a file.');
@@ -59,8 +66,23 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
  const [input,setInput]=useState(''),[busy,setBusy]=useState(false),[note,setNote]=useState('');
  const [preview,setPreview]=useState<Candidate|null>(null),[deleting,setDeleting]=useState(false);
  const [reveal,setReveal]=useState(false);
- const raw=read(key),undo=read(backup);
- const local=!!decode(raw)&&game.saving&&!game.stale;
+ const shared=read(key),undo=read(backup);
+ let raw=shared;
+ if(!game.saving){
+  try{
+   const pending=sessionStorage.getItem(key);
+   if(pending&&decode(pending)){
+    const {prior,...snapshot}=JSON.parse(pending);
+    if(!shared||prior===shared)raw=JSON.stringify(snapshot);
+   }
+  }catch{}
+ }
+ const local=!!decode(raw)&&(game.saving||raw!==shared)&&!game.stale;
+ const [canShare,setCanShare]=useState(false);
+ useEffect(()=>{
+  try{setCanShare(!!navigator.share&&!!navigator.canShare?.({files:[saveFile('{}')]}));}
+  catch{setCanShare(false);}
+ },[]);
  useEffect(()=>{
   const el=dialog.current!;
   el.showModal();
@@ -68,6 +90,7 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
   return ()=>{el.close();document.body.style.overflow=before;};
  },[]);
  function remember(next:Link|null){
+   if(!endpoint)return;
    if(next)localStorage.setItem(slot,JSON.stringify(next));else localStorage.removeItem(slot);
    setLink(next);setReveal(!!next);
  }
@@ -75,7 +98,7 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
    if(busy)return;
    setNote('');setBusy(true);
    try{await work();}
-   catch(err){setNote(err instanceof Error&&err.name==='Error'?err.message:'Couldn’t finish. Check your connection and browser storage, then try again.');}
+   catch(err){setNote(err instanceof Error&&err.name==='Error'?err.message:endpoint?'Couldn’t finish. Check your connection and browser storage, then try again.':'Couldn’t finish. Check your file and available browser storage.');}
    finally{setBusy(false);}
  }
  function store(){
@@ -99,25 +122,37 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
  function restore(){
   void run(async()=>{
    if(!preview)return;
-   if(game.newer())throw new Error('Another tab has progressed. Reopen your latest game first.');
-   if(raw&&decode(raw))localStorage.setItem(backup,raw);
-   sessionStorage.removeItem(key);
-   remember(preview.link);
+   if(game.newer()||read(key)!==shared)throw new Error('Another tab has progressed. Reopen your latest game first.');
+   if(raw&&raw!==preview.raw&&decode(raw))localStorage.setItem(backup,raw);
    localStorage.setItem(key,preview.raw);
-   // pagehide should never write the old running world over an import.
    game.stale=true;
+   try{sessionStorage.removeItem(key);}catch{}
+   try{remember(preview.link);}catch{try{localStorage.removeItem(slot);}catch{}}
+   // pagehide should never write the old running world over an import.
    window.location.reload();
   });
  }
- function download(){
-  if(!raw||!local)return;
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
-  a.download='Day-Shift-LA-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ function exportFile(share:boolean){
+  void run(async()=>{
+   if(!local||!raw||game.newer())throw new Error('Reopen your latest local game first.');
+   const data=saveFile(raw);
+   if(share){
+    try{await navigator.share({files:[data]});}
+    catch(err){
+     if(err instanceof Error&&err.name==='AbortError')return;
+     throw new Error('Sharing is unavailable. Choose Save file instead.');
+    }
+    return;
+   }
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(data);a.download=data.name;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   setNote('Look for '+data.name+' in your downloads or save it to Files.');
+  });
  }
  return <dialog className={s.desk} ref={dialog} aria-labelledby="save-title" onCancel={e=>{e.preventDefault();if(!busy)close();}}>
-   <div className={s.heading}><span><Cloud size={18}/> Day Shift LA</span><button type="button" disabled={busy} aria-label="Close saves" onClick={close}><X size={20}/></button></div>
+   <div className={s.heading}><span>{endpoint?<Cloud size={18}/>:<Save size={18}/>} Day Shift LA</span><button type="button" disabled={busy} aria-label="Close saves" onClick={close}><X size={20}/></button></div>
    <h2 id="save-title">Game saves</h2>
    <p>{local&&raw?'On this device · '+describe(raw):'Start a shift here or bring one over from another device.'}</p>
    <fieldset disabled={busy}>
@@ -133,6 +168,7 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
        await request('remove',link.code,link.revision);remember(null);setInput('');setDeleting(false);setNote('Online copy deleted.');
     })}>Delete for good</button></div>
    </div>:<>
+   {endpoint&&<>
    {(local||link)&&<div className={s.block}>
     {link?<><strong>Online · {new Date(link.modified).toLocaleString()}</strong>
      {reveal&&<code className={s.code}>{display(link.code)}</code>}
@@ -151,9 +187,14 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
     <input id="private-code" value={input} maxLength={54} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="Paste or enter code" onChange={e=>setInput(e.target.value)}/>
     <button type="submit">Find save</button>
    </form>
-   <div className={s.buttons}>
-    {local&&<button onClick={download}><Download size={15}/> Save file</button>}
-    <button onClick={()=>file.current?.click()}>Open file</button>
+   </>}
+   <div className={s.block}>
+    <strong>{local?'Take your shift to another device':'Load a save file'}</strong>
+    <p>{local?'Autosaves stay in this browser. Send the .json file to your other device, then choose Open file there.':'Choose a Day Shift LA .json file to preview your progress before loading it.'}</p>
+    <div className={s.buttons}>
+    {local&&canShare&&<button className={s.gold} onClick={()=>exportFile(true)}><Share size={16}/> Share file</button>}
+    {local&&<button className={canShare?undefined:s.gold} onClick={()=>exportFile(false)}><Download size={16}/> Save file</button>}
+    <button className={local?undefined:s.gold} onClick={()=>file.current?.click()}><FolderOpen size={16}/> Open file</button>
     <input type="file" accept=".json,application/json" hidden ref={file} onChange={e=>{
      const f=e.target.files?.[0];e.target.value='';if(!f)return;
      void run(async()=>{
@@ -164,9 +205,10 @@ export default function SaveDesk({game,close}:{game:Adventure;close:()=>void}){
     }}/>
     {undo&&decode(undo)&&<button onClick={()=>setPreview({raw:undo,link:null,summary:describe(undo)})}>Undo last load</button>}
    </div>
+   </div>
    </>}
    </fieldset>
    <div role="status" className={s.status}>{busy?'Working…':note}</div>
-   <p className={s.small}>Online saves store game progress and a timestamp under your private code. No email required. On a shared device, forget your code when you’re done.</p>
+   {endpoint&&<p className={s.small}>Online saves store game progress and a timestamp under your private code. No email required. On a shared device, forget your code when you’re done.</p>}
  </dialog>;
 }
