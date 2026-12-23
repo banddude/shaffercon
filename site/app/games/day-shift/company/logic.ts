@@ -1,6 +1,6 @@
 // The career: calls, days, money, crew, exams and ranks. Pure rules with no
 // DOM, so the whole climb from apprentice to contractor can be tested.
-import {jobs,jobOf,twists,twistOf,regulars,spots,type Job,type Step} from './jobs';
+import {jobs,jobOf,titleFor,twists,twistOf,regulars,spots,type Job,type Step} from './jobs';
 import {exam,page,pages,type Quiz} from './book';
 import {favors,favorOf} from './favors';
 
@@ -118,7 +118,7 @@ export function quote(c:Company,price:number):{c:Company;reply:Reply}{
  if(price<costs(c,j).total)return {c,reply:'low'};
  const deposit=cap(price);
  let n=learn(learn(step(c,{price:Math.round(price),deposit,beat:after(c,'quote')}),'deposit'),'contract');
- n=book(n,'Down payment, '+j.title,deposit);
+ n=book(n,'Down payment, '+titleFor(a.call),deposit);
  return {c:n,reply:'deal'};
 }
 export function permit(c:Company):Company{
@@ -199,7 +199,7 @@ export function settle(c:Company):{c:Company;bill:Bill}|null{
  const okay=['It works, and nobody got hurt. The good kind of boring.','Solid. A little crooked, like me.','Took a couple of tries. So did my marriage.'];
  const r=dice(c,c.count+31),pool=(stars<=2?bad:stars===3?okay:story?j.review:[...j.review.slice(1),...fine]).filter(t=>stars===5||!/five stars/i.test(t));
  const review=pool[Math.floor(r()*pool.length)]??fine[0];
- n=book(n,j.title,total);
+ n=book(n,titleFor(a.call),total);
  const rated=n.rated+1;
  n={...n,active:null,worked:true,count:n.count+1,hours:n.hours+hours,rated,stars:Math.round((n.stars*Math.min(rated,12)+stars)/(Math.min(rated,12)+1)*100)/100,perfect:n.perfect+ +(stars===5),
   best:{...n.best,[j.id]:Math.max(n.best[j.id]??0,stars)},reviews:[{day:n.day,who:a.call.client,text:review,stars},...n.reviews].slice(0,20)};
@@ -251,8 +251,8 @@ export function sleep(c:Company):{c:Company;night:Night}{
  if(c.sent){
   const j=jobOf(c.sent),who=helpers[c.crew[Math.floor(r()*c.crew.length)]],roll=r(),good=roll>.22;
   const earn=good?Math.round((j.budget-costs(c,j).total)*.55):-120;
-  n=book({...n,sent:''},who.name+' ran '+j.title,earn);
-  notes.push(good?who.name+' finished “'+j.title+'” and brought back $'+earn+'.':who.name+' wired it backward, then wired it forward. It cost you $120.');
+  n=book({...n,sent:''},who.name+' ran '+j.again,earn);
+  notes.push(good?who.name+' finished “'+j.again+'” and brought back $'+earn+'.':who.name+' wired it backward, then wired it forward. It cost you $120.');
  }
  const friday=c.day%5===0;
  if(friday&&c.rank>=3){

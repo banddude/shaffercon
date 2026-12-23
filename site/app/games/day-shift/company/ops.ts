@@ -6,7 +6,7 @@ import {bench as makers} from '../bench/steps';
 import {fromLatLng,byId,lots,places,roads,distanceTo} from '../cityMap';
 import {clear,nearby,distance,type Point} from '../travel';
 import type {Adventure} from '../adventure';
-import {jobs,jobOf,spots,twistOf,type Job,type Line,type Step} from './jobs';
+import {jobs,jobOf,spots,titleFor,twistOf,type Job,type Line,type Step} from './jobs';
 import {favorOf,type Folk} from './favors';
 import * as L from './logic';
 import * as S from './scenes';
@@ -77,14 +77,14 @@ export class Ops{
  /** The curb in front of today's customer, or the shop when there is nothing on. */
  get call():Point&{name:string;job:boolean}{
   const shop=this.shop,a=this.c.active;if(!a||this.atShop)return shop;
-  const key=a.call.job+a.call.at;if(this.door?.key!==key)this.door={key,p:{...curb(L.where(a.call)),name:jobOf(a.call.job).title}};
+  const key=a.call.job+a.call.at;if(this.door?.key!==key)this.door={key,p:{...curb(L.where(a.call)),name:titleFor(a.call)}};
   return {...this.door!.p,job:true};
  }
 
  // ---------------------------------------------------------------- opening doors
  ready(stage:Stage,bench:Bench){this.stage=stage;this.bench=bench;bench.sfx=(s,r)=>this.sfx(s,r);bench.pop=(t,g=true,at)=>{const p=bench.screen(at??{x:0,y:1.7});this.pop(t,g,p.x,p.y);};}
  private begin(mode:Mode){if(mode==='city')this.guests.clear();this.wipe=1;this.sfx('whoosh');this.mode=mode;this.pops=[];this.actions=[];}
- private dress(fixed:boolean){return {upgrades:this.c.upgrades,rank:this.c.rank,fixed,day:this.c.day,photos:0};}
+ private dress(fixed:boolean){const q=this.where==='job'?this.c.active?.call:null;return {upgrades:this.c.upgrades,rank:this.c.rank,fixed,look:q&&!q.story?1+q.at%3:0,who:q?nameOf(q.client):undefined};}
  start(){
   this.sync();
   if(!this.c.seen.includes('me')){this.hq();this.panel='newme';this.stage!.shot={kind:'hero'};this.stage!.angle=.25;this.stage!.cut();return true;}
@@ -196,7 +196,7 @@ export class Ops{
  }
  private look(id:string){
   const j=this.job!,f=j.finds.find(x=>x.id===id)!,before=this.c.known.length;this.stage!.shot={kind:'spot',id};this.stage!.hero.play('none');this.sfx(f.bad?'good':'click');
-  this.set(L.find(this.c,id));this.actions=[];const learned=f.page&&this.c.known.length>before?f.page:undefined;this.card={title:f.name,text:f.text,bad:f.bad,page:learned};if(learned)this.learned.push(learned);
+  this.set(L.find(this.c,id));this.actions=[];const learned=f.page&&this.c.known.length>before?f.page:undefined;const twice=!this.c.active!.call.story&&f.again;this.card={title:f.name,text:twice||f.text,bad:f.bad,page:learned};if(learned)this.learned.push(learned);
   this.cardDone=()=>{if(f.larry&&this.c.seen.filter(x=>x.startsWith('tape:')).length===3&&!this.c.seen.includes('larry2'))this.set(L.saw(this.c,'larry2-due'));};this.change();
  }
  private explain(){
@@ -315,7 +315,7 @@ export class Ops{
  wake(){this.panel=null;this.night=null;if(this.mode==='site')this.hq();this.note('Day '+this.c.day+'. '+pick(S.phoneTips));this.change();}
  take(i:number){
   const n=L.take(this.c,i);if(n===this.c)return;this.set(n);this.panel=null;this.wiring='ok';this.learned=[];this.sfx('good');this.game.tracking='call';
-  if(this.atShop){this.enter();return;}this.note(jobOf(n.active!.call.job).title+'. '+L.areaOf(n.active!.call)+'.');if(this.stage)this.stage.shot=null;this.refresh();
+  if(this.atShop){this.enter();return;}this.note(titleFor(n.active!.call)+'. '+L.areaOf(n.active!.call)+'.');if(this.stage)this.stage.shot=null;this.refresh();
  }
  made(){this.set(L.saw(this.c,'me'));this.panel=null;this.stage!.shot=null;this.say(S.intro,()=>{this.set(L.saw(this.c,'intro'));this.take(0);this.meet();});}
  style(p:Partial<L.Me>){this.set(L.wear(this.c,p));this.stage?.restyle(this.c.me,this.c.rank);this.sfx('click');}

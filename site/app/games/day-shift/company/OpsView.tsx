@@ -3,7 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowRight,BedDouble,BookOpen,Check,ChevronRight,DoorOpen,Eye,Hand,Hammer,Lock,MapPinned,MessageCircle,Package,Phone,Star,Store,Shirt,Users,X,Zap,Pause} from 'lucide-react';
 import {Ops,nameOf,type Icon} from './ops';
 import * as L from './logic';
-import {jobOf,twistOf} from './jobs';
+import {jobOf,titleFor,twistOf} from './jobs';
 import {answers,page,pages} from './book';
 import {skins,hairs,styles,outfits} from '../crew/looks';
 import {LoadCalc,Demand} from './Sums';
@@ -19,7 +19,7 @@ export function OpsView({ops,progress,pause}:{ops:Ops;progress:Progress;pause:()
  const c=ops.c,p=ops.panel;
  return <div className={s.ops} data-mode={ops.mode}>
   {ops.mode==='site'&&!ops.talk&&!ops.card&&!p&&<header className={s.top}>
-   <div className={s.goal}><small>{ops.where==='hq'?'Day '+c.day+' · '+L.ranks[c.rank].name:ops.job?.title}</small><b>{ops.objective||'Shaffer garage'}</b></div>
+   <div className={s.goal}><small>{ops.where==='hq'?'Day '+c.day+' · '+L.ranks[c.rank].name:c.active?titleFor(c.active.call):''}</small><b>{ops.objective||'Shaffer garage'}</b></div>
    <Clock ops={ops}/><button aria-label="Pause" className={s.round} onClick={pause}><Pause size={19} fill="currentColor"/></button></header>}
   {ops.mode==='site'&&!p&&!ops.talk&&!ops.card&&!c.seen.includes('walked')&&<div className={s.walk} aria-hidden="true"><Hand size={30} fill="currentColor"/>Drag to walk, or tap a spot</div>}
   {ops.mode==='site'&&!p&&ops.actions.length>0&&<div className={s.actions}>{ops.actions.map((a,i)=><button key={a.label} data-main={i===0} onClick={a.run}>{icons[a.icon]}<span>{a.label}</span></button>)}</div>}
@@ -88,11 +88,11 @@ function PhonePanel({ops,progress}:{ops:Ops;progress:Progress}){
   <div className={s.hours}><i style={{width:pct+'%'}}/></div><p className={s.muted}>{c.hours.toLocaleString()} hours on the job. {L.examReady(c)?'You’re ready for the exam. Talk to Jo at the shop.':'Next: '+L.ranks[c.rank].next}</p>
   <div className={s.tabs}>{[['calls','Calls'],['crew','Crew'],['book','Book'],['fans','You']].map(([k,t])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t}</button>)}</div>
   {tab==='calls'&&<div className={s.list}>
-   {c.active?<div className={s.now}><b>{jobOf(c.active.call.job).title}</b><small>{L.areaOf(c.active.call)} · in progress</small>{!c.active.call.story&&<button onClick={()=>{ops.set(L.drop(c));ops.shut();}}>Pass on this one</button>}</div>:c.worked?<p>You’re done for today. End the day on the shop couch, or from the button below.</p>:
-    c.calls.map((x,i)=>{const j=jobOf(x.job),t=twistOf(x.twist);return <button key={i} onClick={()=>ops.take(i)}><span><b>{j.title}</b><small>{nameOf(x.client)} · {L.areaOf(x)}{L.boss(c)?' · '+money(j.wage*(x.story?1:.8)*t.pay):''}</small><em>{x.story?j.teaser:t.name+'. '+t.text}</em></span>{x.story?<span className={s.tag}>Story</span>:<ChevronRight/>}</button>;})}
+   {c.active?<div className={s.now}><b>{titleFor(c.active.call)}</b><small>{L.areaOf(c.active.call)} · in progress</small>{!c.active.call.story&&<button onClick={()=>{ops.set(L.drop(c));ops.shut();}}>Pass on this one</button>}</div>:c.worked?<p>You’re done for today. End the day on the shop couch, or from the button below.</p>:
+    c.calls.map((x,i)=>{const j=jobOf(x.job),t=twistOf(x.twist);return <button key={i} onClick={()=>ops.take(i)}><span><b>{titleFor(x)}</b><small>{nameOf(x.client)} · {L.areaOf(x)}{L.boss(c)?' · '+money(j.wage*(x.story?1:.8)*t.pay):''}</small><em>{x.story?j.teaser:t.name+'. '+t.text}</em></span>{x.story?<span className={s.tag}>Story</span>:<ChevronRight/>}</button>;})}
    {c.worked&&!c.active&&<button className={s.primary+' '+s.wide} onClick={()=>ops.sleep()}><BedDouble size={19}/>End the day</button>}
-   {c.rank>=3&&c.crew.length>0&&!c.sent&&<><h3>Send a helper on a second call</h3>{Object.keys(c.best).filter(id=>id!=='larrys').slice(0,4).map(id=><button key={id} onClick={()=>ops.set(L.send(c,id))}><span><b>{jobOf(id).title}</b><small>Results at the end of the day</small></span><ChevronRight/></button>)}</>}
-   {c.sent&&<p className={s.muted}>A helper is out on “{jobOf(c.sent).title}.”</p>}
+   {c.rank>=3&&c.crew.length>0&&!c.sent&&<><h3>Send a helper on a second call</h3>{Object.keys(c.best).filter(id=>id!=='larrys').slice(0,4).map(id=><button key={id} onClick={()=>ops.set(L.send(c,id))}><span><b>{jobOf(id).again}</b><small>Results at the end of the day</small></span><ChevronRight/></button>)}</>}
+   {c.sent&&<p className={s.muted}>A helper is out on “{jobOf(c.sent).again}.”</p>}
   </div>}
   {tab==='crew'&&<div className={s.list}>{c.rank<1&&<p>You can bring a helper once you’re a journey electrician.</p>}{(Object.keys(L.helpers) as L.HelperId[]).filter(h=>h!=='larry'||c.crew.includes('larry')).map(h=>{const x=L.helpers[h],on=c.crew.includes(h);return <div key={h} className={s.now}><b>{x.name}</b><small>{x.line}</small><em>{x.perk}</em>{on?h!=='larry'&&<button onClick={()=>ops.set(L.letGo(c,h))}>Let {x.name} go</button>:<button className={s.primary} disabled={!L.canHire(c,h)} onClick={()=>ops.set(L.hire(c,h))}>{L.canHire(c,h)?'Hire '+x.name:c.rank<1?'Locked':'No free desk'}</button>}</div>;})}{c.rank>=3&&<p className={s.muted}>Payroll goes out every fifth day.</p>}</div>}
   {tab==='book'&&<div className={s.pages}><p className={s.muted}>{c.known.length} of {pages.length} pages. They come back on the exams.</p>{pages.map(q=>c.known.includes(q.id)?<details key={q.id}><summary>{q.title}</summary><p>{q.text}</p></details>:<div key={q.id} className={s.locked}><Lock size={14}/>Learn this on a job</div>)}<p className={s.fine}>A game, simplified. Real electrical work takes a license, a permit and local code.</p></div>}
@@ -101,7 +101,7 @@ function PhonePanel({ops,progress}:{ops:Ops;progress:Progress}){
 }
 function Quote({ops}:{ops:Ops}){
  const c=ops.c,a=c.active!,j=jobOf(a.call.job),k=L.costs(c,j),[price,setPrice]=useState(()=>Math.round(k.total*1.35/10)*10);
- return <div className={s.sheet} role="dialog" aria-modal="true" aria-label="Estimate"><Head title="Estimate" sub={j.title+' · '+nameOf(a.call.client)}/>
+ return <div className={s.sheet} role="dialog" aria-modal="true" aria-label="Estimate"><Head title="Estimate" sub={titleFor(a.call)+' · '+nameOf(a.call.client)}/>
   <table className={s.sum}><tbody><tr><td>Materials</td><td>{money(k.parts)}</td></tr>{k.permit>0&&<tr><td>Permit</td><td>{money(k.permit)}</td></tr>}<tr><td>Labor, {j.labor} hours</td><td>{money(k.labor)}</td></tr><tr><th>What it costs you</th><th>{money(k.total)}</th></tr></tbody></table>
   <label className={s.price}>Your price<b>{money(price)}</b><input type="range" min={Math.round(k.total*.9/10)*10} max={Math.round(j.budget*1.5/10)*10} step={10} value={price} onChange={e=>{setPrice(+e.target.value);ops.verdict='';}}/></label>
   <p className={s.muted}>{price>k.total?'You keep '+money(price-k.total)+', about '+Math.round(100*(price-k.total)/price)+' percent.':'You’d lose '+money(k.total-price)+'.'} Down payment: {money(L.cap(price))}. In California that’s 10 percent or $1,000, whichever is less.</p>

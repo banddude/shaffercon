@@ -4,20 +4,21 @@ export type Line=[who:string,text:string,act?:string,mood?:string];
 export type StepKind='lockout'|'probe'|'box'|'pull'|'strip'|'device'|'splice'|'breaker'|'energize'|'gfci'|'threeway'|'loadcalc'|'mount'|'hammer'|'clamp'|'spacing'|'demand';
 export type Device='gfci'|'dryer'|'ev'|'switch';
 export type Step={kind:StepKind;spot:string;say:string;device?:Device;amps?:number;poles?:1|2;wire?:14|12|10|8;volts?:number;circuit?:string;what?:string;n?:number};
-export type Find={id:string;name:string;text:string;bad:boolean;page?:string;larry?:boolean};
+/** `again` is what you see when the same thing turns up in somebody else's house. */
+export type Find={id:string;name:string;text:string;again?:string;bad:boolean;page?:string;larry?:boolean};
 export type Room='garage'|'bath'|'hall'|'laundry'|'kitchen'|'taqueria'|'driveway'|'switchroom'|'yard'|'larrys';
-export type Job={id:string;title:string;client:string;at:[lat:number,lng:number];area:string;room:Room;rank:number;hours:number;wage:number;budget:number;parts:number;permit:number;labor:number;
+export type Job={id:string;title:string;again:string;client:string;at:[lat:number,lng:number];area:string;room:Room;rank:number;hours:number;wage:number;budget:number;parts:number;permit:number;labor:number;
  teaser:string;meet:Line[];finds:Find[];steps:Step[];done:Line[];review:string[];after?:string;
  /** What they say when you explain the problem, ask the price and shake on it. */
  agree?:string;cost?:string;deal?:string};
 
 export const jobs:Job[]=[
- {id:'garage',title:'The extension cord museum',client:'jo',at:[34.0924,-118.2747],area:'Silver Lake',room:'garage',rank:0,hours:2000,wage:220,budget:780,parts:95,permit:90,labor:3,
+ {id:'garage',title:'The extension cord museum',again:'Garage on a cord',client:'jo',at:[34.0924,-118.2747],area:'Silver Lake',room:'garage',rank:0,hours:2000,wage:220,budget:780,parts:95,permit:90,labor:3,
   teaser:'Jo’s own garage. One cord does the work of ten.',
   meet:[['jo','First call is easy. It’s right here.','talk','happy'],['jo','That workbench runs on an extension cord. Plugged into a power strip. Plugged into a power strip.','point','talk'],['jo','Look around and tell me what’s wrong. Then we fix it like somebody’s paying.','arms','smug']],
   finds:[{id:'strips',name:'Power strips',text:'Three power strips, plugged into each other like a sad little train. Each one says “do not do this.”',bad:true,page:'cord'},
    {id:'tape',name:'Loose splice',text:'A splice hanging in open air, wrapped in pink tape. Who uses pink tape?',bad:true,page:'box',larry:true},
-   {id:'fridge',name:'Mini fridge',text:'Jo’s sandwich. There’s a note on it. The note says “I will know.”',bad:false},
+   {id:'fridge',name:'Mini fridge',text:'Jo’s sandwich. There’s a note on it. The note says “I will know.”',again:'There’s a sandwich in here too. There’s a note on it. It’s Jo’s handwriting.',bad:false},
    {id:'radio',name:'Radio',text:'It gets one station. It’s all injury lawyers.',bad:false}],
   steps:[{kind:'lockout',spot:'panel',say:'Shut off the garage circuit and lock it out',circuit:'GARAGE'},
    {kind:'box',spot:'bench',say:'Cut in a box above the bench'},
@@ -29,7 +30,7 @@ export const jobs:Job[]=[
    {kind:'gfci',spot:'bench',say:'Test the GFCI'}],
   done:[['jo','It works. Nobody’s on fire. That’s the whole job.','thumbs','happy'],['jo','About that pink tape. That’s Lightning Larry. He’ll beat any price in town, and most building codes.','facepalm','sad'],['jo','You’ll see more of it. Bring trash bags.','talk','smug']],
   review:['New kid didn’t touch my sandwich. Five stars. - Jo','It’s good work. I’d know. I was watching the whole time. - Jo'],after:'larry1'},
- {id:'bath',title:'The horror movie bathroom',client:'marisol',at:[34.0783,-118.2606],area:'Echo Park',room:'bath',rank:0,hours:2500,wage:260,budget:940,parts:110,permit:105,labor:4,
+ {id:'bath',title:'The horror movie bathroom',again:'Flickering bathroom',client:'marisol',at:[34.0783,-118.2606],area:'Echo Park',room:'bath',rank:0,hours:2500,wage:260,budget:940,parts:110,permit:105,labor:4,
   teaser:'The light flickers when she dries her hair.',
   meet:[['marisol','Thank you for coming! When I dry my hair, the light does a little horror movie.','talk','wow'],['marisol','And the outlet by the sink is dead. Lightning Larry said it was “resting.”','shrug','sad']],
   finds:[{id:'vanity',name:'Outlet by the sink',text:'An old two-prong outlet, eight inches from the sink. No GFCI. It isn’t resting. It’s plotting.',bad:true,page:'gfci'},
@@ -46,13 +47,13 @@ export const jobs:Job[]=[
   done:[['marisol','No flicker! I look amazing in steady light!','cheer','happy'],['marisol','I’m telling my whole building. All forty of them.','talk','happy']],
   agree:'So it wasn’t resting. I knew it. Outlets don’t rest.',
   review:['The light stopped flickering. Now I can see how dirty my mirror is. Four and a half stars.','They wore shoe covers. SHOE COVERS. Marry me.']},
- {id:'hall',title:'Nana Dot and the ghost',client:'nana',at:[34.0702,-118.2556],area:'Angelino Heights',room:'hall',rank:0,hours:2500,wage:280,budget:880,parts:70,permit:90,labor:4,
+ {id:'hall',title:'Nana Dot and the ghost',again:'Two stubborn switches',client:'nana',at:[34.0702,-118.2556],area:'Angelino Heights',room:'hall',rank:0,hours:2500,wage:280,budget:880,parts:70,permit:90,labor:4,
   teaser:'Her hall light turns itself on. She blames Harold.',
   meet:[['nana','Come in, dear. It’s my late husband Harold. He keeps turning the hall light on.','talk','calm'],['nana','You flip the switch downstairs, and nothing. You flip it upstairs, and it comes on when it feels like it.','shrug','wow'],['nana','Forty years I told that man to leave the lights alone.','arms','grit']],
   finds:[{id:'down',name:'Downstairs switch',text:'A three-way switch. The hot wire is on a traveler screw. Pink tape on everything.',bad:true,page:'threeway',larry:true},
    {id:'up',name:'Upstairs switch',text:'Same trouble up here. These two switches aren’t talking. They need counseling.',bad:true,page:'threeway'},
-   {id:'cat',name:'The cat',text:'His name is Breaker. He trips everyone.',bad:false},
-   {id:'photo',name:'Harold’s portrait',text:'He’s holding a roll of tape. It’s not pink. You’re relieved.',bad:false}],
+   {id:'cat',name:'The cat',text:'His name is Breaker. He trips everyone.',again:'It’s Breaker. Again. That cat gets around.',bad:false},
+   {id:'photo',name:'Harold’s portrait',text:'He’s holding a roll of tape. It’s not pink. You’re relieved.',again:'It’s Harold. Here too. Nobody in this house can explain it.',bad:false}],
   steps:[{kind:'lockout',spot:'panel',say:'Lock out the hall light',circuit:'HALL LT'},
    {kind:'probe',spot:'down',say:'Prove the switch box is dead',volts:0},
    {kind:'threeway',spot:'down',say:'Sort out the travelers and the commons'},
@@ -60,11 +61,11 @@ export const jobs:Job[]=[
   done:[['nana','Up. Down. Up. Down. Oh, it does what it’s told now.','cheer','happy'],['nana','So it wasn’t Harold.','sad','sad'],['nana','...Then who’s been eating my cookies?','think','smug']],
   agree:'Crossed wires. Harold had a few of those himself.',
   review:['Not haunted after all. A little disappointed, honestly. Five stars. - Dot','Fixed the ghost. Ate two cookies. Fair trade.']},
- {id:'dryer',title:'Hot laundry',client:'dev',at:[34.1062,-118.2862],area:'Los Feliz',room:'laundry',rank:1,hours:2200,wage:360,budget:1450,parts:230,permit:130,labor:6,
+ {id:'dryer',title:'Hot laundry',again:'New dryer circuit',client:'dev',at:[34.1062,-118.2862],area:'Los Feliz',room:'laundry',rank:1,hours:2200,wage:360,budget:1450,parts:230,permit:130,labor:6,
   teaser:'New electric dryer. No 240 volt outlet.',
   meet:[['dev','The dryer came today. The plug has four prongs. My wall has... opinions.','talk','sad'],['dev','I watched nine videos. I’ve never been less sure of anything.','facepalm','sad']],
   finds:[{id:'wall',name:'Laundry wall',text:'No 240 volt receptacle. A new 30 amp circuit goes here.',bad:true,page:'two40'},
-   {id:'vent',name:'Dryer vent',text:'Enough lint to knit a sweater. Lint burns. You point at it until Dev cleans it.',bad:true},
+   {id:'vent',name:'Dryer vent',text:'Enough lint to knit a sweater. Lint burns. You point at it until somebody cleans it.',bad:true},
    {id:'panel',name:'Panel',text:'Two open spaces. That’s nice. It’s not the same as having the power.',bad:true,page:'load'},
    {id:'sock',name:'One sock',text:'They always come alone.',bad:false}],
   steps:[{kind:'loadcalc',spot:'panel',say:'Make sure the panel can take a dryer',amps:100,what:'dryer'},
@@ -78,7 +79,7 @@ export const jobs:Job[]=[
   done:[['dev','It’s spinning. It’s warm. I’m not crying, that’s steam.','cheer','happy'],['dev','I’m deleting the videos.','thumbs','smug']],
   agree:'Okay. I followed about half of that. I got “lint.” I’ll clean the lint.',
   review:['I now understand 240 volts. My wife asked me to stop explaining it.','Clean work. They even found my sock.']},
- {id:'kitchen',title:'Chef Gigi trips again',client:'gigi',at:[34.0958,-118.3078],area:'East Hollywood',room:'kitchen',rank:1,hours:2600,wage:430,budget:2650,parts:380,permit:190,labor:11,
+ {id:'kitchen',title:'Chef Gigi trips again',again:'Kitchen that trips',client:'gigi',at:[34.0958,-118.3078],area:'East Hollywood',room:'kitchen',rank:1,hours:2600,wage:430,budget:2650,parts:380,permit:190,labor:11,
   teaser:'She cooks live online. The breaker keeps ending the show.',
   meet:[['gigi','I am LIVE in two hours. Last week the breaker cut me off in the middle of a soufflé.','talk','wow'],['gigi','Forty thousand people watched it fall. FORTY. THOUSAND.','cheer','grit'],['gigi','The toaster, the kettle and the mixer can never be friends. Fix that.','point','smug']],
   finds:[{id:'counter',name:'Counter outlets',text:'One tired 15 amp circuit feeds the whole counter. That’s why it trips.',bad:true,page:'kitchen'},
@@ -96,7 +97,7 @@ export const jobs:Job[]=[
   done:[['gigi','Toaster. Kettle. Mixer. ALL AT ONCE. Listen to them sing!','dance','happy'],['gigi','You were on camera the whole time, by the way. The chat calls you “Captain Outlet.” It’s sticking.','shrug','smug']],
   agree:'ONE circuit for all of this? That’s not a kitchen. That’s camping with a countertop.',
   review:['Soufflé stayed up. So did my view count.','The chat wants them back every week.']},
- {id:'lights',title:'Nico’s B flat buzz',client:'nico',at:[34.0907,-118.2986],area:'Santa Monica Blvd',room:'taqueria',rank:1,hours:2300,wage:390,budget:1980,parts:420,permit:120,labor:7,
+ {id:'lights',title:'Nico’s B flat buzz',again:'Buzzing lights',client:'nico',at:[34.0907,-118.2986],area:'Santa Monica Blvd',room:'taqueria',rank:1,hours:2300,wage:390,budget:1980,parts:420,permit:120,labor:7,
   teaser:'The old tube lights hum. The customers hum along.',
   meet:[['nico','Hear that? The lights buzz in B flat. My cousin wrote a song to it. It’s not good.','talk','sad'],['nico','Change them to LED. And if you’re hungry, you’re hungry. Eat something.','point','happy']],
   finds:[{id:'tube',name:'Tube lights',text:'Tired old ballasts, humming away. LED fixtures use far less power and know when to be quiet.',bad:true},
@@ -111,7 +112,7 @@ export const jobs:Job[]=[
   done:[['nico','So quiet. I can hear the grill. I can hear my own thoughts. Turn it back on.','think','wow'],['nico','I’m kidding! Here. Tacos. For life. Or until Thursday.','thumbs','happy']],
   agree:'So the lights are old, loud and full of tape. Like my uncle. Okay. Do it.',
   review:['My food finally looks as good as it tastes. My cousin needs a new hobby.','Bright, quiet, on time. They tried the red salsa and lived.']},
- {id:'ev',title:'Range anxiety',client:'priya',at:[34.1172,-118.2617],area:'Atwater Village',room:'driveway',rank:2,hours:2700,wage:620,budget:2750,parts:510,permit:220,labor:9,
+ {id:'ev',title:'Range anxiety',again:'Car charger',client:'priya',at:[34.1172,-118.2617],area:'Atwater Village',room:'driveway',rank:2,hours:2700,wage:620,budget:2750,parts:510,permit:220,labor:9,
   teaser:'Her car comes Friday. The charger is still in its box.',
   meet:[['priya','My car gets here Friday. The charger is set to 32 amps. I read the whole manual. Twice.','talk','happy'],['priya','A man in a pink shirt offered to plug it into my dryer. I closed the door slowly.','facepalm','grit']],
   finds:[{id:'panel',name:'Panel',text:'Room for a two-pole breaker. Run a load calculation before you promise anything.',bad:true,page:'load'},
@@ -129,19 +130,19 @@ export const jobs:Job[]=[
   done:[['priya','It’s green! The little light is green! I made a playlist for this moment.','dance','happy'],['priya','You’re the first contractor who told me the math. I liked the math.','talk','happy']],
   cost:'Give me the number. I already made a column for it.',deal:'That’s exactly what my spreadsheet said. I love my spreadsheet.',
   review:['Explained the 125 percent rule without making me feel like a 25 percent customer.','Car is charging. Heart is charged.']},
- {id:'study',title:'The building that ran out of power',client:'walt',at:[34.0494,-118.2535],area:'Downtown LA',room:'switchroom',rank:2,hours:2800,wage:700,budget:3400,parts:240,permit:0,labor:12,
+ {id:'study',title:'The building that ran out of power',again:'Load study',client:'walt',at:[34.0494,-118.2535],area:'Downtown LA',room:'switchroom',rank:2,hours:2800,wage:700,budget:3400,parts:240,permit:0,labor:12,
   teaser:'The quote for a new service is $180,000. Walt would like a second opinion.',
   meet:[['walt','They tell me this building’s out of power. New service, $180,000. For four car chargers.','arms','grit'],['walt','I’ve been here thirty years. The only thing we ever ran out of was coffee.','shrug','sad'],['walt','Can you prove it one way or the other?','talk','calm']],
   finds:[{id:'board',name:'Main switchboard',text:'Rated 400 amps, three phase. Nobody has measured what it really uses.',bad:true,page:'study'},
    {id:'label',name:'Panel schedule',text:'Circuit 12 says “???”. Circuit 14 says “NOT 12.”',bad:true},
    {id:'mop',name:'Mop bucket',text:'A mop bucket in front of the switchboard. You move it. That space has to stay clear.',bad:true},
-   {id:'chair',name:'Folding chair',text:'Walt’s office.',bad:false}],
+   {id:'chair',name:'Folding chair',text:'Walt’s office.',again:'Somebody’s office.',bad:false}],
   steps:[{kind:'clamp',spot:'board',say:'Clamp a sensor on each phase'},
    {kind:'demand',spot:'board',say:'Record 30 days and read the peak'}],
   done:[['walt','So we’ve got room. We had room the whole time.','think','wow'],['walt','You just saved me a hundred and eighty thousand dollars. I’m going to buy the good coffee.','cheer','happy']],
   cost:'And what do you charge to tell me the truth?',deal:'For $180,000 less than the other guy? Sold.',
   review:['Everybody else brought me a quote. These folks brought me an answer.','The good coffee is very good.']},
- {id:'panel',title:'The big one',client:'dev',at:[34.1131,-118.1925],area:'Highland Park',room:'yard',rank:3,hours:3200,wage:0,budget:7800,parts:2150,permit:420,labor:22,
+ {id:'panel',title:'The big one',again:'Panel upgrade',client:'dev',at:[34.1131,-118.1925],area:'Highland Park',room:'yard',rank:3,hours:3200,wage:0,budget:7800,parts:2150,permit:420,labor:22,
   teaser:'Dev bought a house. The panel is older than disco.',
   meet:[['dev','Remember me? I bought a house! It’s a “fixer.” The panel makes a sound.','talk','happy'],['dev','It’s not a bad sound. It’s more of a... sigh.','shrug','sad']],
   finds:[{id:'old',name:'Old 100 amp panel',text:'Full. Two wires under half the screws. The cover is warm. Panels should not be warm.',bad:true,page:'torque'},
@@ -157,7 +158,7 @@ export const jobs:Job[]=[
   done:[['dev','Two hundred amps! I don’t know what to do with this much power!','cheer','happy'],['dev','I’m going to toast two breads at once.','think','smug']],
   cost:'Okay. How bad is it? I’m sitting down. I’m not, but pretend.',deal:'Deal. I was saving up for a boat. I don’t even like boats.',
   review:['The panel no longer sighs. Neither do I.','Every circuit is labeled. In handwriting you can READ.']},
- {id:'larrys',title:'Physician, heal thyself',client:'larry',at:[34.0865,-118.2438],area:'Elysian Valley',room:'larrys',rank:3,hours:3400,wage:0,budget:5200,parts:900,permit:240,labor:16,
+ {id:'larrys',title:'Physician, heal thyself',again:'Larry’s place',client:'larry',at:[34.0865,-118.2438],area:'Elysian Valley',room:'larrys',rank:3,hours:3400,wage:0,budget:5200,parts:900,permit:240,labor:16,
   teaser:'Lightning Larry needs an electrician. Tell no one.',
   meet:[['larry','Okay. Okay. Don’t laugh.','facepalm','sad'],['larry','I did my own house. The lamp shocks the dog. The dog shocks the mailman.','talk','sad'],['larry','I never learned it right, kid. I just learned it cheap.','shrug','sad']],
   finds:[{id:'lamp',name:'The lamp',text:'Hot and neutral are swapped. The whole lamp is live. The dog was right.',bad:true,page:'colors',larry:true},
@@ -176,6 +177,8 @@ export const jobs:Job[]=[
   review:['I was the problem. Five stars. - L. Larry','The dog is touching the lamp on purpose now. He’s so happy. - L. Larry'],after:'larry4'},
 ];
 export const jobOf=(id:string)=>jobs.find(j=>j.id===id)!;
+/** A story call has a name. A repeat call has a description. */
+export const titleFor=(call:{job:string;story:boolean})=>call.story?jobOf(call.job).title:jobOf(call.job).again;
 export const larryFinds=jobs.flatMap(j=>j.finds.filter(f=>f.larry).map(f=>j.id+':'+f.id));
 
 /** Little complications that keep a repeat call fresh. */
