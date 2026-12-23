@@ -62,6 +62,10 @@ for(const bad of ['','{','null','{"v":1}','{"v":2,"active":{"call":{"job":"nope"
 assert.ok(L.load('{"v":2,"day":"x","crew":5}').calls.length);
 // A failed exam costs a day, never the career.
 c={...L.fresh(3),hours:9000};c=L.sit(c);while(c.quiz)c=L.mark(c,false).c;assert.equal(c.rank,0);assert.equal(L.examReady(c),null);c=L.sleep(c).c;assert.equal(L.examReady(c),'journey');
+// A helper can take one step per job, but only a kind you have already done yourself.
+{let h={...L.fresh(8),rank:1,crew:['tala'],seen:[],best:{garage:5}};h.calls=[{job:'dryer',twist:'none',client:'dev',at:-1,story:true}];h=L.take(h,0);h=L.met(h);for(const f of J.jobOf('dryer').finds)h=L.find(h,f.id);h=L.surveyed(h);h=L.loaded(h);
+ while(L.stepNow(h).kind!=='pull')h=L.finish(h,{score:1,faults:[]});assert.equal(L.spare(h),null,'do it yourself first');h=L.saw(L.saw(h,'did:pull'),'did:strip');assert.equal(L.spare(h),'tala');
+ h=L.lend(h,'tala');assert.equal(L.stepNow(h).kind,'strip');assert.equal(L.spare(h),null,'once per job');assert.equal(L.lend(h,'tala'),h);assert.ok(L.load(JSON.stringify(h)).active);}
 // Street favors: three a day, new faces first, paid once each.
 c=L.fresh(12);assert.equal(c.street.length,0,'nobody asks a stranger on day one');c=L.take(c,0);c=work(c,1).c;assert.equal(c.street.length,3);
 const met=new Set();

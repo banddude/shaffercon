@@ -52,16 +52,16 @@ export default function GamePage() {
             <p>Hours on the job count toward your license. Pass the state exam to make journey electrician, then become foreman, write your own estimates and pull your own permits. Pass the C-10 exams and the shop is yours, along with the payroll and the rent.</p>
             <p>Along the way you’ll wire a dryer, size a car charger, save a building from a $180,000 upgrade it didn’t need and find out who keeps leaving all that pink tape.</p>
             <h3>Off the clock</h3>
-            <p>The whole city is open. Drive the van, rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
+            <p>The whole city is open. Somebody under a blue exclamation point needs a hand: a coffee cart with no power, a busker with a dead amp, a shed with very big plans. Drive the van, rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />
-              <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown and land three tricks to keep it. To borrow one right now, open <a href="#skate">Free skate</a>.</p>
+              <p><strong>Want the skateboard?</strong> Finish your first job. Jo has her nephew’s old one, and he’s a dentist now. To borrow one right now, open <a href="#skate">Free skate</a>.</p>
             </div>
             <Updates/>
           </div>
           <div>
             <h3>How to play</h3>
-            <p>Drag anywhere on the left side of the screen to move, or tap a street to walk there. The blue pin marks today’s job. On the workbench your finger is your hand: drag wires, tap screws, hold to tighten.</p>
+            <p>Drag anywhere on the left side of the screen to move, or tap a street to walk there. The blue pin marks today’s job. In a room, tap anything to walk over and use it. On the workbench your finger is your hand: drag wires, tap screws, hold to tighten.</p>
             <dl className={s.controls}>
               <div><dt>Move or steer</dt><dd><kbd>WASD</kbd> or arrow keys</dd></div>
               <div><dt>Talk, knock or use</dt><dd><kbd>E</kbd></dd></div>

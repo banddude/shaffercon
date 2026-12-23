@@ -91,3 +91,9 @@ export const credits:[job:string,who:string,text:string][]=[
  ['panel','Dev’s new house','Two breads. At once. Whenever he likes.'],
  ['larrys','Larry’s place','Every wall is cool. The dog forgave him. The mailman’s still deciding.'],
  ['','Inspector Pell','He smiled. There’s a photo. He denies the photo.']];
+
+/** A helper finishes a step. */
+export const lent:Record<string,string[]>={
+ tala:['Done. It’s level. I checked twice. Then I checked the level.','Torqued to the printed number. I also alphabetized your screws.','Finished. I left you a note about it. And a drawing. And an index.'],
+ bix:['Done! The wall is fine. The wall is mostly fine.','I did it! I didn’t even need the instructions! There were instructions?','All set, boss. I only broke the thing I was supposed to break.'],
+ larry:['Done, boss. No tape. I WANTED to. But no tape.','I did it the long way. The long way is so LONG.','Look at that. It’s safe. I made a safe thing.']};

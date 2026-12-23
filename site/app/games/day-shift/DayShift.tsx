@@ -113,7 +113,12 @@ export default function DayShift(){
    // A favor ends where it started, with a thank-you.
    if(ops.favor){ops.thank();show('street');return;}
    const p=ops.from;game.stop();game.data.position={x:p.x,z:p.z};game.data.ride='foot';game.data.angle=0;game.call=ops.call;game.tracking='call';world.current?.style?.(ops.c.me,ops.c.rank);
-   if(ops.finale){ops.finale=false;game.flight={t:0,lit:0,at:0};show('finale');}else show('play');
+   if(!curtain())show('play');
+ }
+ /** The ending, the first time or on request. */
+ function curtain(){
+   if(!ops.finale)return false;
+   ops.finale=false;game.flight={t:0,lit:0,at:0};show('finale');return true;
  }
  /** Stop and help somebody on the sidewalk. */
  function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
@@ -304,7 +309,7 @@ export default function DayShift(){
      return;
     }
     if(mode==='phone'||mode==='street'){
-     if(ops.mode!=='city')show('site');else if(!ops.panel&&!ops.talk){game.call=ops.call;show('play');if(ops.toast){game.note(ops.toast);ops.toast='';}}
+     if(ops.mode!=='city')show('site');else if(curtain())return;else if(!ops.panel&&!ops.talk){game.call=ops.call;show('play');if(ops.toast){game.note(ops.toast);ops.toast='';}}
      else if(ops.tick(dt,now/1000)||now-refresh>240){update();refresh=now;}
     }
     if(mode==='play'||mode==='jam'||mode==='rush'){

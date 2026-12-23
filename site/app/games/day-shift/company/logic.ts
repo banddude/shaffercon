@@ -11,10 +11,10 @@ export const ranks=[
  {name:'C-10 contractor',next:'Finish every story call',hours:20000},
  {name:'LA Legend',next:'You did it. Now do it again.',hours:26000}] as const;
 export type HelperId='bix'|'tala'|'larry';
-export const helpers:Record<HelperId,{name:string;line:string;perk:string;pay:number}>={
- bix:{name:'Bix',line:'Very strong. Very fast. Has never read a label.',perk:'Carries the materials for you',pay:260},
- tala:{name:'Tala',line:'Measures twice. Then measures you.',perk:'Catches one mistake on every job',pay:320},
- larry:{name:'Larry',line:'Reformed. Mostly. We check his pockets for tape.',perk:'Spots every problem at the site walk',pay:180}};
+export const helpers:Record<HelperId,{name:string;line:string;perk:string;skill:number;pay:number}>={
+ bix:{name:'Bix',line:'Very strong. Very fast. Has never read a label.',perk:'Carries the materials and takes one step off your hands on every job',skill:.82,pay:260},
+ tala:{name:'Tala',line:'Measures twice. Then measures you.',perk:'Catches one mistake and takes one step off your hands on every job',skill:.96,pay:320},
+ larry:{name:'Larry',line:'Reformed. Mostly. We check his pockets for tape.',perk:'Spots every problem and takes one step off your hands on every job',skill:.88,pay:180}};
 export type Upgrade={id:string;name:string;text:string;cost:number;rank:number};
 export const upgrades:Upgrade[]=[
  {id:'meter',name:'Better meter',text:'Problems at a job site show up with a marker',cost:240,rank:0},
@@ -29,7 +29,7 @@ export const upgrades:Upgrade[]=[
 export type Call={job:string;twist:string;client:string;at:number;story:boolean};
 export type Beat='meet'|'find'|'quote'|'permit'|'load'|'work'|'inspect'|'pay';
 export type Mark={kind:Step['kind'];score:number;faults:string[]};
-export type Run={call:Call;beat:Beat;found:string[];step:number;marks:Mark[];redo:number;price:number;deposit:number;clock:number;caught:boolean;back?:number};
+export type Run={call:Call;beat:Beat;found:string[];step:number;marks:Mark[];redo:number;price:number;deposit:number;clock:number;caught:boolean;back?:number;lent?:HelperId[]};
 export type Review={day:number;who:string;text:string;stars:number};
 /** A stranger with a small problem. `at` picks the stretch of sidewalk. */
 export type Stop={id:string;at:number;done:boolean};
@@ -128,6 +128,13 @@ export function permit(c:Company):Company{
 export const loaded=(c:Company):Company=>c.active?.beat==='load'?step(c,{beat:'work'}):c;
 export const steps=(c:Company)=>c.active?jobOf(c.active.call.job).steps:[];
 export const stepNow=(c:Company)=>c.active?.beat==='work'?steps(c)[c.active.step]:undefined;
+/** Work a helper can take over, once you have done it yourself. */
+const handy:Step['kind'][]=['box','pull','strip','device','splice','breaker','mount','hammer','clamp','spacing'];
+export function spare(c:Company):HelperId|null{
+ const a=c.active,s=stepNow(c);if(!a||!s||a.back!==undefined||!handy.includes(s.kind)||!c.seen.includes('did:'+s.kind))return null;
+ return c.crew.find(id=>id!==a.call.client&&!a.lent?.includes(id))??null;
+}
+export const lend=(c:Company,id:HelperId):Company=>spare(c)?finish(step(c,{lent:[...(c.active!.lent??[]),id]}),{score:helpers[id].skill,faults:[]}):c;
 const teaches:Partial<Record<Step['kind'],string>>={lockout:'lockout',probe:'test',pull:'stud',strip:'six',breaker:'size',gfci:'gfci',threeway:'threeway',loadcalc:'load',hammer:'ground',clamp:'study',demand:'study',spacing:'kitchen',mount:'torque'};
 export function finish(c:Company,mark:{score:number;faults:string[]}):Company{
  const a=c.active,s=stepNow(c);if(!a||!s)return c;

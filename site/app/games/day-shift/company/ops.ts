@@ -12,7 +12,7 @@ import * as L from './logic';
 import * as S from './scenes';
 
 export type Panel='newme'|'phone'|'quote'|'permit'|'report'|'inspect'|'exam'|'locker'|'shop'|'night'|'hire'|'loadcalc'|'demand'|null;
-export type Icon='talk'|'look'|'work'|'leave'|'carry'|'phone'|'bed'|'locker'|'shop'|'skate'|'enter';
+export type Icon='lend'|'talk'|'look'|'work'|'leave'|'carry'|'phone'|'bed'|'locker'|'shop'|'skate'|'enter';
 export type Action={label:string;icon:Icon;run:()=>void};
 export type Pop={id:number;text:string;good:boolean;x:number;y:number;until:number};
 export type Mode='city'|'site'|'bench';
@@ -99,7 +99,7 @@ export class Ops{
  enter(){
   if(!this.c.active){this.hq();return;}
   const s=this.stage!,a=this.c.active,j=jobOf(a.call.job);this.from=this.call;this.begin('site');this.where='job';s.restyle(this.c.me,this.c.rank);
-  s.enter(j.room,this.dress(false),{client:a.call.client});if(this.c.crew[0]&&!this.atShop){const q=s.set!;s.add(this.c.crew[0],q.start[0]+.85,q.start[1]-.1,Math.PI);}
+  s.enter(j.room,this.dress(false),{client:a.call.client});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
   const list=j.steps,at=a.back??a.step,off=list.findIndex(x=>x.kind==='lockout'),on=list.map(x=>x.kind).lastIndexOf('energize');
   s.power=a.beat==='work'&&off>=0&&at>off&&at<=on||twistOf(a.call.twist).blind&&a.beat!=='pay'&&a.beat!=='inspect'?0:1;
   this.refresh();
@@ -181,7 +181,7 @@ export class Ops{
   }
   if((a.beat==='quote'||a.beat==='permit')&&near)out.push({label:a.beat==='quote'?'Estimate':'Permit',icon:'work',run:()=>this.open(a.beat as Panel)});
   if(a.beat==='load'){if(!s.carrying&&exit)out.push({label:'Grab the materials',icon:'carry',run:()=>{s.carry(true);this.sfx('thud');this.refresh();this.change();}});else if(s.carrying&&at(j.steps[0].spot,1.15))out.push({label:'Set it down',icon:'carry',run:()=>{s.carry(false);this.sfx('thud',.8);this.set(L.loaded(c));this.refresh();this.change();}});}
-  if(a.beat==='work'){const q=L.stepNow(c)!;if(at(q.spot,1.15))out.push({label:q.say,icon:'work',run:()=>this.work()});}
+  if(a.beat==='work'){const q=L.stepNow(c)!;if(at(q.spot,1.15)){out.push({label:q.say,icon:'work',run:()=>this.work()});const h=L.spare(c);if(h)out.push({label:'Let '+L.helpers[h].name+' do it',icon:'lend',run:()=>this.handOff(h)});}}
   if(exit&&a.beat!=='load'&&!this.atShop)out.push({label:'Step outside',icon:'leave',run:()=>this.leave()});
   return out.slice(0,2);
  }
@@ -217,6 +217,19 @@ export class Ops{
   if(q.kind==='loadcalc'||q.kind==='demand'){this.open(q.kind);return;}
   const a=this.c.active!,e:Env={laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:this.c.crew.includes('tala'),dark:this.stage!.power<.5,wall:this.stage!.set!.wall,wiring:this.wiring??'ok',glove:0,voice:()=>{}};
   this.begin('bench');this.toast='';this.bench!.start(makers[q.kind]!,q,e);if(twistOf(a.call.twist).id==='parrot'&&Math.random()<.5)setTimeout(()=>{if(this.mode==='bench')this.pop(pick(['“SQUAWK! Wrong wire!”','“SQUAWK! Pay the man!”','“SQUAWK! That’s crooked!”']),false,.5,.24);},2600);this.change();
+ }
+ /** A helper takes this one. You get to stand there with your arms crossed. */
+ private handOff(id:L.HelperId){
+  const s=this.stage!,q=L.stepNow(this.c)!,spot=s.set!.spots[q.spot];if(!s.cast.has(id))s.add(id,s.set!.start[0]+.85,s.set!.start[1],Math.PI);
+  this.wipe=1;this.sfx('whoosh');s.cut();this.busy=true;this.actions=[];s.target(null);const side=s.x>=spot.stand[0]?1:-1;s.x=spot.stand[0]+side*1.0;s.z=Math.min(s.z+.25,spot.stand[1]+.5);s.face(spot.look[0],spot.look[2]);s.act('you','arms','smug');this.change();
+  s.walk(id,spot.stand[0]-side*.1,spot.stand[1],()=>{
+   const a=s.cast.get(id);if(a)a.yaw=Math.atan2(spot.look[0]-a.x,spot.look[2]-a.z);s.act(id,q.kind==='hammer'?'hammer':'work','calm');
+   const noise:Sfx[]=({pull:['drill','drill','slide'],strip:['snap','zip','zip'],hammer:['hammer','hammer','hammer'],box:['saw','saw','thud']} as Record<string,Sfx[]>)[q.kind]??['click','ratchet','clunk'];noise.forEach((n,i)=>setTimeout(()=>{if(this.busy)this.sfx(n);},250+i*620));
+   setTimeout(()=>{
+    this.busy=false;if(!this.c.active||L.stepNow(this.c)!==q)return;s.act(id,'none','happy');s.act('you','none','happy');if(q.kind==='device')this.wiring='ok';const before=new Set(this.c.known);this.set(L.lend(this.c,id),true);this.sfx('good');const fresh=this.c.known.find(k=>!before.has(k));if(fresh)this.learned.push(fresh);
+    this.say([[id,pick(S.lent[id]),pick(['thumbs','talk','shrug']),'happy']],()=>this.after());
+   },2300);
+  });
  }
  result(r:Result){
   if(this.favor){this.repay(r);return;}
@@ -257,6 +270,7 @@ export class Ops{
  private queue:Line[]=[];
  /** Set once, when the story is over and the city should have its moment. */
  finale=false;
+ replay(){this.panel=null;this.finale=true;if(this.mode!=='city')this.leave();this.change();}
  collected(){
   this.panel=null;this.stage!.act('you','none','calm');const q=this.queue;this.queue=[];this.stage!.shot=null;
   const owned=this.game.data.owned;if(this.c.count===1&&!owned.includes('deck')){owned.push('deck');this.game.save();}

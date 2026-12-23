@@ -88,7 +88,7 @@
 /* Postcards */
 .finale{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:var(--paper);padding:var(--top) var(--right) calc(var(--bottom) + 3vh) var(--left);background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 74%,transparent),transparent 58%);cursor:pointer}
 .finale>div{width:min(100%,30rem);animation:credit .7s ease-out}
-.finale h2{font-size:clamp(2.3rem,10vmin,3.7rem);line-height:1;letter-spacing:-.02em;margin:0 0 .6rem;color:var(--paper);text-wrap:balance}.finale h2 em{font-style:normal;color:var(--primary)}
+.finale h2{font-size:clamp(2.3rem,10vmin,3.7rem);line-height:1;letter-spacing:-.02em;margin:0 0 .6rem;color:var(--paper);text-wrap:balance}.finale h2 em{font-style:normal;color:color-mix(in srgb,var(--primary) 62%,var(--paper))}
 .finale p{font-size:1.2rem;font-weight:600;line-height:1.42;margin:0;color:var(--paper);text-wrap:balance}
 .finale .row{justify-content:center;margin-top:1.2rem}.finale .row :is(a,button){background:color-mix(in srgb,var(--paper) 18%,transparent);color:var(--paper)}.finale .row .primary{background:var(--primary)}.finale .tag{justify-content:center}
 @keyframes credit{from{opacity:0;transform:translateY(18px)}}

@@ -142,9 +142,10 @@ export class Stage{
   }
   s.tick?.(t,dt);
   // Lights: warm bulbs with power, one headlamp without it.
-  const out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.7:.12+2.05*L;this.sky.intensity=out?1.7:.30+1.05*L;this.fill.position.set(5,4,6);this.fill.intensity=out?.6:.10+.45*L;
+  // A headlamp pointed at a face from a yard away is rude, so it dims for a chat.
+  const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.7:.12+2.05*L;this.sky.intensity=out?1.7:.30+1.05*L+.55*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.6:.10+.45*L;
   this.bulbs.forEach((b,i)=>{b.intensity=out||!s.lamps[i]?0:7*L;});
-  const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:46*(1-L);
+  const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:46*(1-L)-41*chat;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
   // Markers.
   const g=this.goal;this.mark.visible=!!g&&!this.shot;

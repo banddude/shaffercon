@@ -106,6 +106,7 @@
 .walk{position:absolute;left:calc(var(--left) + 6px);bottom:calc(var(--bottom) + 152px);display:flex;align-items:center;gap:.4rem;background:var(--background);color:var(--text);font-weight:800;border-radius:1rem;padding:.55rem .9rem;box-shadow:0 5px 20px color-mix(in srgb,var(--text) 30%,transparent);animation:sway 1.4s ease-in-out infinite alternate}
 .walk svg{stroke:var(--background)}
 @keyframes sway{to{transform:translateX(16px)}}
+.again{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:50px;border-radius:1rem;border:1.5px solid var(--line);background:var(--background);font-weight:780;margin-top:.5rem}.again svg{color:var(--primary)}
 .big{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:.2rem 0 .5rem!important}
 .bar{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;align-items:baseline;font-weight:700}.bar b{color:var(--mute);font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums}
 .bar i{grid-column:1/-1;height:9px;border-radius:6px;background:var(--soft);overflow:hidden}.bar em{display:block;height:100%;background:var(--primary);border-radius:6px}
