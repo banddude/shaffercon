@@ -56,7 +56,7 @@ export class Stage{
   this.remove(id);const p=new Person(castLook(id)),shade=blob(.9,.75);this.scene.add(p.root,shade);
   const a:Actor={id,p,x,z,yaw,to:null,speed:0,shade};this.cast.set(id,a);return a;
  }
- remove(id:string){const a=this.cast.get(id);if(a){a.p.dispose();a.p.root.removeFromParent();a.shade.removeFromParent();this.cast.delete(id);}}
+ remove(id:string){const a=this.cast.get(id);if(a){a.p.dispose();a.p.root.removeFromParent();a.shade.geometry.dispose();(a.shade.material as T.Material).dispose();a.shade.removeFromParent();this.cast.delete(id);}}
  walk(id:string,x:number,z:number,done?:()=>void){const a=this.cast.get(id);if(a){a.to=[x,z];a.done=done;}else done?.();}
  act(id:string,act:Act,mood?:Mood){const p=id==='you'?this.hero:this.cast.get(id)?.p;p?.play(act,mood);}
  // ---------------------------------------------------------------- pointers
