@@ -7,7 +7,7 @@
 .bar{height:8px;background:#fff2;border-radius:8px;margin-top:8px}
 .bar i{display:block;height:100%;background:#ffbb35;border-radius:8px}
 .note{background:#1d2c50;border-left:4px solid #ffbb35;padding:10px 12px;border-radius:10px;margin-block:14px;min-height:3rem}
-.wrap h2{font-size:1.15rem;font-weight:800;margin:18px 0 8px}
+.wrap h2{color:#fff8e8;font-size:1.15rem;font-weight:800;margin:18px 0 8px}
 .wrap p{margin-block:8px}
 .wrap ol{display:flex;gap:5px;list-style:none;padding:0}
 .wrap li{flex:1;height:6px;border-radius:6px;background:#fff2}
