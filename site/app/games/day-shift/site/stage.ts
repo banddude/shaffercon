@@ -125,7 +125,7 @@ export class Stage{
     e.set(p.x+ux*(2.15+tall*.5)+uz*.62,1.62*(p.p.style.height??1),p.z+uz*(2.15+tall*.5)-ux*.62);a.set(p.x+uz*.05,1.36*(p.p.style.height??1)-tall*.24,p.z-ux*.05);fov=34+tall*14;this.hero.root.visible=Math.hypot(e.x-this.x,e.z-this.z)>.9;}
   }else if(k?.kind==='spot'){const q=s.spots[k.id];if(q){const m=s.movers?.[k.id]?.position,[x,y,z]=m?[m.x,m.y+.2,m.z]:q.look,dx=q.stand[0]-x,dz=q.stand[1]-z,d=Math.hypot(dx,dz)||1,r=1.75*(q.far??1);e.set(x+dx/d*r+.3*Math.min(1,q.far??1),Math.max(y+(q.lift??.28),.5),z+dz/d*r);a.set(x,y,z);fov=38+tall*10;this.hero.root.visible=false;}}
   else if(k?.kind==='hero'){const x=Math.sin(this.angle),z=Math.cos(this.angle);e.set(this.x+x*2.9+z*.5,1.45,this.z+z*2.9-x*.5);a.set(this.x,1.05-tall*.3,this.z);fov=36+tall*12;this.hero.root.visible=true;}
-  else{this.hero.root.visible=true;const lim=Math.max(0,s.w/2-2.0-c.aspect*1.4),x=clamp(this.x,-lim,lim),far=k?.kind==='wide'?2:0;e.set(x*.94,3.55+tall*2.5+far,this.z*.86+5.3+tall*1.3+far*1.6);a.set(x,.92-tall*.2,this.z*.86-.95+tall*.5);}
+  else{this.hero.root.visible=true;const lim=Math.max(0,s.w/2-2.0-c.aspect*1.4),x=clamp(this.x,-lim,lim),far=k?.kind==='wide'?2:0;const deep=clamp(this.z,0,3)*.34;e.set(x*.94,3.55+tall*2.5+far,this.z*.86-deep*.5+5.3+tall*1.3+far*1.6);a.set(x,.92-tall*.2,this.z*.86-deep-.95+tall*.5);}
   if(k)rate=7;const q=this.snap?1:1-Math.exp(-dt*rate);this.lowNow+=((k?.kind==='spot'?this.low:0)-this.lowNow)*q;if(this.lowNow<.004)this.lowNow=0;this.eye.lerp(e,q);this.aim.lerp(a,q);this.snap=false;
   this.shake=Math.max(0,this.shake-dt*2.4);const j=this.shake*.07;
   c.position.set(this.eye.x+Math.sin(t*57)*j,this.eye.y+Math.cos(t*49)*j,this.eye.z);c.lookAt(this.aim);

@@ -48,8 +48,7 @@ function shell(s:Shell){
 }
 const put=(g:T.Group,b:Batch)=>{g.add(b.build());};
 /** Hanging shop light. The glow follows the breaker. */
-export const fixtures:{strip:(b:Batch,x:number,y:number,z:number,w?:number)=>void;pendant:(b:Batch,x:number,y:number,z:number,c?:number)=>void}={
- strip:(b,x,y,z,w=1.4)=>{b.box(tone.white,x,y+.05,z,w,.06,.2,{r:.02});},
+export const fixtures:{pendant:(b:Batch,x:number,y:number,z:number,c?:number)=>void}={
  pendant:(b,x,y,z,c=tone.coal)=>{b.rod(tone.black,x,y+.55,z,.008,.9);b.lathe(c,x,y,z,[[.21,0],[.16,.1],[.05,.18],[.001,.19]],{f:'gloss'});}};
 
 const rooms:Record<Room,(d:Dress)=>Set>={
@@ -68,7 +67,7 @@ const rooms:Record<Room,(d:Dress)=>Set>={
   P.windowPane(b,-4.19,1.75,-.1,1.4,.8,half);P.picture(b,4.19,1.75,-2.1,.7,.5,tone.blue,-half);
   P.trash(b,1.2,-3.1);P.box3(b,2.75,0,-2.2,.55,.42,.48,.3);P.box3(b,2.85,.42,-2.22,.42,.3,.36,-.2,0xd8a86a);
   b.at(1.05,0,3.2,0,()=>{for(const s of [-1,1])b.slab(tone.yellow,s*1.6,0,0,.1,.5,.1);});
-  fixtures.strip(b,-1,2.72,-1.6,2.2);fixtures.strip(b,1.8,2.72,-.2,2.2);put(g,b);
+  put(g,b);
   const sign=lettering('SHAFFER',2.1,.46,{fg:has('neon')?'#7fd0ff':'#2b7fbd',font:'"Barlow Condensed","Arial Narrow",Arial',size:.95});sign.position.set(-1.0,2.52,-3.47);g.add(sign);
   const plan=lettering('CALLS',.9,.24,{fg:'#fff',bg:'#1b1d21',radius:.2});plan.position.set(4.17,1.72,-.35);plan.rotation.y=-half;g.add(plan);
   const cert=['Apprentice','Journey','Foreman','C-10','Legend'].slice(0,d.rank+1);cert.forEach((t,i)=>{const c=lettering(t,.42,.28,{fg:'#1b1d21',bg:'#f7f5ef',border:'#b98552',size:.42});c.position.set(4.17,2.25,-2.55+i*.48);c.rotation.y=-half;g.add(c);});
@@ -107,7 +106,7 @@ const rooms:Record<Room,(d:Dress)=>Set>={
   if(d.fixed){b.rod(tone.coal,-.02,1.15,-2.68,.1,.05,{rx:half});}P.plate(b,-1.78,1.2,-2.69,'outlet');P.panelBox(b,2.55,1.5,-2.69,true);P.windowPane(b,1.35,1.75,-2.69,1.1,.9);if(!d.fixed){const n=lettering('PLUG\nGOES\nHERE?\n- Dev',.34,.4,{fg:'#1b1d21',bg:'#ffe27a',size:.78,weight:700,radius:.03});n.position.set(.42,1.28,-2.685);n.rotation.z=.07;g.add(n);}
   b.at(1.2,.92,-2.35,.2,()=>{b.lathe(0xd9b98a,0,0,0,[[.001,0],[.17,0],[.22,.2],[.2,.2]]);b.ball(tone.white,.03,.2,0,.14,{sy:.6});b.ball(tone.blue,-.08,.22,.06,.09,{sy:.6});});
   b.at(.7,0,-.6,.5,()=>{b.box(tone.red,0,.02,0,.12,.035,.26,{r:.015});b.box(tone.red,.05,.02,.12,.16,.035,.1,{r:.015});});
-  P.picture(b,-2.99,1.6,-.6,.6,.5,tone.orange,half);P.plant(b,2.55,1.2,1.0,tone.yellow);P.rug(b,-.6,-1.3,1.8,.9,tone.blue);fixtures.strip(b,0,2.5,-1,1.6);put(g,b);
+  P.picture(b,-2.99,1.6,-.6,.6,.5,tone.orange,half);P.plant(b,2.55,1.2,1.0,tone.yellow);P.rug(b,-.6,-1.3,1.8,.9,tone.blue);put(g,b);
   return {w,d:dp,h:2.7,wall:0xbcd6e0,group:g,start:[.6,2.0,Math.PI],client:[-1.0,.3,.35],exit:[.6,2.4],lamps:[[0,2.4,-1]],
    spots:{wall:{stand:[.35,-1.75],look:[.36,1.25,-2.65]},vent:{stand:[.35,-1.7],look:[.12,.3,-2.5]},panel:{stand:[2.5,-1.7],look:[2.55,1.5,-2.6]},sock:{stand:[.75,.0],look:[.7,.1,-.6]}},
    solids:[[-.87,-2.35,1.75,.75],[1.5,-2.35,1.8,.75],[2.55,1.2,.5,.5]]};
@@ -120,11 +119,11 @@ const rooms:Record<Room,(d:Dress)=>Set>={
   P.plate(b,-1.7,1.17,-2.875);P.plate(b,.45,1.17,-2.875,d.fixed?'gfci':'old');if(!d.fixed)P.tapeBlob(b,.45,1.32,-2.84,.045);if(d.fixed){P.plate(b,-1.05,1.17,-2.875);P.plate(b,-2.25,1.17,-2.875);}
   b.slab(tone.red,-1.75,.92,-2.6,.3,.22,.22,{r:.05,f:'gloss'});b.rod(tone.chrome,-1.25,1.03,-2.6,.09,.22,{top:.07,f:'metal'});b.at(-2.2,.92,-2.6,0,()=>{b.slab(tone.pink,0,0,0,.18,.08,.3,{r:.03,f:'gloss'});b.slab(tone.pink,0,.08,-.1,.12,.24,.12,{r:.03,f:'gloss'});b.box(tone.pink,0,.34,.02,.14,.12,.34,{r:.05,f:'gloss'});b.lathe(tone.chrome,0,.08,.08,[[.001,0],[.08,.01],[.12,.12]],{f:'metal'});});
   b.at(.0,0,.0,0,()=>{b.slab(tone.oak,0,.86,.2,2.1,.07,.95,{r:.02});b.slab(tone.white,0,0,.2,1.8,.86,.7,{r:.02});});b.lathe(tone.white,.35,.93,.25,[[.001,0],[.14,0],[.16,.14],[.15,.14]],{f:'gloss'});b.ball(0xe0b060,.35,1.02,.25,.148,{sy:.3});b.ball(0xa8702e,.36,1.052,.25,.085,{sy:.22});b.rod(tone.wood,.33,1.12,.25,.004,.14);{const f=lettering('RIP',.1,.06,{fg:'#1b1d21',bg:'#ffffff'});f.position.set(.385,1.165,.25);g.add(f);const k=f.clone();k.rotation.y=half;k.position.set(.33,1.165,.2);g.add(k);}
-  b.at(-.9,0,1.5,.95,()=>{b.rod(tone.black,0,.75,0,.015,1.5);for(let i=0;i<3;i++)b.rod(tone.black,Math.sin(i*2.1)*.15,.12,Math.cos(i*2.1)*.15,.012,.34,{rx:Math.cos(i*2.1)*.9,rz:-Math.sin(i*2.1)*.9});b.ring(0xfff6e4,0,1.62,0,.2,.025,{f:'glow'});b.box(tone.black,0,1.62,0,.08,.15,.012);});
+  b.at(-2.3,0,1.4,1.0,()=>{b.rod(tone.black,0,.75,0,.015,1.5);for(let i=0;i<3;i++)b.rod(tone.black,Math.sin(i*2.1)*.15,.12,Math.cos(i*2.1)*.15,.012,.34,{rx:Math.cos(i*2.1)*.9,rz:-Math.sin(i*2.1)*.9});b.ring(0xfff6e4,0,1.62,0,.2,.025,{f:'glow'});b.box(tone.black,0,1.62,0,.08,.15,.012);});
   P.panelBox(b,3.69,1.5,.6,true,.01);b.at(3.69,1.5,.6,-half,()=>P.panelBox(b,0,0,0,true));P.windowPane(b,-3.69,1.75,.6,1.2,1,half);for(const x of [-.5,.5])fixtures.pendant(b,x,2.1,.2,tone.red);for(const x of [-.5,.5])b.ball(0xfff0c4,x,2.08,.2,.07,{f:'glow'});P.picture(b,3.69,1.7,-.9,.6,.8,tone.red,-half);put(g,b);
-  return {w,d:dp,h:2.8,wall:0xf3e4c2,group:g,start:[1.4,2.2,Math.PI],client:[-1.75,-.35,.4],exit:[1.4,2.6],lamps:[[-.5,2.0,.2],[.5,2.0,-1.2]],
-   spots:{counter:{stand:[-1.5,-1.85],look:[-1.7,1.15,-2.8]},sink:{stand:[.4,-1.85],look:[.45,1.17,-2.8]},panel:{stand:[2.9,.6],look:[3.65,1.5,.6]},souffle:{stand:[1.1,.9],look:[.35,1.05,.25],lift:.8,far:.72},ring:{stand:[-.1,1.6],look:[-.9,1.55,1.5],far:1.15}},
-   solids:[[-.7,-2.5,3.7,.8],[1.5,-2.5,.8,.8],[2.65,-2.5,.8,.8],[-3.2,-1.6,.8,2],[0,.2,2.1,1],[-.9,1.5,.35,.35]]};
+  return {w,d:dp,h:2.8,wall:0xf3e4c2,group:g,start:[.1,2.2,Math.PI],client:[-1.5,.45,.7],exit:[.1,2.6],lamps:[[-.5,2.0,.2],[.5,2.0,-1.2]],
+   spots:{counter:{stand:[-1.5,-1.85],look:[-1.7,1.15,-2.8]},sink:{stand:[.4,-1.85],look:[.45,1.17,-2.8]},panel:{stand:[2.9,.6],look:[3.65,1.5,.6]},souffle:{stand:[1.1,.9],look:[.35,1.05,.25],lift:.8,far:.72},ring:{stand:[-1.5,1.9],look:[-2.3,1.55,1.4],far:1.15}},
+   solids:[[-.7,-2.5,3.7,.8],[1.5,-2.5,.8,.8],[2.65,-2.5,.8,.8],[-3.2,-1.6,.8,2],[0,.2,2.1,1],[-2.3,1.4,.35,.35]]};
  },
  taqueria(d){
   const w=7.6,dp=6.2,g=shell({w,d:dp,h:3,floor:['check',0xf3e9d2,0xc9553d,1.3],wall:0x2f8f8b,wains:0xf4c95d}),b=new Batch();
@@ -159,7 +158,7 @@ const rooms:Record<Room,(d:Dress)=>Set>={
   b.pipe(tone.steel,[[-3.2,3.1,-3.0],[-3.2,2.7,-3.0],[-1.7,2.6,-2.9],[-1.65,2.3,-2.8]],.07,{f:'metal'});for(let i=0;i<4;i++)b.rod(tone.steel,-1.65+i*1.1,2.75,-2.8,.06,.95,{f:'metal'});
   b.at(d.fixed?3.2:.6,0,d.fixed?1.6:-1.6,.3,()=>{b.slab(tone.yellow,0,.08,0,.42,.36,.56,{r:.05,f:'gloss'});for(const s of [-1,1])for(const k of [-1,1])b.ball(tone.black,s*.15,.05,k*.2,.045);b.rod(tone.wood,.1,.85,-.1,.018,1.4,{rz:-.2});b.ball(0xd8d2c4,.22,.28,-.08,.14,{sy:.5});});
   b.at(-3.0,0,.7,1.1,()=>{b.box(tone.blue,0,.45,.0,.42,.03,.4);b.box(tone.blue,0,.74,-.2,.42,.26,.03);for(const s of [-1,1]){b.box(tone.steel,s*.2,.4,0,.025,.85,.025,{rx:.3,f:'metal'});b.box(tone.steel,s*.2,.25,0,.025,.6,.025,{rx:-.5,f:'metal'});}});P.table(b,-3.2,1.7,tone.cream,.34);b.rod(tone.white,-3.2,.82,1.7,.045,.1);
-  P.panelBox(b,0,0,0,true,.01);b.at(3.99,1.5,-.9,-half,()=>P.panelBox(b,0,0,0,true,1.2));fixtures.strip(b,-1,2.95,-.8,2);fixtures.strip(b,1.6,2.95,-.8,2);put(g,b);
+  P.panelBox(b,0,0,0,true,.01);b.at(3.99,1.5,-.9,-half,()=>P.panelBox(b,0,0,0,true,1.2));put(g,b);
   const w1=lettering('DANGER\nHIGH VOLTAGE',.8,.42,{fg:'#fff',bg:'#d8433b',radius:.08,size:.72});w1.position.set(1.65,.75,-2.36);g.add(w1);const s=lettering('12  ???\n14  NOT 12\n16  Ask Walt\n18  Walt?',.5,.66,{fg:'#1b1d21',bg:'#fffdf4',size:.7,weight:700});s.position.set(3.97,1.55,.0);s.rotation.y=-half;g.add(s);
   return {w,d:dp,h:3.2,wall:0xcfd2d1,group:g,start:[1.2,2.5,Math.PI],client:[-1.4,.0,.3],exit:[1.2,2.9],lamps:[[-1,2.8,-.6],[1.6,2.8,-.6]],
    spots:{board:{stand:[-.6,-1.55],look:[-.4,1.4,-2.4],far:2.0,lift:.1},label:{stand:[3.2,.0],look:[3.95,1.55,.0]},mop:{stand:[1.2,-1.0],look:[.6,.4,-1.6]},chair:{stand:[-2.4,.7],look:[-3.0,.6,.7]}},
