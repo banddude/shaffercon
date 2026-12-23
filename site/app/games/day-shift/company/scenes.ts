@@ -97,3 +97,5 @@ export const lent:Record<string,string[]>={
  tala:['Done. It’s level. I checked twice. Then I checked the level.','Torqued to the printed number. I also alphabetized your screws.','Finished. I left you a note about it. And a drawing. And an index.'],
  bix:['Done! The wall is fine. The wall is mostly fine.','I did it! I didn’t even need the instructions! There were instructions?','All set, boss. I only broke the thing I was supposed to break.'],
  larry:['Done, boss. No tape. I WANTED to. But no tape.','I did it the long way. The long way is so LONG.','Look at that. It’s safe. I made a safe thing.']};
+
+export const parrot=['Wrong wire!','Pay the electrician!','That’s crooked!','Call Jo!','Forty bucks! Forty bucks!','Is it dead? Is it dead?','Test it twice!','Larry did it!','Righty tighty!','Who’s a good apprentice?'];

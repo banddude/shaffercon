@@ -99,9 +99,10 @@ export class Ops{
  enter(){
   if(!this.c.active){this.hq();return;}
   const s=this.stage!,a=this.c.active,j=jobOf(a.call.job);this.from=this.call;this.begin('site');this.where='job';s.restyle(this.c.me,this.c.rank);
-  s.enter(j.room,this.dress(false),{client:a.call.client});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
+  s.enter(j.room,this.dress(false),{client:a.call.client,parrot:a.call.twist==='parrot',tape:a.call.twist==='larry'});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
   const list=j.steps,at=a.back??a.step,off=list.findIndex(x=>x.kind==='lockout'),on=list.map(x=>x.kind).lastIndexOf('energize');
   s.power=a.beat==='work'&&off>=0&&at>off&&at<=on||twistOf(a.call.twist).blind&&a.beat!=='pay'&&a.beat!=='inspect'?0:1;
+  if(a.call.twist==='parrot')setTimeout(()=>{if(this.mode==='site'&&!this.talk&&!this.panel&&!this.card)this.heckle();},2200);
   this.refresh();
   if(a.beat==='quote')this.panel='quote';if(a.beat==='permit')this.panel='permit';if(a.beat==='inspect'||a.beat==='pay')this.inspect(a.beat==='pay');
  }
@@ -216,8 +217,9 @@ export class Ops{
   const q=L.stepNow(this.c)!;this.step=q;this.stage!.hero.play('none');
   if(q.kind==='loadcalc'||q.kind==='demand'){this.open(q.kind);return;}
   const a=this.c.active!,e:Env={laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:this.c.crew.includes('tala'),dark:this.stage!.power<.5,wall:this.stage!.set!.wall,wiring:this.wiring??'ok',glove:0,voice:()=>{}};
-  this.begin('bench');this.toast='';this.bench!.start(makers[q.kind]!,q,e);if(twistOf(a.call.twist).id==='parrot'&&Math.random()<.5)setTimeout(()=>{if(this.mode==='bench')this.pop(pick(['“SQUAWK! Wrong wire!”','“SQUAWK! Pay the man!”','“SQUAWK! That’s crooked!”']),false,.5,.24);},2600);this.change();
+  this.begin('bench');this.toast='';this.bench!.start(makers[q.kind]!,q,e);if(a.call.twist==='parrot'&&Math.random()<.65)setTimeout(()=>{if(this.mode==='bench')this.heckle();},2600);this.change();
  }
+ private heckle(){this.stage?.squawk();this.sfx('squeak',1.5);this.pop('“SQUAWK! '+pick(S.parrot)+'”',false,.5,.24);}
  /** A helper takes this one. You get to stand there with your arms crossed. */
  private handOff(id:L.HelperId){
   const s=this.stage!,q=L.stepNow(this.c)!,spot=s.set!.spots[q.spot];if(!s.cast.has(id))s.add(id,s.set!.start[0]+.85,s.set!.start[1],Math.PI);

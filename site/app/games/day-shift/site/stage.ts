@@ -4,6 +4,7 @@ import {Person,type Act,type Mood} from '../crew/body';
 import {castLook,dress,type Me} from '../crew/looks';
 import {setRoom,type Dress,type Set} from './rooms';
 import {Batch,blob,discard,model,tone} from './clay';
+import {parrot,perch,tapeBlob} from './props';
 import type {Room} from '../company/jobs';
 
 const pi=Math.PI,{clamp}=T.MathUtils;
@@ -36,11 +37,17 @@ export class Stage{
   this.heroShade=blob(.9,.75);this.flag.visible=false;this.flag.renderOrder=4;this.scene.add(this.heroShade,this.flag);
  }
  restyle(me:Me,rank:number){this.me=me;this.rank=rank;this.hero.restyle(dress(me,rank));}
- enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number]}={}){
+ /** The parrot, when there is one. It hops when it has something to say. */
+ private bird:T.Group|null=null;private hop=0;
+ squawk(){this.hop=1;}
+ enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number];parrot?:boolean;tape?:boolean}={}){
   this.leave();const s=this.set=setRoom(room,d);this.scene.add(s.group);
   [this.x,this.z,this.angle]=o.at??s.start;this.speed=0;this.snap=true;this.power=this.lit=1;
   s.lamps.slice(0,2).forEach((p,i)=>this.bulbs[i].position.set(...p));if(s.sky)this.bg.setHex(s.sky);else this.bg.setHex(s.wall).multiplyScalar(.16);
   if(o.client)this.add(o.client,s.client[0],s.client[1],s.client[2]);
+  this.bird=null;if(o.parrot){const x=clamp(s.client[0]+.95,-s.w/2+.6,s.w/2-.6),z=Math.max(-s.d/2+.75,s.client[1]-.75),p=model(perch);p.position.set(x,0,z);this.bird=model(parrot);this.bird.position.set(x-.04,1.24,z);s.group.add(p,this.bird);s.solids.push([x,z,.36,.36]);}
+  // Somebody with a pink shirt has been here.
+  if(o.tape)s.group.add(model(b=>{for(let i=0;i<6;i++)tapeBlob(b,(i/5-.5)*(s.w-1.6)+.25*Math.sin(i*5),.55+.5*((i*2)%3)+.1*Math.sin(i*3),-s.d/2+(s.out?.46:.07),.05+.012*(i%2));}));
  }
  leave(){this.stray();for(const id of [...this.cast.keys()])this.remove(id);if(this.set){discard(this.set.group);this.set=null;}this.target(null);this.hint([]);this.carry(false);this.shot=null;this.hero.play('none','calm');this.hero.gaze=null;}
  dispose(){this.leave();this.hero.dispose();discard(this.scene);}
@@ -141,6 +148,7 @@ export class Stage{
    a.p.gaze=Math.hypot(a.x-this.x,a.z-this.z)<4.5?new T.Vector3(this.x,1.5,this.z):null;a.p.update(t,dt,a.speed);
   }
   s.tick?.(t,dt);
+  if(this.bird){this.hop=Math.max(0,this.hop-dt*1.3);const b=this.bird;b.position.y=1.24+.09*Math.abs(Math.sin(this.hop*9))*Math.min(1,this.hop*2);b.rotation.set(0,.35+.5*Math.sin(t*.7)+.3*Math.sign(Math.sin(t*1.9)),.10*Math.sin(t*2.3)+.25*Math.sin(this.hop*16)*this.hop);}
   // Lights: warm bulbs with power, one headlamp without it.
   // A headlamp pointed at a face from a yard away is rude, so it dims for a chat.
   const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.7:.12+2.05*L;this.sky.intensity=out?1.7:.30+1.05*L+.55*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.6:.10+.45*L;
