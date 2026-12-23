@@ -24,7 +24,8 @@ for(const rail of skateLines()){
 }
 for(const post of skateSolids())insert(post,post,post.radius+1,undefined,post);
 
-export function approach(player:Point,angle:number,only?:string){
+/** reach widens the net for a rider in the air. Rolling riders use 1. */
+export function approach(player:Point,angle:number,only?:string,reach=1){
  let best=null as null|{rail:Rail;dir:number;along:number;length:number;ux:number;uz:number;gap:number;offset:number};
  const area=near(player);
  if(!area)return null;
@@ -34,12 +35,15 @@ export function approach(player:Point,angle:number,only?:string){
   if(only&&rail.id!==only)continue;
   const alignment=dx*sx+dz*sz;
   const marked=rail.kind==='bar'||rail.kind==='ledge';
-  if(Math.abs(alignment)<(marked?.78:.86))continue;
+  const curb=rail.kind==='curb',wide=curb?1:reach;
+  if(Math.abs(alignment)<(wide>1?.68:marked?.78:.86))continue;
   const dir=alignment>0?1:-1,ux=dir*dx,uz=dir*dz,origin=dir>0?rail.a:rail.b;
   const x=player.x-origin.x,z=player.z-origin.z;
   const along=x*ux+z*uz,offset=x*uz-z*ux,gap=Math.abs(offset);
-  if(along < -14||along>=length||gap>(marked?.87:.42+(rail.width??.16)*.5))continue;
-  const score=gap+Math.max(0,-along)*.16+(1-Math.abs(alignment))*2;
+  if(along < -14||along>=length||gap>(marked?.87:.42+(rail.width??.16)*.5)*wide)continue;
+  // A curb should not steal a jump that is lined up with something better.
+  const low=reach>1&&curb?1.2:0;
+  const score=gap+Math.max(0,-along)*.16+(1-Math.abs(alignment))*2+low;
   if(score<rank){best={rail,length,dir,ux,uz,along,gap,offset};rank=score;}
  }
  return best;
@@ -48,6 +52,24 @@ export function approach(player:Point,angle:number,only?:string){
 const names:Record<string,string>={palm:'palm',tree:'tree',hydrant:'hydrant',lamp:'lamp post',
  sign:'sign',signal:'signal',bar:'rail',ledge:'ledge',bench:'bench',bridge:'bridge rail',planter:'planter'};
 
+/** True once a rider has cleared the edge they just left. */
+export function apart(p:Point,id:string){
+ const e=near(p)?.edges.find(x=>x.rail.id===id);if(!e)return true;
+ const x=p.x-e.rail.a.x,z=p.z-e.rail.a.z,u=clamp(x*e.dx+z*e.dz,0,e.length);
+ return Math.hypot(x-u*e.dx,z-u*e.dz)>1.05;
+}
+/** Everything this step of a jump passed over. Vans count, if you get that high. */
+export function hopped(from:Point,to:Point,height:number,van?:Point&{angle:number}){
+ const out:string[]=[],area=near(to);
+ if(van&&height>1.75&&Math.hypot(to.x-van.x,to.z-van.z)<1.05)out.push('van');
+ for(const p of area?.posts??[])if(p.kind==='hydrant'&&height>p.height&&Math.hypot(to.x-p.x,to.z-p.z)<.62)out.push('hydrant');
+ for(const e of area?.edges??[]){
+  const r=e.rail;if(!['bench','planter','bar','ledge'].includes(r.kind)||height<r.height)continue;
+  const side=(p:Point)=>(p.x-r.a.x)*e.dz-(p.z-r.a.z)*e.dx,u=(to.x-r.a.x)*e.dx+(to.z-r.a.z)*e.dz;
+  if(u>-.2&&u<e.length+.2&&side(from)*side(to)<=0&&side(from)!==side(to))out.push(r.kind==='bar'?'rail':r.kind);
+ }
+ return out;
+}
 // Sweep the board along the actual movement, including a low-frame-rate jump.
 // The wheels and rider have different radii. Slide tangentially at a glancing
 // contact and report the largest normal impact to the combo controller.
@@ -73,7 +95,7 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
    const ox=x,oz=z;
    x+=vx;z+=vz;
    const height=heightAt(n/steps);
-   if(van&&Math.abs(x-van.x)<3.6&&Math.abs(z-van.z)<3.6){
+   if(van&&height<1.75&&Math.abs(x-van.x)<3.6&&Math.abs(z-van.z)<3.6){
      const sx=Math.sin(van.angle),sz=Math.cos(van.angle);
      const u=clamp((x-van.x)*sz-(z-van.z)*sx,-1.14,1.14);
      const v=clamp((x-van.x)*sx+(z-van.z)*sz,-2.12,2.12);
@@ -96,7 +118,7 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
        resolve(r.a.x+e.dx*u,r.a.z+e.dz*u,half+(t===0?.32:.17),r.kind,t);
      }
    }
-   if(!clear(x,z)){x=ox;z=oz;break;}
+   if(!clear(x,z,.43,false)){x=ox;z=oz;break;}
  }
  to.x=x;to.z=z;
  return hit?{hit,impact}:null;

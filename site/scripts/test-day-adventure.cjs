@@ -84,7 +84,8 @@ for(let i=0;i<tricks.length;i++){
   g.jumpNow(i);
   for(let f=0;f<46;f++){
     if(f===21)g.jumpNow();
-    g.tick(1/50,i%2?1:-1,0);
+    // Steer gently. A stick held hard over adds a spin and makes a new trick.
+    g.tick(1/50,i%2?.3:-.3,0);
   }
   assert.equal(g.jam.landed.length,i+1);
 }
@@ -193,7 +194,7 @@ for(const switched of [false,true])for(const sign of [-1,1])for(const side of [-
  assert.equal(copy.pose(airtime).yaw,a.yaw);
 }
 console.log('PASS: 60 unique tricks, all stances, 24 late turns and 96 rail approach cases.');
-const wallet=lab.data.money;
+const wallet=lab.data.money,had=[...lab.log.goals];
 lab.session(undefined,true);
 const game=lab;
 assert.equal(tricks.length,18);
@@ -262,7 +263,10 @@ const reloaded=new Adventure();reloaded.load();reloaded.session(reloaded.log.jam
 assert.equal(reloaded.skate.switched,true);
 assert.ok(reloaded.skate.collection.includes(54));
 assert.ok(reloaded.skate.collection.includes(12));
-game.leave();assert.equal(game.data.money,wallet);
+const {skateList}=load('skateList');
+const listPay=skateList.filter(q=>game.log.goals.includes(q.id)&&!had.includes(q.id)).reduce((n,q)=>n+q.pay,0);
+assert.ok(game.log.goals.includes('kickflip')&&game.log.goals.includes('grind'));
+game.leave();assert.equal(game.data.money,wallet+listPay);
 assert.ok(game.log.trickBook.includes(54));
 console.log('All 6 rails × 4 moves × 4 frame rates, mid-grind reload, balance loss, manuals, late rotations and practice mode passed.');
 console.log('PASS: all 18 pops, three rallies, repeat rewards, lesson and robot saves, recovery and stale-tab protection.');
@@ -345,7 +349,8 @@ const front={x:cx,z:cz-.4};
 assert.equal(late.move({x:cx,z:cz-1.22},front,0,.78,.04,11),0);
 assert.ok(late.bailed&&!late.lock&&!late.start&&late.score===0);
 assert.equal(late.pick(0,front,0),false);
-late.step(.36,0,front,0,0,0);
+assert.equal(late.pick(0,front,0),false,'a slam takes a moment');
+late.step(.7,0,front,0,0,0);
 assert.ok(late.pick(0,front,0));
 const curb=all.find(r=>r.kind==='curb');
 const pole=solids.find(p=>p.kind==='lamp');
@@ -363,3 +368,62 @@ for(let i=-5;i<=10;i++)assert.ok(clear(riverBar.a.x+i,riverBar.a.z),'river appro
 const collision=new StreetSkate();
 assert.equal(collision.move({x:2,z:3},{x:2,z:3},0,0,.05,9,8),0);
 assert.ok(collision.bailed);
+
+// New tricks: every grind can be called in the air, spins come from the
+// stick, grabs come off a loaded pop and ramps throw you.
+const {grinds,moveId,grabs,slamTime}=load('skate');
+const {ramps,rampAt,rampBlocks,face}=load('ramps');
+const {decks,reached}=load('skateList');
+assert.equal(new Set(grinds.map((_,k)=>moveId(k))).size,grinds.length);
+assert.ok(!grinds.some((_,k)=>[4,5].includes(moveId(k))),'manuals keep their old places');
+local.clear();session.clear();
+const sk8=new Adventure();sk8.session(undefined,true);
+const seen=new Set();
+for(const [i,r] of rails.entries())for(let dir=1;dir<9;dir++)for(const dt of [1/60,.05,.1]){
+ sk8.resetLine(i);sk8.jumpNow(0);sk8.tick(dt,0,0);sk8.tick(dt,0,0);
+ let name='';for(let n=0;n<200&&!sk8.skate.lock&&sk8.jump;n++){name=sk8.skate.call(dir,sk8.player,sk8.data.angle,sk8.jump,sk8.speed)||name;if(name&&n>1)sk8.skate.setMode(sk8.skate.mode);sk8.tick(dt,0,0);if(name)break;}
+ const kind=sk8.skate.mode;
+ for(let n=0;n<200&&!sk8.skate.lock&&sk8.jump;n++)sk8.tick(dt,0,0);
+ assert.ok(sk8.skate.lock,r.name+' swipe '+dir);assert.equal(sk8.skate.lock.kind,kind);seen.add(kind);
+ const pose=sk8.skate.pose(0);assert.ok(Number.isFinite(pose.height)&&pose.height>r.height-.3&&pose.height<r.height+.6,grinds[kind].name+' height');
+ assert.ok(Math.abs(pose.shift)<=.5);
+}
+for(const k of [1,2,3,4,5,6,7,8,9,10])assert.ok(seen.has(k),grinds[k].name+' has a swipe');
+// A long hold on a ramp jump turns all the way to a 540 and lands clean.
+for(const side of [1,-1])for(const switched of [false,true]){
+ const st=new StreetSkate([],switched),p={x:500,z:500};assert.ok(st.ramp(p,1,1.15));
+ let left=st.span;for(;left>0;left-=1/60){st.twist(1/60,side,left);const y=st.pose(left);assert.ok(Number.isFinite(y.yaw));p.z+=.12;st.step(1/60,Math.max(0,left-1/60),p,0,7,.12);}
+ assert.equal(st.feat.turns,3);assert.equal(st.switched,!switched);assert.match(st.names[0],/540/);
+ const flat=new StreetSkate([],switched);flat.pick(0,{x:0,z:0},0);for(let q=flat.span;q>0;q-=1/60)flat.twist(1/60,side,q);
+ assert.ok(Math.abs(Math.sin(flat.pose(0).yaw))<1e-6,'a spin always finishes');
+}
+for(let dir=1;dir<9;dir++){
+ const st=new StreetSkate(),p={x:500,z:500};st.pick(0,p,0,1);assert.ok(st.grab(dir)===grabs[dir].name);
+ for(let q=st.span;q>0;q-=1/60){p.z+=.1;st.step(1/60,Math.max(0,q-1/60),p,0,6,.1);}
+ assert.equal(st.feat.grab,grabs[dir].name);assert.ok(st.score>150);
+}
+for(const r of ramps){
+ sk8.skate.clear();sk8.stop();
+ const s=Math.sin(r.angle),c=Math.cos(r.angle);
+ for(let u=-8;u<13;u+=.5)assert.ok(clear(r.x+s*u,r.z+c*u,.43,false),r.name+' has room');
+ sk8.data.position={x:r.x-s*7,z:r.z-c*7};sk8.data.angle=r.angle;
+ let peak=0;for(let n=0;n<240&&!(peak&&!sk8.jump);n++){sk8.tick(1/60,s,c);if(sk8.jump)peak=Math.max(peak,sk8.skate.pose(sk8.jump).height);}
+ assert.ok(peak>2.1,r.name+' throws you '+peak.toFixed(2));
+ assert.ok(rampBlocks(r.x+s*1.4,r.z+c*1.4,{x:r.x+s*3,z:r.z+c*3}),'no riding in the back');
+ assert.ok(!rampBlocks(r.x-s*1.4,r.z-c*1.4,{x:r.x-s*3,z:r.z-c*3}));
+ assert.ok(Math.abs(face(r,1)-r.h)<1e-9&&face(r,0)===0);assert.ok(rampAt(r));
+}
+assert.ok(slamTime>.8);assert.equal(decks[0].at,0);assert.ok(skateList.length>=decks.at(-1).at);
+assert.equal(new Set(skateList.map(q=>q.id)).size,skateList.length);
+{const st=new StreetSkate();st.pick(0,{x:0,z:0},0);st.step(1,0,{x:0,z:4},0,6,4);assert.deepEqual(reached([],st,0).map(q=>q.id),['ollie']);assert.deepEqual(reached(['ollie'],st,0),[]);}
+console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s, eight grabs, '+ramps.length+' ramps and the skate list.');
+// The contracting career travels inside the same save as the city.
+{
+ local.clear();session.clear();
+ const one=new Adventure();one.company={v:2,day:4,rank:1};one.data.money=88;one.save();
+ const two=new Adventure();assert.ok(two.load());assert.deepEqual(two.company,{v:2,day:4,rank:1});assert.equal(two.data.money,88);
+ two.company={v:2,day:5,rank:1};two.save();assert.ok(one.newer(),'another tab notices the new day');
+ const three=new Adventure();three.load();assert.equal(three.company.day,5);
+ local.clear();const none=new Adventure();none.load();assert.equal(none.company,null);
+ console.log('PASS: the career saves with the city and respects other tabs.');
+}

@@ -6,9 +6,9 @@ import DayShift from './DayShift';
 import s from './guide.module.css';
 
 const href = '/games/day-shift/';
-const preview = '/games/covers/day-shift.webp?v=2';
+const preview = '/games/covers/day-shift.webp?v=3';
 const title = 'Day Shift LA | Free 3D Electrician Adventure Game';
-const description = 'Play a free 3D electrician game with 11 stops across Los Angeles. Grind curbs, benches and rails, race a van and learn about EV charging.';
+const description = 'Start as an apprentice and earn your electrical license in a free 3D game. Wire homes by hand, pass inspections and skate across Los Angeles.';
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -29,7 +29,7 @@ const game = {
   applicationCategory: 'GameApplication',
   gamePlatform: 'Web browser',
   operatingSystem: 'Any',
-  genre: ['Adventure', 'Puzzle'],
+  genre: ['Adventure', 'Simulation', 'Educational'],
   playMode: 'https://schema.org/SinglePlayer',
   inLanguage: 'en-US',
   isAccessibleForFree: true,
@@ -44,44 +44,40 @@ export default function GamePage() {
       <div data-shift-guide="">
         <section className={'sc-shell sc-section ' + s.guide} aria-labelledby="how-to-play">
           <div>
-            <p className="sc-eyebrow">11 stops · Los Angeles</p>
-            <h2 className="sc-heading" id="how-to-play">Your first call</h2>
-            <p>Pick up three conduit orders from Jo in Silver Lake. Mark the bend, work the lever and check each piece against the jig. Then pick your next stop on the map.</p>
-            <p>Drive to Hollywood to bring a movie marquee back to life, or head to Echo Park Lake and steer a swan boat through six rings. After ten jobs, track down the fault behind City Hall’s blackout.</p>
-            <p>Take Pancake for a walk after her rescue. Open Pause for postcards and earn a stamp beside each neighbor. For a quick game, pick Side gigs from the title screen. Borrow a board, race the van on three courses or trace a fault in Pip the robot.</p>
-            <h3>Four jobs to try right now</h3>
-            <p>In <a href="#shop">Bend Bench</a>, figure out why bending right on the height mark leaves a stub too tall. In <a href="#lake">Charge Rush</a>, split a depot’s limited power between EVs before the drivers head out.</p>
-            <p>In <a href="#downtown">Blackout Detective</a>, compare the voltage clues and lights in series and parallel circuits. For <a href="#tacos">Taco Break</a>, run a food cart without overloading it, then eat lunch for a 90-second speed boost.</p>
-            <h3>Field Lab</h3>
-            <p>How much energy does a car use in two hours of charging? Try the meter, solve an Ohm’s law puzzle and find the best time to charge on a 15-minute demand graph. Each round lets you check your math.</p>
+            <p className="sc-eyebrow">Apprentice to contractor · Los Angeles</p>
+            <h2 className="sc-heading" id="how-to-play">Your first day</h2>
+            <p>You’re the new apprentice at Shaffer’s Silver Lake garage. Jo runs the shop. She has three rules, and two of them are about testing before you touch.</p>
+            <p>Every call works like a real one. Meet the customer, look around and find what’s wrong. Then carry in your materials and do the work with your own hands: lock out the breaker, drill the studs, pull cable, strip wire, land each terminal and turn it on. Cross two wires and the breaker trips. Leave a screw loose and Inspector Pell will notice.</p>
+            <h3>Climb the ladder</h3>
+            <p>Hours on the job count toward your license. Pass the state exam to make journey electrician, then become foreman, write your own estimates and pull your own permits. Pass the C-10 exams and the shop is yours, along with the payroll and the rent.</p>
+            <p>Along the way you’ll wire a dryer, size a car charger, save a building from a $180,000 upgrade it didn’t need and find out who keeps leaving all that pink tape.</p>
+            <h3>Off the clock</h3>
+            <p>The whole city is open. Drive the van, rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />
-              <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown. Land three tricks to keep the board. To borrow one now, open Side gigs. Choose Free skate to practice or Street skate to chase a high score in 60 seconds.</p>
+              <p><strong>Want the skateboard?</strong> Find Milo at the river skate spot in Frogtown and land three tricks to keep it. To borrow one right now, open <a href="#skate">Free skate</a>.</p>
             </div>
             <Updates/>
           </div>
           <div>
             <h3>How to play</h3>
-            <p>Tap a destination or drag the joystick to move. On the map, select a numbered pin or a stop in the list to track it.</p>
+            <p>Drag anywhere on the left side of the screen to move, or tap a street to walk there. The blue pin marks today’s job. On the workbench your finger is your hand: drag wires, tap screws, hold to tighten.</p>
             <dl className={s.controls}>
               <div><dt>Move or steer</dt><dd><kbd>WASD</kbd> or arrow keys</dd></div>
-              <div><dt>Talk to someone</dt><dd><kbd>E</kbd></dd></div>
+              <div><dt>Talk, knock or use</dt><dd><kbd>E</kbd></dd></div>
               <div><dt>Call, enter or exit the van</dt><dd><kbd>V</kbd></dd></div>
               <div><dt>Jump, ollie or boost in a rally</dt><dd><kbd>Space</kbd></dd></div>
-              <div><dt>Side gigs</dt><dd><kbd>G</kbd></dd></div>
               <div><dt>Skate after unlocking the board</dt><dd><kbd>B</kbd></dd></div>
+              <div><dt>Side gigs</dt><dd><kbd>G</kbd></dd></div>
               <div><dt>Open the city map</dt><dd><kbd>M</kbd></dd></div>
               <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
             </dl>
             <h3>Your first grind</h3>
-            <p><strong>Skate with two thumbs.</strong> Tap or hold the right side of the street to push. Use the stick to steer. Swipe anywhere on the left half for rear-foot tricks or the right half for front-foot tricks. Swipe up to ollie or nollie. In the air, tap high on the left for frontside or high on the right for backside. Tap low to catch.</p>
-            <p>Roll alongside a curb, park bench, planter or bridge rail. Pop and land on its top edge to lock in. Press either side to balance and swipe to pop out. You can roll over low curbs. Jump over taller obstacles or steer around them.</p>
-            <p>Pick Free skate. At the Frogtown rail, tap Tail for an ollie. Both trucks will land on the rail for a 50-50. Nudge the stick to stay centered, then flick Tail left to kickflip out. Tap Line up for another try. For a frontside or backside approach, choose FS or BS before lining up.</p>
-            <p>Tap Nose to nollie. Flick Nose left for a nollie heelflip or right for a nollie kickflip. Tail is the reverse. In the air, tap near the top for a clean catch. Tap Manual before landing to roll away on two wheels. Mix moves to build a 5× combo.</p>
-            <p>Tap Regular or press C to ride switch. The rear pad now pops switch and the front pad pops fakie. For a kickflip, flick left on Tail or Fakie and right on Nose or Switch. Reverse the flick for a heelflip.</p>
-            <p>Choose FS (frontside) or BS (backside), then tap for a 180, flick sideways to add a flip, or flick down for a pop shove-it. Try BS and tap Fakie for a Half Cab. A 180 changes stance. Track all 60 tricks in your trick book.</p>
-            <p>Open Tricks for the full move list. On a keyboard, try Space for an ollie, J for a kickflip or U for a tre flip. Use Shift + J for nollie heel or Shift + L for nollie kickflip. Use 1–4 to pick a rail move, R to line up and T to switch practice spots.</p>
-            <p className={s.note}>Play free without an account. Progress autosaves in this browser. To switch devices, open Game saves, choose Save online and keep your private code. Use Update online before switching again. The map places landmarks by their LA coordinates. Streets are simplified and the businesses and jobs are fictional. The puzzles teach concepts and do not provide instructions for electrical work.</p>
+            <p>There’s one skateboard on the screen, and it’s the only button you need. Tap it to ollie. Swipe the bottom half to flip it off the tail, or the top half to pop off the nose. Hold it to load up a bigger jump. Keep holding to roll away in a manual.</p>
+            <p>Jump at any curb, bench, planter, ledge or rail and the board finds the edge. In the air, swipe to choose how you land on it: down for a 5-0, up for a nosegrind, sideways for a slide, corners for smiths, feebles and crooked grinds. Keep the needle in the middle with the stick.</p>
+            <p>Blue arrows on the ground point at ramps. Off the lip, hold the stick to the side to spin and swipe and hold to grab. String tricks together before the bar runs out to build an 8× line. Milo’s list has 22 things to try, and each one pays.</p>
+            <p>On a keyboard, J is a kickflip, L is a heelflip and U is a tre flip. Hold Shift to pop off the nose. Number keys pick a grind, F starts a manual and R lines you up for another try.</p>
+            <p className={s.note}>Play free without an account. Progress autosaves in this browser. To switch devices, open Game saves, choose Save online and keep your private code. Use Update online before switching again. The map places landmarks by their LA coordinates. Streets are simplified and the people and jobs are fictional. The game teaches ideas, not installation steps. Real electrical work takes a license, a permit and your local code.</p>
           </div>
         </section>
         <nav className={'sc-shell ' + s.more} aria-label="More from Shaffer">

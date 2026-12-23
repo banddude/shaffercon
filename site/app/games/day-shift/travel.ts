@@ -1,4 +1,5 @@
 import {HALF_W,HALF_H,byId,lots,places,lakes,roads,river,distanceTo,segment,type Pair} from './cityMap';
+import {rampSolid} from './ramps';
 export type Point={x:number;z:number};
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
@@ -39,7 +40,8 @@ for(const road of roads)rasterize(road.points,road.width/2,(i,d)=>{
 // distance in these cells, so loading a route needn't scan every river bend.
 const bankWidth=3.55;
 rasterize(river,bankWidth+vanRadius+1,i=>{nearRiver[i]=1;});
-export function clear(x:number,z:number,r=.43){
+export function clear(x:number,z:number,r=.43,kickers=true){
+ if(kickers&&rampSolid(x,z,r))return false;
  if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>HALF_W-1-r||Math.abs(z)>HALF_H-2-r)return false;
  // Only the middle of a bridge is wide enough to carry the van.
  const i=index(x,z);
@@ -47,6 +49,17 @@ export function clear(x:number,z:number,r=.43){
  if(lakes.some(a=>((x-a.x)/(a.rx+r))**2+((z-a.z)/(a.rz+r))**2<1))return false;
  const blocks=buckets.get(bucket(x,z));
  return !blocks||!blocks.some(b=>Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r);
+}
+/** The tallest wall at a point. Used to keep the chase camera out of buildings. */
+export function wallAt(x:number,z:number,r=.45){
+ let h=0;
+ for(const b of buckets.get(bucket(x,z))??[])if(Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r)h=Math.max(h,'h' in b?b.h+1:7);
+ return h;
+}
+/** How far the camera can back away from the player before it meets a wall. */
+export function sightline(p:Point,dx:number,dz:number,far:number,rise:number){
+ for(let d=.9;d<=far;d+=.3)if(wallAt(p.x-dx*d,p.z-dz*d)>.9+rise*d/far)return Math.max(.6,d-.5);
+ return far;
 }
 export function nearby(goal:Point,r=.43){
  if(clear(goal.x,goal.z,r))return {...goal};

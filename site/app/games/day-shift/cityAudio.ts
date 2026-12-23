@@ -1,5 +1,6 @@
 import type {Sound} from '../night-shift/game';
 import type {City} from './cityGame';
+import type {Sfx} from './bench/bench';
 
 const ratio=(semitones:number)=>2**(semitones/12);
 const tau=2*Math.PI;
@@ -70,7 +71,20 @@ function instruments(ctx:AudioContext){
     grind:render(1.23,t=>(.54*(high-body)+.45*body+.36*low)
       *(.67+.22*sin(tau*51*t+sin(tau*7*t))+.12*sin(tau*87*t))),
     slide:render(1.41,t=>(1.25*low+.5*body+.17*(high-body))
-      *(.86+.13*sin(tau*16*t)+.11*sin(tau*5*t)))
+      *(.86+.13*sin(tau*16*t)+.11*sin(tau*5*t))),
+    // Tools, voices and a drum kit for the workbench and the skate sessions.
+    snare:render(.24,(t,n)=>.5*sin(tau*186*t-1.6*exp(-40*t))*exp(-26*t)+.62*(n-low)*exp(-19*t)),
+    crash:render(1.5,(t,n)=>(n-body)*(.34*exp(-3.1*t)+.3*exp(-20*t))+.05*sin(tau*5211*t)*exp(-4*t)),
+    drill:render(.55,t=>(.30*sin(tau*(118*t+70*t*t))+.22*sin(tau*(354*t+210*t*t))+.34*(body-low)*(.6+.4*sin(tau*41*t)))*Math.min(1,t*14)*Math.min(1,(.55-t)*9)),
+    saw:render(.2,(t,n)=>(.7*(n-high)+.5*(high-body))*Math.sin(Math.PI*t/.2)**1.4),
+    buzz:render(.42,t=>{const x=sin(tau*60*t);return .5*Math.sign(x)*Math.abs(x)**.3*(.75+.25*sin(tau*120*t))*exp(-2.6*t)+.2*(high-body)*exp(-6*t);}),
+    boom:render(1.1,t=>.95*sin(tau*46*t-14*exp(-13*t))*exp(-4.2*t)+(1.5*low+.7*body)*exp(-6.5*t)+.5*(high-body)*exp(-26*t)),
+    whoosh:render(.42,t=>(body-low)*1.5*Math.sin(Math.PI*Math.min(1,t/.42))**2),
+    squeak:render(.19,t=>.4*sin(tau*(820*t+1500*t*t))*Math.sin(Math.PI*t/.19)),
+    clank:render(.6,t=>.34*sin(tau*1187*t)*exp(-9*t)+.27*sin(tau*2741*t)*exp(-13*t)+.2*sin(tau*4313*t)*exp(-21*t)+.7*(high-low)*exp(-120*t)),
+    crowd:render(1.7,t=>(.9*(body-low)+.35*low)*(.6+.4*sin(tau*(5*t+sin(tau*2.3*t))))*Math.min(1,t*7)*exp(-1.6*t)+.06*sin(tau*(610*t+90*sin(tau*1.9*t)))*exp(-2*t)),
+    marimba:render(.7,t=>.62*sin(tau*293.665*t)*exp(-7*t)+.2*sin(tau*1174.7*t)*exp(-22*t)+.1*sin(tau*2937*t)*exp(-46*t)),
+    voice:render(.105,t=>{const p=tau*196*t,e=Math.sin(Math.PI*t/.105)**.7;return e*(.42*sin(p)+.34*sin(2*p)+.30*sin(3*p)*(.6+.4*sin(tau*9*t))+.15*sin(5*p)+.10*sin(7*p));})
   };
 }
 const pi=Math.PI;
@@ -241,6 +255,12 @@ const tune=[
 const pickups=[0,3,7,11,14];
 const pads=[62,66,69,74];
 
+// Each voice is one pitched syllable. The pitch is the person.
+const pitch:Record<string,number>={jo:1.02,larry:1.24,pell:.70,nana:1.42,gigi:1.32,nico:.84,dev:.92,marisol:1.26,priya:1.18,walt:.66,tala:1.12,bix:.88,celeste:1.2,ray:.86,iris:1.24,june:1.08,milo:1.04,lou:.72,rosa:1.3,kai:1.0,sam:.78};
+const shopTune=[[0,69],[3,74],[6,73],[10,66],[16,71],[19,69],[22,66],[28,64]];
+const benchTune=[0,7,12,7,14,12,7,4,0,7,12,16,14,12,7,9];
+const riff=[[0,74],[3,74],[6,78],[8,76],[11,74],[14,71],[16,69],[19,71],[22,74],[24,76],[27,78],[30,81]];
+
 export class CityAudio {
   private ctx?:AudioContext;
   private kit?:Bank;
@@ -316,7 +336,7 @@ export class CityAudio {
     const m=this.bus()!,now=this.ctx.currentTime;
     const roam=mode==='play'||mode==='rush';
     const boat=game.boating,van=game.driving,skate=game.data.ride==='skate';
-    const dark=game.data.night;
+    const dark=game.data.night||game.evening;
     const active=roam&&game.speed>1.25;
     const work=mode==='call'||mode==='job';
     m.mix(now,roam?.88:work?.34:.48);
@@ -343,7 +363,7 @@ export class CityAudio {
     // A short audio-clock horizon keeps the pocket steady on slower devices.
     // Skip missed ticks after a stall rather than playing a burst of old hits.
     if(!this.next)this.next=now+.018;
-    const target=mode==='rush'?122:work?94:boat?98:skate?113:van?110:dark?97:104;
+    const target=mode==='rush'?122:work?94:boat?98:skate&&(game as City&{jam?:unknown}).jam?152:skate?113:van?110:dark?97:104;
     if(this.next<now-.055){
       const ticks=Math.ceil((now-this.next)*this.bpm/15);
       this.step+=ticks;this.next+=ticks*15/this.bpm;
@@ -352,7 +372,8 @@ export class CityAudio {
       this.bpm+=(target-this.bpm)*.08;
       const q=60/this.bpm;
       const t=Math.max(now+.003,this.next+(this.step%2?q*.039:0));
-      this.groove(m,t,this.step++,q,dark,active,work,game);
+      if(skate&&roam&&(game as City&{jam?:unknown}).jam)this.punk(m,t,this.step++,q);
+      else this.groove(m,t,this.step++,q,dark,active,work,game);
       this.next+=q*.25;
     }
   }
@@ -398,6 +419,77 @@ export class CityAudio {
     }
     if(!dark&&turn===5&&beat===1&&!moving){
       m.hit(t,'chirp',1,.046,.22,'left');m.hit(t+.21,'chirp',1.24,.028,.2,'left');
+    }
+  }
+
+  /** Rooms and the workbench have their own, calmer band. */
+  scene(kind:'shop'|'site'|'work',speed:number){
+    this.mode=kind;if(!this.enabled||this.away||!this.ctx)return;
+    const m=this.bus()!,now=this.ctx.currentTime;this.board=undefined;m.drive(now,null);m.mix(now,kind==='work'?.8:1);
+    if(speed>.6&&now>=this.footAt){this.foot=!this.foot;this.footAt=now+.36*Math.min(1.6,3/speed);m.hit(now,'step',this.foot?1.12:.98,.075,.12);}
+    if(!this.next)this.next=now+.02;
+    const target=kind==='work'?96:kind==='shop'?88:92;
+    if(this.next<now-.06){const n=Math.ceil((now-this.next)*this.bpm/15);this.step+=n;this.next+=n*15/this.bpm;}
+    while(this.next<now+.15){
+      this.bpm+=(target-this.bpm)*.1;const q=60/this.bpm,n=this.step++,t=Math.max(now+.003,this.next+(n%2?q*.055:0)),beat=n%16,bar=Math.floor(n/16),chord=day[(bar>>1)%8];
+      if(kind==='work'){
+        // A patient ticking groove. It leaves room for the sound of the tools.
+        if(beat===0||beat===10)m.hit(t,'kick',1,.17,.3,'center');if(beat===4||beat===12)m.hit(t,'rim',1.1,.07,.16,'center');if(beat%4===2)m.hit(t,'hat',1.1,.034,.05,'right');
+        if(beat%2===0&&(bar%4!==3||beat<8)){const k=benchTune[(beat/2+(bar%2)*8)%16];m.hit(t,'marimba',ratio(chord[0]+12+k-62),.088,.5,beat%4?'right':'left');}
+        if(beat===0)m.hit(t,'bass',ratio(chord[0]-38),.17,q*1.4,'center');
+      }else{
+        if(beat===0||beat===7||beat===10)m.hit(t,'kick',1,beat?.15:.2,.34,'center');if(beat===4||beat===12)m.hit(t+.012,'rim',.9,.11,.2,'center');if(beat%2===0)m.hit(t,'hat',beat%4?1:1.1,beat%4?.045:.026,.06,'right');
+        if(beat===0||beat===6||beat===11)m.hit(t,'bass',ratio(chord[0]+(beat===6?7:beat===11?12:0)-38),.19,q*(beat?.4:.9),'center');
+        if(beat===0||beat===10)for(let i=1;i<4;i++)m.hit(t+.013*i,'keys',ratio(chord[i]-62),beat?.06:.092,beat?q*1.1:q*2.1,'left');
+        if(bar%8<4)for(const [at,note] of shopTune)if(at===beat+(bar%2)*16)m.hit(t,kind==='shop'?'bell':'keys',ratio(note-(kind==='shop'?74:62)),.095,.6,'lead');
+      }
+      this.next+=q*.25;
+    }
+  }
+  /** Loud, fast and a little dumb. Skating only. */
+  private punk(m:Mixer,t:number,n:number,q:number){
+    const beat=n%16,bar=Math.floor(n/16),root=[38,45,47,43][Math.floor(bar/2)%4],half=bar%16>=12;
+    if(half?beat===0||beat===6:beat%8===0||beat===6||beat===11)m.hit(t,'kick',1.05,.26,.28,'center');
+    if(half?beat===8:beat%8===4)m.hit(t,'snare',1,.19,.22,'center');
+    if(beat%2===0)m.hit(t,'hat',beat%4?.95:1.15,beat%4?.05:.075,.06,'right');if(beat===0&&bar%8===0)m.hit(t,'crash',1,.11,1.3,'left');
+    if(beat%2===0)m.hit(t,'bass',ratio(root+(beat===14?7:0)-38),.20,q*.42,'center');
+    if(half?beat%8===0:[0,3,6,8,11,14].includes(beat)){const len=half?q*1.8:q*.5;for(const k of [12,19,24])m.hit(t+k*.0003,'strings',ratio(root+k-64),.10,len,k===19?'right':'left');}
+    if(bar%8>=4&&!half)for(const [at,note] of riff)if(at===beat+(bar%2)*16)m.hit(t,'strings',ratio(note-64),.17,q*.7,'lead',at===30?-.4:0);
+  }
+  private spoke=0;
+  babble(who:string){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.003;if(t-this.spoke<.055)return;this.spoke=t;
+    m.hit(t,'voice',(pitch[who]??.78+((who.charCodeAt(0)*7+who.length*13+who.charCodeAt(who.length-1)*3)%10)*.055)*(.90+.22*Math.random()),.13,.1,'fx',Math.random()>.5?2:-2);
+  }
+  /** Hand tools, switches and rewards. */
+  tool(name:Sfx,rate=1){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.003,r=rate*(.97+.06*Math.random());
+    const bells=(notes:number[],gap:number,vol=.2)=>notes.forEach((n,i)=>m.hit(t+i*gap,'bell',ratio(n-74),vol,.5));
+    switch(name){
+      case 'click':m.hit(t,'deck',1.7*r,.13,.06);break;
+      case 'tick':m.hit(t,'marimba',2.2*r,.1,.12);break;
+      case 'clunk':m.hit(t,'deck',.72*r,.34,.17);m.hit(t+.012,'kick',1.5*r,.28,.18);m.hit(t+.03,'clank',.8,.04,.2);break;
+      case 'snap':m.hit(t,'deck',2.1*r,.22,.06);m.hit(t+.008,'rail',1.5*r,.09,.12);break;
+      case 'zip':m.hit(t,'whoosh',2.1*r,.3,.17,'fx',7);m.hit(t+.12,'deck',1.9,.14,.06);break;
+      case 'pop':m.hit(t,'step',1.9*r,.26,.1,'fx',9);break;
+      case 'ratchet':m.hit(t,'rim',2.3*r,.085,.035);break;
+      case 'drill':m.hit(t,'drill',r,.26,.5);break;
+      case 'saw':m.hit(t,'saw',r,.11,.17);break;
+      case 'hammer':m.hit(t,'clank',.9*r,.27,.55);m.hit(t,'kick',1.6,.24,.14);break;
+      case 'buzz':m.hit(t,'buzz',r,.23,.3);break;
+      case 'boom':m.duck(t,1.4);m.hit(t,'boom',1,.62,1.05);m.hit(t,'buzz',1.6,.32,.35);m.hit(t+.05,'crash',.8,.16,1.2);break;
+      case 'hum':m.hit(t,'motor',1.9*r,.09,.8,'fx',4);break;
+      case 'slide':m.hit(t,'slide',1.25*r,.055,.12);break;
+      case 'spark':m.hit(t,'hat',.6,.16,.14);m.hit(t+.05,'hat',.8,.12,.1);break;
+      case 'coin':bells([83,88],.075,.17);m.hit(t,'clank',2.1,.045,.2);break;
+      case 'whoosh':m.hit(t,'whoosh',r,.22,.4);break;
+      case 'thud':m.hit(t,'kick',.9*r,.3,.2);m.hit(t,'step',.7,.16,.13);break;
+      case 'beep':m.hit(t,'bell',1.7*r,.10,.1);break;
+      case 'squeak':m.hit(t,'squeak',r,.2,.18);break;
+      case 'good':bells([74,81],.06,.15);break;
+      case 'great':m.duck(t,.5);bells([74,78,81,86],.062,.19);break;
+      case 'bad':m.hit(t,'marimba',.62,.2,.3,'fx',-2);m.hit(t+.13,'marimba',.5,.22,.4,'fx',-3);break;
+      case 'cheer':m.duck(t,1.3);m.hit(t,'crowd',1,.34,1.6);m.hit(t+.1,'crowd',1.33,.2,1.2);bells([74,78,81,86,90],.08,.2);break;
     }
   }
 

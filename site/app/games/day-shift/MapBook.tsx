@@ -14,6 +14,8 @@ type Props = Position & {
   visited: string[];
   notes: Record<string,string>;
   extras?: (Position & { name: string })[];
+  /** People on the sidewalk who could use a hand. */
+  folk?: (Position & { name: string })[];
   route?: Position[];
   mini: boolean;
   onSelect: (id: string) => void;
@@ -33,7 +35,8 @@ const labelRuns=paths.map(({name,points})=>{
 });
 const channel = river.map(p => p.join(',')).join(' ');
 const fill = (name: string) => 'var(--arc-' + name + ')';
-const [ink, blue, mint, gold, paper, hot] = ['ink','blue','mint','gold','white','hot'].map(fill);
+// Dark map, white streets, blue for water and for where you are headed.
+const [ink, blue, mint, gold, paper, hot] = ['ink','blue','sky','blue','white','white'].map(fill);
 const width = HALF_W * 2, height = HALF_H * 2;
 // Use the same equirectangular scale as cityMap, measured over one degree.
 const km = (fromLatLng(34,-118)[1]-fromLatLng(35,-118)[1])/111.195;
@@ -62,7 +65,7 @@ const Streets = memo(function Streets({ mini }: { mini: boolean }) {
       {lots.map((b,i)=><rect key={i} x={b.x-b.w/2} y={b.z-b.d/2} width={b.w} height={b.d} rx=".8"/>)}
     </g>}
     {parks.map((p,i) => <ellipse key={i} cx={p.x} cy={p.z} rx={p.rx} ry={p.rz}
-      fill={mint} fillOpacity=".2" stroke={mint} strokeOpacity=".4" strokeWidth=".55"/>)}
+      fill={paper} fillOpacity=".13" stroke={paper} strokeOpacity=".3" strokeWidth=".55"/>)}
     {lakes.map((p,i) => <ellipse key={i} cx={p.x} cy={p.z} rx={p.rx} ry={p.rz}
       fill={blue} fillOpacity=".7" stroke={blue} strokeWidth=".75"/>)}
     <g fill="none" strokeLinejoin="round" strokeLinecap="round">
@@ -80,12 +83,12 @@ const Streets = memo(function Streets({ mini }: { mini: boolean }) {
   </>;
 });
 
-type Mark = Position & { point:Position; color:string; label:string; kind:'player'|'van'|'stop'|'extra' };
+type Mark = Position & { point:Position; color:string; label:string; kind:'player'|'van'|'stop'|'extra'|'folk' };
 
 // Keep touch targets separate, especially downtown. A leader preserves the
 // real location whenever a badge must move to make space for another one.
 function markers(props:Props,spacing:number) {
-  const {mini,van,active,completed,visited,extras} = props;
+  const {mini,van,active,completed,visited,extras,folk} = props;
   const marks:Mark[]=[];
   function add(point:Position,kind:Mark['kind'],color:string,label='') {
     let {x,z}=point;
@@ -109,6 +112,7 @@ function markers(props:Props,spacing:number) {
   add(props,'player',hot);
   if(dist(props,van)>(mini?10:2.5))add(van,'van',blue);
   extras?.forEach((p,i)=>add(p,'extra',hot,String.fromCharCode(65+i)));
+  folk?.forEach(p=>add(p,'folk',hot,'!'));
   places.forEach((p,i)=>{
     const color=active===p.id?gold:completed.includes(p.id)?mint:visited.includes(p.id)?blue:paper;
     add(p,'stop',color,String(i+1));
@@ -210,6 +214,10 @@ function Atlas({props,marks,px}:{props:Props;marks:Mark[];px:number}) {
             <path d="M0-7 7 0 0 7-7 0Z"/>
             {!mini && <text textAnchor="middle" y="2.1" fontSize="6" fontWeight="900" fill={ink} stroke="none">{label}</text>}
           </>}
+          {kind==='folk' && <>
+            <circle r={mini?5:7}/>
+            <text textAnchor="middle" y={mini?3.1:4.2} fontSize={mini?8.6:12} fontWeight="900" fill={blue} stroke="none">!</text>
+          </>}
           {kind==='van' && <>
             <rect x="-7" y="-6" width="14" height="12" rx="3"/>
             <path d="M-5-3h6v5h-6ZM2-2H4L5 0v2H2Z" fill={ink} stroke="none"/>
@@ -226,7 +234,7 @@ function Atlas({props,marks,px}:{props:Props;marks:Mark[];px:number}) {
 }
 
 export default function MapBook(props: Props) {
-  const { active, completed, visited, notes, extras, mini, onExit, onSelect } = props;
+  const { active, completed, visited, notes, extras, folk, mini, onExit, onSelect } = props;
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const heading = useId();
@@ -288,6 +296,7 @@ export default function MapBook(props: Props) {
         <div className={s.list} role="region" aria-label="Destinations">
           <p className={s.target}><Crosshair size={18} aria-hidden="true"/>{target ? 'Tracking ' + target.name : 'Pick a stop to track'}</p>
           {extras?.map((stop,i)=><p key={i} className={s.extra}><b>{String.fromCharCode(65+i)}</b>{stop.name}</p>)}
+          {folk?.map(p=><p key={p.name} className={s.extra}><b>!</b>{p.name} needs a hand</p>)}
           {places.map((p,i)=>{
             const current=p.id===active, complete=completed.includes(p.id), seen=visited.includes(p.id);
             return <button key={p.id} type="button" onClick={()=>onSelect(p.id)} className={s.job}

@@ -1,9 +1,9 @@
 import {useRef,useEffect,useCallback,type PointerEvent as ReactPointer} from 'react';
 
-// The stick owns one pointer. A second finger is free to flick, catch or lean.
+// The stick floats to wherever the thumb lands and owns one pointer. A second finger is free to flick, catch or lean.
 // Some mobile browsers interrupt a drag without returning capture to the node.
 export function useStick(takeOver:()=>void){
- const knob=useRef<HTMLSpanElement>(null);
+ const knob=useRef<HTMLSpanElement>(null),ring=useRef<HTMLElement>(null),base=useRef({x:0,y:0,dx:0,dy:0});
  const owner=useRef<{id:number;node:HTMLDivElement}|null>(null);
  const joy=useRef({x:0,z:0});
  const reset=useCallback(()=>{
@@ -11,6 +11,7 @@ export function useStick(takeOver:()=>void){
    owner.current=null;
    joy.current={x:0,z:0};
    if(knob.current)knob.current.style.transform='';
+   if(ring.current)ring.current.style.transform='';
    if(old?.node.hasPointerCapture(old.id))old.node.releasePointerCapture(old.id);
  },[]);
  useEffect(()=>{
@@ -43,16 +44,19 @@ export function useStick(takeOver:()=>void){
      reset();takeOver();
      try{node.setPointerCapture(e.pointerId);}catch{return;}
      owner.current={id:e.pointerId,node};
+     // Set the ring down under the thumb, but keep all of it on the screen.
+     const c=ring.current?.getBoundingClientRect(),w=c?c.width/2:64,cx=c?c.x+w:e.clientX,cy=c?c.y+w:e.clientY;
+     const x=Math.max(w+6,e.clientX),y=Math.min(window.innerHeight-w-6,e.clientY);
+     base.current={x,y,dx:x-cx,dy:y-cy};if(ring.current)ring.current.style.transform='translate('+(x-cx)+'px,'+(y-cy)+'px)';
    }
    if(owner.current?.id!==e.pointerId)return;
    if(!e.buttons&&e.pointerType!=='touch'){reset();return;}
-   const box=node.getBoundingClientRect(),r=box.width*.33;
-   const x=e.clientX-box.x-box.width/2,z=e.clientY-box.y-box.height/2;
+   const at=base.current,r=46,x=e.clientX-at.x,z=e.clientY-at.y;
    const len=Math.hypot(x,z);
    // A small dead zone keeps the board still when a thumb rests at center.
-   const scale=Math.max(0,Math.min(1,(len/r-.13)/.87))/Math.max(.001,len);
+   const scale=Math.max(0,Math.min(1,(len/r-.16)/.84))/Math.max(.001,len);
    joy.current={x:x*scale,z:z*scale};
-   if(knob.current)knob.current.style.transform='translate('+x*r*scale+'px,'+z*r*scale+'px)';
+   if(knob.current)knob.current.style.transform='translate('+(at.dx+x*r*scale)+'px,'+(at.dy+z*r*scale)+'px)';
  }
- return {knob,joy,stick,reset};
+ return {knob,ring,joy,stick,reset};
 }

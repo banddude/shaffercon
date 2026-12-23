@@ -1,20 +1,20 @@
 'use client';
 
 import {useState} from 'react';
-import {Ruler,BatteryCharging,Lightbulb,Utensils,Camera,ArrowLeft,ArrowRight,ChevronRight,Flag,Footprints,GraduationCap,Pause,Play,Radio,Truck,Wrench,X,Zap} from 'lucide-react';
+import {Ruler,BatteryCharging,Lightbulb,Utensils,ArrowLeft,ArrowRight,ChevronRight,Flag,Footprints,GraduationCap,Pause,Play,Radio,Truck,Wrench,X,Zap} from 'lucide-react';
 import type {Adventure} from './adventure';
 import {activities,gigs,lunchPerk,type Activity} from './cityGame';
 import {courses,medal,raceTime} from './rally';
 import {TrickBook} from './SkateHUD';
 import {rails} from './rails';
-import {bookSize,tricks} from './skate';
+import {moveCount,tricks} from './skate';
 import s from './bonus.module.css';
 
 export type Extra='dispatch'|'lab'|'call'|'rush'|'jam'|'finish'|'break'|'moves';
 type Act='practice'|'jam'|'rush'|'lab'|'call'|'leave'|'break'|'resume'|'moves'|'dispatch'|'quit';
 const symbols={shop:Ruler,lake:BatteryCharging,downtown:Lightbulb,tacos:Utensils};
-type Props={game:Adventure;openDesk:()=>void;startGig:(id:Activity)=>void;screen:string;canRotate:boolean;act:(action:Act,id?:number)=>void};
-export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Props){
+type Props={game:Adventure;openDesk:()=>void;startGig:(id:Activity)=>void;screen:string;act:(action:Act,id?:number)=>void};
+export default function Bonus({game,openDesk,screen,act,startGig}:Props){
  const {race,jam,log}=game;
  const [course,setCourse]=useState(0);
  const lab=!!log.lab,call=!!log.call;
@@ -45,12 +45,10 @@ export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Prop
   </div>;
  }
  if(screen==='jam'&&jam)return <>
-   <div className={s.strip}><div className={s.stat}><span>{jam.practice?rails[jam.mark].name:'Street skate'} · {game.skate.collection.length}/{bookSize}</span>
+   <div className={s.strip}><div className={s.stat}><span>{jam.practice?rails[jam.mark].name:'Street skate'}</span>
     <strong>{jam.points.toLocaleString()} <em>pts · {jam.practice?game.skate.stance:Math.ceil(jam.left)+'s'}</em></strong>
     {!jam.practice&&<div className={s.track}><i style={{width:jam.left/60*100+'%'}}/></div>}
    </div>
-    {canRotate&&<button onClick={()=>{jam.cam=!jam.cam;game.save();}} aria-label="Rail camera" title="Rail camera" aria-pressed={jam.cam}><Camera size={19}/></button>}
-    <button onClick={()=>act('moves')}>Tricks</button>
     <button aria-label="Pause" onClick={()=>act('break')}><Pause fill="currentColor" size={20}/></button></div>
   </>;
  const paused=screen==='break',showMoves=screen==='moves',finished=screen==='finish';
@@ -61,11 +59,11 @@ export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Prop
    <header><span><Radio size={17}/> Shaffer · LA dispatch</span>
     <button aria-label="Close" autoFocus={showMoves} onClick={()=>act(paused||showMoves?'resume':'leave')}><X size={19}/></button>
    </header>
-   {showMoves?<><h2 id="bonusHeading" className="sc-display">Trick book</h2>
+   {showMoves?<><h2 id="bonusHeading" className="sc-display">Milo’s list</h2>
     <TrickBook game={game}/>
     <button className={s.primary} onClick={()=>act('resume')}>Back to skating</button></>:
    paused?<><h2 id="bonusHeading" className="sc-display">Time out</h2>
-    <p>{race?'Use the arrows or A and D to switch lanes. Gold bolts fill the battery. Hit Boost or Space when all three light up. Orange cones slow the van.':'Flick Tail or Nose to flip. Tap again at the top for a clean catch. Pick a rail move before you pop.'}</p>
+    <p>{race?'Use the arrows or A and D to switch lanes. Gold bolts fill the battery. Hit Boost or Space when all three light up. Orange cones slow the van.':'Tap the board to ollie. Swipe it to flip. Jump at anything with an edge.'}</p>
     <button className={s.primary} autoFocus onClick={()=>act('resume')}><Play size={17}/>Resume</button>
     {jam&&<button onClick={()=>act('moves')}>Trick book</button>}
     <button onClick={openDesk}>Game saves</button>
@@ -74,7 +72,7 @@ export default function Bonus({game,openDesk,screen,act,startGig,canRotate}:Prop
    finished?<><h2 id="bonusHeading" className="sc-display">{race?medal(race.data)+' finish':jam?'Time’s up!':gig?gigs[gig].title:'Job complete'}</h2>
     <div className={s.payout}>+${game.prizeCash}{completed&&game.newBest?' · New personal best':''}</div>
     {race&&<p>{race.course.name} · {raceTime(race.data.clock)} · {race.data.pickups}/{race.course.marks.length} bolts · {race.data.hits} cones hit. Get every bolt and avoid all cones for gold.</p>}
-    {jam&&<p>{jam.points.toLocaleString()} points · {jam.landed.length}/{tricks.length} pops · {jam.moves.length}/6 rail and balance moves · Best line {jam.best.toLocaleString()} · Best run {log.high.toLocaleString()}</p>}
+    {jam&&<p>{jam.points.toLocaleString()} points · {jam.landed.length}/{tricks.length} pops · {jam.moves.length}/{moveCount} rail and balance moves · Best line {jam.best.toLocaleString()} · Best run {log.high.toLocaleString()}</p>}
     {gig&&<>
       <p>{log.gigWins[gig]} completed · Next round +${game.gigPay(gig)}{gig==='tacos'?' · '+lunchPerk:''}</p>
       <button className={s.primary} autoFocus onClick={()=>startGig(gig)}>Play again <ChevronRight size={17}/></button>

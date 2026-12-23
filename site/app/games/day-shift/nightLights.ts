@@ -4,7 +4,7 @@ import {places,byId} from './cityMap';
 // The opening party reuses the daylight scenery. Toggling is reversible and
 // never adds event listeners, shadow casters or a point light per building.
 const color = {
-  street:0x9593ce, sky:0x282f70, horizon:0xed97a6, glow:0xffa166, moon:0xffefcf,
+  street:0xb7a2b4, sky:0x43305f, horizon:0xed97a6, glow:0xffa166, moon:0xffefcf,
   window:0xffca77, bright:0xfff0a2, ice:0x79dfff, pink:0xff5791, mint:0x5effcf,
   metal:0x3d405e, indigo:0x8875ba,
 };
@@ -127,20 +127,20 @@ export function nightLights(scene:T.Scene) {
   g.setAttribute('kind',new T.InstancedBufferAttribute(new Float32Array(kinds),2));
   g.instanceCount=lights.length/4;
   const mat=new T.ShaderMaterial({
-    uniforms:{clock:{value:0},focus:{value:focus}},side:T.DoubleSide,forceSinglePass:true,
+    uniforms:{clock:{value:0},reach:{value:1},focus:{value:focus},salute:{value:1}},side:T.DoubleSide,forceSinglePass:true,
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,
     vertexShader:`
       attribute vec4 lamp;
       attribute vec3 shade;
       attribute vec2 kind;
-      uniform float clock;
+      uniform float clock,salute,reach;
       uniform vec2 focus;
       varying vec2 local;
       varying vec3 light;
       varying float dotScale;
       void main(){
         vec3 pt=lamp.xyz;
-        float r=lamp.w;
+        float r=lamp.w*(1.+.35*(reach-1.));
         float power=.91+.09*sin(clock*2.+kind.y);
         dotScale=1.;
         bool floorLight=kind.x==1.;
@@ -154,7 +154,7 @@ export function nightLights(scene:T.Scene) {
           pt+=ray*(1.-pow(1.-t,3.))*(2.5+.6*sin(7.*k));
           pt.y+=1.3*t-4.*t*t;
           r*=1.4-.8*t;
-          power=(1.-smoothstep(.33,.85,t))*smoothstep(0.,.065,t);
+          power=salute*(1.-smoothstep(.33,.85,t))*smoothstep(0.,.065,t);
         }
         vec4 v=modelViewMatrix*vec4(pt,1.);
         if(floorLight){
@@ -171,7 +171,7 @@ export function nightLights(scene:T.Scene) {
           v.xy+=position.xy*r;
         }
         local=position.xy;
-        light=shade*power*(1.-smoothstep(38.,140.,-v.z));
+        light=shade*power*(1.-smoothstep(38.*reach,140.*reach,-v.z));
         gl_Position=projectionMatrix*v;
       }
     `,
@@ -182,7 +182,8 @@ export function nightLights(scene:T.Scene) {
       void main(){
         float d=length(local);
         float core=dotScale*(1.-smoothstep(.10,.195,d));
-        float halo=pow(max(0.,1.-d),2.25);
+        // Strings of bulbs overlap when you look down the line. Keep the glow soft.
+        float halo=pow(max(0.,1.-d),2.7)*.42;
         gl_FragColor=vec4(light*(halo+core)+light*light*core*.45,1.);
       }
     `,
@@ -192,7 +193,9 @@ export function nightLights(scene:T.Scene) {
   party.add(mesh);
   scene.add(party);
   const warm=new T.Color(color.window),cool=new T.Color(color.ice);
-  return (t:number,enabled:boolean)=>{
+  return (t:number,enabled:boolean,finale=true,reach=1)=>{
+    mat.uniforms.reach.value=reach;
+    mat.uniforms.salute.value=finale?1:0;
     if(party.visible!==enabled) {
       party.visible=enabled;
       if(sky)sky.value=Number(enabled);

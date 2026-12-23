@@ -22,15 +22,15 @@
 }
 .lab .panel button:disabled{cursor:default;opacity:1}
 .lab .panel :is(button,a):focus-visible{outline:3px solid var(--arc-white);outline-offset:2px}
-.lab .panel button[aria-pressed=true]{background:var(--arc-mint);color:var(--arc-ink);border-color:var(--arc-mint)}
-.lab .panel button.primary{flex:1;color:var(--arc-ink);background:var(--arc-gold);border-color:var(--arc-gold)}
+.lab .panel button[aria-pressed=true]{background:var(--arc-white);color:var(--arc-ink);border-color:var(--arc-white)}
+.lab .panel button.primary{flex:1;color:var(--arc-white);background:var(--arc-blue);border-color:var(--arc-blue)}
 .lab .panel button.primary:disabled{opacity:.62}
 .lab .panel button[aria-label]{border-radius:50%;padding:0;min-height:44px}
 .row,.footer{justify-content:space-between}
 .tag{font-size:.84rem;text-transform:uppercase;color:var(--arc-blue);font-weight:800;letter-spacing:.12em}
 .progress{display:flex;gap:.4rem;margin-top:.46rem}
 .progress span{flex:1;height:4px;border-radius:3px;background:var(--arc-edge)}
-.progress [data-status=pass]{background:var(--arc-mint)}
+.progress [data-status=pass]{background:var(--arc-blue)}
 .progress [data-status=here]{background:var(--arc-gold)}
 .panel h2{font-size:clamp(2rem,6.4vmin,3rem);line-height:1;color:var(--arc-white);margin:.65rem 0 .4rem}
 .panel p{margin:0 0 .8rem;font-size:1.08rem;text-wrap:pretty}
@@ -41,13 +41,13 @@
 .instrument svg{width:100%;display:block;max-height:11rem;font-size:15px;fill:var(--arc-white);font-weight:800;text-anchor:middle}
 .formula{
   background:var(--sheen);padding:.54rem .2rem;border-top:1px solid var(--line);
-  font-size:1.06rem;font-weight:800;color:var(--arc-mint);text-align:center;
+  font-size:1.06rem;font-weight:800;color:var(--arc-sky);text-align:center;
 }
 .options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.46rem;margin-top:.75rem}
 .lab .options button{padding:.44rem .05rem;white-space:nowrap;box-shadow:inset 0 -3px var(--sheen)}
 .explain{color:var(--muted);min-height:4.9em;font-size:.94rem;padding:.5rem 0;text-wrap:pretty}
-.explain[data-result=pass]{color:var(--arc-mint)}
-.explain[data-result=hint],.explain[data-result=miss]{color:var(--arc-gold)}
+.explain[data-result=pass]{color:var(--arc-sky)}
+.explain[data-result=hint],.explain[data-result=miss]{color:var(--arc-sky)}
 .explain svg{flex:none}
 .footer{font-size:.8rem;color:var(--muted);line-height:1.14}
 .footer a{color:var(--arc-blue);font-weight:750;gap:.22rem;min-height:44px;text-decoration:underline;text-underline-offset:3px}

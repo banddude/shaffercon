@@ -1,4 +1,5 @@
 import {byId,lakes,places} from './cityMap';
+import {rampBlocks} from './ramps';
 import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
@@ -150,7 +151,16 @@ export function decode(raw:string|null):Profile|null{
 export class City {
  data=first();
  speed=0;steer=0;coasting=false;wallImpact=0;
- camera:null|{yaw:number;range:number}=null;
+ /** The view rises over the city. `lit` counts the addresses that are glowing, `at` is the one to look at. */
+ flight:null|{t:number;lit:number;at:number}=null;
+ /** A framed shot. With `at` it is a conversation, without it a postcard. */
+ camera:null|{yaw:number;range:number;at?:Point}=null;
+ /** Yaw of the follow camera. The controls are read relative to it. */
+ look=0;
+ /** Today's company address. It leads unless a stop was picked on the map. */
+ call:(Point&{name:string})|null=null;tracking:'call'|'place'='call';
+ /** Golden hour after a day's work. */
+ evening=false;
  route:Point[]=[];
  time=0;
  message='';hold=0;
@@ -179,6 +189,7 @@ export class City {
  get nearest(){return places.find(p=>distance(door(p.id),this.player)<3.85)?.id||'';}
  get goal(){
    const a=this.data;
+   if(this.call&&this.tracking==='call'&&!this.boating)return this.call;
    const bonus=this.objectives;
    if(bonus.length)return bonus.reduce((p,q)=>distance(p,a.position)<distance(q,a.position)?p:q);
    return valid(a.track)?{...door(a.track),name:byId[a.track].name}:null;
@@ -220,7 +231,7 @@ export class City {
  }
  select(id:string){
    if(!valid(id)||this.boating)return;
-   this.stop();this.data.track=id;this.save();
+   this.stop();this.data.track=id;this.tracking='place';this.save();
  }
  go(p:Point){
    if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
@@ -289,7 +300,7 @@ export class City {
   if(this.boating||!this.data.owned.includes('deck'))return;
   if(this.driving){this.toggleRide();if(this.driving)return;}
   this.data.ride=this.data.ride==='skate'?'foot':'skate';this.stop();this.save();
-  if(this.data.ride==='skate')this.note('Flick Tail or Nose. Pause for the trick book.');
+  if(this.data.ride==='skate')this.note('Stick to roll. Tap the board to ollie, swipe it to flip.');
  }
  spin=false;
  stop(){this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
@@ -319,7 +330,7 @@ export class City {
   a.started=a.started.filter(k=>k!==id);
   delete a.mini[id];a.current='';
   if(id===a.track)a.track=order.find(k=>!a.completed.includes(k))||'';
-  this.win=id;
+  this.win=id;this.tracking='call';
   this.note('+$'+reward+' · '+(id==='river'&&!repeat?'Skateboard unlocked':title)+(lunch?' · '+lunchPerk:''));
   this.stop();this.save();this.feedback(a.completed.length===11?'won':'clear');
  }
@@ -329,7 +340,7 @@ export class City {
    this.note('Finish the other ten jobs to unlock City Hall');return;
   }
   const a=this.data;
-  this.stop();a.track=id;
+  this.stop();a.track=id;this.tracking='place';
   const type=tasks[id].type;
   if(!a.started.includes(id))a.started.push(id);
   if(type==='buoys'){
@@ -387,7 +398,7 @@ export class City {
      const turn=bearing-a.angle;
      this.steer=Math.atan2(Math.sin(turn),Math.cos(turn));
      a.angle+=skating&&this.speed>1.5
-      ?clamp(this.steer,-dt*(this.jump?1.9:7.8),dt*(this.jump?1.9:7.8))
+      ?clamp(this.steer,-dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)),dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)))
       :this.steer*(1-Math.exp(-dt*(van?13:18)));
      a.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
      if(van&&!guided){
@@ -407,7 +418,7 @@ export class City {
    // distance when released, even if the last input was on a touch screen.
    if(move||!skating||this.speed<1.2)this.coasting=false;
    // Wheels coast after you let go. Airborne steering only carves slightly.
-   const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?8:this.coasting?.54:3.8):15;
+   const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?(move<this.speed?5:this.speed<3.5?8:2.7):this.coasting?.54:3.8):15;
    this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
    if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.
@@ -421,8 +432,9 @@ export class City {
       p.x=point.x;p.z=point.z;
      }else{
       const radius=van?vanRadius:.43;
-      if(clear(nx,p.z,radius))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
-      if(clear(p.x,nz,radius))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
+      const board=a.ride==='skate'&&!guided,open=(x:number,z:number)=>board?clear(x,z,radius,false)&&!rampBlocks(x,z,p):clear(x,z,radius);
+      if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
+      if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
      }
    }
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);

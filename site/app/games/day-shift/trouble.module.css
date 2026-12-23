@@ -8,7 +8,7 @@
 }
 .panel{
  background:linear-gradient(150deg,var(--tint),transparent 35%),var(--arc-ink);margin:auto;width:min(100%,27rem);flex:none;
- border:1px solid var(--steel);box-shadow:inset 0 4px var(--arc-gold),0 .5rem 3rem var(--tint);
+ border:1px solid var(--steel);box-shadow:inset 0 4px var(--arc-blue),0 .5rem 3rem var(--tint);
  padding:clamp(.8rem,3.5vmin,1.45rem);border-radius:1.35rem;
 }
 .room .panel button{
@@ -22,7 +22,7 @@
 .room .panel button:active:not(:disabled){scale:.96;translate:0 1px}
 .room .panel button.close{padding:0;border-radius:100%;background:var(--dark)}
 .bar,.footer,.bar>span,.advice,.tray,.instrument,.meter,.name{display:flex;align-items:center;gap:.5rem}
-.bar{color:var(--arc-gold);letter-spacing:.13em;text-transform:uppercase;font-size:.8rem;font-weight:900}
+.bar{color:var(--arc-sky);letter-spacing:.13em;text-transform:uppercase;font-size:.8rem;font-weight:900}
 .count{margin-left:auto;color:var(--light);letter-spacing:.04em}
 .panel h2{margin:.35rem 0 .75rem;color:var(--arc-white);font-size:clamp(2rem,8vmin,3rem);line-height:.97}
 .instrument{border:1px solid var(--steel);border-radius:1rem;background:
@@ -35,10 +35,10 @@
 .pip[data-happy=true]{animation:hop .55s ease-out}
 .display{flex:1;padding:.44rem .68rem;border-radius:.68rem;box-shadow:0 1px var(--steel),inset 0 0 .6rem var(--tint);
  border:2px solid var(--arc-ink);background:repeating-linear-gradient(var(--arc-ink) 0 2px,var(--dark) 2px 3px);font-family:ui-monospace,monospace}
-.display>span{display:block;text-transform:uppercase;color:var(--arc-gold);font-weight:850;font-size:clamp(.67rem,2.84vw,.85rem);margin-bottom:.22rem}
-.meter{font-size:.73rem;color:var(--arc-mint);gap:.45rem;line-height:1.4}
+.display>span{display:block;text-transform:uppercase;color:var(--arc-sky);font-weight:850;font-size:clamp(.67rem,2.84vw,.85rem);margin-bottom:.22rem}
+.meter{font-size:.73rem;color:var(--arc-sky);gap:.45rem;line-height:1.4}
 .meter[data-power=silent]{color:var(--arc-hot)}
-.meter[data-power=weak]{color:var(--arc-gold)}
+.meter[data-power=weak]{color:var(--arc-sky)}
 .meter[data-power=unread]{color:var(--light)}
 .meter>span{width:2em}.meter b{font-size:1.15rem}
 .meter svg{width:50%;height:1.5rem;flex:1}
@@ -50,7 +50,7 @@
 .rail{stroke:var(--arc-ink);stroke-width:8}
 .flow{stroke:var(--arc-blue);stroke-width:2;stroke-dasharray:5 3;animation:signal .9s linear infinite}
 .socket{position:relative;display:grid;place-items:center}
-.direction,.down{position:absolute;color:var(--arc-gold);font-size:.86rem;line-height:1.1;display:grid;place-items:center;right:0;top:50%;background:var(--arc-ink);
+.direction,.down{position:absolute;color:var(--arc-sky);font-size:.86rem;line-height:1.1;display:grid;place-items:center;right:0;top:50%;background:var(--arc-ink);
  transform:translate(50%,-50%);border-radius:100%;height:1.23rem;width:1.23rem;z-index:1;pointer-events:none}
 .down{right:50%;top:calc(100% + .72rem)}
 .room .socket button{
@@ -60,7 +60,7 @@
 }
 .room .socket button[data-mode=ok]{--led:var(--arc-mint);border-color:var(--arc-mint)}
 .room .socket button[data-mode=fault]{--led:var(--arc-hot);border-color:var(--arc-hot)}
-.room .socket button[data-mode=wait]{--led:var(--arc-gold);border-color:var(--arc-gold)}
+.room .socket button[data-mode=wait]{--led:var(--arc-gold);border-color:var(--arc-blue)}
 .room .socket button[aria-pressed=true]{background:var(--steel);box-shadow:0 0 .7rem color-mix(in srgb,var(--led) 45%,transparent)}
 .name{width:100%;justify-content:space-between;color:var(--arc-white);font-size:.92rem;line-height:1}
 .name i{display:block;width:.59rem;height:.59rem;border-radius:100%;background:var(--led);box-shadow:0 0 5px var(--led)}
@@ -70,16 +70,16 @@ button[data-mode=off] .name i{background:var(--arc-ink);box-shadow:0 1px var(--s
 .contacts i[data-pin=true]{background:var(--arc-gold);box-shadow:inset 0 2px var(--arc-white)}
 .reading{font-size:.74rem;line-height:1.08;white-space:nowrap;color:var(--led);letter-spacing:.04em}
 .advice{color:var(--light);min-height:2.85em;font-size:.95rem;line-height:1.35}
-.advice[data-good=true]{color:var(--arc-mint)}
+.advice[data-good=true]{color:var(--arc-sky)}
 .advice svg{flex:none}
 .tray{margin:.54rem 0 .2rem;gap:.5rem;animation:open .22s ease-out}
 .room .tray button{padding:.35rem .15rem;flex:1;min-height:3.4rem}
 .room .tray button[data-wrong=true]{border-color:var(--arc-hot);animation:shake .22s ease-out;color:var(--arc-hot)}
-.room .panel button[data-hint=true]{outline:3px solid var(--arc-gold);outline-offset:2px}
+.room .panel button[data-hint=true]{outline:3px solid var(--arc-blue);outline-offset:2px}
 .footer{margin-top:.64rem;justify-content:space-between;border-top:1px solid var(--steel);padding-top:.73rem}
 .footer span{font-size:.83rem;color:var(--light)}
 .room .footer button{white-space:nowrap;font-size:.96rem}
-.room .footer button:not([aria-pressed]),.room .footer button[aria-pressed=true]{color:var(--arc-ink);border-color:var(--arc-gold);background:var(--arc-gold)}
+.room .footer button:not([aria-pressed]),.room .footer button[aria-pressed=true]{color:var(--arc-ink);border-color:var(--arc-blue);background:var(--arc-gold)}
 @keyframes tilt{25%{transform:rotate(-5deg)}65%{transform:rotate(4deg)}}
 @keyframes blink{0%,36%,40%,100%{transform:scaleY(1)}38%{transform:scaleY(.08)}}
 @keyframes pulse{50%{opacity:.5}}

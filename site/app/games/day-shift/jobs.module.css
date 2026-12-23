@@ -8,14 +8,11 @@
  color:var(--arc-white);font-size:1rem;line-height:1.35;font-weight:650;font-variant-numeric:tabular-nums;
 }
 .panel{
- --accent:var(--arc-mint);--shine:color-mix(in srgb,var(--accent) 16%,transparent);
+ --accent:var(--arc-blue);--shine:color-mix(in srgb,var(--accent) 16%,transparent);
  flex:none;margin:auto;width:min(100%,29rem);padding:clamp(.8rem,3vmin,1.4rem);border-radius:1.25rem;
  background:linear-gradient(145deg,var(--shine),transparent 40%),var(--arc-ink);
  border:1px solid var(--rim);box-shadow:inset 0 3px var(--accent),0 .5rem 4rem var(--shine);
 }
-.panel[data-kind=marquee]{--accent:var(--arc-hot)}
-.panel[data-kind=tacos]{--accent:var(--arc-gold)}
-.panel[data-kind=stars]{--accent:var(--arc-blue)}
 .jobs .panel button{
  display:flex;gap:.4rem;align-items:center;justify-content:center;
  background:var(--arc-edge);border:1px solid var(--rim);color:var(--arc-white);
@@ -25,7 +22,7 @@
 .header,.result,.board{min-width:0}
 .score{
  margin-left:auto;padding:.12rem .55rem;border-radius:.55rem;border:1px solid var(--rim);
- font-weight:950;color:var(--arc-gold);font-size:1.12rem;background:var(--arc-ink);animation:pop .24s ease-out;
+ font-weight:950;color:var(--arc-sky);font-size:1.12rem;background:var(--arc-ink);animation:pop .24s ease-out;
 }
 .score small{font-size:.78rem;color:var(--muted);font-weight:750}
 .jobs .panel button:disabled{cursor:default;opacity:1}
@@ -33,22 +30,22 @@
 .jobs .panel button:focus-visible{outline:3px solid var(--arc-white);outline-offset:2px}
 .jobs .panel button svg,.jobs .tag svg,.jobs .win svg{width:1.18rem;height:1.18rem;display:block;flex:none}
 .jobs .panel button.action,.jobs .panel button[aria-pressed=true]{
- background:var(--arc-gold);border-color:var(--arc-gold);color:var(--arc-ink);
+ background:var(--arc-blue);border-color:var(--arc-blue);color:var(--arc-white);
 }
 .jobs .panel button.action{width:100%}
 .row,.tag,.win,.tools,.trick,.sequence,.ticket{display:flex;align-items:center;gap:.55rem}
 .row{justify-content:space-between;margin-top:-.14rem}
-.tag{color:var(--accent);font-size:.82rem;text-transform:uppercase;letter-spacing:.13em;font-weight:900}
+.tag{color:var(--arc-sky);font-size:.82rem;text-transform:uppercase;letter-spacing:.13em;font-weight:900}
 .jobs .panel button.close{padding:0;min-width:44px;border-radius:50%}
 .jobs .panel h2{font-size:clamp(2.1rem,8vmin,3rem);line-height:.98;color:var(--arc-white);margin:.2rem 0 .65rem}
 .track{display:flex;gap:4px;margin-bottom:.75rem}
 .track i{flex:1;background:var(--rim);height:5px;border-radius:12px}
-.track i[data-lit=true]{background:var(--arc-mint);box-shadow:0 0 .6rem var(--shine)}
+.track i[data-lit=true]{background:var(--arc-blue);box-shadow:0 0 .6rem var(--shine)}
 .intro,.note,.win{margin:.82rem 0;color:var(--muted);font-size:.96rem;text-wrap:pretty}
-.note,.win{color:var(--arc-mint);font-weight:800}
+.note,.win{color:var(--arc-sky);font-weight:800}
 .note{font-size:.92rem;min-height:1.35em}
 .panel[data-kind=tacos] .note{margin-bottom:0}
-.note[data-msg=true]{color:var(--arc-gold)}
+.note[data-msg=true]{color:var(--arc-sky)}
 .win{animation:pop .27s ease-out}
 .tools button{flex:1}
 .jobs .tools button:disabled{opacity:.55}
@@ -69,7 +66,7 @@
 .sign:before,.sign:after{
  position:absolute;content:"";inset-inline:.7rem;top:.27rem;height:.4rem;
  background:radial-gradient(circle,var(--arc-gold) 2px,transparent 2.4px) center/.96rem .4rem repeat-x;
- filter:drop-shadow(0 0 3px var(--arc-gold));animation:chase 1s linear infinite;
+ filter:drop-shadow(0 0 3px var(--arc-blue));animation:chase 1s linear infinite;
 }
 .sign:after{top:auto;bottom:.27rem;animation-direction:reverse}
 .sign b{display:block;text-align:center;font-size:1.14rem;font-weight:950;letter-spacing:.1em;color:var(--arc-white);text-shadow:0 0 .55rem var(--arc-hot)}
@@ -109,7 +106,7 @@
 .carry{position:fixed;z-index:1;pointer-events:none;left:0;top:0}
 .carry svg{
  position:absolute;width:3.25rem;height:3.25rem;transform:translate(-50%,-88%) rotate(-12deg);
- background:var(--arc-ink);border:2px solid var(--arc-gold);border-radius:50%;padding:.25rem;
+ background:var(--arc-ink);border:2px solid var(--arc-blue);border-radius:50%;padding:.25rem;
  box-shadow:0 5px 14px var(--glass);
 }
 .drop{transform-origin:center;animation:drop .3s cubic-bezier(.14,.8,.45,1.4)}
@@ -117,12 +114,12 @@
 .ticket span{display:grid;justify-items:center;gap:.2rem;flex:1;font-size:.78rem;font-weight:850}
 .ticket span svg{height:1.65rem;width:2.3rem;background:var(--arc-edge);padding:.07rem;border-radius:.44rem}
 .ticket span[data-next=true] svg{box-shadow:0 0 0 2px var(--arc-hot)}
-.ticket span[data-ok=true] svg{background:var(--arc-mint)}
+.ticket span[data-ok=true] svg{background:var(--arc-blue)}
 .ingredients{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.65rem;gap:.4rem}
 .jobs .ingredients button{padding:.48rem .12rem;flex-direction:column;font-size:.87rem;gap:.24rem;touch-action:none;cursor:grab;
  box-shadow:inset 0 -3px color-mix(in srgb,var(--rim) 54%,transparent);
 }
-.jobs .ingredients button[data-drag=true]{cursor:grabbing;border-color:var(--arc-gold);background:var(--arc-ink)}
+.jobs .ingredients button[data-drag=true]{cursor:grabbing;border-color:var(--arc-blue);background:var(--arc-ink)}
 .jobs .ingredients button[data-drag=true] svg{opacity:.4}
 .jobs .ingredients button svg{width:2rem;height:1.8rem}
 .glow{filter:drop-shadow(0 0 4px var(--arc-mint));stroke-linejoin:round}
@@ -139,7 +136,7 @@
  pointer-events:none;position:absolute;inset:2px;z-index:-1;width:40px;height:40px;fill:var(--arc-edge);stroke-width:1.35;stroke:var(--arc-blue);
 }
 .jobs .sky button.star[data-end=true] svg{stroke:var(--arc-gold);fill:var(--arc-ink);inset:0 0 auto auto;width:36px;height:36px}
-.jobs .sky button.star[data-end=true] span{transform:translate(5px,-8px);color:var(--arc-gold)}
+.jobs .sky button.star[data-end=true] span{transform:translate(5px,-8px);color:var(--arc-sky)}
 .jobs .sky button.star[data-lit=true] svg{fill:var(--arc-mint);stroke:var(--arc-mint)}
 .jobs .sky button.star[data-lit=true] span{color:var(--arc-ink)}
 .jobs .sky button.star[data-active=true]:not(:disabled)::before{

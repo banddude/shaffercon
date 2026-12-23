@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Cloud,Copy,Download,FolderOpen,Save,Share,Upload,X} from 'lucide-react';
 import {decode,gigs,isActivity,key} from './cityGame';
 import type {Adventure} from './adventure';
+import {load as career,ranks} from './company/logic';
 import s from './saveDesk.module.css';
 
 const endpoint:string='https://shaffercon-day-shift-saves.mikejshaffer.workers.dev/api/save';
@@ -43,7 +44,8 @@ function describe(raw:string){
    if([0,1,2].includes(round))playing+=' · Round '+(round+1)+'/3';
   }catch{}
  }
- return (playing?playing+' · ':'')+data.completed.length+'/11 jobs · $'+data.money+' · '+data.photos.length+' stamps';
+ const shop=career(JSON.stringify(JSON.parse(raw)?.company??null));
+ return (playing?playing+' · ':'')+(shop?'Day '+shop.day+' · '+ranks[shop.rank].name+' · ':'')+data.completed.length+'/11 city stops · $'+data.money+' · '+data.photos.length+' stamps';
 }
 async function request(action:'get'|'put'|'remove',code:string,revision=0,raw?:string){
  if(!endpoint)throw new Error('Use a save file instead.');
