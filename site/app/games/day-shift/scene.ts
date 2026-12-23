@@ -151,7 +151,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     const near=d<9||talking,turn=near?Math.atan2(p.x-f.x,p.z-f.z):f.yaw,off=Math.atan2(Math.sin(turn-npc.root.rotation.y),Math.cos(turn-npc.root.rotation.y));npc.root.rotation.y+=off*(1-Math.exp(-dt*6));
     npc.gaze=near?eye.set(p.x,1.6,p.z).clone():null;
     const act=talking&&d<3?f.mood==='cheer'?'cheer':'talk':f.done?d<9?'thumbs':'none':d<15?'wave':'think';npc.play(act,f.done||f.mood==='cheer'?'happy':talking?'talk':'sad');npc.update(t,dt,0);
-    const far=clamp(camera.position.distanceTo(npc.root.position)/9,1,3);mark.scale.set(.74*far,.88*far,1);mark.position.set(f.x,2.12*(npc.style.height??1)+.10*Math.sin(t*3.4+f.x),f.z);
+    const far=clamp(camera.position.distanceTo(npc.root.position)/10,.86,2.3);mark.scale.set(.74*far,.88*far,1);mark.position.set(f.x,2.12*(npc.style.height??1)+.10*Math.sin(t*3.4+f.x),f.z);
    }
  }
  // One column of light for every address you worked at. Only the credits see them.

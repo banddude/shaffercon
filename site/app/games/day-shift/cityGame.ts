@@ -300,7 +300,7 @@ export class City {
   if(this.boating||!this.data.owned.includes('deck'))return;
   if(this.driving){this.toggleRide();if(this.driving)return;}
   this.data.ride=this.data.ride==='skate'?'foot':'skate';this.stop();this.save();
-  if(this.data.ride==='skate')this.note('Stick to roll. Tap the board to ollie, swipe it to flip.');
+  if(this.data.ride==='skate')this.hold=0;
  }
  spin=false;
  stop(){this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}

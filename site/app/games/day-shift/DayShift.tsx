@@ -498,7 +498,7 @@ export default function DayShift(){
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':'Day '+ops.c.day+' · '+(goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
       <b>{game.route.length?'Stop':!goal?'Map':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>

@@ -41,7 +41,7 @@ export function SkateMeter({game,banner}:Props&{banner:Banner|null}){
  const [last,setLast]=useState<Banner|null>(null);
  useEffect(()=>{if(!banner)return;setLast(banner);const t=setTimeout(()=>setLast(null),2100);return ()=>clearTimeout(t);},[banner]);
  return <>
-  {tip&&!last&&!st.airborne&&!st.balancing&&line.length<2&&<div className={s.coach} role="status">{tip.text}</div>}
+  {tip&&!last&&game.hold<=0&&!st.airborne&&!st.balancing&&line.length<2&&<div className={s.coach} role="status">{tip.text}</div>}
   <div className={s.combo} data-on={!!(now||st.chain>0)}>
    {(now||st.chain>0)&&<><strong key={st.beat+(st.airborne?'a':'')} className="sc-display">{live}</strong>
     {st.airborne&&st.aimed&&<em>{grindNames[st.mode]}</em>}

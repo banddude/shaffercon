@@ -190,7 +190,7 @@ export function settle(c:Company):{c:Company;bill:Bill}|null{
  const story=a.call.story&&firstTime(c,j.id);
  const bad=['It works. I have follow-up questions.','The lights are on. So is the smell.','They tried. I could tell because of the noises.'],fine=['Good work. Left the place cleaner than they found it.','On time, explained everything, petted the dog.','My sparks are all indoors now, where they belong.','Would call again. Hope I never have to.'];
  const okay=['It works, and nobody got hurt. The good kind of boring.','Solid. A little crooked, like me.','Took a couple of tries. So did my marriage.'];
- const r=dice(c,c.count+31),pool=stars<=2?bad:stars===3?okay:story?j.review:[...j.review.slice(1),...fine];
+ const r=dice(c,c.count+31),pool=(stars<=2?bad:stars===3?okay:story?j.review:[...j.review.slice(1),...fine]).filter(t=>stars===5||!/five stars/i.test(t));
  const review=pool[Math.floor(r()*pool.length)]??fine[0];
  n=book(n,j.title,total);
  const rated=n.rated+1;

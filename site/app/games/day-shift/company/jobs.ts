@@ -28,7 +28,7 @@ export const jobs:Job[]=[
    {kind:'energize',spot:'panel',say:'Turn it on',circuit:'BENCH'},
    {kind:'gfci',spot:'bench',say:'Test the GFCI'}],
   done:[['jo','It works. Nobody’s on fire. That’s the whole job.','thumbs','happy'],['jo','About that pink tape. That’s Lightning Larry. He’ll beat any price in town, and most building codes.','facepalm','sad'],['jo','You’ll see more of it. Bring trash bags.','talk','smug']],
-  review:['New kid didn’t touch my sandwich. Five stars. - Jo'],after:'larry1'},
+  review:['New kid didn’t touch my sandwich. Five stars. - Jo','It’s good work. I’d know. I was watching the whole time. - Jo'],after:'larry1'},
  {id:'bath',title:'The horror movie bathroom',client:'marisol',at:[34.0783,-118.2606],area:'Echo Park',room:'bath',rank:0,hours:2500,wage:260,budget:940,parts:110,permit:105,labor:4,
   teaser:'The light flickers when she dries her hair.',
   meet:[['marisol','Thank you for coming! When I dry my hair, the light does a little horror movie.','talk','wow'],['marisol','And the outlet by the sink is dead. Lightning Larry said it was “resting.”','shrug','sad']],
@@ -173,7 +173,7 @@ export const jobs:Job[]=[
    {kind:'gfci',spot:'lamp',say:'Test it, for the dog'}],
   done:[['larry','It’s so... quiet. Nothing’s humming. Is this what it’s supposed to be like?','think','wow'],['larry','You could have let me burn. Teach me. I’ll start at the bottom. I’ll carry the tape.','talk','sad'],['larry','...The other tape.','facepalm','smug']],
   cost:'What’s the damage, kid? And don’t say forty bucks.',deal:'A real number, for real work. Huh. So that’s how it’s done.',
-  review:['I was the problem. Five stars. - L. Larry'],after:'larry4'},
+  review:['I was the problem. Five stars. - L. Larry','The dog is touching the lamp on purpose now. He’s so happy. - L. Larry'],after:'larry4'},
 ];
 export const jobOf=(id:string)=>jobs.find(j=>j.id===id)!;
 export const larryFinds=jobs.flatMap(j=>j.finds.filter(f=>f.larry).map(f=>j.id+':'+f.id));

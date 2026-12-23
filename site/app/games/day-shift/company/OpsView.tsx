@@ -66,16 +66,16 @@ function BenchHud({ops,pause}:{ops:Ops;pause:()=>void}){
 // ------------------------------------------------------------------ panels
 const Head=({title,sub,close}:{title:string;sub?:ReactNode;close?:()=>void})=><div className={s.head}><div><h2 className="sc-display">{title}</h2>{sub&&<p className={s.muted}>{sub}</p>}</div>{close&&<button className={s.round} aria-label="Close" onClick={close}><X size={20}/></button>}</div>;
 function Locker({ops,first=false}:{ops:Ops;first?:boolean}){
- const m=ops.c.me,[tab,setTab]=useState(first?'look':'outfit');
+ const m=ops.c.me,[tab,setTab]=useState(first?'skin':'outfit');
  return <div className={s.sheet+' '+s.low} role="dialog" aria-modal="true" aria-label={first?'Create your electrician':'Locker'}>
   <Head title={first?'Who’s showing up?':'Locker'} close={first?undefined:()=>ops.shut()}/>
-  {!first&&<div className={s.tabs}>{[['outfit','Outfits'],['look','You']].map(([k,t])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t}</button>)}</div>}
+  <div className={s.tabs}>{[...(first?[]:[['outfit','Outfits']]),['skin','Skin'],['hair','Hair'],['color','Color'],['face','Face']].map(([k,t])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t}</button>)}</div>
   {tab==='outfit'&&!first?<div className={s.list}>{outfits.map(o=>{const got=ops.c.outfits.includes(o.id);return <button key={o.id} disabled={!got} data-on={m.outfit===o.id} onClick={()=>ops.style({outfit:o.id})}><span><b>{o.name}</b><small>{got?m.outfit===o.id?'Wearing it':'Tap to wear':o.how}</small></span>{got?m.outfit===o.id&&<Check/>:<Lock size={18}/>}</button>;})}</div>:
   <div className={s.looks}>
-   <Row label="Skin">{skins.map((k,i)=><button key={i} aria-label={'Skin tone '+(i+1)} aria-pressed={m.skin===i} className={s.swatch} style={{background:css(k)}} onClick={()=>ops.style({skin:i})}/>)}</Row>
-   <Row label="Hair">{styles.map(k=><button key={k} aria-pressed={m.style===k} className={s.chip} onClick={()=>ops.style({style:k})}>{{crop:'Short',quiff:'Quiff',curls:'Curls',bun:'Bun',long:'Long',none:'None'}[k]}</button>)}</Row>
-   <Row label="Hair color">{hairs.map((k,i)=><button key={i} aria-label={'Hair color '+(i+1)} aria-pressed={m.hair===i} className={s.swatch} style={{background:css(k)}} onClick={()=>ops.style({hair:i})}/>)}</Row>
-   <Row label="Face">{(['none','beard','tash','specs','shades'] as const).map(k=><button key={k} aria-pressed={m.face===k} className={s.chip} onClick={()=>ops.style({face:k})}>{{none:'Clean',beard:'Beard',tash:'Mustache',specs:'Glasses',shades:'Shades'}[k]}</button>)}</Row>
+   {tab==='skin'&&<Row label="Skin">{skins.map((k,i)=><button key={i} aria-label={'Skin tone '+(i+1)} aria-pressed={m.skin===i} className={s.swatch} style={{background:css(k)}} onClick={()=>ops.style({skin:i})}/>)}</Row>}
+   {tab==='hair'&&<Row label="Hairstyle">{styles.map(k=><button key={k} aria-pressed={m.style===k} className={s.chip} onClick={()=>ops.style({style:k})}>{{crop:'Short',quiff:'Quiff',curls:'Curls',bun:'Bun',long:'Long',none:'None'}[k]}</button>)}</Row>}
+   {tab==='color'&&<Row label="Hair color">{hairs.map((k,i)=><button key={i} aria-label={'Hair color '+(i+1)} aria-pressed={m.hair===i} className={s.swatch} style={{background:css(k)}} onClick={()=>ops.style({hair:i})}/>)}</Row>}
+   {tab==='face'&&<Row label="Face">{(['none','beard','tash','specs','shades'] as const).map(k=><button key={k} aria-pressed={m.face===k} className={s.chip} onClick={()=>ops.style({face:k})}>{{none:'Clean',beard:'Beard',tash:'Mustache',specs:'Glasses',shades:'Shades'}[k]}</button>)}</Row>}
   </div>}
   {first&&<button className={s.primary+' '+s.wide} onClick={()=>ops.made()}>Clock in <ArrowRight size={20}/></button>}
  </div>;
@@ -114,8 +114,8 @@ function Inspect({ops}:{ops:Ops}){
  return <div className={s.sheet+' '+s.low} role="dialog" aria-modal="true" aria-label="Inspection"><Head title="Inspection" sub="Inspector Pell is looking. Loudly."/><ul className={s.checks}>{list.slice(0,n).map((x,i)=><li key={i} data-ok={x.ok}>{x.ok?<Check size={18}/>:<X size={18}/>}{x.text}</li>)}</ul>{n>=list.length&&<button className={s.primary+' '+s.wide} onClick={()=>ops.passed()}>{list.every(x=>x.ok)?'Get the signature':'Fix it and sign off'}</button>}</div>;
 }
 function Report({ops}:{ops:Ops}){
- const b=ops.bill!;return <div className={s.sheet+' '+s.low} role="dialog" aria-modal="true" aria-label="Job complete"><div className={s.grade}><Stars n={b.stars} size={34}/></div><blockquote><p>“{b.review}”</p><small>{nameOf(b.who)}</small></blockquote>
-  <table className={s.sum}><tbody>{b.lines.map(([k,v],i)=><tr key={i}><td>{k}</td><td>{money(v)}</td></tr>)}<tr><th>You take home</th><th>{money(b.total)}</th></tr></tbody></table><p className={s.muted}>+{b.hours.toLocaleString()} hours toward your license{b.unlocked.length?'. New outfit in your locker.':'.'}</p>{ops.learned.length>0&&<p className={s.learn}><BookOpen size={17}/><span><b>New in your code book.</b> {[...new Set(ops.learned)].map(id=>page(id).title).join('. ')}.</span></p>}<button className={s.primary+' '+s.wide} onClick={()=>ops.collected()}>{b.promoted?'Jo wants a word':'Nice work'} <ArrowRight size={19}/></button></div>;
+ const b=ops.bill!,fresh=[...new Set(ops.learned)];return <div className={s.sheet+' '+s.low} role="dialog" aria-modal="true" aria-label="Job complete"><div className={s.grade}><Stars n={b.stars} size={34}/></div><blockquote><p>“{b.review}”</p><small>{nameOf(b.who)}</small></blockquote>
+  <table className={s.sum}><tbody>{b.lines.map(([k,v],i)=><tr key={i}><td>{k}</td><td>{money(v)}</td></tr>)}<tr><th>You take home</th><th>{money(b.total)}</th></tr></tbody></table><p className={s.muted}>+{b.hours.toLocaleString()} hours toward your license{b.unlocked.length?'. New outfit in your locker.':'.'}</p>{fresh.length>0&&<details className={s.fresh}><summary><BookOpen size={18}/>{fresh.length===1?'1 new code book page':fresh.length+' new code book pages'}<ChevronRight size={18}/></summary><p>{fresh.map(id=>page(id).title).join('. ')}. Read them in your phone.</p></details>}<button className={s.primary+' '+s.wide} onClick={()=>ops.collected()}>{b.promoted?'Jo wants a word':'Nice work'} <ArrowRight size={19}/></button></div>;
 }
 function Exam({ops}:{ops:Ops}){
  const q=ops.c.quiz,[pick,setPick]=useState<number|null>(null),id=q?.ids[q.at];if(!q||!id)return null;const p=page(id),list=answers(id);

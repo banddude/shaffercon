@@ -104,7 +104,7 @@
 @media(max-width:700px){
  .frame{--top:max(10px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
  .frame[data-open=false]{height:clamp(36rem,86svh,52rem)}
- .cover{background:linear-gradient(0deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 74%,transparent) 46%,transparent 60%),url('/games/covers/day-shift-tall.webp?v=1') center top/cover}
+ .cover{background:linear-gradient(0deg,var(--ink) 32%,color-mix(in srgb,var(--ink) 80%,transparent) 48%,transparent 68%),url('/games/covers/day-shift-tall.webp?v=1') center top/cover}
  .loading{background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),url('/games/covers/day-shift-tall.webp?v=1') center top/cover,var(--ink)}
  .headline h1{font-size:clamp(3.6rem,19vw,6rem)}
  .headline .row .primary{flex:1 1 100%}
