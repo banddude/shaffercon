@@ -56,7 +56,7 @@ export class Bench{
   this.clear();this.wallMat.color.setHex(e.wall);this.power=e.dark?0:1;this.lit=this.power;this.backdrop(true);this.frame(4.3,6.6);this.zoom=this.zoomed=0;
   this.run=make(this,s,e);
  }
- clear(){for(const c of [...this.root.children])discard(c);this.jobs=[];this.bits=[];this.run=null;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
+ clear(){for(const c of [...this.root.children])discard(c);this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
  dispose(){this.clear();discard(this.scene);}
  backdrop(show:boolean,z=-.06){this.wall.visible=show;this.wall.position.z=z;}
  add<O extends T.Object3D>(o:O,x=0,y=0,z=0){o.position.set(x,y,z);this.root.add(o);return o;}

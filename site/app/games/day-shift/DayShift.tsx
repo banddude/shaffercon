@@ -440,15 +440,19 @@ export default function DayShift(){
    // The simulation, input refs and audio instances stay live across dialogs.
    // eslint-disable-next-line react-hooks/exhaustive-deps
  },[open,game,audio]);
- /** Bench work: the pointer is your hand. */
+ /** Bench work: the pointer is your hand. Letting go always counts, even when the step moved on under the finger. */
  function hand(e:PointerEvent<HTMLDivElement>,kind:'press'|'drag'|'release'){
-   const b=world.current?.bench;if(phase.current!=='site'||ops.mode!=='bench'||!b?.run||ops.talk)return;
-   if(kind==='press'){if(grab.current!==null)return;grab.current=e.pointerId;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}
-   else if(grab.current!==e.pointerId)return;
-   const r=e.currentTarget.getBoundingClientRect();b[kind](b.at((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2));
+   const b=world.current?.bench,run=b?.run,busy=phase.current!=='site'||ops.mode!=='bench'||!!ops.talk,held=grab.current;
+   if(kind==='press'){
+     // A primary touch means no other finger is down, so an old one was lost.
+     if(!run||busy||held&&!e.isPrimary)return;
+     grab.current={id:e.pointerId,run};try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
+   }else if(held?.id!==e.pointerId)return;
    if(kind==='release')grab.current=null;
+   if(!b||!run||grab.current&&grab.current.run!==run||kind==='release'&&held?.run!==run||busy&&kind==='drag')return;
+   const r=e.currentTarget.getBoundingClientRect();b[kind](b.at((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2));
  }
- const grab=useRef<number|null>(null);
+ const grab=useRef<{id:number;run:object}|null>(null);
  function touch(e:PointerEvent<HTMLDivElement>){
    if(phase.current==='site'&&ops.mode==='bench'){hand(e,'press');return;}
    poke(e.clientX,e.clientY);
@@ -500,7 +504,7 @@ export default function DayShift(){
    </div>
   </div>}
   {open&&<>
-   <div ref={holder} className={s.world} onPointerDown={touch} onPointerMove={e=>hand(e,'drag')} onPointerUp={e=>hand(e,'release')} onPointerCancel={e=>hand(e,'release')}/>
+   <div ref={holder} className={s.world} onPointerDown={touch} onPointerMove={e=>hand(e,'drag')} onPointerUp={e=>hand(e,'release')} onPointerCancel={e=>hand(e,'release')} onLostPointerCapture={e=>hand(e,'release')}/>
    {screen==='site'&&ready&&<OpsView ops={ops} progress={progress} pause={()=>show('pause')}/>}
    {screen==='site'&&ready&&ops.mode==='site'&&!ops.talk&&!ops.card&&!ops.panel&&<div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>}
    {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Zap/>Opening Los Angeles</div>}
