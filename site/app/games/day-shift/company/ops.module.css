@@ -37,7 +37,7 @@
 .sheet{width:min(100%,33rem);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--background);border-radius:1.6rem;padding:1.15rem;box-shadow:0 12px 44px color-mix(in srgb,var(--text) 44%,transparent);animation:rise .24s ease-out;touch-action:pan-y;user-select:text}
 .low{max-height:58%}
 .shade[data-panel=report] .low{max-height:66%}
-.low>.wide{position:sticky;bottom:0;box-shadow:0 0 0 .7rem var(--background)}
+.sheet>.primary.wide{position:sticky;bottom:0;box-shadow:0 0 0 .7rem var(--background)}
 .fresh{margin-top:.55rem;border-radius:.9rem;background:var(--soft);font-size:.95rem}.fresh summary{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.3rem .85rem;font-weight:780;cursor:pointer;list-style:none}.fresh summary::-webkit-details-marker{display:none}.fresh svg{color:var(--primary);flex:none}.fresh svg:last-child{margin-left:auto;transition:transform .15s}.fresh[open] svg:last-child{transform:rotate(90deg)}.fresh p{padding:0 .85rem .8rem!important;line-height:1.45}
 .head{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
 .sheet h2{font-size:2.05rem;line-height:1;color:var(--text)}

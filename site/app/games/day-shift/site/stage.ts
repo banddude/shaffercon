@@ -88,11 +88,14 @@ export class Stage{
  meet(id:string){const a=this.cast.get(id);if(!a)return;const f=[Math.sin(a.yaw),Math.cos(a.yaw)];this.x=a.x+f[0]*1.15+f[1]*.35;this.z=a.z+f[1]*1.15-f[0]*.35;this.speed=0;this.face(a.x,a.z);}
  // ---------------------------------------------------------------- frame
  /** How much of the screen the words cover, from the bottom. Close-ups sit above them. */
- low=0;private lowNow=0;private view=[0,0,0];
+ low=0;private lowNow=0;private view=[0,0,0,0];
  size(w:number,h:number){
-  const up=Math.round(this.lowNow*h/2),v=this.view;if(v[0]===w&&v[1]===h&&v[2]===up)return;this.view=[w,h,up];
-  this.camera.aspect=w/h;if(up)this.camera.setViewOffset(w,h,0,up,w,h);else this.camera.clearViewOffset();this.camera.updateProjectionMatrix();
+  // On a phone held sideways the panel is on the right, so you stand on the left.
+  const up=Math.round(this.lowNow*h/2),x=this.shot?.kind==='hero'&&h<=540&&w>h&&!this.calling?Math.round(w*.23):0,v=this.view;if(v[0]===w&&v[1]===h&&v[2]===up&&v[3]===x)return;this.view=[w,h,up,x];
+  this.camera.aspect=w/h;if(up||x)this.camera.setViewOffset(w,h,x,up,w,h);else this.camera.clearViewOffset();this.camera.updateProjectionMatrix();
  }
+ /** On the phone with Jo. The words are along the bottom, so stay in the middle. */
+ private get calling(){return this.hero.act==='phone';}
  tick(dt:number,t:number){
   const s=this.set;if(!s)return;const h=this.hero,L=this.lit+=(this.power-this.lit)*(1-Math.exp(-dt*(this.power>this.lit?7:12)));
   h.root.position.set(this.x,0,this.z);h.root.rotation.y=this.angle;

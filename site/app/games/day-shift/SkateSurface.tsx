@@ -4,7 +4,7 @@ import type {Adventure} from './adventure';
 import {flick,trickIndex} from './skate';
 import s from './skating.module.css';
 
-type Contact={id:number;x:number;y:number;px:number;py:number;t:number;pt:number;nose:boolean;spent:boolean;rest:boolean;held:boolean;moved:boolean};
+type Contact={id:number;x:number;y:number;px:number;py:number;t:number;pt:number;nose:boolean;spent:boolean;rest:boolean;held:boolean;moved:boolean;call:number;callAt:number};
 
 /** One board, one thumb. Tap to pop, swipe to flip, hold to load and then to
  * manual. In the air a swipe calls the grind you are headed for or a grab. */
@@ -22,6 +22,7 @@ export function SkateSurface({game}:{game:Adventure}){
    const loop=(now:number)=>{
      if(!alive)return;id=requestAnimationFrame(loop);const a=touch.current,l=ink.current;
      if(l){const p=a&&!st.airborne&&!a.held?Math.min(1,Math.max(0,(now-a.t-90)/300)):0;l.style.transform='scaleY('+p+')';}
+     if(a?.call&&performance.now()-a.callAt>150){const d=a.call;a.call=0;if(st.airborne)catchAir(d);}
      if(!a||a.held||a.spent)return;const held=now-a.t;
      if(st.airborne){if(held>150&&!a.moved){a.held=true;st.queued=a.nose?-1:1;}}
      else if(held>470&&!a.moved&&!st.balancing&&game.speed>1.6){a.held=true;st.charging=false;st.queued=a.nose?-1:1;}
@@ -37,14 +38,17 @@ export function SkateSurface({game}:{game:Adventure}){
    try{e.currentTarget.setPointerCapture(e.pointerId);}catch{return;}
    game.route=[];const r=deck.current!.getBoundingClientRect(),now=performance.now();
    const nose=Math.abs(e.clientX-r.x-r.width/2)<r.width/2+34&&e.clientY>r.y-34&&e.clientY<r.y+r.height*.46;
-   touch.current={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:now,pt:now,nose,spent:false,rest:true,held:false,moved:false};
+   touch.current={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:now,pt:now,nose,spent:false,rest:true,held:false,moved:false,call:0,callAt:0};
    st.charging=st.grounded&&!st.balancing;show(0,0,1);
  }
+ /** Line up a grind if there is an edge in reach, or reach for the board. */
+ function catchAir(dir:number){if(!st.call(dir,game.player,game.data.angle,game.jump,game.speed))st.grab(dir);game.feedback('light');}
  function fire(a:Contact,dir:number){
    a.spent=true;a.rest=false;
-   if(st.airborne&&!st.fresh){
-     if(!st.call(dir,game.player,game.data.angle,game.jump,game.speed))st.grab(dir);
-     game.feedback('light');return;
+   if(st.airborne){
+     // Off a ramp, a flick is a flip and a hold is a grab. Wait a moment to see which.
+     if(st.fresh){a.call=dir;a.callAt=performance.now();}else catchAir(dir);
+     return;
    }
    const load=power(a);if(a.held){a.held=false;st.queued=0;}
    game.jumpNow(trickIndex(dir===4?0:dir,a.nose,st.switched),load);
@@ -63,6 +67,7 @@ export function SkateSurface({game}:{game:Adventure}){
    const dir=a.spent||a.held?0:flick(e.clientX-a.x,e.clientY-a.y),load=power(a),manual=a.held&&!!st.manual;
    if(dir)fire(a,dir);
    touch.current=null;show();st.charging=false;st.release();if(st.queued)st.queued=0;
+   if(a.call){if(st.airborne)game.jumpNow(trickIndex(a.call===4?0:a.call,a.nose,st.switched));return;}
    if(manual&&!a.spent)st.toggleManual(st.manual);
    else if(!a.spent&&!a.held)game.jumpNow(a.nose?trickIndex(0,true,st.switched):0,load);
  }

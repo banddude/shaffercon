@@ -330,7 +330,8 @@ export default function DayShift(){
     }
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
-     try{world.current.draw(now/1000,dt,false);}catch{useFlat();}
+     // On a break, the room you are in stays on the screen.
+     try{if(ops.mode==='city'||!world.current.show)world.current.draw(now/1000,dt,false);else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
    }
