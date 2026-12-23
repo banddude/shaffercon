@@ -189,8 +189,8 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  // Dust from the wheels.
  const dust=new T.InstancedMesh(new T.IcosahedronGeometry(.11,1),new T.MeshBasicMaterial({color:0xf2e6d8,transparent:true,opacity:.72,depthWrite:false}),12);dust.frustumCulled=false;scene.add(dust);
  for(const o of [truck.root,dog.root,boat])live(o);
- let w=0,h=0,zoom=0,lastTitle=true,first=true,groundLift=0;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};const orbiting=false;let pull=1,side=1,jolt=0,swing=0,puff=9;const puffs=new Float32Array(3*12),puffAt=new T.Vector3();
+ let w=0,h=0,lastTitle=true,first=true,groundLift=0;
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,puff=9;const puffs=new Float32Array(3*12),puffAt=new T.Vector3();
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -217,7 +217,6 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    lights(t,dusk,a.night||fly.on,fly.on?3.2:1);
    const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
    const blend=snap?1:1-Math.exp(-9*dt);
-   zoom+=((game.driving?.44:game.boating?.21:0)+Math.min(.26,game.speed*.013)-zoom)*blend;
    const shot=game.camera,race=game.race;
    circuit(race,t);
    highlights(skating&&game.skate.spot?game.skate.spot.id:'',t);
@@ -254,7 +253,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
        :skating?{d:game.skate.airborne?6.3:5.3,h:game.skate.airborne?2.75:2.3,y:game.skate.airborne?1.3:1.02,f:(game.skate.airborne?64:60)-(game.skate.tempo(0)<.8?9:0),r:2.9}:{d:6.6,h:3.15,y:1.32,f:55,r:game.route.length?1.5:.85};
      const behind=pi-a.angle,delta=Math.atan2(Math.sin(behind-game.look),Math.cos(behind-game.look));
      if(snap)game.look=behind;
-     else if(!orbiting){
+     else{
       const pace=clamp(game.speed/(game.driving?9:6),0,1);
       // Running straight at the lens should not spin the view around.
       const ease=game.driving||skating||game.route.length?1:Math.abs(delta)>2.5?0:Math.abs(Math.sin(delta))+.15;

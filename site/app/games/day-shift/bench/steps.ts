@@ -18,7 +18,7 @@ class Torque{
  private g=new T.Group();private needle:T.Mesh;k=0;on=false;private at:Pt|null=null;
  readonly band:[number,number];
  constructor(private b:Bench,wide:boolean,r=.46){
-  this.band=wide?[.50,.90]:[.58,.84];
+  this.band=wide?[.48,.91]:[.55,.85];
   const arc=(a:number,z:number,c:number,w:number)=>{const m=new T.Mesh(new T.RingGeometry(r-w,r,48,1,half-z*2*Math.PI,(z-a)*2*Math.PI),glow(c));m.renderOrder=21;this.g.add(m);};
   arc(0,1,0x1b1d21,.11);arc(this.band[0],this.band[1],blue,.11);
   this.needle=new T.Mesh(new T.PlaneGeometry(.07,.24),glow(0xffffff));this.needle.geometry.translate(0,r-.055,0);this.needle.renderOrder=22;this.g.add(this.needle);this.g.visible=false;b.root.add(this.g);

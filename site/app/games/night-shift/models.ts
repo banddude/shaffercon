@@ -34,17 +34,17 @@ class Parts {
   }
 
   box(c: number, x: number, y: number, z: number, w: number, h: number, d: number, radius = 0, roll = 0, pitch = 0) {
-    const g = radius ? new RoundedBoxGeometry(w,h,d,4,Math.min(radius*1.6,Math.min(w,h,d)*.49)) : new THREE.BoxGeometry(w,h,d);
+    const g = radius ? new RoundedBoxGeometry(w,h,d,1,radius) : new THREE.BoxGeometry(w,h,d);
     if (roll) g.rotateZ(roll);
     if (pitch) g.rotateX(pitch);
     this.add(g,c,x,y,z);
   }
 
   round(c: number, x: number, y: number, z: number, w: number, h: number, d: number) {
-    this.add(new THREE.SphereGeometry(1,20,14).scale(w/2,h/2,d/2),c,x,y,z);
+    this.add(new THREE.SphereGeometry(1,10,7).scale(w/2,h/2,d/2),c,x,y,z);
   }
 
-  disk(c: number, x: number, y: number, z: number, radius: number, depth: number, vertical = false, sides = 24) {
+  disk(c: number, x: number, y: number, z: number, radius: number, depth: number, vertical = false, sides = 12) {
     const g = new THREE.CylinderGeometry(radius,radius,depth,sides);
     if (!vertical) g.rotateX(halfPi);
     this.add(g,c,x,y,z);
@@ -218,7 +218,6 @@ export function electrician() {
   const hips = pivot(root,0,.63);
   const spine = pivot(hips);
   const head = pivot(spine,0,.57);
-  head.scale.setScalar(.8); // less toy-like proportions
   const torso = new Parts(), face = new Parts(), eyes = new Parts(), lamp = new Parts();
 
   torso.box(p.denim,0,.013,0,.48,.19,.335,.06);

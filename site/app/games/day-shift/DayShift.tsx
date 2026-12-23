@@ -69,7 +69,7 @@ export default function DayShift(){
  if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
  const pressed=useRef(new Set<string>());
- const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;});
+ const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
  const [speaker,setSpeaker]=useState('shop');
  const [job,setJob]=useState<{id:string;stash:Stash;side?:boolean}|null>(null);
  const [receipt,setReceipt]=useState('');
@@ -445,9 +445,14 @@ export default function DayShift(){
  }
  const grab=useRef<number|null>(null);
  function touch(e:PointerEvent<HTMLDivElement>){
-   if(phase.current==='site'){hand(e,'press');return;}
+   if(phase.current==='site'&&ops.mode==='bench'){hand(e,'press');return;}
+   poke(e.clientX,e.clientY);
+ }
+ /** A tap on the world: walk there, talk to them, get in the van. */
+ function poke(x:number,y:number){
+   if(phase.current==='site'){const r=holder.current?.getBoundingClientRect();if(r)ops.tap((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);return;}
    if(game.data.ride==='skate'||!world.current||!['play','jam'].includes(phase.current))return;
-   const p=world.current.pick(e.clientX,e.clientY);
+   const p=world.current.pick(x,y);
    if(!p)return;
    const close=places.find(loc=>distance(door(loc.id),p)<1.55);
    if(close&&game.nearest===close.id)talk(close.id);
@@ -595,7 +600,7 @@ export default function DayShift(){
        <button onClick={openDesk}><Cloud/>Game saves</button>
        <button onClick={()=>{setReady(false);show('title');}}><LogOut/>{game.saving?'Save and exit':'Back to title'}</button>
       </div>
-      <p>{ops.mode==='city'?'Drag anywhere on the left to move. Tap a street to walk there. The blue pin is today’s job.':'Walk up to things to use them. On the bench, your finger is your hand.'}</p>
+      <p>{ops.mode==='city'?'Drag anywhere on the left to move. Tap a street to walk there. The blue pin is today’s job.':'Tap something to walk over and use it. On the workbench, your finger is your hand.'}</p>
       <small>{done} of 11 city stops · {a.visited.length} places visited · {game.saving?'Saved in this browser.':'Storage unavailable. Closing this tab can lose progress.'}</small>
      </>}
      {screen==='kit'&&<>

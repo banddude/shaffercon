@@ -148,6 +148,14 @@ export class Ops{
   }else if(a.beat==='work'){const q=L.stepNow(c)!;this.objective=q.say;s.target(spot(q.spot));}
   else this.objective='';
  }
+ private eager=false;
+ /** A tap in the room. Tap a thing and you walk over and use it. */
+ tap(nx:number,ny:number){
+  const s=this.stage;if(this.mode!=='site'||!s?.set||s.shot||this.talk||this.card||this.panel||this.busy)return;
+  const set=s.set,list:{at:[number,number,number];stand:[number,number]}[]=[...[...s.cast.values()].map(a=>({at:[a.x,1.15,a.z] as [number,number,number],stand:[a.x+Math.sin(a.yaw)*.95,a.z+Math.cos(a.yaw)*.95] as [number,number]})),...Object.values(set.spots).map(q=>({at:q.look,stand:q.stand})),{at:[set.exit[0],.7,set.exit[1]],stand:set.exit}];
+  const p=s.pick(nx,ny,list);if(!p)return;this.sfx('tick');const moved=s.walkTo(...p.to);this.eager=p.thing;if(!moved&&this.eager)this.arrive();
+ }
+ private arrive(){this.eager=false;const a=this.actions[0];if(a&&!['leave','bed','skate'].includes(a.icon))a.run();}
  private choices():Action[]{
   const s=this.stage!,c=this.c,a=c.active,set=s.set!,at=(id:string,r?:number)=>!!set.spots[id]&&s.near(set.spots[id],r),out:Action[]=[],exit=Math.hypot(s.x-set.exit[0],s.z-set.exit[1])<1.0;
   if(this.talk||this.card||this.panel||this.busy)return [];
@@ -184,7 +192,7 @@ export class Ops{
  private meet(){
   const a=this.c.active!,j=jobOf(a.call.job),t=twistOf(a.call.twist);
   const lines:Line[]=a.call.story?j.meet:[[a.call.client,pick([...(S.people[a.call.client]?.hello??[]),...(S.people[a.call.client]?.hello??[]),pick(S.hello)]),'wave','happy'],[a.call.client,pick(S.trouble[j.id]??[j.teaser]),'talk','talk'],...(t.text?[[a.call.client,{rush:'One thing. My guests get here soon. Like, soon soon.',vip:'I should warn you. I notice everything. Everything.',parrot:'Ignore the parrot. He learned that word from my uncle.',dark:'I’m sorry about the dark. It’s sort of the reason I called.',larry:'I had a guy out here first. Pink shirt. He left a lot of tape.'}[t.id]??t.text,'shrug','wow'] as Line]:[])];
-  this.say(lines,()=>{this.set(L.met(this.c));if(!this.c.seen.includes('tut-find')){this.set(L.saw(this.c,'tut-find'));this.note('Walk up to the white dots and look closer');}});
+  this.say(lines,()=>{this.set(L.met(this.c));if(!this.c.seen.includes('tut-find')){this.set(L.saw(this.c,'tut-find'));this.note('Tap a white dot to look closer');}});
  }
  private look(id:string){
   const j=this.job!,f=j.finds.find(x=>x.id===id)!,before=this.c.known.length;this.stage!.shot={kind:'spot',id};this.stage!.hero.play('none');this.sfx(f.bad?'good':'click');
@@ -308,9 +316,11 @@ export class Ops{
    const b=this.bench!;b.tick(dt,t);if(!b.run)return dirty;this.c=L.tick(this.c,dt);
    if(b.run.over){this.result(b.run.over);dirty=true;}
   }else if(this.mode==='site'){
-   const s=this.stage!,still=!!(this.talk||this.card||this.panel||this.busy);s.move(dt,still?0:this.stick.x,still?0:this.stick.z);s.tick(dt,t);if(s.speed>1&&!this.c.seen.includes('walked')&&(this.strolled+=dt)>1.1){this.set(L.saw(this.c,'walked'));dirty=true;}
+   const s=this.stage!,still=!!(this.talk||this.card||this.panel||this.busy);let {x,z}=this.stick;
+   if(still||x||z){s.stray();this.eager=false;}else{const v=s.lead(dt);if(v)[x,z]=v;}
+   s.move(dt,still?0:x,still?0:z);s.tick(dt,t);if(s.speed>1&&!this.c.seen.includes('walked')&&(this.strolled+=dt)>1.1){this.set(L.saw(this.c,'walked'));dirty=true;}
    if(this.c.active?.beat==='work'&&!still)this.c=L.tick(this.c,dt);
-   const next=this.choices();if(next.map(a=>a.label).join()!==this.actions.map(a=>a.label).join())dirty=true;this.actions=next;
+   const next=this.choices();if(next.map(a=>a.label).join()!==this.actions.map(a=>a.label).join())dirty=true;this.actions=next;if(this.eager&&!s.going)this.arrive();
   }
   return dirty;
  }

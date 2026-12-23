@@ -9,7 +9,7 @@ import type {Room} from '../company/jobs';
 const pi=Math.PI,{clamp}=T.MathUtils;
 type Actor={id:string;p:Person;x:number;z:number;yaw:number;to:[number,number]|null;speed:number;shade:T.Mesh;done?:()=>void};
 export type Marker='go'|'look'|'talk';
-const blue=0x2b7fbd;
+const blue=0x2b7fbd,ray=new T.Raycaster();
 
 export class Stage{
  readonly scene=new T.Scene();readonly camera=new T.PerspectiveCamera(46,1,.08,90);
@@ -33,7 +33,7 @@ export class Stage{
   this.scene.add(this.key,this.key.target,this.sky,this.fill,this.torch,this.torch.target,...this.bulbs,this.mark);
   this.arrow=model(b=>{b.add(new T.ConeGeometry(.13,.24,4),blue,0,0,0,{rx:pi,ry:pi/4,f:'glow'});b.add(new T.OctahedronGeometry(.075),0xffffff,0,.22,0,{f:'glow'});});
   this.halo=new T.Mesh(new T.RingGeometry(.34,.44,40).rotateX(-pi/2),new T.MeshBasicMaterial({color:blue,transparent:true,opacity:.95,toneMapped:false,depthWrite:false}));this.halo.renderOrder=4;this.mark.add(this.arrow,this.halo);this.mark.visible=false;
-  this.heroShade=blob(.9,.75);this.scene.add(this.heroShade);
+  this.heroShade=blob(.9,.75);this.flag.visible=false;this.flag.renderOrder=4;this.scene.add(this.heroShade,this.flag);
  }
  restyle(me:Me,rank:number){this.me=me;this.rank=rank;this.hero.restyle(dress(me,rank));}
  enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number]}={}){
@@ -42,7 +42,7 @@ export class Stage{
   s.lamps.slice(0,2).forEach((p,i)=>this.bulbs[i].position.set(...p));if(s.sky)this.bg.setHex(s.sky);else this.bg.setHex(s.wall).multiplyScalar(.16);
   if(o.client)this.add(o.client,s.client[0],s.client[1],s.client[2]);
  }
- leave(){for(const id of [...this.cast.keys()])this.remove(id);if(this.set){discard(this.set.group);this.set=null;}this.target(null);this.hint([]);this.carry(false);this.shot=null;this.hero.play('none','calm');this.hero.gaze=null;}
+ leave(){this.stray();for(const id of [...this.cast.keys()])this.remove(id);if(this.set){discard(this.set.group);this.set=null;}this.target(null);this.hint([]);this.carry(false);this.shot=null;this.hero.play('none','calm');this.hero.gaze=null;}
  dispose(){this.leave();this.hero.dispose();discard(this.scene);}
  // ---------------------------------------------------------------- people
  add(id:string,x:number,z:number,yaw=0){
@@ -83,6 +83,39 @@ export class Stage{
   if(want&&this.x===ox&&this.z===oz&&!this.free(this.x,this.z)){this.x+=(0-this.x)*dt*2;this.z+=(1-this.z)*dt*2;}
   return Math.hypot(this.x-ox,this.z-oz);
  }
+ // ---------------------------------------------------------------- tap to walk
+ private path:[number,number][]=[];private stuck=0;private flag=new T.Mesh(new T.RingGeometry(.15,.21,30).rotateX(-pi/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false,depthWrite:false}));
+ get going(){return this.path.length>0;}
+ stray(){this.path=[];this.flag.visible=false;}
+ /** What a tap means: a person, a thing worth looking at or a patch of floor. */
+ pick(nx:number,ny:number,list:{at:[number,number,number];stand:[number,number]}[]):{to:[number,number];thing:boolean}|null{
+  const p=new T.Vector3();let best:[number,number]|null=null,near=.17;
+  for(const q of list){p.set(...q.at).project(this.camera);const d=Math.hypot((p.x-nx)*this.camera.aspect,p.y-ny);if(p.z<1&&d<near){near=d;best=q.stand;}}
+  if(best)return {to:best,thing:true};
+  ray.setFromCamera(new T.Vector2(nx,ny),this.camera);const {origin:o,direction:d}=ray.ray;if(d.y>-.03)return null;
+  return {to:[o.x-d.x*o.y/d.y,o.z-d.z*o.y/d.y],thing:false};
+ }
+ /** Walk around the furniture to the closest spot you can stand. */
+ walkTo(x:number,z:number){
+  const s=this.set!,c=.2,W=Math.ceil(s.w/c),D=Math.ceil(s.d/c),at=(i:number):[number,number]=>[(i%W+.5)*c-s.w/2,(Math.floor(i/W)+.5)*c-s.d/2],cell=(a:number,b:number)=>clamp(Math.floor((a+s.w/2)/c),0,W-1)+W*clamp(Math.floor((b+s.d/2)/c),0,D-1);
+  const open=Array.from({length:W*D},(_,i)=>this.free(...at(i))),from=cell(this.x,this.z),cost=new Float32Array(W*D).fill(1e9),back=new Int32Array(W*D).fill(-1);open[from]=true;cost[from]=0;
+  let edge=[from];while(edge.length){const next:number[]=[];for(const i of edge)for(let q=0;q<9;q++){const dx=q%3-1,dz=Math.floor(q/3)-1,a=i%W+dx,b=Math.floor(i/W)+dz,j=a+b*W;if(!dx&&!dz||a<0||b<0||a>=W||b>=D||!open[j]||dx&&dz&&(!open[i+dx]||!open[i+dz*W]))continue;const k=cost[i]+(dx&&dz?1.414:1);if(k<cost[j]-1e-4){cost[j]=k;back[j]=i;next.push(j);}}edge=next;}
+  let goal=from,least=1e9;for(let i=0;i<W*D;i++)if(cost[i]<1e8){const [a,b]=at(i),d=Math.hypot(a-x,b-z)+cost[i]*.002;if(d<least){least=d;goal=i;}}
+  const line:[number,number][]=[];for(let i=goal;i!==from&&i>=0;i=back[i])line.unshift(at(i));if(this.free(x,z)&&line.length)line[line.length-1]=[x,z];
+  // Cut the corners the grid put in.
+  const clearTo=(a:[number,number],b:[number,number])=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.08);for(let i=1;i<=n;i++)if(!this.free(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true;};
+  const out:[number,number][]=[];let here:[number,number]=[this.x,this.z],i=0;while(i<line.length){let j=line.length-1;while(j>i&&!clearTo(here,line[j]))j--;out.push(line[j]);here=line[j];i=j+1;}
+  this.path=out;this.stuck=0;const end=out[out.length-1]??[this.x,this.z];this.flag.position.set(end[0],.028,end[1]);this.flag.visible=out.length>0;return out.length>0;
+ }
+ /** Which way to walk next, or null once you are there. */
+ lead(dt:number):[number,number]|null{
+  while(this.path.length){
+   const [x,z]=this.path[0],dx=x-this.x,dz=z-this.z,d=Math.hypot(dx,dz);
+   if(d<Math.max(.08,this.speed*dt*1.15)){this.path.shift();if(!this.path.length){this.speed=0;this.stray();return null;}continue;}
+   this.stuck=this.speed<.4?this.stuck+dt:0;if(this.stuck>.9){this.stray();return null;}
+   return [dx/d,dz/d];
+  }return null;
+ }
  face(x:number,z:number){this.angle=Math.atan2(x-this.x,z-this.z);}
  /** Put the hero across from someone for a conversation. */
  meet(id:string){const a=this.cast.get(id);if(!a)return;const f=[Math.sin(a.yaw),Math.cos(a.yaw)];this.x=a.x+f[0]*1.15+f[1]*.35;this.z=a.z+f[1]*1.15-f[0]*.35;this.speed=0;this.face(a.x,a.z);}
@@ -116,6 +149,7 @@ export class Stage{
   // Markers.
   const g=this.goal;this.mark.visible=!!g&&!this.shot;
   if(g){this.arrow.position.set(g.at[0],g.at[1]+.42+.07*Math.sin(t*5),g.at[2]+(g.at[2]<-s.d/2+.9?.2:0));this.arrow.rotation.y=t*2;this.halo.position.set(g.stand[0],.03,g.stand[1]);this.halo.scale.setScalar(1+.08*Math.sin(t*5));}
+  if(this.flag.visible)this.flag.scale.setScalar(1+.14*Math.sin(t*9));
   this.tips.forEach((m,i)=>{m.scale.setScalar(1+.18*Math.sin(t*4+i));m.visible=!this.shot;m.lookAt(this.camera.position);});
   if(this.confetti&&this.confetti.t<4){const f=this.confetti;f.t+=dt;for(let i=0;i<110;i++){const y=f.p[i*4+1]-f.t*f.p[i*4+3]*1.25;this.dummy.position.set(this.x+f.p[i*4]+Math.sin(f.t*2+i)*.12,Math.max(.02,y),this.z+f.p[i*4+2]);this.dummy.rotation.set(f.t*5+i,i,f.t*4);this.dummy.scale.setScalar(f.t>3.2?(4-f.t)/.8:1);this.dummy.updateMatrix();f.m.setMatrixAt(i,this.dummy.matrix);}f.m.instanceMatrix.needsUpdate=true;if(f.t>=4)f.m.visible=false;}
   this.frame(dt,t);

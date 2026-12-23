@@ -21,7 +21,7 @@ export function OpsView({ops,progress,pause}:{ops:Ops;progress:Progress;pause:()
   {ops.mode==='site'&&!ops.talk&&!ops.card&&!p&&<header className={s.top}>
    <div className={s.goal}><small>{ops.where==='hq'?'Day '+c.day+' · '+L.ranks[c.rank].name:ops.job?.title}</small><b>{ops.objective||'Shaffer garage'}</b></div>
    <Clock ops={ops}/><button aria-label="Pause" className={s.round} onClick={pause}><Pause size={19} fill="currentColor"/></button></header>}
-  {ops.mode==='site'&&!p&&!ops.talk&&!ops.card&&!c.seen.includes('walked')&&<div className={s.walk} aria-hidden="true"><Hand size={30} fill="currentColor"/>Drag to walk</div>}
+  {ops.mode==='site'&&!p&&!ops.talk&&!ops.card&&!c.seen.includes('walked')&&<div className={s.walk} aria-hidden="true"><Hand size={30} fill="currentColor"/>Drag to walk, or tap a spot</div>}
   {ops.mode==='site'&&!p&&ops.actions.length>0&&<div className={s.actions}>{ops.actions.map((a,i)=><button key={a.label} data-main={i===0} onClick={a.run}>{icons[a.icon]}<span>{a.label}</span></button>)}</div>}
   {ops.mode==='bench'&&<BenchHud ops={ops} pause={pause}/>}
   {ops.pops.map(q=><div key={q.id} className={s.pop} data-good={q.good} role="status" style={{left:q.x*100+'%',top:q.y*100+'%'}}>{q.text}</div>)}
