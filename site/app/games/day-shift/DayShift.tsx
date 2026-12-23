@@ -27,6 +27,7 @@ import SideJobs,{type JobKind} from './SideJobs';
 import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
 import {flat} from './flat';
+import {CareerMode} from './career/Career';
 import s from './city.module.css';
 
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
@@ -44,6 +45,7 @@ export default function DayShift(){
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
  const [desk,setDesk]=useState(false);
  const [flatView,setFlat]=useState(false);
+ const [company,setCompany]=useState(false);
  const [,update]=useReducer((n:number)=>n+1,0);
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
@@ -357,6 +359,7 @@ export default function DayShift(){
  const mute=<button type="button" aria-label={sound?'Mute':'Turn sound on'} aria-pressed={sound} onClick={soundToggle}>{sound?<Volume2/>:<VolumeX/>}</button>;
  return <div ref={frame} className={s.frame} tabIndex={-1} style={palette} data-open={open} role={open?'dialog':'region'} aria-modal={open||undefined} aria-label="Day Shift LA game">
   {desk&&<SaveDesk game={game} close={()=>setDesk(false)}/>}
+  {company&&<CareerMode close={()=>setCompany(false)}/>}
   {!open&&<div className={s.cover}>
    <button className={s.back+" "+s.saves} onClick={openDesk}><Cloud size={17}/> Game saves</button>
    <Link href="/games/" prefetch={false} className={s.back}><ChevronLeft size={17}/> Arcade</Link>
@@ -367,6 +370,7 @@ export default function DayShift(){
     {saved&&meter}
     <div className={s.row}><button className={s.primary} onClick={start}><Play fill="currentColor" size={18}/>{saved?'Continue':'Play now'}</button>
      {!resumable&&!game.boating&&<button onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}
+     <button onClick={()=>setCompany(true)}><Zap size={17}/>My company</button>
      <Link href="/games/night-shift/" prefetch={false}>Night Shift <ArrowRight size={17}/></Link></div>
     <small>{game.saving?'Autosaves in this browser':'Storage unavailable · Keep this page open'}</small>
    </div>
@@ -467,6 +471,7 @@ export default function DayShift(){
        <button onClick={()=>show('kit')}><Backpack size={18}/>Gear</button>
        {mute}
        <button onClick={openDesk}><Cloud size={18}/>Game saves</button>
+       <button onClick={()=>setCompany(true)}><Zap size={18}/>My company</button>
        <button onClick={()=>{setReceipt('');game.camera={yaw:0,range:6};show('camera');}}><Camera size={18}/>Postcards · {a.photos.length}/11</button>
        {a.completed.includes('station')&&<button aria-pressed={a.companion} onClick={()=>{a.companion=!a.companion;game.save();update();}}>{a.companion?'Leave Pancake home':'Bring Pancake'}</button>}
        {a.completed.includes('downtown')&&<button onClick={()=>{a.night=!a.night;game.save();play();}}>{a.night?'Play by day':'Play at night'}</button>}

@@ -243,8 +243,8 @@ export class StreetSkate{
    l.time+=dt;
    if(Math.abs(x)<.24||Math.abs(z)>.58)l.centered=true;
    const lean=this.lean||(l.centered?clamp(x,-1,1):0);
-   const drift=(l.kind%2?1:-1)*(.35+l.kind*.075)+.37*Math.sin(5*l.time);
-   this.balance=clamp(this.balance+dt*(drift+this.balance*.53+lean*1.95),-1,1);
+   const drift=(l.kind%2?1:-1)*(.2+l.kind*.05)+.2*Math.sin(4*l.time);
+   this.balance=clamp(this.balance+dt*(drift+this.balance*.34+lean*2.1),-1,1);
    const delta=Math.min(l.length-l.along,l.pace*dt);
    l.along+=delta;l.distance+=delta;
    const origin=l.dir>0?l.rail.a:l.rail.b;

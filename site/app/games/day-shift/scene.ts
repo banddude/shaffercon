@@ -13,6 +13,21 @@ import {door,shoreline} from './cityGame';
 import {distance,clamp,type Point} from './travel';
 
 const pi=Math.PI;
+function sky(top:string,bottom:string){
+ const c=document.createElement('canvas');c.width=4;c.height=256;
+ const g=c.getContext('2d')!,fill=g.createLinearGradient(0,0,0,256);
+ fill.addColorStop(0,top);fill.addColorStop(.62,bottom);g.fillStyle=fill;g.fillRect(0,0,4,256);
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
+}
+// Lit, opaque meshes cast and receive the sun. Flat signs and decals stay as painted.
+function shade3d(root:T.Object3D){
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh))return;
+  const m=Array.isArray(o.material)?o.material[0]:o.material;
+  if(m.transparent||m instanceof T.MeshBasicMaterial)return;
+  o.castShadow=o.receiveShadow=true;
+ });
+}
 function swan(){
  const root=new T.Group();
  function oval(tint:number,x:number,y:number,z:number,w:number,h:number,d:number){
@@ -47,11 +62,15 @@ function badge(done:boolean){
 
 export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
- scene.background=new T.Color(0xffd2a3);scene.fog=new T.Fog(0xffd9bc,48,223);
+ scene.background=sky('#5aa7ee','#ffd9bc');scene.fog=new T.Fog(0xffd9bc,48,223);
  const sun=new T.DirectionalLight(0xffe1b3,2.04);
  sun.position.set(-7,11,6);
- const hemi=new T.HemisphereLight(0xfffafa,0xd9c3df,1.99);scene.add(hemi,sun);
+ const hemi=new T.HemisphereLight(0xd8ecff,0xb9a08c,1.55);scene.add(hemi,sun,sun.target);
+ sun.intensity=3.1;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;
+ Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});
  const shop=byId.shop;
  const cut=streets(scene);landmarks(scene);
  const highlights=railArt(scene);
@@ -117,6 +136,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const color=new T.Color(),matrix=new T.Object3D();
  for(let i=0;i<68;i++)sparkle.setColorAt(i,color.setHex([paint.blue,paint.hot,paint.gold,paint.mint][i%4]));
  sparkle.material=material(0xffffff);scene.add(sparkle);sparkle.frustumCulled=false;
+ shade3d(scene);let shaded=0;
  let w=0,h=0,zoom=0,lastTitle=true,first=true,lastSpot=-1,groundLift=0;
  const focus=new T.Vector3(),eye=new T.Vector3();
  function draw(t:number,dt:number,intro:boolean){
@@ -128,10 +148,11 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    const a=game.data,p=game.player,skating=a.ride==='skate';
    if(a.night!==dusk){
     dusk=a.night;
-    hemi.intensity=dusk?1.44:1.99;
-    hemi.color.setHex(dusk?0xbccaff:0xfffafa);
-    sun.intensity=dusk?1.31:2.04;sun.color.setHex(dusk?0xa4b5ff:0xffe1b3);
+    hemi.intensity=dusk?1.25:1.55;
+    hemi.color.setHex(dusk?0xbccaff:0xd8ecff);
+    sun.intensity=dusk?1.2:3.1;sun.color.setHex(dusk?0xa4b5ff:0xffe1b3);
     scene.fog!.color.setHex(dusk?0x554676:0xffd9bc);
+    (scene.background as T.Texture).dispose();scene.background=dusk?sky('#171a45','#554676'):sky('#5aa7ee','#ffd9bc');
    }
    lights(t,dusk);
    const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
@@ -151,7 +172,8 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      // Keep the camera on the approach axis for the full line. The controls
      // project through the same angle, even after a 180 or a boardslide.
      const yaw=game.viewAngle,dx=Math.sin(yaw),dz=-Math.cos(yaw);
-     const k=clamp(.83+.14/camera.aspect,.94,1.24);
+     const k=clamp(.76+.12/camera.aspect,.86,1.1);
+     const fov=51+Math.min(12,game.speed*1.3);if(Math.abs(camera.fov-fov)>.1){camera.fov+=(fov-camera.fov)*blend;camera.updateProjectionMatrix();}
      const lift=game.skate.lock?.rail.height||0;
      groundLift+= (lift-groundLift)*blend;
      eye.set(p.x,groundLift*.54,p.z);
@@ -165,7 +187,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    }else if(intro){
      camera.position.set(shop.x+4.1,2.62,shop.z+11.65);camera.lookAt(shop.x-.07,1.37,shop.z+5.5);
    }else{
-     const factor=(1+zoom+clamp((1-camera.aspect)*.48,0,.3))*(game.jam?.68:skating?.87:1);
+     const factor=(1+zoom+clamp((1-camera.aspect)*.48,0,.3))*(game.jam?.68:skating?.87:game.driving?1:.74);
      eye.set(p.x+Math.sin(a.angle)*game.speed*(skating?clamp(camera.aspect*.16,.06,.155):.088),0,p.z+Math.cos(a.angle)*game.speed*(skating?.14:.088));
      focus.lerp(eye,blend);
      camera.position.set(focus.x,(game.jam?5.8:9.25)*factor,focus.z+10.6*factor);
@@ -182,6 +204,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     }else plot.visible=intro||Math.abs(x-p.x)>6.55||z<p.z-4.4||z>p.z+18+zoom*11;
    }
    const style=game.skate?.pose(game.jump);
+   if(!game.jam&&camera.fov!==51){camera.fov=51;camera.updateProjectionMatrix();}
    const jump=skating&&style?style.height:1.27*Math.sin(pi*game.jump/.62);
    actor.root.visible=!game.driving||intro;
    actor.root.position.set(intro?shop.x+1.22:p.x,intro?0:jump+(game.boating?.58:0),intro?shop.z+7.3:p.z);
@@ -285,6 +308,9 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     }
     sparkle.instanceMatrix.needsUpdate=true;
    }
+   // Keep the shadow box around the player. Late-built scenery joins within a second.
+   sun.position.set(p.x-14,24,p.z+11);sun.target.position.set(p.x,0,p.z);
+   if(t-shaded>1){shaded=t;shade3d(scene);}
    r.render(scene,camera);
  }
  function pick(x:number,y:number):Point|null{
@@ -303,6 +329,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     }
    });
    badgeMat.forEach(m=>disposed.add(m));
+   if(scene.background instanceof T.Texture)scene.background.dispose();
    disposed.forEach(m=>{if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose();});
    r.dispose();
  }
