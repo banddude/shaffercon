@@ -10,7 +10,7 @@ import {
   lettering,
   logoDecal,
   tone
-} from "./chunk-EZADE3KD.js";
+} from "./chunk-UT6RGZRZ.js";
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
@@ -101,7 +101,7 @@ import {
   drawLogo,
   has,
   inks
-} from "./chunk-ROUCXPMF.js";
+} from "./chunk-QFLLRY5O.js";
 import {
   paint
 } from "./chunk-GC3ATRJO.js";
@@ -5673,7 +5673,7 @@ function badge3(done) {
 }
 var outside = 0.72;
 var street = { ao: 0.62, reach: 0.85, glow: 0.6, warm: 0.75, rich: 0.1, edge: 0.22 };
-function renderCity(canvas, game) {
+async function renderCity(canvas, game, people = Promise.resolve()) {
   const r = new WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
   slow.shade = !compares(r);
   const film2 = new Film(r), air2 = surroundings(r);
@@ -5701,6 +5701,20 @@ function renderCity(canvas, game) {
   const lights2 = nightLights(scene), circuit = raceArt(scene);
   let dusk2 = false;
   const plots = scene.children.filter((o2) => o2.userData.place);
+  {
+    const { x, z } = game.player;
+    town3.step(x, z, 0);
+    camera.position.set(x, 3, z + 6);
+    camera.lookAt(x, 1, z);
+    camera.updateMatrixWorld();
+    void film2.warm(scene, camera);
+  }
+  try {
+    await people;
+  } catch (e) {
+    r.dispose();
+    throw e;
+  }
   const target = new Vector3(), ground = new Plane(new Vector3(0, 1, 0), 0), ray = new Raycaster();
   const pivotCorrection = new Vector3();
   let who = me(), rank = 0, boarding = false;

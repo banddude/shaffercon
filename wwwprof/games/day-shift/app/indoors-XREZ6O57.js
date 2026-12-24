@@ -10,7 +10,7 @@ import {
   model,
   tone,
   windowLight
-} from "./chunk-EZADE3KD.js";
+} from "./chunk-UT6RGZRZ.js";
 import {
   BoxGeometry,
   BufferAttribute,
@@ -50,7 +50,7 @@ import {
   Vector2,
   Vector3,
   prop
-} from "./chunk-ROUCXPMF.js";
+} from "./chunk-QFLLRY5O.js";
 import {
   Floor,
   Walker

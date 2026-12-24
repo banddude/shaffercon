@@ -30527,6 +30527,8 @@ async function fetchPart(i) {
     for (let k = 0; k < text.length; k++) b[k] = text.charCodeAt(k);
     return b;
   }
+  const take = globalThis.__dayShift?.take;
+  if (take) return take(address(i));
   for (let n = 0; ; n++) try {
     const r = await fetch(address(i));
     if (!r.ok) throw new Error("Crew models: " + r.status);

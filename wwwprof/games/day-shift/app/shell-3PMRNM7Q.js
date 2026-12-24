@@ -14,7 +14,7 @@ import {
   loadKit,
   outline,
   wholeKit
-} from "./chunk-ROUCXPMF.js";
+} from "./chunk-QFLLRY5O.js";
 import {
   ink,
   paint
@@ -1694,11 +1694,12 @@ function DeedDone({ deed, left }) {
 }
 
 // app/games/day-shift/part.tsx
-function part(load) {
+var wear = (w) => window.__dayShift?.wear?.(w);
+function part(load, wave = "later") {
   let C = null;
   const get = async () => {
     for (let n = 0; !C; n++) try {
-      C = (await load()).default;
+      C = (await Promise.all([load(), wear(wave)]))[0].default;
     } catch (e) {
       if (n > 5) throw e;
       await new Promise((d2) => setTimeout(d2, 700 * 1.7 ** n));
@@ -2466,7 +2467,7 @@ var Bonus = part(() => import("./Bonus-LY4NPDIM.js"));
 var TroubleCall = part(() => import("./TroubleCall-NJ6KRZ3P.js"));
 var FieldLab = part(() => import("./FieldLab-KY52QQCL.js"));
 var Finale = part(() => import("./Finale-67BIOURJ.js"));
-var OpsView = part(() => import("./OpsView-F5NVCELK.js").then((m) => ({ default: m.OpsView })));
+var OpsView = part(() => import("./OpsView-F5NVCELK.js").then((m) => ({ default: m.OpsView })), "story");
 var Lunch = part(() => import("./Lunch-5YPZ44L2.js"));
 var ChargeOps = part(() => import("./ChargeOps-IT56EP5F.js"));
 var Bender = part(() => import("./Bender-IZPK3A5V.js"));
@@ -2615,7 +2616,8 @@ function DayShift({ auto }) {
     const w = world.current;
     if (!w?.furnish) return false;
     if (w.stage) return true;
-    const [m] = await Promise.all([import("./indoors-DKUNZL4L.js"), wholeKit()]);
+    await window.__dayShift?.rooms?.();
+    const [m] = await Promise.all([import("./indoors-XREZ6O57.js"), wholeKit()]);
     if (world.current !== w) return false;
     if (!w.stage) {
       w.furnish(m);
@@ -2947,11 +2949,19 @@ function DayShift({ auto }) {
           useFlat();
           return;
         }
-        const [{ renderCity }] = await Promise.all([import("./scene-6EVEYDL7.js"), loadKit()]);
+        const people = loadKit();
+        people.catch(() => {
+        });
+        const { renderCity } = await import("./scene-QNTMKCS5.js");
         await new Promise((done2) => requestAnimationFrame(() => window.setTimeout(done2, 40)));
         if (disposed || slow) return;
+        const built = await renderCity(canvas, game, people);
+        if (disposed || slow) {
+          built.close();
+          return;
+        }
+        world.current = built;
         timer = window.setTimeout(useFlat, 3e4);
-        world.current = renderCity(canvas, game);
         const inside = opening.current && (!hired() || !!ops.c.active && ops.c.active.beat !== "meet");
         await Promise.all([inside ? furnish() : null, world.current.warm?.()]);
         if (disposed || slow) return;

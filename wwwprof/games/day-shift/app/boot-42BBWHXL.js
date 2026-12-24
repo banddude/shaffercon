@@ -1,7 +1,134 @@
+// app/games/day-shift/play/tight.ts
+function job() {
+  const me = self;
+  me.onmessage = async (e) => {
+    const { url, all, size, sum, tool } = e.data;
+    try {
+      const x = (await WebAssembly.instantiate(tool)).instance.exports;
+      x.start();
+      let have = 0, n = 0;
+      for (let tries = 0; ; tries++) try {
+        const r = await fetch(url, have ? { headers: { Range: "bytes=" + have + "-" } } : { priority: "high" });
+        if (!r.ok || !r.body) throw 0;
+        let skip = r.status === 206 ? 0 : have;
+        const read = r.body.getReader();
+        for (; ; ) {
+          const { done, value } = await read.read();
+          if (done) break;
+          const v = value.subarray(Math.min(skip, value.length));
+          skip -= value.length - v.length;
+          if (!v.length) continue;
+          if (have + v.length > all) throw 0;
+          new Uint8Array(x.memory.buffer).set(v, x.input() + have);
+          have += v.length;
+          tries = 0;
+          me.postMessage(have);
+          n = x.more(have, all, size);
+        }
+        if (have === all) break;
+        throw 0;
+      } catch {
+        if (tries > 9) throw 0;
+        await new Promise((d) => setTimeout(d, Math.min(8e3, 500 * 1.8 ** tries)));
+      }
+      const text2 = new Uint8Array(x.memory.buffer).slice(x.output(), x.output() + n);
+      let h = 2166136261;
+      for (let i = 0; i < n; i++) h = Math.imul(h ^ text2[i], 16777619);
+      if (n !== size || h >>> 0 !== sum) throw 0;
+      me.postMessage(text2, [text2.buffer]);
+    } catch {
+      me.postMessage(null);
+    }
+  };
+}
+var text = /* @__PURE__ */ new Map();
+var links = /* @__PURE__ */ new Map();
+var base = "";
+var able = (tool) => {
+  try {
+    return typeof Worker === "function" && WebAssembly.validate(tool);
+  } catch {
+    return false;
+  }
+};
+function unpack(k2, tell2) {
+  return new Promise((done, fail) => {
+    const tool = Uint8Array.from(atob(k2.tool), (c) => c.charCodeAt(0));
+    if (!able(tool)) {
+      fail(new Error("No unpacker"));
+      return;
+    }
+    const src = URL.createObjectURL(new Blob(["(" + job + ")()"], { type: "text/javascript" })), w = new Worker(src), end = () => {
+      w.terminate();
+      URL.revokeObjectURL(src);
+    };
+    w.onerror = () => {
+      end();
+      fail(new Error("Unpacker stopped"));
+    };
+    w.onmessage = (e) => {
+      if (typeof e.data === "number") {
+        tell2(e.data);
+        return;
+      }
+      end();
+      if (!e.data) {
+        fail(new Error("Bad package"));
+        return;
+      }
+      const all = e.data, read = new TextDecoder();
+      let at = 0;
+      for (const [name, n] of k2.parts) {
+        text.set(name, read.decode(all.subarray(at, at + n)));
+        at += n;
+      }
+      base = k2.f.replace(/[^/]+$/, "");
+      const css = k2.parts.find(([n]) => n.endsWith(".css"));
+      if (css) {
+        const s = document.createElement("style");
+        s.dataset.dayShift = "";
+        s.textContent = text.get(css[0]);
+        document.head.append(s);
+      }
+      done();
+    };
+    w.postMessage({ url: new URL(k2.f, location.href).href, all: k2.b, size: k2.n, sum: k2.sum, tool });
+  });
+}
+function link(name) {
+  let p = links.get(name);
+  if (p) return p;
+  p = (async () => {
+    let t = text.get(name);
+    if (t === void 0) {
+      const r = await fetch(base + name);
+      if (!r.ok) throw new Error(name);
+      t = await r.text();
+    }
+    const needs = [...new Set([...t.matchAll(/(?:from|import)"\.\/([\w-]+\.js)"/g)].map((m) => m[1]))], at = new Map(await Promise.all(needs.map(async (n) => [n, await link(n)])));
+    t = t.replace(/(from|import)"\.\/([\w-]+\.js)"/g, (_, w, n) => w + '"' + at.get(n) + '"').replace(/import\("\.\/([\w-]+\.js)"\)/g, '__dayShiftPart("$1")');
+    return URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
+  })();
+  p.catch(() => links.delete(name));
+  links.set(name, p);
+  return p;
+}
+var run = (name) => link(name).then((u) => import(
+  /* @vite-ignore */
+  u
+));
+globalThis.__dayShiftPart = run;
+async function stash() {
+  if (!text.size || typeof caches === "undefined") return;
+  const c = await caches.open("day-shift-unpacked");
+  for (const [n, t] of text) await c.put(base + n, new Response(t, { headers: { "content-type": n.endsWith(".css") ? "text/css" : "text/javascript" } }));
+}
+
 // app/games/day-shift/play/files.ts
 var pack = () => typeof window === "undefined" ? void 0 : window.__dayShift;
 var got = /* @__PURE__ */ new Map();
 var part = /* @__PURE__ */ new Map();
+var bins = /* @__PURE__ */ new Map();
 var hears = /* @__PURE__ */ new Set();
 var goal = [];
 var tell = () => {
@@ -17,27 +144,50 @@ var pause = (ms) => new Promise((d) => {
   }
   window.addEventListener("online", done);
 });
+function judge() {
+  const c = navigator.connection;
+  if (c && (c.saveData || c.effectiveType && c.effectiveType !== "4g" || (c.downlink ?? 9) < 1.5)) return true;
+  const n = performance.getEntriesByType?.("navigation")[0];
+  if (!n?.responseStart || n.transferSize === 0 || new URL(n.name).pathname !== location.pathname) return false;
+  const far = n.responseStart - n.requestStart, took = performance.now() - n.responseStart;
+  return took > 100 && (took > 200 || far > 110);
+}
+var verdict;
+var slowLine = () => verdict ?? (verdict = judge());
 function grab(x, urgent = true) {
+  if (x.f.endsWith(".css")) return sheet(x);
   let p = got.get(x.f);
   if (p) return p;
   p = (async () => {
     for (let n = 0; ; n++) try {
       const r = await fetch(x.f, { priority: urgent ? "high" : "low" });
       if (!r.ok) throw new Error(x.f + " " + r.status);
+      const bin = x.f.includes(".bin");
       if (!r.body) {
-        await r.arrayBuffer();
+        const b = await r.arrayBuffer();
+        if (bin) bins.set(x.f, new Uint8Array(b));
         part.set(x.f, x.b);
         tell();
         return;
       }
-      const read = r.body.getReader(), k2 = /\.(js|css)/.test(x.f) ? 0.31 : 1;
+      const read = r.body.getReader(), k2 = /\.(js|css)/.test(x.f) ? 0.31 : 1, keep2 = [];
       let sum = 0;
       for (; ; ) {
         const { done, value } = await read.read();
         if (done) break;
+        if (bin) keep2.push(value);
         sum += value.length * k2;
         part.set(x.f, Math.min(x.b * 0.97, sum));
         tell();
+      }
+      if (bin) {
+        const b = new Uint8Array(sum);
+        let at = 0;
+        for (const v of keep2) {
+          b.set(v, at);
+          at += v.length;
+        }
+        bins.set(x.f, b);
       }
       part.set(x.f, x.b);
       tell();
@@ -79,14 +229,39 @@ function sheet(x) {
   got.set(x.f, p);
   return p;
 }
-function first(story = false) {
-  const k2 = pack();
-  if (!k2) return Promise.resolve();
-  goal = [k2.css, ...k2.now, ...story ? k2.story : []];
-  tell();
-  return Promise.all(goal.map((x) => x === k2.css ? sheet(x) : grab(x))).then(() => {
-  });
+var tight = null;
+function boxed(k2) {
+  return tight ?? (tight = !k2.tight || !slowLine() ? Promise.resolve(false) : unpack(k2.tight, (b) => {
+    part.set(k2.tight.f, b);
+    tell();
+  }).then(() => true, () => false));
 }
+async function first(story = false) {
+  const k2 = pack();
+  if (!k2) return;
+  const more = story ? k2.story : [], loose = [k2.css, ...k2.now], big = k2.now.filter((x) => x.f.includes(".bin")), small = !!k2.tight && slowLine();
+  goal = small ? [k2.tight, ...big, ...more] : [...loose, ...more];
+  tell();
+  for (const x of [...big, ...more]) grab(x).catch(() => {
+  });
+  if (await boxed(k2)) return;
+  if (small) {
+    goal = [...loose, ...more];
+    tell();
+  }
+  await Promise.all(loose.filter((x) => !big.includes(x)).map((x) => grab(x)));
+}
+var rooms = () => Promise.all((pack()?.story ?? []).map((x) => grab(x)));
+var take = async (f) => {
+  const k2 = pack(), x = [...k2.now, ...k2.story].find((q) => q.f === f) ?? { f, b: 0 };
+  await grab(x);
+  return bins.get(f);
+};
+var shell = async () => await tight ? run(pack().tight.shell) : import("./shell-3PMRNM7Q.js");
+var wear = (wave) => {
+  const x = pack()?.[wave].find((q) => q.f.endsWith(".css"));
+  return x ? sheet(x) : Promise.resolve();
+};
 async function rest() {
   const k2 = pack();
   if (!k2) return;
@@ -100,7 +275,8 @@ async function rest() {
 }
 function keep() {
   if (!pack() || !("serviceWorker" in navigator) || location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
-  navigator.serviceWorker.register("/games/day-shift/sw.js", { scope: "/games/day-shift/" }).catch(() => {
+  void stash().catch(() => {
+  }).then(() => navigator.serviceWorker.register("/games/day-shift/sw.js", { scope: "/games/day-shift/" })).catch(() => {
   });
 }
 
@@ -158,45 +334,45 @@ function commute(box, ready) {
     const s = Math.sin(i * 127.1) * 43758.5453;
     return s - Math.floor(s);
   };
-  function city(base) {
-    const sky = g.createLinearGradient(0, 0, 0, base);
+  function city(base2) {
+    const sky = g.createLinearGradient(0, 0, 0, base2);
     sky.addColorStop(0, "#3f86c4");
     sky.addColorStop(0.55, "#f2b98d");
     sky.addColorStop(1, "#ffd9ad");
     g.fillStyle = sky;
-    g.fillRect(0, 0, W, base);
+    g.fillRect(0, 0, W, base2);
     g.fillStyle = "#fff1cf";
     g.beginPath();
-    g.arc(W * 0.72, base - 150 * k2, 46 * k2, 0, 7);
+    g.arc(W * 0.72, base2 - 150 * k2, 46 * k2, 0, 7);
     g.fill();
     const layer = (speed, w, paint) => {
       const o = far * speed * k2, first2 = Math.floor(o / w) - 1;
       for (let i = first2; i * w - o < W + w; i++) paint(i * w - o, i);
     };
-    layer(0.06, 260 * k2, (x, i) => poly([x - 60 * k2, base, x + 110 * k2, base - (90 + 60 * seed(i)) * k2, x + 330 * k2, base], "#c98d86"));
+    layer(0.06, 260 * k2, (x, i) => poly([x - 60 * k2, base2, x + 110 * k2, base2 - (90 + 60 * seed(i)) * k2, x + 330 * k2, base2], "#c98d86"));
     layer(0.14, 46 * k2, (x, i) => {
       const h = (46 + 150 * seed(i * 3) ** 2) * k2;
-      rect(x, base - h, 42 * k2, h, "#8b7f9d");
-      for (let q = 0; q < h / (15 * k2) - 1; q++) if (seed(i * 9 + q) > 0.45) rect(x + 7 * k2, base - h + (8 + q * 15) * k2, 28 * k2, 4 * k2, "#ffd99a");
+      rect(x, base2 - h, 42 * k2, h, "#8b7f9d");
+      for (let q = 0; q < h / (15 * k2) - 1; q++) if (seed(i * 9 + q) > 0.45) rect(x + 7 * k2, base2 - h + (8 + q * 15) * k2, 28 * k2, 4 * k2, "#ffd99a");
     });
     layer(0.42, 150 * k2, (x, i) => {
       const h = (66 + 46 * seed(i * 5)) * k2, w = 112 * k2, col = ["#f3e2c7", "#e9b59a", "#b9d3cd", "#f1cf86"][Math.floor(seed(i * 7) * 4)];
-      rect(x, base - h, w, h, col);
-      rect(x - 3 * k2, base - h - 7 * k2, w + 6 * k2, 9 * k2, "#fff6e6");
-      rect(x + 10 * k2, base - 40 * k2, w - 46 * k2, 28 * k2, "#3b6f8f");
-      rect(x + w - 28 * k2, base - 44 * k2, 18 * k2, 44 * k2, "#7b4a35");
-      for (let q = 0; q < 6; q++) rect(x + (8 + q * 13) * k2, base - 52 * k2, 13 * k2, 12 * k2, q % 2 ? "#ffffff" : "#2b7fbd");
+      rect(x, base2 - h, w, h, col);
+      rect(x - 3 * k2, base2 - h - 7 * k2, w + 6 * k2, 9 * k2, "#fff6e6");
+      rect(x + 10 * k2, base2 - 40 * k2, w - 46 * k2, 28 * k2, "#3b6f8f");
+      rect(x + w - 28 * k2, base2 - 44 * k2, 18 * k2, 44 * k2, "#7b4a35");
+      for (let q = 0; q < 6; q++) rect(x + (8 + q * 13) * k2, base2 - 52 * k2, 13 * k2, 12 * k2, q % 2 ? "#ffffff" : "#2b7fbd");
     });
     layer(0.8, 230 * k2, (x, i) => {
       const h = (170 + 60 * seed(i * 11)) * k2, q = 6 * k2;
-      poly([x, base, x + q * 1.4, base, x + q * 2.2, base - h, x + q * 1.3, base - h], "#7a4c37");
+      poly([x, base2, x + q * 1.4, base2, x + q * 2.2, base2 - h, x + q * 1.3, base2 - h], "#7a4c37");
       for (let n = 0; n < 9; n++) {
-        const a = n / 8 * Math.PI * 1.25 - 0.4, r = (46 + 9 * Math.sin(t * 2 + n)) * k2, ex = x + q * 1.7 + Math.cos(a) * r, ey = base - h - Math.sin(a) * r * 0.55 + Math.abs(Math.cos(a)) * 17 * k2;
+        const a = n / 8 * Math.PI * 1.25 - 0.4, r = (46 + 9 * Math.sin(t * 2 + n)) * k2, ex = x + q * 1.7 + Math.cos(a) * r, ey = base2 - h - Math.sin(a) * r * 0.55 + Math.abs(Math.cos(a)) * 17 * k2;
         g.strokeStyle = n % 2 ? "#3f8d52" : "#2f6f49";
         g.lineWidth = 9 * k2;
         g.beginPath();
-        g.moveTo(x + q * 1.7, base - h);
-        g.quadraticCurveTo(x + q * 1.7 + Math.cos(a) * r * 0.6, base - h - 26 * k2 * Math.max(0.25, Math.sin(a) + 0.45), ex, ey);
+        g.moveTo(x + q * 1.7, base2 - h);
+        g.quadraticCurveTo(x + q * 1.7 + Math.cos(a) * r * 0.6, base2 - h - 26 * k2 * Math.max(0.25, Math.sin(a) + 0.45), ex, ey);
         g.stroke();
       }
     });
@@ -241,12 +417,12 @@ function commute(box, ready) {
     g.restore();
   }
   function draw() {
-    const base = H * 0.62;
-    city(base);
-    rect(0, base, W, H - base, "#4b4854");
-    rect(0, base, W, 20 * k2, "#d8c7ae");
-    rect(0, base + 20 * k2, W, 4 * k2, "#9a8d80");
-    const road = base + 62 * k2;
+    const base2 = H * 0.62;
+    city(base2);
+    rect(0, base2, W, H - base2, "#4b4854");
+    rect(0, base2, W, 20 * k2, "#d8c7ae");
+    rect(0, base2 + 20 * k2, W, 4 * k2, "#9a8d80");
+    const road = base2 + 62 * k2;
     for (let i = Math.floor(far / 120) - 3; at(i * 120) < W + 80; i++) rect(at(i * 120), road + 34 * k2, 58 * k2, 6 * k2, "#f0c45a");
     for (const q of things) {
       const x = at(q.x), s = k2;
@@ -388,10 +564,13 @@ function commute(box, ready) {
 // app/games/day-shift/play/boot.ts
 var home = document.getElementById("day-shift");
 var k = pack();
-var shell = null;
+var shell2 = null;
 var picked = "";
-var open = () => shell ?? (shell = first(picked === "story").then(() => import("./shell-7ZQJX5TV.js")).catch((e) => {
-  shell = null;
+var open = () => shell2 ?? (shell2 = first(picked === "story").then(() => {
+  window.dispatchEvent(new Event("day-shift-here"));
+  return shell();
+}).catch((e) => {
+  shell2 = null;
   throw e;
 }));
 function tune() {
@@ -415,7 +594,7 @@ function press(e) {
   e.stopPropagation();
   picked = b.dataset.start;
   tune();
-  shell = null;
+  shell2 = null;
   const frame = home.querySelector(":scope>div");
   if (frame && k) {
     frame.dataset.open = "true";
@@ -428,13 +607,16 @@ function press(e) {
     hears.add(show);
     let ride = null;
     const box = frame.querySelector("[role=status]");
+    const hop = () => {
+      if (ride) return;
+      ride = commute(box, () => false);
+      box.dataset.ride = "";
+      if (say) say.textContent = "LA is on its way";
+    };
+    if (slowLine()) hop();
     const t = setInterval(() => {
       slow++;
-      if (slow === 1 && !ride) {
-        ride = commute(box, () => false);
-        box.dataset.ride = "";
-        if (say) say.textContent = "LA is on its way";
-      }
+      if (slow === 1) hop();
       if (say && slow === 9) say.textContent = "Traffic is bad. Still coming.";
       if (say && slow === 20) say.textContent = "Taking side streets. Almost there.";
     }, 900);
@@ -507,9 +689,21 @@ function welcome() {
   }
 }
 if (home) {
+  if (k) Object.assign(k, { wear, rooms, take });
   home.addEventListener("click", press, true);
   welcome();
   const lean = navigator.connection?.saveData;
+  const dress = () => {
+    home.dataset.art = "";
+    if (k?.fonts && !document.querySelector("style[data-fonts]")) {
+      const s = document.createElement("style");
+      s.dataset.fonts = "";
+      s.textContent = k.fonts;
+      document.head.append(s);
+    }
+  };
+  if (lean || !slowLine()) dress();
+  else window.addEventListener("day-shift-here", dress, { once: true });
   if (!lean) open().then((m) => {
     if (!picked) {
       home.removeEventListener("click", press, true);
