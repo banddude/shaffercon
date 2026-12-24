@@ -31,18 +31,18 @@ export class Walker{
    dx/=n;dz/=n;const to=atan2(dx,dz);let way=v>.25?atan2(this.vx,this.vz):to;const off=wrap(to-way);
    if(v>2.2&&abs(off)>2.0||this.skid&&v>.7&&abs(off)>1.2){
     // All the way around. Dig in, then go.
-    this.skid=true;v=max(0,v-(30+v*3)*grip*dt);
+    this.skid=true;v=max(0,v-(20+v*2)*grip*dt);
    }else{
     this.skid=false;
     // Quick feet turn quickly. At a run the corner opens up a little.
     const turn=(v<2?20:max(9.5,17-v*.95))*grip*dt,q=abs(off)<=turn?off:sign(off)*turn;way+=q;
     // Facing the wrong way from a standstill: pivot first, then push off.
     const face=v<1.2?max(.30,cos(wrap(way-this.yaw))):1,goal=want*(1-.22*min(1,abs(off)/1.6))*face;
-    v=v<goal?min(goal,v+(19+goal*1.6)*grip*dt):max(goal,v-26*grip*dt);
+    v=v<goal?min(goal,v+(9.5+goal*1.5)*grip*dt):max(goal,v-17*grip*dt);
    }
    this.vx=sin(way)*v;this.vz=cos(way)*v;
   }else{
-   this.skid=false;const w=max(0,v-(17+v*2.6)*grip*dt);if(v){this.vx*=w/v;this.vz*=w/v;}v=w;
+   this.skid=false;const w=max(0,v-(9.5+v*2.3)*grip*dt);if(v){this.vx*=w/v;this.vz*=w/v;}v=w;
   }
   // The body faces where it is going, and a slow start turns on the spot.
   if(v>.05||want){const to=v>.35?atan2(this.vx,this.vz):atan2(dx,dz),q=wrap(to-this.yaw);this.yaw=wrap(this.yaw+q*(1-exp(-dt*(this.skid?5:v<1.5?15:13))));}

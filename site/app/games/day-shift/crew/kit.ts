@@ -55,13 +55,13 @@ const shared=clay();shared.name='shared';
 
 export function assemble(names:string[],colors:Colors,far=false){
  const {slots}=kit().head;
- const list=names.map(n=>{const k=home(n),p=k?.head.parts[n];if(!k||!p)throw new Error('No crew part '+n);return {k,slot:slots[p.s] as Slot,l:p.l[far?1:0]};});
+ const list=names.map(n=>{const k=home(n),p=k?.head.parts[n];if(!k||!p)throw new Error('No crew part '+n);return {name:n,k,slot:slots[p.s] as Slot,l:p.l[far?1:0]};});
  let nv=0,ni=0;for(const {l} of list){nv+=l[1];ni+=l[3];}
  const pos=new Float32Array(nv*3),nrm=new Int8Array(nv*4),col=new Float32Array(nv*3),bone=new Uint8Array(nv*4),weight=new Uint8Array(nv*4),glow=new Uint8Array(nv);
  const index=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
  const c=new T.Color(),out=new T.Color();
  let v=0,n=0;
- for(const {k,slot,l:[va,vc,ia,ic]} of list){
+ for(const {name,k,slot,l:[va,vc,ia,ic]} of list){
   c.setHex(colors[slot]??(slot==='brow'?colors.hair??defaults.brow:defaults[slot]));
   for(let i=0;i<vc;i++){
    const a=va+i,b=v+i;
@@ -72,6 +72,14 @@ export function assemble(names:string[],colors:Colors,far=false){
    col[b*3]=out.r*(.30+.70*s);col[b*3+1]=out.g*(.22+.78*s);col[b*3+2]=out.b*(.20+.80*s);
    for(let j=0;j<4;j++){bone[b*4+j]=k.bone[a*4+j];weight[b*4+j]=k.weight[a*4+j];}
    glow[b]=slot==='lamp'?255:0;
+  }
+  // The front of a shoe follows the toes.
+  const toe=/^(?:boot|sole|shoe|shoesole)([LR])$/.exec(name);
+  if(toe)for(let i=0;i<vc;i++){
+   const b=(v+i)*4,z=pos[(v+i)*3+2],q=Math.max(0,Math.min(1,(z-.088)/.034)),k=q*q*(3-2*q);if(!k)continue;
+   let big=0;for(let j=1;j<4;j++)if(weight[b+j]>weight[b+big])big=j;
+   let free=(big+1)%4;for(let j=0;j<4;j++)if(j!==big&&weight[b+j]<weight[b+free])free=j;
+   const w=Math.round(weight[b+big]*k);bone[b+free]=kit().head.bones.length+(toe[1]==='L'?0:1);weight[b+free]=w;weight[b+big]-=w;
   }
   for(let i=0;i<ic;i++)index[n+i]=k.index[ia+i]+v;
   v+=vc;n+=ic;

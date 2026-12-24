@@ -93,7 +93,7 @@ export class Stage{
  nearPerson(id:string){const a=this.cast.get(id);return !!a&&Math.hypot(this.x-a.x,this.z-a.z)<1.45;}
  /** Walk or run. The stick sets the pace, and people make room. */
  move(dt:number,sx:number,sz:number,run=false){
-  if(!this.floor)return;const len=Math.min(1,Math.hypot(sx,sz)),pace=len<.08?0:(run?4.1:len>.9?2.75:.9+len*1.75)*(this.load?.72:1);
+  if(!this.floor)return;const len=Math.min(1,Math.hypot(sx,sz)),pace=len<.08?0:(run?3.7:len>.9?2.1:.75+len*1.4)*(this.load?.76:1);
   const others:Other[]=[];for(const a of this.cast.values())if(Math.hypot(a.x-this.x,a.z-this.z)<1.2)others.push({x:a.x,z:a.z,r:.25,push:(dx,dz)=>{
    const x=a.x+dx,z=a.z+dz;if(this.floor!.at(x,z)>.22){a.x=x;a.z=z;}else{const [u,v]=this.floor!.open(x,z,.24);if(Math.hypot(u-a.x,v-a.z)<.2){a.x=u;a.z=v;}}a.hurry=.5;}});
   this.legs.step(dt,sx,sz,pace,this.floor.solid,others,this.load?.7:1);
@@ -146,7 +146,7 @@ export class Stage{
   h.update(t,dt,this.shot?0:this.speed);this.heroShade.position.set(this.x,.02,this.z);
   if(this.load){const g=h.gait;this.load.position.set(this.x+Math.sin(this.angle)*(.38+g.lean*.3),1.08+(g.hip.y-.85),this.z+Math.cos(this.angle)*(.38+g.lean*.3));this.load.rotation.set(g.lean*.6,this.angle,g.hip.roll*1.4,'YXZ');}
   for(const a of this.cast.values()){
-   let v=0;const calm=!this.shot;if(a.to){const q=a.to[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);if(d<(a.to.length>1?.12:.05)){a.to.shift();if(!a.to.length){a.to=null;const f=a.done;a.done=undefined;f?.();}}else{v=1.75;const m=Math.min(d,v*dt),yaw=Math.atan2(dx,dz);a.x+=dx/d*m;a.z+=dz/d*m;a.yaw+=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))*(1-Math.exp(-dt*10));}}
+   let v=0;const calm=!this.shot;if(a.to){const q=a.to[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);if(d<(a.to.length>1?.12:.05)){a.to.shift();if(!a.to.length){a.to=null;const f=a.done;a.done=undefined;f?.();}}else{v=1.5;const m=Math.min(d,v*dt),yaw=Math.atan2(dx,dz);a.x+=dx/d*m;a.z+=dz/d*m;a.yaw+=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))*(1-Math.exp(-dt*10));}}
    else{
     // Bumped off their spot: wait until you are out of the way, then step back to it.
     a.hurry=Math.max(0,a.hurry-dt);const [hx,hz,hy]=a.home,dx=hx-a.x,dz=hz-a.z,d=Math.hypot(dx,dz);let turn=hy;

@@ -54,6 +54,8 @@ export class Person{
    else{b.position.copy(here);this.root.add(b);}
    list.push(b);this.bone[name]=b;
   }
+  // Toes, so a boot can bend where a foot does. kit.ts hands the front of every shoe to these two.
+  for(const [n,s] of [['L',1],['R',-1]] as const){const b=new T.Bone(),here=new T.Vector3(s*.118,.03,.103);b.name='toe'+n;this.rest[b.name]=here;b.position.copy(here).sub(this.rest['foot'+n]);this.bone['foot'+n].add(b);list.push(b);this.bone[b.name]=b;}
   this.mesh=new T.SkinnedMesh(assemble(style.parts,style.colors,style.far),material());
   this.root.add(this.mesh);this.root.updateMatrixWorld(true);
   this.mesh.bind(new T.Skeleton(list));
@@ -172,14 +174,15 @@ export class Person{
   this.root.updateWorldMatrix(true,false);
   const e=this.root.matrixWorld.elements,yaw=Math.atan2(e[8],e[10]),g=this.gait;
   g.update(dt,e[12],e[14],yaw,Math.max(.5,Math.hypot(e[0],e[2])),speed,air>=0,f.carry);
-  const m=g.move,r=g.run,h=g.hip,breathe=Math.sin(t*2.1);
-  const low=this.squat;b.hips.position.set(h.x,h.y+breathe*.0025-.30*f.kneel-.23*low,h.z-.05*low);
-  b.hips.rotation.set(g.lean*.30,h.yaw,h.roll+g.bank*.40,'YXZ');
-  b.spine.rotation.set(g.lean*.42+.30*f.kneel+.42*low+breathe*.006,g.twist*.42,-h.roll*.9+g.bank*.35);
-  b.chest.rotation.set(g.lean*.28-breathe*.012,g.twist*.58,-h.roll*.45+g.bank*.25);
+  const m=g.move,r=g.run,h=g.hip,c=g.chest,breathe=Math.sin(t*2.1),lean=g.lean*1.15;
+  const low=this.squat;b.hips.position.set(h.x,h.y+breathe*.0025*(1-m)-.30*f.kneel-.23*low,h.z-.05*low);
+  // Hips and ribs turn against each other, and the back between them takes up the difference.
+  b.hips.rotation.set(lean*.30,h.yaw,h.roll+g.bank*.45,'YXZ');
+  b.spine.rotation.set(lean*.48+.30*f.kneel+.42*low+breathe*.006,(c.yaw-h.yaw)*.45,-c.side-h.roll+g.bank*.30,'YXZ');
+  b.chest.rotation.set(lean*.22-breathe*.012,(c.yaw-h.yaw)*.55,c.roll+c.side+g.bank*.20,'YXZ');
   // The head rides level while everything under it works.
   this.lookAt(dt,0);
-  b.head.rotation.x-=g.lean*.78+(h.y-.85)*.5-.10*f.kneel+.34*low;b.head.rotation.y-=(h.yaw+g.twist)*.86;b.head.rotation.z-=g.bank*.6;
+  b.head.rotation.x-=lean*.86-.10*f.kneel+.34*low;b.head.rotation.y-=c.yaw*.80;b.head.rotation.z-=g.bank*.75+c.roll*.8;
   this.legs.forEach((leg,i)=>{
    const s=leg.side,q=g.reach(i,yaw),goal=new T.Vector3(q.x,q.y,q.z);let roll=q.roll,turn=q.yaw;
    if(f.air>.01){
@@ -189,11 +192,18 @@ export class Person{
    if(f.kneel>.01){v3.set(s*.13,i?.10:.13,i?.24:-.33);goal.lerp(v3,f.kneel);roll=lerp(roll,i?0:1.15,f.kneel);}
    q3.setFromEuler(euler.set(roll,turn,0,'YXZ'));
    this.reach(leg,goal,new T.Vector3(s*.10+Math.sin(turn)*.6,.05,1),q3.clone());
+   b[s>0?'toeL':'toeR'].rotation.x=-Math.min(1.1,lerp(q.bend,i?0:1.15,f.kneel))*(1-f.air);
   });
-  // Arms hang from the shoulders and swing late, with elbows tucked at a run.
+  // Arms hang from the shoulders and swing the way the recorded ones did.
   this.arms.forEach((a,i)=>{
-   const swing=g.arms[i];
-   this.arm(i,swing+.03*breathe*(1-m)-.10*r,.075+.05*r+.012*breathe+Math.abs(g.bank)*.5,.16+lerp(.14,1.36,r)*m+Math.max(0,swing)*.30,.0,.06);
+   this.arm(i,.03*breathe*(1-m),.085+.012*breathe+Math.abs(g.bank)*.4,.20,.0,.06);
+   if(m>.01){
+    const w=g.hang[i],k=a.la+a.lb,from=this.at(a.upper,new T.Vector3()),u=a.upper.quaternion.clone(),l=a.lower.quaternion.clone(),out=a.side*(.035+.02*r);
+    this.reach(a,new T.Vector3(from.x+w.wx*k+out,from.y+w.wy*k,from.z+w.wz*k),new T.Vector3(w.ex+out,w.ey,w.ez));
+    a.upper.quaternion.slerp(u,1-m);a.lower.quaternion.slerp(l,1-m);
+    // Palms hang in toward the legs.
+    a.end.quaternion.multiply(q1.setFromEuler(euler.set(-.10*r,0,-a.side*(.20-.08*r)*m)));
+   }
    if(f.air>.02)this.arm(i,.35,.62+.30*Math.sin(pi*clamp(air,0,1)),.55,0,0,f.air*.85);
    if(f.carry>.01)this.armTo(i,a.side*.155,1.075+(h.y-.85),.33,f.carry,.9);
    if(low>.01)this.arm(i,-.95,.22,.30,0,0,low);

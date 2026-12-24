@@ -635,9 +635,9 @@ export default function DayShift({auto}:{auto?:string}){
    {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>
-     <button className={s.goal} onClick={travel}>
+     <button className={s.goal} data-skate={ride==='skate'} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'&&!game.mark&&!(game.lifts.ride&&game.driving)?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
+      <span><small data-num={game.boating||!!goal&&(!ops.c.worked||!!ops.c.active||game.tracking!=='call'||!!game.mark||!!game.lifts.ride&&game.driving)}>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?<><i>{district} · </i>{clock(game.hour)}</>:<><i>Day {ops.c.day} · </i>{ops.c.worked&&!ops.c.active&&game.tracking==='call'&&!game.mark&&!(game.lifts.ride&&game.driving)?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name}</>}</small><em>{goal?.name||nextDeed(game)?.title||'Explore LA'}</em></span>
       <b>{game.route.length?'Stop':!goal?'List':game.mark?'Go':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
@@ -665,12 +665,12 @@ export default function DayShift({auto}:{auto?:string}){
      {!friend&&!atDoor&&!game.gift&&!game.bank&&!game.strand&&!flatView&&game.petable&&(game.idle>.9||game.petting>0)&&<button className={s.talk} data-soft="" disabled={game.petting>0} onClick={pet}><PawPrint/>Pet Pancake</button>}
      {friend&&!atDoor&&<button className={s.talk} onClick={lend}><MessageCircle/>Help {friend.favor.name}</button>}
      {near&&!game.boating&&!atDoor&&!friend&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle/>Talk to {tasks[near].who}</button>}
-     {ride!=='skate'&&<div>{game.boating?<button onClick={()=>{game.dock();update();}}><Anchor/>Dock</button>:<>
-      {hasBoard&&!game.driving&&<button onClick={()=>{game.board();update();}}><Board/>Skate</button>}
-      {!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
-      {game.driving&&<button aria-label="Hold to slide" onPointerDown={e=>{slide.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}} onPointerUp={()=>{slide.current=false;}} onPointerCancel={()=>{slide.current=false;}} onLostPointerCapture={()=>{slide.current=false;}} onContextMenu={e=>e.preventDefault()}><Tornado/>Slide</button>}
-      {game.driving&&<button onClick={honk}><Megaphone/>Honk</button>}
-      <button onClick={()=>{van();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Van'}</button>
+     {ride!=='skate'&&<div>{game.boating?<button onClick={()=>{game.dock();update();}}><Anchor/><span>Dock</span></button>:<>
+      {hasBoard&&!game.driving&&<button onClick={()=>{game.board();update();}}><Board/><span>Skate</span></button>}
+      {!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/><span>Jump</span></button>}
+      {game.driving&&<button aria-label="Hold to slide" onPointerDown={e=>{slide.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}} onPointerUp={()=>{slide.current=false;}} onPointerCancel={()=>{slide.current=false;}} onLostPointerCapture={()=>{slide.current=false;}} onContextMenu={e=>e.preventDefault()}><Tornado/><span>Slide</span></button>}
+      {game.driving&&<button onClick={honk}><Megaphone/><span>Honk</span></button>}
+      <button onClick={()=>{van();update();}}><Truck/><span>{game.driving?'Park':game.canBoard?'Drive':'Van'}</span></button>
      </>}</div>}
     </div>}
    </>}

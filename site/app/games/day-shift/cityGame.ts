@@ -518,11 +518,15 @@ export class City {
   this.around.x=b.x;this.around.z=b.z;this.around.side=best;const w=ways[best];return w?{x:w.x-p.x,z:w.z-p.z}:{x,z};
  }
  private readonly close={d:9,nx:0,nz:1};
+ /** How far a jog has opened up, 0 to 1. */
+ private wind=0;
  private hike(dt:number,x:number,z:number,norm:number,guided:boolean){
    const a=this.data,p=this.player,l=this.legs;
    if(Math.hypot(l.x-p.x,l.z-p.z)>.02)l.place(p.x,p.z,a.angle);else if(Math.abs(Math.atan2(Math.sin(l.yaw-a.angle),Math.cos(l.yaw-a.angle)))>.02)l.yaw=a.angle;
-   const top=(a.owned.includes('sprint')?8.3:6.6)*(a.lunchBoost>0?1.2:1),push=guided?1:Math.min(1,norm);
-   let pace=norm<1e-4?0:push<.5?.8+push*2.6:Math.min(1,.42+push*.62)*top;if(this.run&&pace)pace=Math.max(pace,top*1.28);
+   // A light push is a walk. Past that you jog, and a jog that keeps going opens up into a run.
+   const quick=(a.owned.includes('sprint')?1.28:1)*(a.lunchBoost>0?1.2:1),push=guided?1:Math.min(1,norm);
+   this.wind=clamp(this.wind+(push>.86&&l.speed>3.6&&!l.skid?dt/1.7:-dt*2.5),0,1);
+   let pace=norm<1e-4?0:push<.55?1+push*1.75:(.56+.44*(push-.55)/.45)*(5.3+1.7*this.wind)*quick;if(this.run&&pace)pace=Math.max(pace,7.6*quick);
    if(guided&&this.route.length===1&&norm<1.6)pace=Math.min(pace*(.35+.65*norm/1.6),Math.max(.7,norm/Math.max(dt,.001)*.9));
    if(guided&&norm>.01){const w=this.skirt(x,z,norm);x=w.x;z=w.z;if(!this.route.length)pace=0;}
    // Lined up with a trunk or a pole: step around it.

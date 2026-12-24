@@ -23,7 +23,7 @@
 .select{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
 .select button{font-size:.86rem;padding:.35rem}
 .select button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.strip{position:absolute;top:var(--top);left:var(--left);right:var(--right);gap:.42rem;align-items:flex-start}
+.strip{position:absolute;top:var(--top);left:var(--left);right:var(--right);gap:.42rem;align-items:flex-start;pointer-events:none}.strip button{pointer-events:auto}
 .strip button{border-radius:50%;width:48px;height:48px;padding:0}
 .stat{padding:.55rem .72rem .65rem;border-radius:.92rem;background:var(--glass);min-width:min(42vw,15.4rem);margin-right:auto}
 .stat span{justify-content:flex-start;color:var(--mint);font-size:.73rem;font-weight:780}
@@ -51,6 +51,7 @@
 .boost:disabled{color:var(--paper)}
 .boost:disabled svg{color:var(--paper)}
 @media(max-width:800px){.lanes{top:calc(var(--top) + 5.22rem)}}
+@media(max-height:540px) and (orientation:landscape){.strip .stat{display:flex;align-items:baseline;gap:.55rem;min-width:0;padding:.36rem .7rem;position:relative;overflow:hidden}.strip .stat strong{font-size:.95rem;white-space:nowrap}.strip .stat em{font-size:.78rem}.strip .track{position:absolute;left:0;right:0;bottom:0;margin:0;height:3px;border-radius:0}.strip button{width:40px;height:40px;min-width:40px;min-height:40px}}
 @media(max-height:500px){.tip,.combo{top:auto;bottom:1.5rem;max-width:40%}.count{top:29%}.count strong{font-size:2rem}.flash{bottom:6rem}.lanes{top:var(--top)}.moves div{padding:.38rem}}
 @media(max-width:350px){.sheet{padding:.78rem}.sheet p{font-size:.85rem}.picks button{font-size:.96rem;padding:.55rem}.picks small{font-size:.74rem}.select button{font-size:.74rem}.strip button{padding:.5rem;font-size:.81rem}.stat{padding:.42rem .54rem}.stat span{font-size:.7rem}}
 
