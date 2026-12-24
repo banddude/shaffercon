@@ -1,6 +1,6 @@
 'use client';
 
-import {useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowRight,Backpack,Check,Lock,Megaphone,PaintBucket,Package,Truck,X} from 'lucide-react';
 import type {Adventure} from './adventure';
 import {gear,type Shot} from './cityGame';
@@ -20,9 +20,10 @@ export default function Kit({game,shot,change,horn,done}:Props){
   if(t.slot==='horn')horn(t.id);if(mine(t)){game.fit(t.id);setPick(null);if(shot)shot.wear=undefined;}else{setPick(t);if(shot)shot.wear={paint:rig.paint,roof:rig.roof,[t.slot]:t.id} as Shot['wear'];}change();
  }
  function buy(){if(pick&&game.fit(pick.id)){if(shot)shot.wear=undefined;setPick(null);change();}}
+ useEffect(()=>box.current?.focus({preventScroll:true}),[]);
  const show=pick??null,short=show?show.cost-a.money:0,worn=trimOf(rig[slot])!,row=trims.filter(t=>t.slot===slot);
- return <section ref={box} className={s.kit} role="dialog" aria-modal="true" aria-labelledby="kitHeading" data-van={!!shot}>
-  <header><div className={s.tabs} role="tablist"><button autoFocus={tab==='gear'} role="tab" aria-selected={tab==='gear'} onClick={()=>{setTab('gear');setPick(null);if(shot)shot.wear=undefined;}}><Backpack size={17}/>Gear</button><button autoFocus={tab==='van'} role="tab" aria-selected={tab==='van'} onClick={()=>setTab('van')}><Truck size={18}/>Van</button></div><strong>${a.money.toLocaleString()}</strong><button className={s.close} aria-label="Close" onClick={done}><X size={20}/></button></header>
+ return <section ref={box} tabIndex={-1} className={s.kit} role="dialog" aria-modal="true" aria-labelledby="kitHeading" data-van={!!shot}>
+  <header><div className={s.tabs} role="tablist"><button role="tab" aria-selected={tab==='gear'} onClick={()=>{setTab('gear');setPick(null);if(shot)shot.wear=undefined;}}><Backpack size={17}/>Gear</button><button role="tab" aria-selected={tab==='van'} onClick={()=>setTab('van')}><Truck size={18}/>Van</button></div><strong>${a.money.toLocaleString()}</strong><button className={s.close} aria-label="Close" onClick={done}><X size={20}/></button></header>
   {tab==='gear'?<>
    <h2 id="kitHeading" className="sc-display">Gear shop</h2>
    {gear.map(g=><button className={s.gear} key={g.id} disabled={a.owned.includes(g.id)||a.money<g.cost} onClick={()=>{game.buy(g.id);change();}}><span>{g.name}<small>{g.detail}</small></span>{a.owned.includes(g.id)?<Check/>:'$'+g.cost}</button>)}

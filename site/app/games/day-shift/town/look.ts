@@ -389,7 +389,7 @@ void main(){
  #endif
  float sun=dot(N,uSun),sh=min(townShade(vW+uSun*.35),walkers());
  vec3 k=a*(uSunC*sh*(max(sun,0.)*.85+max(-sun,0.)*thin*.55+.10)+mix(uDirtC,uSkyC,N.y*.5+.5)*ao);
- k*=1.-.22*uWet;k+=a*vec3(.70,.78,1.)*uFlash*ao;k+=a*lampLight(vW,.4);k+=a*vec3(1.3,1.25,.55)*uSunC*thin*.42*sh*pow(max(dot(-V,uSun),0.),3.);
+ k*=1.-.22*uWet;k+=a*(uSkyC*.55+vec3(.030,.036,.062))*(1.-uDay)*(.55+.45*ao);k+=a*vec3(.70,.78,1.)*uFlash*ao;k+=a*lampLight(vW,.4);k+=a*vec3(1.3,1.25,.55)*uSunC*thin*.42*sh*pow(max(dot(-V,uSun),0.),3.);
  gl_FragColor=vec4(haze(k,V,D),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

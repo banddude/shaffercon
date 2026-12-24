@@ -12,5 +12,5 @@ export function LiftChip({ride}:{ride:Lift}){
  </div>;
 }
 export function LiftDone({paid,rating}:{paid:Paid;rating:number}){
- return <div className={s.deed} role="status"><i><Car size={22} strokeWidth={2.4}/></i><span><small>{paid.who.name} · {paid.stars} star{paid.stars>1?'s':''} · Your rating {rating.toFixed(1)}</small><b>“{paid.line}”</b></span><strong>+${paid.pay}</strong></div>;
+ return <div className={s.deed} role="status"><i><Car size={22} strokeWidth={2.4}/></i><span><small>{paid.who.name} · {paid.stars} star{paid.stars>1?'s':''} · {paid.streak>1?paid.streak+' happy riders in a row':'Your rating '+rating.toFixed(1)}</small><b>“{paid.line}”</b></span><strong>+${paid.pay}</strong></div>;
 }

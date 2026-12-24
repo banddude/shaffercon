@@ -468,7 +468,7 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
   for(let tries=0;tries<4000;tries++){l.step(1.2,v);const o=l.offers.find(q=>q.who.taste===taste);if(!o){l.offers=[];continue;}
    l.step(.1,{...v,x:o.x,z:o.z,driving:true,pace:stopped+2});assert.equal(l.ride,null,'nobody jumps into a moving van');l.step(.1,{...v,x:o.x,z:o.z,driving:true});assert.ok(l.ride);assert.ok(l.said);
    const r=l.ride,len=r.far*1.32;let d=0;for(let t=0;l.ride&&t<300;t+=.1){d+=speed*.1;const f=Math.min(1,d/len);l.step(.1,{x:o.x+(r.to.x-o.x)*f,z:o.z+(r.to.z-o.z)*f,driving:true,pace:f<1?speed:0,slip:0,hit:0,landed:0,...(f<1?feel(t):{})});}
-   assert.ok(l.paid,'everybody gets there');assert.ok(l.paid.pay>=16&&l.paid.pay<=90,l.paid.pay);assert.equal(l.ride,null);return l.paid.stars;
+   assert.ok(l.paid,'everybody gets there');assert.ok(l.paid.pay>=16&&l.paid.pay<=130,l.paid.pay);assert.equal(l.paid.streak,l.paid.stars>3?1:0);assert.equal(l.ride,null);return l.paid.stars;
   }throw new Error('nobody '+taste);
  };
  const every=(s,k)=>t=>Math.floor(t/s)!==Math.floor((t-.1)/s)?k:{};

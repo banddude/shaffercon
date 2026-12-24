@@ -25,6 +25,7 @@ export class Pad{
   const at=list.indexOf(document.activeElement as HTMLElement);
   if(i===0){const e=at>=0?list[at]:list.find(b=>/primary/.test(b.className))??list[0];e?.click();}
   else if(i===1||i===9)this.send('keydown','Escape');
+  else if(i===8)this.send('keydown','KeyM');
   else if(i>=12&&i<=15&&list.length){const e=list[(Math.max(at,i===12||i===14?0:-1)+(i===12||i===14?-1:1)+list.length)%list.length];e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'});}
  }
 }

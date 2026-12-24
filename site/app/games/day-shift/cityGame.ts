@@ -291,9 +291,10 @@ export class City {
  // across a wall or just beyond boarding range.
  private spaceBeside(driving:boolean){
   const p=this.player;
-  const rings=driving?[2.12,1.85,2.78,3.15]:[3.55,4.18,3.05,4.62];
+  const rings=driving?[2.12,1.85,2.78,3.15]:[4.18,3.55,4.62,3.05],from=driving?this.data.angle+Math.PI/2:Math.PI-this.look+.42;
   for(const d of rings)for(let i=0;i<32;i++){
-   const angle=this.data.angle+Math.PI/2+Math.PI*Math.floor((i+1)/2)*(i%2?1:-1)/16;
+   // Getting out, try the side doors first. Calling for the van, try somewhere you can see it land.
+   const angle=from+Math.PI*Math.floor((i+1)/2)*(i%2?1:-1)/16;
    if(driving && d<2.6 && Math.abs(Math.cos(angle-this.data.angle))>.55)continue;
    const x=p.x+Math.sin(angle)*d,z=p.z+Math.cos(angle)*d;
    if(driving?!clear(x,z):!canPark({x,z},angle+Math.PI/2))continue;

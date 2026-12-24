@@ -93,7 +93,7 @@ const vanGap={d:9,nx:0,nz:1};
 for(const l of buildings){const e=eave(l),z=l.d/2+(e?.d??0)/2;if(e)awnings.push(block(l.x+Math.sin(l.turn)*z,l.z+Math.cos(l.turn)*z,e.w,e.d,l.turn));}
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
- const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=process.env.NODE_ENV!=='production';slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
@@ -302,7 +302,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0;
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,vault=0,parkedAt:Point|null=null,droppedAt=-9;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -394,17 +394,15 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      eye.set(p.x,groundLift,p.z);
      focus.lerp(eye,snap?1:1-Math.exp(-(game.driving?14:18)*dt));
      const fast=clamp(game.speed/18,0,1),tilt=skating?0:game.tilt,arm=(chase.d+fast*(game.driving?2.2:1.1))*(1-wide*.12)*(skating?1:game.zoom),lofty=(chase.h-chase.y)*(skating?1:game.zoom),angle=Math.atan2(lofty,arm)+tilt,reach=Math.hypot(arm,lofty),far=Math.max(.8,Math.cos(angle)*reach),rise=Math.max(.35-chase.y,Math.sin(angle)*reach);
-     // Your own van counts as a wall when you are standing next to it.
+     const open=(yaw:number)=>{const sx=Math.sin(yaw),cz=-Math.cos(yaw);return Math.min(sightline(p,sx,cz,far,rise),ducking(p.x,p.z,-sx,-cz,far,1.28,1.28+rise));};
+     // How far behind you your own van starts. The view goes over the top of it, or around it when your back is against it.
      const wall=!game.driving&&Math.hypot(p.x-a.van.x,p.z-a.van.z)<far+3.2?block(a.van.x,a.van.z,2.0,4.5,a.van.angle):null;
-     const open=(yaw:number)=>{
-      const sx=Math.sin(yaw),cz=-Math.cos(yaw),room=Math.min(sightline(p,sx,cz,far,rise),ducking(p.x,p.z,-sx,-cz,far,1.28,1.28+rise));
-      if(wall)for(let d=.4;d<=room&&1.18+rise*d/far<2.25;d+=.2)if(measure(wall,p.x-sx*d,p.z-cz*d,vanGap).d<.28)return Math.max(.7,d-.35);
-      return room;
-     };
+     const vanAt=(yaw:number)=>{if(wall)for(let d=.3;d<=far;d+=.2)if(measure(wall,p.x-Math.sin(yaw)*d,p.z+Math.cos(yaw)*d,vanGap).d<.2)return d;return 99;},stuck=vanAt(game.look)<1.5;
+     const clearWay=(yaw:number)=>stuck&&vanAt(yaw)<1.9?0:open(yaw);
      // Backed up against a building, look along the wall instead of into it.
-     if(game.swung>1.9&&open(game.look)<far*.62){
+     if(game.swung>(stuck?.45:1.9)&&clearWay(game.look)<far*.62){
       let best=0;
-      for(let i=1;i<=12&&!best;i++)for(const s of side>0?[1,-1]:[-1,1])if(!best&&open(game.look+s*i*pi/12)>far*.82)best=s*i*pi/12;
+      for(let i=1;i<=12&&!best;i++)for(const s of side>0?[1,-1]:[-1,1])if(!best&&clearWay(game.look+s*i*pi/12)>far*.82)best=s*i*pi/12;
       if(best){side=Math.sign(best);game.look+=snap?best:best*(1-Math.exp(-3.4*dt));}
      }
      // Swing out to the side during a grind, toward whichever side has room.
@@ -415,7 +413,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const yaw=game.look+swing+lean,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
-     const d=far*pull,up=chase.y+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9:.2);
+     const back=vanAt(yaw),over=back<far?clamp(1.34*far/Math.max(1.1,back)-rise,0,4.2):0;vault+=(over-vault)*(snap?1:1-Math.exp(-dt*(over>vault?6:2.4)));
+     const d=far*pull*(1-.2*vault/4.2),up=chase.y+vault+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9:.2);
      camera.position.set(focus.x-dx*d,focus.y+up,focus.z-dz*d);
      jolt=Math.max(0,jolt-dt*(1.6+2.5*jolt));if(jolt>.01){camera.position.x+=Math.sin(t*71)*jolt*.075;camera.position.y+=Math.cos(t*83)*jolt*.10;}
      const near=1-Math.min(1,Math.abs(swing)/.62)*.8;
@@ -474,6 +473,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    truck.root.visible=!game.jam;
    truck.root.position.set(intro?shop.x+4.63:a.van.x,intro?0:step(a.van.x,a.van.z),intro?shop.z+5.7:a.van.z);
    truck.root.rotation.y=intro?-.53:a.van.angle;
+   // Called for, and here it is. It drops in on its springs.
+   if(!game.driving&&!intro&&!race&&parkedAt&&Math.hypot(a.van.x-parkedAt.x,a.van.z-parkedAt.z)>2.4){droppedAt=t;truck.bounce(.9);for(const s of [-1,1])for(const e of [-1.4,1.4])kicked.burst(a.van.x+Math.sin(a.van.angle)*e+Math.cos(a.van.angle)*s,0,a.van.z+Math.cos(a.van.angle)*e-Math.sin(a.van.angle)*s,.9);}parkedAt={x:a.van.x,z:a.van.z};
+   {const k=clamp((t-droppedAt)/.42,0,1);truck.root.scale.setScalar(k<1?Math.max(.05,1-(1-k)**3+.16*Math.sin(k*pi)):1);}
    {
     const v=game.wheel,mine=game.driving&&!intro,free=mine&&!game.route.length;truck.root.rotation.x=free?-v.pitch:0;if(free)truck.root.position.y=Math.max(truck.root.position.y,step(p.x,p.z)+v.y);
     truck.animate(t,mine?free?v.pace:game.speed:0,mine?clamp(game.steer,-1,1):0,free?v.yaw:undefined,free?v.slip:0,free&&v.flying);

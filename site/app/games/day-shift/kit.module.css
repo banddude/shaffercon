@@ -1,5 +1,6 @@
 /* Your money, and what it is for. On the van side the panel stays low so you can see the van. */
 .kit{position:relative;flex:none;width:min(100%,31rem);margin:auto;border-radius:1.6rem;padding:clamp(1rem,4vmin,1.5rem);background:var(--paper);color:var(--ink);box-shadow:0 18px 60px color-mix(in srgb,var(--ink) 46%,transparent);animation:kit .24s ease-out}
+.kit:focus{outline:none}
 .kit[data-van=true]{margin-bottom:0}
 @keyframes kit{from{transform:translateY(26px);opacity:0}}
 .kit header{display:flex;align-items:center;gap:.6rem}

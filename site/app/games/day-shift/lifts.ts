@@ -32,7 +32,7 @@ export type Offer=Point&{yaw:number;who:Rider;to:string;key:number};
 export type Lift={who:Rider;from:Offer;to:Point&{id:string;name:string};left:number;par:number;far:number;/** Zero to five stars. */mood:number};
 /** Everything they can feel from the passenger seat. */
 export type Feel={x:number;z:number;driving:boolean;pace:number;slip:number;hit:number;landed:number;/** The van is driving itself. */led?:boolean};
-export type Paid={who:Rider;stars:number;pay:number;line:string;x:number;z:number;key:number};
+export type Paid={who:Rider;stars:number;pay:number;line:string;/** Happy riders in a row. Word gets around, and so does the tip. */streak:number;x:number;z:number;key:number};
 
 let made:Offer[]|null=null;
 /** Every bit of curb with room to stand, a street in front and no corner in the way. */
@@ -60,7 +60,7 @@ export class Lifts{
  offers:Offer[]=[];ride:Lift|null=null;paid:Paid|null=null;
  /** The next thing somebody says over the roof of the van. */
  said='';
- private n=0;private look=0;private hush=0;private slow=0;private good=0;private keys=0;private last='';private told=false;
+ streak=0;private look=0;private hush=0;private slow=0;private good=0;private keys=0;private last='';private told=false;
  constructor(private roll:()=>number=Math.random){}
  private pick<T>(list:readonly T[]){return list[Math.floor(this.roll()*list.length)%list.length];}
  private say(line:string,wait=3.4){this.said=line;this.hush=wait;}
@@ -103,8 +103,8 @@ export class Lifts{
   if(this.good>(taste==='wild'?16:8.5)&&!this.hush){this.good=0;this.say(this.pick(r.who.yay),5);}
   if(this.slow>9&&!this.hush){this.slow=0;this.say(r.who.dull,5);}
   if(Math.abs(v.pace)<stopped&&distance(v,r.to)<8.2){
-   const stars=clamp(Math.round(r.left>0?r.mood+(taste==='fast'?.9*r.left/r.par:.25):Math.min(r.left<-20?2:4,r.mood)),1,5),fare=8+Math.round(r.far*.14),pay=fare+Math.round(fare*[0,0,.2,.45,.85,1.4][stars]);
-   this.paid={who:r.who,stars,pay,line:r.who.bye[stars>4?0:stars>2?1:2],x:v.x,z:v.z,key:r.from.key};this.last=r.who.id;this.ride=null;this.n++;this.look=2.5;this.said='';
+   const stars=clamp(Math.round(r.left>0?r.mood+(taste==='fast'?.9*r.left/r.par:.25):Math.min(r.left<-20?2:4,r.mood)),1,5),fare=8+Math.round(r.far*.14);this.streak=stars>3?this.streak+1:0;const pay=Math.round((fare+fare*[0,0,.2,.45,.85,1.4][stars])*(1+.1*Math.min(5,Math.max(0,this.streak-1))));
+   this.paid={who:r.who,stars,pay,streak:this.streak,line:r.who.bye[stars>4?0:stars>2?1:2],x:v.x,z:v.z,key:r.from.key};this.last=r.who.id;this.ride=null;this.look=2.5;this.said='';
   }
  }
 }

@@ -109,6 +109,11 @@ export default function DayShift({auto}:{auto?:string}){
    if(!game.driving||phase.current!=='play')return;audio.tune(game.log.rig.horn);feel(1);
    const cars=Math.min(2,world.current?.honk?.(performance.now()/1000)??0);for(let i=0;i<cars;i++)audio.horn(1.16-i*.34,.46+i*.31,.09);
  }
+ /** In, out, or over here please. It honks when it shows up. */
+ function van(){
+   const on=game.driving,{x,z}=game.data.van;game.toggleRide();
+   if(!on&&!game.driving&&Math.hypot(game.data.van.x-x,game.data.van.z-z)>2.4&&!game.route.length){audio.tune(game.log.rig.horn);feel(2);}
+ }
  function release(){
    pressed.current.clear();slide.current=game.hand=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
@@ -482,7 +487,7 @@ export default function DayShift({auto}:{auto?:string}){
     }else if(k==='KeyM'&&(m==='play'||m==='map'))show(m==='map'?'play':'map');
     else if(m==='play'||m==='jam'){
      if(m==='jam'&&['KeyB','KeyV','KeyE','KeyM'].includes(k))return;
-     if(k==='KeyV')game.toggleRide();
+     if(k==='KeyV')van();
      else if(k==='KeyB')game.board();
      else if(k==='KeyE'){if(helpable())lend();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
      else if(k==='KeyH')honk();
@@ -609,7 +614,7 @@ export default function DayShift({auto}:{auto?:string}){
       {!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
       {game.driving&&<button aria-label="Hold to slide" onPointerDown={e=>{slide.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}} onPointerUp={()=>{slide.current=false;}} onPointerCancel={()=>{slide.current=false;}} onLostPointerCapture={()=>{slide.current=false;}} onContextMenu={e=>e.preventDefault()}><Tornado/>Slide</button>}
       {game.driving&&<button onClick={honk}><Megaphone/>Honk</button>}
-      <button onClick={()=>{game.toggleRide();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Van'}</button>
+      <button onClick={()=>{van();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Van'}</button>
      </>}</div>}
     </div>}
    </>}
