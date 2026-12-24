@@ -461,6 +461,16 @@ export function car(index:number){
 }
 
 // One floppy ear, a white blaze and a tiny enamel lightning tag.
+/** A present. Jo wrapped it, so there is a lot of tape. */
+export function present(){
+  const a=new Rig();a.bone(null,0,0,0);
+  a.box(blue,0,.27,0,.62,.52,.62,.02);a.box(blue,0,.545,0,.68,.13,.68,.02);
+  for(const y of [.27,.545]){const d=y>.4?.69:.63,h=y>.4?.135:.525;a.box(white,0,y,0,.13,h,d);a.box(white,0,y,0,d,h,.13);}
+  for(const s of sides){a.oval(white,s*.135,.69,0,.27,.15,.13,s*.42);a.oval(white,s*.09,.655,.10,.08,.06,.26,s*.2,.3);}
+  a.oval(white,0,.665,0,.12,.11,.12);
+  return a.finish();
+}
+
 /** In December there is a hat. He did not get a vote. */
 export function puppy(hat=false){
   const ginger=0xdc7942,dark=0x863c2c,cream=0xffebc5;

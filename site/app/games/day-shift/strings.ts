@@ -1,5 +1,6 @@
 // Dead strings of lights. Sixteen bulbs in a row, one of them quit, so all of them did.
 // The trick is the one every electrician uses on everything: cut the problem in half.
+import {byId} from './cityMap';
 import {town} from './infill';
 import {distance,type Point} from './travel';
 
@@ -22,6 +23,10 @@ export const spotFor=(s:Strand):Point&{face:number}=>{const l=town[s.lot],d=l.d/
 export const nearStrand=(p:Point,done:readonly string[],r=2.6)=>strands.find(s=>!done.includes(s.id)&&distance(spotFor(s),p)<r)??null;
 /** Once a year the whole neighborhood gets into it. */
 export const festive=(now=new Date())=>now.getMonth()===11||now.getMonth()===0&&now.getDate()<7;
+
+/** Three days a year somebody leaves a present by the garage. This gives the year, so each one is opened once. */
+export const christmas=(now=new Date())=>now.getMonth()===11&&now.getDate()>=24&&now.getDate()<=26?now.getFullYear():0;
+export const presentAt:Point={x:byId.shop.x-5.6,z:byId.shop.z+6.6};
 
 export type Beep='hot'|'cold'|'dead';
 /** One string, one bad bulb and a tester that beeps where there is power. */

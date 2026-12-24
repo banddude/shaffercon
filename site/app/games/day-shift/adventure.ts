@@ -7,7 +7,7 @@ import {peel,tape,tapePay,tapePrize} from './tape';
 import {Lifts,type Paid} from './lifts';
 import {banks,catches,Fishing,nearBank} from './fishing';
 import {byId,places} from './cityMap';
-import {Hunt,nearStrand,spotFor,strands} from './strings';
+import {christmas,presentAt,Hunt,nearStrand,spotFor,strands} from './strings';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance,path,visible,type Point,recoverPosition,vanRadius} from './travel';
 import type {Folk} from './company/favors';
@@ -23,7 +23,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];/** What came out of the water. */fish:string[];/** Strings of lights that work again. */strings:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
+  goals:string[];/** What came out of the water. */fish:string[];/** Strings of lights that work again. */strings:string[];/** The last year you opened Jo’s present. */gift:number;/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -65,7 +65,7 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {strings:Array.isArray(value?.strings)?strands.map(s=>s.id).filter(id=>value!.strings.includes(id)):[],fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {gift:Math.floor(amount(value?.gift,9999)),strings:Array.isArray(value?.strings)?strands.map(s=>s.id).filter(id=>value!.strings.includes(id)):[],fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 /** What to say when you get there, if the list hasn’t said it already. */
@@ -308,6 +308,10 @@ export class Adventure extends City{
  /** Into the bucket it goes. Selling scrap to Larry is legal. */
  land(){const c=this.fishing?.catch;if(!c)return;if(!this.log.fish.includes(c.id))this.log.fish.push(c.id);this.data.money+=c.pay;if(this.home)this.home.money=this.data.money;this.deed('fish');if(this.log.fish.length===catches.length)this.deed('fishall');this.save();}
  /** Yes, you can pet the dog. */
+ /** Is there a present out there with your name on it, and are you standing next to it? */
+ get present(){const y=christmas();return y>0&&this.log.gift!==y;}
+ get gift(){return this.present&&this.data.ride==='foot'&&!this.race&&!this.jam&&!this.boating&&distance(this.player,presentAt)<2.1;}
+ unwrap(){if(!this.gift)return false;this.stop();this.log.gift=christmas();this.data.money+=250;if(this.home)this.home.money=this.data.money;this.note('From Jo: $250 and a note. “Buy yourself some socks.”');this.hold=6;this.save();this.feedback('clear');return true;}
  petting=0;/** How long you have been standing around. */idle=0;
  get petable(){return this.following&&this.data.ride==='foot'&&!this.race&&!this.jam&&!this.jump&&!this.route.length;}
  pet(){if(!this.petable||this.petting)return false;this.stop();this.petting=2.6;this.deed('pet');return true;}

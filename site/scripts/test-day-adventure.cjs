@@ -543,5 +543,14 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  g.data.completed=['station'];g.data.companion=true;assert.ok(g.petable);assert.equal(g.where('pet'),null);
  for(let i=0;i<10;i++){assert.ok(g.pet());assert.equal(g.pet(),false,'one hand at a time');for(let k=0;k<40&&g.petting;k++)g.tick(.1,0,0);assert.equal(g.petting,0);}
  assert.ok(g.log.list.includes('pet'));assert.ok(g.pet(),'you can always pet the dog');g.tick(.1,1,0);assert.equal(g.petting,0,'walking away ends it');g.data.ride='van';assert.equal(g.pet(),false);
- console.log('PASS: you can pet the dog.');
+ {
+ // The present by the garage: three days a year, once a year.
+ const {christmas,presentAt}=load('strings'),{clear}=load('travel');
+ assert.equal(christmas(new Date(2026,11,23,23)),0);assert.equal(christmas(new Date(2026,11,24,1)),2026);assert.equal(christmas(new Date(2027,11,26,23)),2027);assert.equal(christmas(new Date(2026,11,27)),0);
+ assert.ok(clear(presentAt.x,presentAt.z,.5),'nobody can reach the present');local.clear();const g=new Adventure();assert.equal(g.gift,false);assert.equal(g.unwrap(),false);
+ g.data.position={x:presentAt.x+1,z:presentAt.z};
+ if(christmas()){const cash=g.data.money;assert.equal(g.gift,true);assert.equal(g.unwrap(),true);assert.equal(g.data.money,cash+250);assert.equal(g.unwrap(),false);const h=new Adventure();h.load();assert.equal(h.present,false);assert.equal(h.data.money,cash+250);}
+ console.log('PASS: the present by the garage opens once a year.');
+}
+console.log('PASS: you can pet the dog.');
 }

@@ -2,7 +2,7 @@
 
 import {useEffect,useReducer,useRef,useState,type CSSProperties,type PointerEvent} from 'react';
 import Link from 'next/link';
-import {Anchor,ArrowRight,ListChecks,Lightbulb,Magnet,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
+import {Anchor,ArrowRight,ListChecks,Lightbulb,Magnet,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Gift,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
 import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
@@ -184,6 +184,7 @@ export default function DayShift({auto}:{auto?:string}){
    const b=game.wiring?.probe(i);if(!b)return;feel(b==='dead'?3:1);if(b==='hot'){audio.tool('beep',1);window.setTimeout(()=>audio.tool('beep',1.12),110);}else if(b==='cold')audio.tool('clunk',1.3);else{audio.tool('buzz',1.4);audio.tool('beep',.6);}update();
  }
  function swap(){if(!game.lightUp())return;ops.sync();audio.tool('ratchet');audio.tool('snap');for(let i=0;i<8;i++)window.setTimeout(()=>audio.tool('tick',.8+i*.09),90+i*85);window.setTimeout(()=>{audio.tool('cheer');audio.tool('coin');},760);feel(3);update();}
+ function unwrap(){if(!game.unwrap())return;audio.tool('squeak',.8);window.setTimeout(()=>audio.tool('coin'),200);feel(2);update();}
  function pet(){if(!game.pet())return;audio.tool('squeak',1.32);window.setTimeout(()=>audio.tool('squeak',1.05),260);feel(1);update();}
  /** Stop and help somebody on the sidewalk. */
  function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
@@ -539,7 +540,7 @@ export default function DayShift({auto}:{auto?:string}){
      if(m==='jam'&&['KeyB','KeyV','KeyE','KeyM'].includes(k))return;
      if(k==='KeyV')van();
      else if(k==='KeyB')game.board();
-     else if(k==='KeyE'){if(helpable())lend();else if(game.bank&&world.current?.equip&&distance(ops.call,game.player)>=3.4)void cast();else if(game.strand&&!slow&&distance(ops.call,game.player)>=3.4)void lights();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else if(game.nearest)talk(game.nearest);else pet();}
+     else if(k==='KeyE'){if(helpable())lend();else if(game.gift)unwrap();else if(game.bank&&world.current?.equip&&distance(ops.call,game.player)>=3.4)void cast();else if(game.strand&&!slow&&distance(ops.call,game.player)>=3.4)void lights();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else if(game.nearest)talk(game.nearest);else pet();}
      else if(k==='KeyH')honk();
      else if(k==='KeyF'){if(m==='play')pose();}
      else if(k==='Space'&&!game.driving)game.jumpNow();
@@ -660,7 +661,8 @@ export default function DayShift({auto}:{auto?:string}){
      {!game.boating&&!game.driving&&!flatView&&atDoor&&<button className={s.talk} onClick={goIn}><DoorOpen/>{ops.call.job?'Knock':'Go inside'}</button>}
      {!friend&&!atDoor&&!flatView&&!!game.bank&&<button className={s.talk} onClick={()=>void cast()}><Magnet/>Magnet fish</button>}
      {!friend&&!atDoor&&!flatView&&!game.bank&&!!game.strand&&<button className={s.talk} onClick={()=>void lights()}><Lightbulb/>Fix the lights</button>}
-     {!friend&&!atDoor&&!game.bank&&!game.strand&&!flatView&&game.petable&&(game.idle>.9||game.petting>0)&&<button className={s.talk} data-soft="" disabled={game.petting>0} onClick={pet}><PawPrint/>Pet Pancake</button>}
+     {!friend&&!flatView&&game.gift&&<button className={s.talk} onClick={unwrap}><Gift/>Open the present</button>}
+     {!friend&&!atDoor&&!game.gift&&!game.bank&&!game.strand&&!flatView&&game.petable&&(game.idle>.9||game.petting>0)&&<button className={s.talk} data-soft="" disabled={game.petting>0} onClick={pet}><PawPrint/>Pet Pancake</button>}
      {friend&&!atDoor&&<button className={s.talk} onClick={lend}><MessageCircle/>Help {friend.favor.name}</button>}
      {near&&!game.boating&&!atDoor&&!friend&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle/>Talk to {tasks[near].who}</button>}
      {ride!=='skate'&&<div>{game.boating?<button onClick={()=>{game.dock();update();}}><Anchor/>Dock</button>:<>

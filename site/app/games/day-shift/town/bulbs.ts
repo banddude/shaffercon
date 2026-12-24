@@ -21,10 +21,12 @@ export function string(b:Mason,l:Site,lit=bulbs){
  b.rod([-x,y,z],[-x,.62,z-.12],.008,0x1f3527,{n:3});b.box(-x,.5,z-.14,.13,.18,.07,0xd9dcdd);
 }
 /** A lit window's worth of bubble with a sad bulb in it. */
-export function bulbSprite(){
+export function bulbSprite(gift=false){
  const c=document.createElement('canvas');c.width=160;c.height=190;const g=c.getContext('2d')!;
  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=12;g.shadowOffsetY=4;g.fillStyle='#ffffff';g.beginPath();g.roundRect(16,12,128,132,40);g.fill();g.beginPath();g.moveTo(62,140);g.lineTo(98,140);g.lineTo(80,176);g.fill();
- g.shadowColor='transparent';g.strokeStyle=g.fillStyle='#2b7fbd';g.lineWidth=10;g.lineCap=g.lineJoin='round';g.beginPath();g.arc(80,66,28,Math.PI*.80,Math.PI*2.20);g.quadraticCurveTo(94,90,94,100);g.lineTo(66,100);g.quadraticCurveTo(66,90,57.5,82);g.stroke();g.beginPath();g.moveTo(69,118);g.lineTo(91,118);g.stroke();
+ g.shadowColor='transparent';g.strokeStyle=g.fillStyle='#2b7fbd';g.lineWidth=10;g.lineCap=g.lineJoin='round';
+ if(gift){g.strokeRect(48,66,64,50);g.strokeRect(42,48,76,18);g.beginPath();g.moveTo(80,48);g.lineTo(80,116);g.moveTo(80,46);g.bezierCurveTo(56,42,52,24,64,24);g.bezierCurveTo(74,24,80,38,80,46);g.bezierCurveTo(80,38,86,24,96,24);g.bezierCurveTo(108,24,104,42,80,46);g.stroke();}
+ else{g.beginPath();g.arc(80,66,28,Math.PI*.80,Math.PI*2.20);g.quadraticCurveTo(94,90,94,100);g.lineTo(66,100);g.quadraticCurveTo(66,90,57.5,82);g.stroke();g.beginPath();g.moveTo(69,118);g.lineTo(91,118);g.stroke();}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.center.set(.5,0);s.renderOrder=7;return s;
 }
 /** All ten of them. Each one is built when somebody gets close, and again when it changes. */

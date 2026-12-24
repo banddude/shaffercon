@@ -19,15 +19,15 @@ import {compares} from './town/bake';
 import {streetDistance} from './streetLayout';
 import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
-import {puppy} from './motion';
+import {present,puppy} from './motion';
 import {van,car} from './town/vehicles';
 import {eave} from './town/houses';
 import {town as buildings} from './infill';
 import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Wild,type Fuss} from './town/wild';
 import {Skids} from './town/skids';
-import {Strings} from './town/bulbs';
-import {bulbs,festive} from './strings';
+import {Strings,bulbSprite} from './town/bulbs';
+import {bulbs,christmas,festive,presentAt} from './strings';
 import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
@@ -294,7 +294,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   if(game.boating||game.driving)return;const lawn=parks.some(q=>((l.x-q.x)/q.rx)**2+((l.z-q.z)/q.rz)**2<1)&&!streetAt(l.x,l.z),on:Ground=lawn?'grass':'stone',a=game.data.angle;
   falls.push({...l,on});if(falls.length>6)falls.shift();kicked.step(l,on,Math.sin(a)*game.speed,Math.cos(a)*game.speed);
  };
- for(const o of [truck.root,dog.root,boat,actor.root,deck])live(o);
+ // Three days a year there is a present by the garage.
+ const box=christmas()?present():null,tag=box&&bulbSprite(true);if(box&&tag){box.position.set(presentAt.x,0,presentAt.z);box.visible=false;scene.add(box,tag);shadow(box,.42,.42);}
+ for(const o of [truck.root,dog.root,boat,actor.root,deck,...box?[box]:[]])live(o);
  const wild=new Wild(step,kicked,shared),fuss:Fuss[]=[];let shone=-99;scene.add(wild.group);
  const junk=new Clutter(step),knocks:Knock[]=[],hitter:Mover={x:0,z:0,vx:0,vz:0,air:0,r:.32},went=new T.Vector3();scene.add(junk.group);
  // Weather. It eases in, even when somebody asked for it with a button.
@@ -518,6 +520,12 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     if(free&&v.hit>.12){jolt=Math.max(jolt,v.hit*1.35);truck.bounce(v.hit*.3);}
     const sliding=free&&!v.flying&&v.slip>.34&&game.speed>2;fume+=dt;const s=Math.sin(a.angle),c=Math.cos(a.angle),puffing=sliding&&dew.wet<.5&&fume>.034;if(puffing)fume=0;dew.fume+=dt;const mist=mine&&!v.flying&&dew.wet>.4&&game.speed>5&&dew.fume>.024;if(mist)dew.fume=0;
     for(const i of [0,1]){const lx=i?.86:-.86,x=p.x+c*lx-s*1.30,z=p.z-s*lx-c*1.30;skids.lay(i,x,z,step(x,z),sliding&&dew.wet<.5);if(puffing)kicked.smoke(x,z,v.vx,v.vz,v.slip);if(mist)for(let q=0;q<2;q++)kicked.spray(x,z,v.vx,v.vz,Math.min(1,game.speed/16));}
+   }
+   if(box&&tag){
+    const on=game.present&&!intro;if(box.visible&&!on&&!intro)for(let i=0;i<9;i++)kicked.smoke(presentAt.x+Math.cos(i*.7)*.4,presentAt.z+Math.sin(i*.7)*.4,Math.cos(i*.7)*1.4,Math.sin(i*.7)*1.4,1);
+    box.visible=on;tag.visible=on&&!shot;
+    if(on&&!game.driving&&distance(p,presentAt)<9)game.bumps.push(post(presentAt.x,presentAt.z,.40,.62));
+    if(on){const hop=Math.max(0,Math.sin(t*9))*(t%3.4<.7?1:0),k=Math.hypot(camera.position.x-presentAt.x,camera.position.z-presentAt.z),size=Math.max(.8,Math.min(2.1,k/10))*(k<3.4?k<1.9?.001:(k-1.9)/1.5:1);box.position.y=step(presentAt.x,presentAt.z)+hop*.13;box.rotation.set(0,.5,hop*.07);tag.scale.set(.70*size,.83*size,1);tag.position.set(presentAt.x,1.15+.10*Math.sin(t*3.1),presentAt.z);}
    }
    dog.root.visible=intro||!!game.dog||game.following;
    if(dog.root.visible){
