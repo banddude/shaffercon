@@ -518,11 +518,12 @@ export class CityAudio {
     else{m.hit(t,'deck',1.35*r,.24*v,.09);m.hit(t+.05,'step',1.5*r,.12*v,.1);}
   }
   /** Pigeons leaving in a hurry, and a hydrant with its hat off. */
-  fuss(kind:'flock'|'spout'|'spray'|'lights'|'chop'|'thunder',force:number){
+  fuss(kind:'flock'|'spout'|'spray'|'lights'|'chop'|'thunder'|'parrots',force:number){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002;
     if(kind==='flock')for(let i=0;i<11;i++)m.hit(t+i*.047+Math.random()*.02,'whoosh',2.3+Math.random()*.9,(.13-.009*i)*force,.075);
     else if(kind==='spout'){m.hit(t,'clank',.7,.34,.6);m.hit(t+.02,'kick',.8,.3,.25);m.hit(t+.06,'splash',.7,.34,.5);}
     else if(kind==='chop'){m.hit(t,'kick',.62,.17*force,.1);m.hit(t+.03,'whoosh',.55,.05*force,.09);}
+    else if(kind==='parrots')for(let i=0;i<30;i++){const q=i*.085+Math.random()*.07;m.hit(t+q,'squeak',2.0+1.1*Math.random(),.050*force*Math.sin(Math.PI*Math.min(1,(i+2)/31)),.085,Math.random()<.5?'left':'right',Math.random()<.5?-5:3);}
     else if(kind==='thunder'){m.hit(t,'boom',.42,.30*force,2.5);m.hit(t+.05,'air',.55,.62*force,2.4);m.hit(t+.55,'boom',.31,.20*force,3.2);m.hit(t+1.2,'air',.42,.40*force,2.5,'fx',-5);}
     else if(kind==='spray')m.hit(t,'splash',.86+.22*Math.random(),.085*force,.42);
   }

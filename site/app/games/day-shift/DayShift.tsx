@@ -65,7 +65,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -100,7 +100,7 @@ export default function DayShift({auto}:{auto?:string}){
  const [won,setWon]=useState<{id:number;d:Deed}|null>(null),wonAt=useRef(0);
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
- const slide=useRef(false);
+ const slide=useRef(false),blimp=useRef(false);
  /** Two notes. If anybody else is driving, they answer. */
  function honk(){
    if(!game.driving||phase.current!=='play')return;audio.horn();feel(1);
@@ -241,6 +241,7 @@ export default function DayShift({auto}:{auto?:string}){
  }
  /** The picture inside the white corners. The flat map has no lens, so it hands over the whole screen. */
  function still(){
+   blimp.current=!!world.current?.spotted?.();
    const canvas=holder.current?.querySelector('canvas'),w=world.current;if(!canvas||!w||!game.camera)return null;
    const print=w.still?.();if(print)return print;
    // Copy the current frame before the browser lets go of it.
@@ -250,7 +251,7 @@ export default function DayShift({auto}:{auto?:string}){
    const ride=game.data.ride;game.camera={yaw:flatView?0:-game.look,range:game.driving?(window.innerHeight>window.innerWidth?13:10):game.boating?7.5:ride==='skate'?5.2:4.4,tilt:.1};show('camera');
  }
  function snapped(){
-   audio.tool('snap');audio.tool('click',.7);feel(2);const tip=game.stamp();game.deed('photo');game.save();if(tip)audio.tool('coin');update();return tip?'New stamp! +$'+tip:'';
+   audio.tool('snap');audio.tool('click',.7);feel(2);const tip=game.stamp();game.deed('photo');if(blimp.current)game.deed('blimp');game.save();if(tip)audio.tool('coin');update();return tip?'New stamp! +$'+tip:'';
  }
  const audioOn=()=>{try{return localStorage.getItem('shaffer-day-shift-sound')!=='off';}catch{return true;}};
  function soundToggle(force?:boolean){

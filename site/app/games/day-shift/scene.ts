@@ -11,6 +11,7 @@ import {lamps} from './company/ops';
 import {paint} from '../night-shift/view';
 import {streets,setDay,shared,DIP} from './town';
 import {Rain,umbrella} from './town/rain';
+import {Overhead} from './town/overhead';
 import {daylight,shaded,sunDir,slow} from './town/look';
 import {compares} from './town/bake';
 import {streetDistance} from './streetLayout';
@@ -250,6 +251,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   d.bolt+=dt;d.flash=d.bolt<1.1?.34*Math.min(1,d.bolt*16)*Math.exp(-d.bolt*5)*(1+.5*Math.sin(d.bolt*34)*Math.exp(-d.bolt*6)):0;if(d.boom>0){d.boom-=dt;if(d.boom<=0)fuss.push({kind:'thunder',force:.55+Math.random()*.45});}
   shared.uRain.value=d.rain;shared.uWet.value=d.wet;shared.uFlash.value=d.flash;kicked.soaked=d.wet>.45;
  }
+ const sky=new Overhead();scene.add(sky.group);
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
@@ -509,7 +511,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(!shot?.at)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
    // Canopies ride above the hand that holds them.
    {let n=0;for(const w of walkers){const o=w.npc.root;if(!o.visible||w.dry<.04)continue;const h=(w.npc.style.height??1)*o.scale.x,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),k=w.dry*w.dry*(3-2*w.dry),lx=-.16*h,lz=.32*h;matrix.position.set(o.position.x+c*lx+s*lz,o.position.y+1.20*h,o.position.z-s*lx+c*lz);matrix.rotation.set(-.14+.03*Math.sin(t*2.1+n),o.rotation.y,.05*Math.sin(t*1.3+n*2),'YXZ');matrix.scale.set((.18+.82*k)*h,h,(.18+.82*k)*h);matrix.updateMatrix();shelter.setMatrixAt(n,matrix.matrix);shelter.setColorAt(n,cloth.setHex(canopies[walkers.indexOf(w)*5%7]));n++;}matrix.scale.setScalar(1);shelter.count=n;shelter.visible=n>0;if(n){shelter.instanceMatrix.needsUpdate=true;if(shelter.instanceColor)shelter.instanceColor.needsUpdate=true;}}
-   rain.step(dt,camera,p.x,p.z);
+   rain.step(dt,camera,p.x,p.z);if(sky.step(t,dt,p.x,p.z,light,dew.cloud,game.look)&&!game.flight)fuss.push({kind:'parrots',force:1});
    // Talk of the town.
    if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);
     // Keep the whole sentence on the screen, even when the person saying it is at the edge.
@@ -524,6 +526,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    // A talk on the sidewalk gets a real lens. Everything else stays sharp, because you are going there.
    const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):selfie&&shot.range<7&&!game.driving?camera.position.distanceTo(eye.set(p.x,1.2,p.z)):0;
    lens={...street,glow:late?1.25:.6,focus:close?shot?.at?[close+1.4,close+12,.9]:[close+2.6,close+30,clamp((7-shot!.range)/3,0,1)*.62]:undefined};film.render(scene,camera,lens);
+ }
+ /** Is the blimp in the picture, with nothing in front of it? */
+ function spotted(){
+  const b=sky.ship.root.position,f=game.camera?.frame,v=eye.copy(b).project(camera);if(!f||v.z>1)return false;const x=v.x*.5+.5,y=.5-v.y*.5;if(Math.abs(x-f.x)>f.w*.44||Math.abs(y-f.y)>f.h*.45)return false;
+  // Standing in front of it doesn't count.
+  const c=camera.position,dx=b.x-c.x,dz=b.z-c.z,d=Math.hypot(dx,dz),me=game.player,px=me.x-c.x,pz=me.z-c.z,along=(px*dx+pz*dz)/d,off=Math.abs(px*dz-pz*dx)/d;if(along>0&&!game.driving&&off<.42&&c.y+(b.y-c.y)*along/d<actor.root.position.y+2)return false;
+  return backup(c.x,c.z,dx/d,dz/d,d,c.y,b.y)>=d-.5;
  }
  /** The part of the screen inside the white corners, sharp enough to print. */
  function still(long=1800){
@@ -577,5 +586,5 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{still,knocks,fuss,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{spotted,still,knocks,fuss,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }
