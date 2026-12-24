@@ -122,7 +122,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
  const pivotCorrection=new T.Vector3();
  let who=me(),rank=0,boarding=false;
- const actor=new Person(dress(who)),truck=van(),deck=makeDeck(),dog=puppy(),boat=swan();truck.dress(game.log.rig.paint,game.log.rig.roof);
+ const actor=new Person(dress(who)),truck=van(),deck=makeDeck(),dog=puppy(season),boat=swan();truck.dress(game.log.rig.paint,game.log.rig.roof);
  scene.add(actor.root,truck.root,deck,dog.root,boat);
  const love=hearts();scene.add(love.group);let joy=0;
  const badgeMat=[badge(false),badge(true)];

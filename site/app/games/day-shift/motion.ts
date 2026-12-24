@@ -9,7 +9,7 @@ const coal=0x191f35, tire=0x242638, glass=0x254c6c, glint=0x6ebddd;
 const white=0xfaf7f1, trim=0xaac3d2, silver=0xdbe9f4, blue=0x1251ab, sky=0x26abec;
 const gold=0xffbc28, orange=0xff641c, red=0xf73c41, mint=0x2ae0bd, pink=0xf45e94;
 const unit=new T.BoxGeometry(), ball=new T.SphereGeometry(.5,9,6);
-const circle=new T.CylinderGeometry(.5,.5,1,16).rotateZ(half);
+const circle=new T.CylinderGeometry(.5,.5,1,16).rotateZ(half),cone=new T.ConeGeometry(.5,1,10);
 const arch=new T.CylinderGeometry(.449,.449,1,12,1,false,0,pi).rotateZ(half);
 // Cache construction templates, especially the repeated limb and head shapes.
 // Only the final merged geometries are uploaded to the GPU.
@@ -461,7 +461,8 @@ export function car(index:number){
 }
 
 // One floppy ear, a white blaze and a tiny enamel lightning tag.
-export function puppy(){
+/** In December there is a hat. He did not get a vote. */
+export function puppy(hat=false){
   const ginger=0xdc7942,dark=0x863c2c,cream=0xffebc5;
   const a=new Rig(),body=a.bone(null,0,.324,0);
   a.oval(ginger,0,.002,0,.458,.451,.733);
@@ -485,6 +486,13 @@ export function puppy(){
   a.oval(silver,-.019,.078,.346,.025,.014,.013);
   const tongue=a.bone(head,0,-.06,.269);
   a.oval(pink,0,-.035,.008,.092,.131,.06);
+  if(hat){
+    a.bone(head,-.015,.315,-.02);
+    a.oval(white,0,.012,0,.36,.10,.34,.10);
+    a.add(red,cone,-.02,.13,-.01,.28,.25,.27,.26);
+    a.add(red,cone,-.115,.235,-.015,.135,.19,.135,1.3);
+    a.oval(white,-.205,.245,-.015,.105,.105,.105);
+  }
   const eyes=a.bone(head,0,.109,.228);
   for(const s of sides){
     a.oval(coal,s*.118,0,.006,.085,.107,.061);
