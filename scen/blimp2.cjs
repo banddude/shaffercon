@@ -8,5 +8,5 @@ module.exports=async({p,shot,url,wait})=>{
  await p.evaluate(()=>{const q=__ds.world.current.rig,old=q.film.render.bind(q.film);window.__sky=()=>q.scene.getObjectByName('Overhead').userData.sky;const cam=q.camera.clone();cam.fov=46;
   q.film.render=(s,c,l)=>{const f=window.__view;if(!f)return old(s,c,l);const b=__sky().ship.root;b.updateMatrixWorld();const at=b.position.clone();cam.aspect=c.aspect;cam.position.set(...f).applyMatrix4(b.matrixWorld);cam.lookAt(at);cam.updateProjectionMatrix();cam.updateMatrixWorld();old(s,cam,l);};
   __sky().shift=Math.PI/2-(performance.now()/1000*.026+2.1);});
- let i=0;for(const [v,h] of [[[26,-6,3],15],[[-26,-6,3],15],[[6,-16,20],17.6],[[22,-9,10],21.5]]){await p.evaluate(([v,h])=>{window.__view=v;__ds.game.hour=h;},[v,h]);await wait(i<2?700:3200);await shot('z'+i++);}
+ let i=0;for(const [v,h] of [[[26,-6,3],15],[[-26,-6,3],15],[[8,-20,16],10],[[22,-9,10],21.5]]){await p.evaluate(([v,h])=>{window.__view=v;__ds.game.hour=h;},[v,h]);await wait(i<2?700:3200);await shot('z'+i++);}
 };
