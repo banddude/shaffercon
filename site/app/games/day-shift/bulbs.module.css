@@ -23,4 +23,5 @@
 @media(max-height:540px) and (orientation:landscape){
  .sheet{max-width:36rem;padding:.7rem .9rem .75rem}.sheet[data-fixed=true]{margin-right:0;max-width:min(25rem,48%)}.say{min-height:2.8em;font-size:.98rem}.count{display:none}.main{min-height:50px;margin-top:.3rem}
 }
+@media(min-width:900px) and (min-height:541px){.sheet{max-width:36rem}}
 @media(prefers-reduced-motion:reduce){.sheet,.bulb svg{animation:none!important}}

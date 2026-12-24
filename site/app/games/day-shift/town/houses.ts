@@ -75,6 +75,8 @@ function house(l:Site,b:Mason){
  else if(type===2){gable(b,-x,x,-d/2,d/2-.25,y,d*.2,'x',.38,clay,M.tile,col,skin,k);}
  else if(type===3){b.box(0,y,-.05,w+.9,.24,d+.7,0xe9e2d2,{topKind:M.flat,top:0xd6cfc0,skip:''});b.box(-x*.3,y+.24,-d*.16,w*.42,.75,d*.42,col,{topKind:M.flat});}
  else{gable(b,-x,x,-d/2,d/2,y,d*.21,'x',.5,p.roof,M.shingle,col,skin,k);}
+ // The porch has a ceiling. From the welcome mat you would notice.
+ if(type!==3)b.quad([-x,y,f],[x,y,f],[x,y,d/2],[-x,y,d/2],0xe4ddce,0,{ao:.55,n:[0,-1,0]});
  // Porch posts.
  const n=type===1?2:type===3?2:3;for(let i=0;i<n;i++){const px=-x+.32+(w-.64)*i/(n-1);if(Math.abs(px-door)<.75)continue;
   if(type===1){b.box(px,.16,d/2-.34,.5,1.02,.5,0x9b8f82,{kind:M.wall});b.drum(px,1.16,d/2-.34,.21,.14,y-1.2,4,white,{turn:Math.PI/4,cap:false});}

@@ -40,7 +40,8 @@ import {favors} from './company/favors';
 import type {Extra} from './Bonus';
 import {gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
 import {distance,path,type Point,clear} from './travel';
-import {banks} from './fishing';
+import {banks,catches} from './fishing';
+import {strands} from './strings';
 import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
@@ -602,7 +603,7 @@ export default function DayShift({auto}:{auto?:string}){
  const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  // Everything there is to finish, for the phone.
- const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Ramps jumped in the van',game.log.air.length,ramps.length],['The LA list',game.log.list.length,deeds.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
+ const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Ramps jumped in the van',game.log.air.length,ramps.length],['The LA list',game.log.list.length,deeds.length],['Strings of lights',game.log.strings.length,strands.length],['Things fished out',game.log.fish.length,catches.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
  const close=<button type="button" className={s.close} aria-label="Close" onClick={()=>show(ops.mode==='city'?'play':'site')}><X/></button>;
  const kind=job&&tasks[job.id].type;
  const ActivityPanel=job?.stash.activity&&activities[job.stash.activity];
