@@ -14,7 +14,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
    while(k<r.at.length&&t<12){
     while(ev.length){const e=ev[0];if(typeof e[0]==='number'?t<e[0]:!(new Function('g','t','return '+e[0]))(g,t))break;ev.shift();const st=g.skate,[,q,a,b]=e;
      if(q==='push')g.pushBoard();else if(q==='load')st.charging=true;else if(q==='pop')g.jumpNow(a??0,b??0);else if(q==='grab')st.grab(a);else if(q==='reach')st.reach=a;else if(q==='let')st.release();else if(q==='stick'){sx=a;sz=b;}else if(q==='call')st.call(a,g.player,g.data.angle,g.jump,g.speed);else if(q==='mode')st.setMode(a);else if(q==='manual')st.toggleManual(a);else if(q==='t0')t=0;}
-    const pace=g.skate.tempo(dt),way=g.skate.lock?{x:sx,z:sz}:g.heading(sx,sz);g.tick(dt*pace,way.x,way.z);clock+=dt;t+=dt;g.skate.fx.length=0;g.won.length=0;w.draw(clock,dt,false);
+    if(r.look!=null)g.look=Math.PI-r.a+r.look;const pace=g.skate.tempo(dt),way=g.skate.lock?{x:sx,z:sz}:g.heading(sx,sz);g.tick(dt*pace,way.x,way.z);clock+=dt;t+=dt;g.skate.fx.length=0;g.won.length=0;w.draw(clock,dt,false);
     if(t>=r.at[k]){const X=(i%cols)*cw,Y=Math.floor(i/cols)*ch;c.drawImage(cv,X,Y,cw,ch);c.fillStyle='#fff';c.font='700 13px sans-serif';c.shadowBlur=4;c.shadowColor='#000';const st=g.skate;c.fillText(t.toFixed(2)+' '+(st.airborne?st.title:st.lock?st.railName:st.names.slice(-2).join(' + '))+' v'+g.speed.toFixed(1),X+6,Y+15);k++;i++;}
    }
    said.push(r.name+': '+g.skate.names.join(' + ')+' line '+g.skate.line+' bail '+g.skate.bailed+' at '+g.player.x.toFixed(1)+','+g.player.z.toFixed(1));
