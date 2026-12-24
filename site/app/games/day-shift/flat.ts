@@ -1,5 +1,6 @@
 import { paint } from '../night-shift/view';
 import { HALF_W as W, HALF_H as H, lakes, lots, parks, places, river, roads, type Pair } from './cityMap';
+import {parked,sites} from './infill';
 import {crosswalks,riverBar,skateLines,skateSolids,type Rail} from './rails';
 import type {Adventure} from './adventure';
 import { door, shoreline } from './cityGame';
@@ -155,8 +156,8 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     for(const rail of skateLines())drawLine(rail);
   }
   ground();c=screen;
-  function building(x:number,z:number,a:number,b:number,roof:string,style:number) {
-    c.save();c.translate(x,z);
+  function building(x:number,z:number,a:number,b:number,roof:string,style:number,turn=0) {
+    c.save();c.translate(x,z);if(turn)c.rotate(-turn);
     box(.54,.72,a,b,shadow,.45);
     box(0,0,a,b,deck,.33,.18);
     box(0,-.5,a,b-.93,roof,.26,.16);
@@ -306,6 +307,8 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     c.lineCap='round';c.lineJoin='round';
     c.drawImage(terrain,-tw,-th,2*tw,2*th);
     for(const b of lots)if(visible(b.x,b.z))building(b.x,b.z,b.w,b.d,roofs[b.style],b.style);
+    for(const b of sites)if(visible(b.x,b.z))building(b.x,b.z,b.w,b.d,roofs[b.seed%roofs.length],b.seed,b.turn);
+    for(const b of parked)if(visible(b.x,b.z)){c.save();c.translate(b.x,b.z);c.rotate(-b.turn);box(.2,.3,1.8,3.9,shadow,.5);box(0,0,1.8,3.9,[white,steel,blue,hot][b.seed%4],.5,.1);box(0,.1,1.5,1.9,edge,.3);c.restore();}
     for(let i=0;i<places.length;i++)if(visible(places[i].x,places[i].z))landmark(i,t);
     if(visible(riverBar.a.x,riverBar.a.z))drawLine(riverBar);
     if(a.ride==='skate'&&game.skate.spot)drawLine(game.skate.spot,true);

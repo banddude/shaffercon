@@ -42,7 +42,7 @@ export function clockAt(x:number,z:number){let best=0,d=14;for(const c of street
 /** 0 green, 1 amber, 2 red. The painted signals in look.ts keep the same time. */
 export function light(c:Corner,axis:0|1,t:number){const k=(t+c.g.clock*4+axis*12)%24;return k<8?0:k<10?1:2;}
 
-export type Car={x:number;z:number;yaw:number;v:number;half:number;shown:number;on:boolean;id:number;pitch:number;e:Edge;s:number;next:Edge|null;bend:null|{x0:number;z0:number;x1:number;z1:number;x2:number;z2:number;x3:number;z3:number;len:number;u:number;at:Corner};top:number;wait:number;push:number;sore:number;stuckOn:'you'|'car'|'light'|''};
+export type Car={x:number;z:number;yaw:number;v:number;half:number;shown:number;on:boolean;id:number;pitch:number;e:Edge;s:number;next:Edge|null;bend:null|{x0:number;z0:number;x1:number;z1:number;x2:number;z2:number;x3:number;z3:number;len:number;u:number;at:Corner};top:number;wait:number;push:number;sore:number;/** Shoved out of line by somebody driving a van. */px:number;pz:number;stuckOn:'you'|'car'|'light'|''};
 export type Ped={x:number;z:number;yaw:number;v:number;on:boolean;shown:number;id:number;pace:number;e:Edge;s:number;off:number;side:number;leg:null|{x0:number;z0:number;x1:number;z1:number;len:number;u:number;next:Edge;cross:boolean};wait:number;blocked:number;/** Busy talking. */hold:boolean};
 export type You={x:number;z:number;vx:number;vz:number;r:number;/** Behind the wheel. */van:boolean};
 
@@ -53,7 +53,7 @@ export class StreetLife{
  readonly honks:Car[]=[];
  constructor(cars:number,people:number,private long:(id:number)=>number){
   const e=streetMap().edges[0];
-  this.cars=Array.from({length:cars},(_,id)=>({x:0,z:0,yaw:0,v:0,half:long(id),shown:0,on:false,id,pitch:.86+(id*37%19)/40,e,s:0,next:null,bend:null,top:7,wait:0,push:0,sore:0,stuckOn:''}));
+  this.cars=Array.from({length:cars},(_,id)=>({x:0,z:0,yaw:0,v:0,half:long(id),shown:0,on:false,id,pitch:.86+(id*37%19)/40,e,s:0,next:null,bend:null,top:7,wait:0,push:0,sore:0,px:0,pz:0,stuckOn:''}));
   this.people=Array.from({length:people},(_,id)=>({x:0,z:0,yaw:0,v:0,on:false,shown:0,id,pace:1.15+(id*29%13)/26,e,s:0,off:1.68,side:0,leg:null,wait:0,blocked:0,hold:false}));
  }
  clear(){for(const c of this.cars)c.on=false;for(const p of this.people)p.on=false;}
@@ -66,12 +66,17 @@ export class StreetLife{
    const dx=q[0]-you.x,dz=q[1]-you.z,d=hypot(dx,dz);if(d<near||d>far)continue;if(v>5&&(dx*you.vx+dz*you.vz)/d/v<.1&&i<9)continue;return {e,s,x:q[0],z:q[1]};}
   return null;
  }
+ /** The van ran into somebody. Returns who, if anybody was there. */
+ bump(x:number,z:number,k:number,dx:number,dz:number){
+  let hit:Car|null=null,d=4.2;for(const c of this.cars)if(c.on){const q=hypot(c.x+c.px-x,c.z+c.pz-z);if(q<d){d=q;hit=c;}}
+  if(!hit)return null;const l=hypot(dx,dz)||1,m=min(.75,k*1.3);hit.px=max(-1.1,min(1.1,hit.px+dx/l*m));hit.pz=max(-1.1,min(1.1,hit.pz+dz/l*m));hit.v=0;hit.sore=2.6;hit.wait=0;this.honks.push(hit);return hit;
+ }
  private pick(e:Edge){
   const ways=e.b.out.filter(f=>f!==e.back);if(!ways.length)return null;let sum=0;const w=ways.map(f=>{const a=abs(turn(e,f));const k=a<.5?5:turn(e,f)>0?3:2;sum+=k;return k;});let q=random()*sum;for(let i=0;i<ways.length;i++)if((q-=w[i])<=0)return ways[i];return ways[0];
  }
  /** `blocks` is everybody else a car should not run over. `first` fills the street right away. */
  step(dt:number,t:number,you:You,blocks:readonly Spot[],first=false){
-  this.honks.length=0;if(dt>.1)dt=.1;
+  if(dt>.1)dt=.1;
   for(const c of this.cars)this.drive(c,dt,t,you,blocks,first);
   for(const p of this.people)this.stroll(p,dt,t,you,blocks,first);
  }
@@ -80,10 +85,12 @@ export class StreetLife{
   if(!c.on){
    if(!first&&random()>dt*3)return;
    const q=this.somewhere(you,first?9:46,first?74:78,(e,s)=>{const p=this.lane(e,s);return this.cars.some(o=>o.on&&hypot(o.x-p[0],o.z-p[1])<10)||blocks.some(b=>hypot(b.x-p[0],b.z-p[1])<6)?null:p;});if(!q)return;
-   Object.assign(c,{on:true,shown:first?1:0,e:q.e,s:q.s,x:q.x,z:q.z,yaw:atan2(q.e.dx,q.e.dz),bend:null,next:this.pick(q.e),top:6.2+random()*3.4,v:5,wait:0,push:0,sore:0,stuckOn:''});
+   Object.assign(c,{on:true,shown:first?1:0,e:q.e,s:q.s,x:q.x,z:q.z,yaw:atan2(q.e.dx,q.e.dz),bend:null,next:this.pick(q.e),top:6.2+random()*3.4,v:5,wait:0,push:0,sore:0,px:0,pz:0,stuckOn:''});
   }
   c.shown=min(1,c.shown+dt*3);
-  const hx=Math.sin(c.yaw),hz=Math.cos(c.yaw);let room=99,why='' as Car['stuckOn'],want=c.top;
+  // A bump knocks it sideways. The driver takes a moment, then straightens out.
+  if(c.px||c.pz){const k=c.sore>1.2?1:Math.exp(-dt*1.1);c.px*=k;c.pz*=k;if(abs(c.px)+abs(c.pz)<.02)c.px=c.pz=0;}
+  const hx=Math.sin(c.yaw),hz=Math.cos(c.yaw);let room=99,why='' as Car['stuckOn'],want=c.sore>1.2&&(c.px||c.pz)?0:c.top;
   // The light, and whoever is already in the middle.
   if(!c.bend){const r=c.e.len-c.e.rb-c.s,/** Room between the front bumper and the line. */line=r-c.half-.25,b=c.e.b,g=b.g,inner=c.e.a.g===g;
    if(inner){}else if(b.g.lit&&line>-1.3){const k=light(b,c.e.axis,t);if(k===2||k===1&&line>c.v*c.v/12){room=line;why='light';}}

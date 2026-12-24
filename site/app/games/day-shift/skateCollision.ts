@@ -58,10 +58,13 @@ export function apart(p:Point,id:string){
  const x=p.x-e.rail.a.x,z=p.z-e.rail.a.z,u=clamp(x*e.dx+z*e.dz,0,e.length);
  return Math.hypot(x-u*e.dx,z-u*e.dz)>1.05;
 }
+/** Anything with an engine. The company van unless it says otherwise. */
+export type Rig=Point&{angle:number;kind?:string;w?:number;d?:number;h?:number};
+const fleet=(r?:Rig|readonly Rig[]):readonly Rig[]=>!r?[]:Array.isArray(r)?r:[r as Rig];
 /** Everything this step of a jump passed over. Vans count, if you get that high. */
-export function hopped(from:Point,to:Point,height:number,van?:Point&{angle:number}){
+export function hopped(from:Point,to:Point,height:number,rigs?:Rig|readonly Rig[]){
  const out:string[]=[],area=near(to);
- if(van&&height>1.75&&Math.hypot(to.x-van.x,to.z-van.z)<1.05)out.push('van');
+ for(const r of fleet(rigs))if(height>(r.h??1.75)&&Math.hypot(to.x-r.x,to.z-r.z)<1.05)out.push(r.kind??'van');
  for(const p of area?.posts??[])if(p.kind==='hydrant'&&height>p.height&&Math.hypot(to.x-p.x,to.z-p.z)<.62)out.push('hydrant');
  for(const e of area?.edges??[]){
   const r=e.rail;if(!['bench','planter','bar','ledge'].includes(r.kind)||height<r.height)continue;
@@ -74,9 +77,9 @@ export function hopped(from:Point,to:Point,height:number,van?:Point&{angle:numbe
 // The wheels and rider have different radii. Slide tangentially at a glancing
 // contact and report the largest normal impact to the combo controller.
 export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=>number,
-  landing:string,departing:string,van?:Point&{angle:number}){
- const area=near(from);
- if(!area&&!van)return null;
+  landing:string,departing:string,rigs?:Rig|readonly Rig[]){
+ const area=near(from),around=fleet(rigs).filter(r=>Math.hypot(r.x-to.x,r.z-to.z)<9);
+ if(!area&&!around.length)return null;
  const dx=to.x-from.x,dz=to.z-from.z,dist=Math.hypot(dx,dz);
  if(dist<1e-6)return null;
  const steps=Math.ceil(dist/.12),vx=dx/steps,vz=dz/steps;
@@ -95,11 +98,12 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
    const ox=x,oz=z;
    x+=vx;z+=vz;
    const height=heightAt(n/steps);
-   if(van&&height<1.75&&Math.abs(x-van.x)<3.6&&Math.abs(z-van.z)<3.6){
-     const sx=Math.sin(van.angle),sz=Math.cos(van.angle);
-     const u=clamp((x-van.x)*sz-(z-van.z)*sx,-1.14,1.14);
-     const v=clamp((x-van.x)*sx+(z-van.z)*sz,-2.12,2.12);
-     resolve(van.x+u*sz+v*sx,van.z-u*sx+v*sz,.46,'van',0);
+   for(const r of around){
+     const w=r.w??1.14,d=r.d??2.12;if(height>=(r.h??1.75)||Math.abs(x-r.x)>d+1.5||Math.abs(z-r.z)>d+1.5)continue;
+     const sx=Math.sin(r.angle),sz=Math.cos(r.angle);
+     const u=clamp((x-r.x)*sz-(z-r.z)*sx,-w,w);
+     const v=clamp((x-r.x)*sx+(z-r.z)*sz,-d,d);
+     resolve(r.x+u*sz+v*sx,r.z-u*sx+v*sz,.46,r.kind??'van',0);
    }
    for(const post of area?.posts??[]){
      if(height>=post.height||Math.abs(x-post.x)>1.1||Math.abs(z-post.z)>1.1)continue;

@@ -1,5 +1,5 @@
 import {clamp,distance,type Point} from './travel';
-import {approach,sweepBoard,hopped,apart} from './skateCollision';
+import {approach,sweepBoard,hopped,apart,type Rig} from './skateCollision';
 export {approach} from './skateCollision';
 
 // The first seven indices belong to existing saves. Flip = kick (+) / heel (-).
@@ -163,7 +163,7 @@ export class StreetSkate{
    const r=remaining>=.31?null:this.prey(p,angle,remaining,speed);
    return r&&r.along+remaining*speed>=-.54?r:null;
  }
- move(from:Point,to:Point,angle:number,remaining:number,dt:number,speed:number,wallImpact=0,van?:Point&{angle:number}){
+ move(from:Point,to:Point,angle:number,remaining:number,dt:number,speed:number,wallImpact=0,van?:Rig|readonly Rig[]){
    if(this.lock)return null;
    const target=this.prey(to,angle,remaining,speed);
    if(this.start)for(const id of hopped(from,to,this.pose(remaining).height,van))if(!this.over.includes(id))this.over.push(id);
@@ -354,10 +354,10 @@ export class StreetSkate{
    // Whole turns land the way they left. Only odd half turns change stance.
    if(turn&&spins%2===0)this.switched=!this.switched;
    this.feat={turns:turn?spins+1:0,grab:grabbed?grabs[grabbed].name:'',over:cleared,kind:-1,spot:'',run,flip:!!flip};
-   const extra=spins*160+Math.round(grabbed?60+190*this.grabFor:0)+cleared.length*45+(cleared.includes('van')?400:0)+Math.round((tall-1)*160);
+   const extra=spins*160+Math.round(grabbed?60+190*this.grabFor:0)+cleared.length*45+(cleared.includes('van')?400:0)+(cleared.includes('bus')?900:0)+(cleared.some(c=>c==='car'||c==='taxi')?300:0)+Math.round((tall-1)*160);
    this.grabbing=this.grabFor=this.grabK=this.kept=0;this.turns=[];this.over=[];
    this.add(spins?code+1000*spins:grabbed?code+100*grabbed+200:code,points+(this.perfect?75:0)+extra,(this.perfect?'Clean ':'')+name,run>1.6);
-   if(cleared.length){const what=cleared.includes('van')?'the van':'a '+cleared[cleared.length-1];this.names[this.names.length-1]+=' over '+what;this.cue({kind:'over',power:cleared.includes('van')?3:1,text:what});}
+   if(cleared.length){const what=cleared.includes('van')?'the van':'a '+cleared[cleared.length-1];this.names[this.names.length-1]+=' over '+what;this.cue({kind:'over',power:cleared.some(c=>['van','car','taxi','bus'].includes(c))?3:1,text:what});}
    if(this.perfect)this.cue({kind:'clean',power:1});
    if(!this.landed.includes(base))this.landed.push(base);
    if(!this.collection.includes(code))this.collection.push(code);

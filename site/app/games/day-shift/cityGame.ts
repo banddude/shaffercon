@@ -175,6 +175,8 @@ export class City {
  /** Golden hour after a day's work. */
  /** The hour on the clock. Eighteen real minutes make a day, and only while you are outside. */
  hour=15;
+ /** The closest car going by, for the ears. */
+ readonly passing={far:99,v:0};
  get evening(){return this.hour>=17.4||this.hour<5;}
  set evening(on:boolean){if(on){if(this.hour<17.4&&this.hour>=5)this.hour=17.4;}else this.hour=8.5;}
  route:Point[]=[];

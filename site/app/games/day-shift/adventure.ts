@@ -1,6 +1,7 @@
 import type {Sound} from '../night-shift/game';
 import {StreetSkate,airtime,approach,bookSize,grinds,moveCount,tricks,type RideCheckpoint} from './skate';
 import {rampAt,ramps} from './ramps';
+import type {Rig} from './skateCollision';
 import {peel,tape,tapePay,tapePrize} from './tape';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance} from './travel';
@@ -253,6 +254,8 @@ export class Adventure extends City{
  }
  /** People on the sidewalk who need a hand today. */
  folk:Folk[]=[];
+ /** Traffic close enough to run into, or to jump over. The scene keeps this fresh. */
+ rigs:Rig[]=[];
  protected override get about(){return [...super.about,...(this.driving||this.boating?[]:this.folk.flatMap(f=>[{x:f.x,z:f.z,r:.30},{x:f.cart.x,z:f.cart.z,r:.98}]))];}
  /** Nobody walks through a coffee cart. */
  private yieldTo(){
@@ -317,7 +320,7 @@ export class Adventure extends City{
        }else this.lift=this.slope=0;
      }else{this.onRamp=null;if(this.jump||this.data.ride!=='skate')this.lift=this.slope=0;}
      if(this.data.ride==='skate'){
-       const after=st.move(from,this.player,this.data.angle,this.jump,dt,Math.max(this.speed,speed),this.wallImpact,jam?undefined:this.data.van);
+       const after=st.move(from,this.player,this.data.angle,this.jump,dt,Math.max(this.speed,speed),this.wallImpact,jam?undefined:[this.data.van,...this.rigs]);
        if(after!==null){
          this.route=[];this.coasting=false;this.speed=Math.min(this.speed,after);
          if(st.bailed){this.jump=0;this.feedback('light');}

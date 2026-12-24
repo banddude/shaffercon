@@ -8,6 +8,7 @@ import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
 import {ramps} from './ramps';
+import {Pad} from './pad';
 import type SaveDeskType from './SaveDesk';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
@@ -77,7 +78,7 @@ export default function DayShift({auto}:{auto?:string}){
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
  if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
- const pressed=useRef(new Set<string>());
+ const pressed=useRef(new Set<string>()),[pad]=useState(()=>new Pad());
  const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
  const {look,wheel,reset:unlook}=useLook((x,y)=>poke(x,y),(dx,dy)=>{
   if(phase.current==='site'){if(ops.mode==='site')world.current?.stage?.orbit(dx*.0052,dy*.0042);}
@@ -341,10 +342,11 @@ export default function DayShift({auto}:{auto?:string}){
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
     if(!world.current||document.hidden)return;
     const mode=phase.current;
+    pad.read(frame.current,!['play','jam','rush','site'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play');
     if(game.stale&&mode!=='old'){show('old');return;}
     if(mode==='site'&&world.current.show){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
-     ops.stick={x:joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};ops.run=!!down('ShiftLeft','ShiftRight');
+     ops.stick={x:joy.current.x+pad.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+pad.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};if(pad.rx||pad.ry)world.current.stage?.orbit(pad.rx*dt*1.7,pad.ry*dt*1.1);ops.run=!!down('ShiftLeft','ShiftRight');
      if(ops.tick(dt,now/1000)||now-refresh>140){update();refresh=now;}
      audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site');
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
@@ -360,8 +362,9 @@ export default function DayShift({auto}:{auto?:string}){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
      if(mode==='rush')game.raceTick(dt);
      else {
-       const x=joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
-       const z=joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
+       if((pad.rx||pad.ry)&&game.data.ride!=='skate')game.orbit(pad.rx*dt*2.7,pad.ry*dt*1.5);
+       const x=joy.current.x+pad.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
+       const z=joy.current.z+pad.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
        const theta=slow||game.skate.lock?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');game.hand=game.driving&&(slide.current||!!down('Space','Space'));
        const pace=game.data.ride==='skate'?game.skate.tempo(dt):1;
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
@@ -392,7 +395,7 @@ export default function DayShift({auto}:{auto?:string}){
      world.current?.react?.(f,t);
      feel(f.kind==='slam'?3:f.kind==='rail'?1:2);
      if(f.kind==='slam'){audio.tool('thud');audio.tool('clunk',.8);}
-     else if(f.kind==='over'&&f.power>2){audio.tool('great');flash('VAN GAP','You jumped the company van');}
+     else if(f.kind==='over'&&f.power>2){audio.tool('great');if(f.text==='the van')flash('VAN GAP','You jumped the company van');else flash('TRAFFIC HOP','You jumped over '+f.text+'. It was moving.');}
      else if(f.kind==='bank'&&f.power>=3){
       const words=['','','','Nice line','Solid','Filthy','Unreal','Illegal','Legendary'];
       flash(words[Math.min(8,f.power)],Number(f.text).toLocaleString()+' points');if(f.power>=5)audio.tool('cheer');else audio.tool('great');

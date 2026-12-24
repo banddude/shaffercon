@@ -2,7 +2,8 @@
 
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, Crosshair, MapPinned, Truck, X, Zap } from 'lucide-react';
-import { roads, places, lots, lakes, parks, river, HALF_W, HALF_H, fromLatLng } from './cityMap';
+import { roads, places, lakes, parks, river, HALF_W, HALF_H, fromLatLng } from './cityMap';
+import {town} from './infill';
 import s from './mapBook.module.css';
 
 type Position = { x: number; z: number };
@@ -61,8 +62,8 @@ const areas = [
 const Streets = memo(function Streets({ mini }: { mini: boolean }) {
   return <>
     <rect x={-HALF_W} y={-HALF_H} width={width} height={height} fill={ink}/>
-    {!mini && <g fill={paper} opacity=".075">
-      {lots.map((b,i)=><rect key={i} x={b.x-b.w/2} y={b.z-b.d/2} width={b.w} height={b.d} rx=".8"/>)}
+    {!mini && <g fill={paper} opacity=".11">
+      {town.map((b,i)=><rect key={i} x={-b.w/2} y={-b.d/2} width={b.w} height={b.d} rx=".7" transform={'translate('+b.x.toFixed(1)+' '+b.z.toFixed(1)+')'+(b.turn?' rotate('+(-b.turn*180/Math.PI).toFixed(1)+')':'')}/>)}
     </g>}
     {parks.map((p,i) => <ellipse key={i} cx={p.x} cy={p.z} rx={p.rx} ry={p.rz}
       fill={paper} fillOpacity=".13" stroke={paper} strokeOpacity=".3" strokeWidth=".55"/>)}

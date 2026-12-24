@@ -127,16 +127,19 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const you:You={x:0,z:0,vx:0,vz:0,r:.4,van:false},lit:{c:Corner|null}={c:null},around:Spot[]=[];let quietStreet=true;
  function townsfolk(t:number,dt:number,hide:boolean,fresh:boolean){
    const p=game.player;
-   if(hide){if(!quietStreet){quietStreet=true;life.clear();for(const o of autos)o.visible=false;for(const w of late)w.npc.root.visible=false;}return;}
+   if(hide){game.rigs.length=0;game.passing.far=99;if(!quietStreet){quietStreet=true;life.clear();for(const o of autos)o.visible=false;for(const w of late)w.npc.root.visible=false;}return;}
    const a=game.data,start=fresh||quietStreet,steering=game.driving&&!game.route.length;if(start&&!quietStreet)life.clear();quietStreet=false;
    Object.assign(you,{vx:start||!dt?0:clamp((p.x-you.x)/dt,-30,30),vz:start||!dt?0:clamp((p.z-you.z)/dt,-30,30),x:p.x,z:p.z,van:game.driving});
    around.length=0;if(!game.driving){const s=Math.sin(a.van.angle),c=Math.cos(a.van.angle);for(const o of [-1.4,0,1.4])around.push({x:a.van.x+s*o,z:a.van.z+c*o,r:1.0});}
    for(const f of game.folk)around.push({x:f.cart.x,z:f.cart.z,r:.95},{x:f.x,z:f.z,r:.3});
    for(let i=0;i<late.length;i++)life.people[i].hold=!!late[i].busy;
-   life.step(dt,t,you,around,start);
+   if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.pace<0?-1:1,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
+   game.rigs.length=0;life.step(dt,t,you,around,start);
+   game.passing.far=99;
    life.cars.forEach((c,i)=>{
-    const o=autos[i],d=c.on?distance(c,p):99,over=game.driving&&!steering&&d<2.8;o.visible=c.on&&d<74&&!over;if(!o.visible)return;
-    o.position.set(c.x,-DIP,c.z);o.rotation.y=c.yaw;o.scale.setScalar(.3+.7*c.shown);if(d<11)game.bumps.push(block(c.x,c.z,1.9,c.half*2+.1,c.yaw,1.5));
+    const o=autos[i],d=c.on?distance(c,p):99,over=game.driving&&!steering&&d<2.8;o.visible=c.on&&d<74&&!over;if(!o.visible)return;if(d<game.passing.far){game.passing.far=d;game.passing.v=c.v;}
+    const x=c.x+c.px,z=c.z+c.pz;o.position.set(x,-DIP,z);o.rotation.y=c.yaw;o.rotation.z=(c.px*Math.cos(c.yaw)-c.pz*Math.sin(c.yaw))*-.05*Math.min(1,c.sore);o.scale.setScalar(.3+.7*c.shown);
+    if(d<11){game.bumps.push(block(x,z,1.9,c.half*2+.1,c.yaw,1.5));const bus=c.half>2.5;game.rigs.push({x,z,angle:c.yaw,kind:bus?'bus':c.id%9===4?'taxi':'car',w:.92,d:c.half,h:bus?2.66:1.38});}
    });
    life.people.forEach((q,i)=>{
     const w=late[i],o=w.npc.root,d=q.on?distance(q,p):99;o.visible=q.on&&d<58;if(!o.visible)return;
@@ -146,7 +149,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t))shout('van',t,9);
     if(d<9&&!(up&&game.driving))game.bumps.push(post(o.position.x,o.position.z,.24,1.7));w.npc.update(t,dt,q.v);
    });
-   for(const c of life.honks){const d=distance(c,p);honks.push({pitch:c.pitch,far:d});if(d<13&&t>quiet-6){hush();const s=bubble(pickOf(barks.jam));scene.add(s);chat={s,who:autos[c.id],at:t};quiet=t+6;}}
+   for(const c of life.honks.splice(0)){const d=distance(c,p);honks.push({pitch:c.pitch,far:d});if(d<13&&c.sore<2.5&&t>quiet-6){hush();const s=bubble(pickOf(barks.jam));scene.add(s);chat={s,who:autos[c.id],at:t};quiet=t+6;}}
    if(steering&&game.speed>4&&ranRed(t,p.x,p.z,you.vx,you.vz,lit))shout('red',t,24,'point');
  }
  // People on the street have opinions.

@@ -61,6 +61,8 @@ function instruments(ctx:AudioContext){
         +.075*sin(tau*288*t))*(.9+.1*sin(tau*8*t))+.36*low),
     // A V8 with opinions, tires that disagree, and the horn off a work van.
     skid:render(1,t=>(.24*sin(tau*883*t+7*sin(tau*11*t))+.17*sin(tau*1327*t+9*sin(tau*13*t))+.30*(high-body)+.25*body)*(.78+.22*sin(tau*23*t))),
+    // Los Angeles with the sound turned down: a freeway somewhere, always.
+    air:render(2.6,t=>(low*1.5+.10*body)*(.86+.14*sin(tau*t/1.3))),
     horn:render(.62,t=>{const q=(f:number)=>Math.tanh(3.2*sin(tau*f*t)+.7*sin(tau*2*f*t));return .30*(q(349.2)+q(440))*Math.min(1,t*60);}),
     bell:render(.85,t=>{
       const p=tau*587.33*t;
@@ -97,7 +99,7 @@ function instruments(ctx:AudioContext){
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;
-type Loop='motor'|'roll'|'grind'|'slide'|'skid';
+type Loop='motor'|'roll'|'grind'|'slide'|'skid'|'air';
 
 // Right-hand stabs, soft keys, lead and drums share a short room. The lead
 // also hits a pair of discrete repeats. The sends have no feedback cycle.
@@ -170,7 +172,7 @@ class Mixer {
   }
   retire(){
     const t=this.a.currentTime;
-    this.drive(t,null);this.drive(t,null,1,0,1);
+    for(let i=0;i<4;i++)this.drive(t,null,1,0,i);
     this.master.gain.setTargetAtTime(0,t,.004);
   }
 }
@@ -282,7 +284,7 @@ export class CityAudio {
   private rollAt=0;
   private footAt=0;
   private foot=false;
-  private jumped=false;private gear=0;private shiftAt=0;
+  private jumped=false;private gear=0;private shiftAt=0;private birdAt=0;
   private board?:BoardAudio;
   private bpm=104;
   private retrigger=new Map<Sound,number>();
@@ -385,6 +387,17 @@ export class CityAudio {
         m.hit(now,'splash',this.foot?1.07:.94,.15,.43);
       }
     }
+    // The street itself. Traffic going by, birds in the morning, crickets at night.
+    if(roam){
+      const near=game.passing,late=dark||game.hour>19||game.hour<5.6;
+      m.drive(now,'air',.9,late?.030:.040,2);
+      m.drive(now,near.far<26&&!van?'motor':null,.62+.055*near.v,.052/(1+near.far*near.far/26)*Math.min(1,.35+near.v*.12),3);
+      if(now>=this.birdAt){
+        const side=Math.random()<.5?'left':'right',high=.8+Math.random()*.7;
+        if(late){for(let i=0;i<3;i++)m.hit(now+.01+i*.062,'chirp',3.1,.011,.045,side);this.birdAt=now+.75+Math.random()*.7;}
+        else{const n=1+Math.floor(Math.random()*4);for(let i=0;i<n;i++)m.hit(now+.01+i*(.13+Math.random()*.09),'chirp',high*(1+.18*Math.random()),.018+.016*Math.random(),.13,side,Math.random()<.5?5:-4);this.birdAt=now+1.4+Math.random()*5.5;}
+      }
+    }else{m.drive(now,null,1,0,2);m.drive(now,null,1,0,3);}
     // A short audio-clock horizon keeps the pocket steady on slower devices.
     // Skip missed ticks after a stall rather than playing a burst of old hits.
     if(!this.next)this.next=now+.018;
