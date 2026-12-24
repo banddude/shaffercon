@@ -17,6 +17,11 @@ const {chromium}=require('playwright-core');const cp=require('child_process');
  const selfBy={},incl={};const label=n=>n.callFrame.functionName+' '+n.callFrame.url.split('/').pop().slice(0,16)+':'+n.callFrame.lineNumber;
  for(const [id,ms] of self){const n=by.get(id);selfBy[label(n)]=(selfBy[label(n)]||0)+ms;const seen=new Set();for(let q=id;q;q=parent.get(q)){const l=label(by.get(q));if(!seen.has(l)){seen.add(l);incl[l]=(incl[l]||0)+ms;}}}
  const top=(o,k)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([n,v])=>v.toFixed(0).padStart(6)+' '+n).join('\n');
+ // top down, merged by function
+ const min=+(process.env.MIN||30),merge=ids=>{const m=new Map();for(const id of ids){const n=by.get(id),l=label(n);if(!m.has(l))m.set(l,{ms:0,kids:[]});const e=m.get(l);e.ms+=total(id);e.kids.push(...(n.children||[]));}return m;};
+ const memo=new Map(),total=id=>{if(memo.has(id))return memo.get(id);let t=self.get(id)||0;for(const k of by.get(id).children||[])t+=total(k);memo.set(id,t);return t;};
+ const show=(ids,d)=>{for(const [l,e] of [...merge(ids)].sort((a,b)=>b[1].ms-a[1].ms))if(e.ms>=min&&d<14){console.log(e.ms.toFixed(0).padStart(6)+' '+' '.repeat(d)+l);show(e.kids,d+1);}};
+ if(process.env.TREE){show(profile.nodes[0].children,0);await b.close();srv.kill();process.exit(0);}
  console.log('SELF\n'+top(selfBy,34)+'\nWITH CHILDREN\n'+top(incl,70));
  await b.close();srv.kill();process.exit(0);
 })();
