@@ -5,6 +5,7 @@ import {prop} from '../crew/kit';
 import {discard,finish} from '../site/clay';
 import {tool,type Tool} from './parts';
 import type {Step} from '../company/jobs';
+import type {Look} from '../film';
 
 export type Pt={x:number;y:number};
 export type Result={score:number;faults:string[];wiring?:'ok'|'reversed'|'load'|'short'|'open';trip?:boolean};
@@ -58,6 +59,7 @@ export class Bench{
  }
  clear(){for(const c of [...this.root.children])discard(c);this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
  dispose(){this.clear();discard(this.scene);}
+ get look():Look{return {ao:.9,reach:.55,glow:.6+.7*(1-this.lit),warm:.6,rich:.10,edge:.30};}
  backdrop(show:boolean,z=-.06){this.wall.visible=show;this.wall.position.z=z;}
  add<O extends T.Object3D>(o:O,x=0,y=0,z=0){o.position.set(x,y,z);this.root.add(o);return o;}
  tween(d:number,f:(k:number)=>void,end?:()=>void){this.jobs.push({t:0,d,f:k=>f(ease(k)),end});}
@@ -135,7 +137,7 @@ export class Bench{
   this.run?.tick(dt,t);this.moveHand(dt);this.particles(dt);
   this.lit+=(this.power-this.lit)*(1-Math.exp(-dt*(this.power>this.lit?9:14)));this.shake=Math.max(0,this.shake-dt*2.6);this.zoomed+=(this.zoom-this.zoomed)*(1-Math.exp(-dt*6));
   const L=this.lit,f=this.run?.focus??this.pointer;
-  this.key.intensity=.10+2.5*L;this.sky.intensity=.40+1.10*L;this.lamp.intensity=58*(1-L);
+  this.key.intensity=.10+2.15*L;this.sky.intensity=.24+.42*L;this.scene.environmentIntensity=.10+.42*L;this.lamp.intensity=58*(1-L);
   const tg=this.lamp.target.position;tg.x+=(f.x*.8-tg.x)*.12;tg.y+=(f.y*.8-tg.y)*.12;
   this.scene.background=new T.Color(0x14161a).lerp(new T.Color(0x3a3d42),L);
   const d=(this.camera.userData.d??14)*(1-this.zoomed*.22),s=this.shake*.12;

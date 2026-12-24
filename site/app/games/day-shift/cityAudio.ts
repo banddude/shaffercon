@@ -1,3 +1,4 @@
+import type {Ground} from './crew/puffs';
 import type {Sound} from '../night-shift/game';
 import type {City} from './cityGame';
 import type {Sfx} from './bench/bench';
@@ -48,6 +49,10 @@ function instruments(ctx:AudioContext){
         +(.23*sin(tau*441*t)+.7*(high-low))*exp(-22*t)),
     hat:render(.19,(t,n)=>(n-body)*(.48*exp(-34*t)+.22*exp(-125*t))),
     step:render(.14,t=>.61*sin(tau*113*t-3*exp(-40*t))*exp(-35*t)+1.2*(body-high)*exp(-32*t)),
+    // The same boot on a hollow floor, on something glazed and on a lawn.
+    plank:render(.19,t=>.74*sin(tau*88*t-2.6*exp(-46*t))*exp(-27*t)+.34*sin(tau*203*t)*exp(-38*t)+.13*sin(tau*467*t)*exp(-60*t)+.85*(body-high)*exp(-62*t)),
+    glaze:render(.12,t=>.46*sin(tau*141*t-2.4*exp(-60*t))*exp(-48*t)+.95*(high-low)*exp(-96*t)+.17*sin(tau*1730*t)*exp(-74*t)),
+    lawn:render(.2,(t,n)=>(1.0*body+.42*(n-high)+.8*low)*exp(-23*t)*Math.min(1,t*70)),
     roll:render(1.37,t=>(.55*body+low*1.45+.09*(high-body))
       *(.88+.08*sin(tau*19*t)+.06*sin(tau*32*t)+.12*sin(tau*3*t))),
     splash:render(.51,t=>(body+2.5*low)*exp(-8*t)*Math.min(1,t*22)
@@ -353,11 +358,10 @@ export class CityAudio {
         m.hit(now,'step',.79,.16,.14);
       }
       this.jumped=roam&&game.jump>0;
-      if(active&&!van&&!game.jump&&now>=this.footAt){
-        this.foot=!this.foot;
-        this.footAt=now+(boat?.42:.23)*Math.min(1.8,6.5/speed);
-        const key=boat?'splash':'step';
-        m.hit(now,key,this.foot?1.07:.94,boat?.15:.092,boat?.43:.13);
+      // Boots make their own noise when they land. Paddling keeps a rhythm.
+      if(active&&boat&&now>=this.footAt){
+        this.foot=!this.foot;this.footAt=now+.42*Math.min(1.8,6.5/speed);
+        m.hit(now,'splash',this.foot?1.07:.94,.15,.43);
       }
     }
     // A short audio-clock horizon keeps the pocket steady on slower devices.
@@ -423,10 +427,9 @@ export class CityAudio {
   }
 
   /** Rooms and the workbench have their own, calmer band. */
-  scene(kind:'shop'|'site'|'work',speed:number){
+  scene(kind:'shop'|'site'|'work'){
     this.mode=kind;if(!this.enabled||this.away||!this.ctx)return;
     const m=this.bus()!,now=this.ctx.currentTime;this.board=undefined;m.drive(now,null);m.mix(now,kind==='work'?.8:1);
-    if(speed>.6&&now>=this.footAt){this.foot=!this.foot;this.footAt=now+.36*Math.min(1.6,3/speed);m.hit(now,'step',this.foot?1.12:.98,.075,.12);}
     if(!this.next)this.next=now+.02;
     const target=kind==='work'?96:kind==='shop'?88:92;
     if(this.next<now-.06){const n=Math.ceil((now-this.next)*this.bpm/15);this.step+=n;this.next+=n*15/this.bpm;}
@@ -455,6 +458,13 @@ export class CityAudio {
     if(beat%2===0)m.hit(t,'bass',ratio(root+(beat===14?7:0)-38),.20,q*.42,'center');
     if(half?beat%8===0:[0,3,6,8,11,14].includes(beat)){const len=half?q*1.8:q*.5;for(const k of [12,19,24])m.hit(t+k*.0003,'strings',ratio(root+k-64),.10,len,k===19?'right':'left');}
     if(bar%8>=4&&!half)for(const [at,note] of riff)if(at===beat+(bar%2)*16)m.hit(t,'strings',ratio(note-64),.17,q*.7,'lead',at===30?-.4:0);
+  }
+  /** A boot met the ground. Heavier steps are louder and lower, and the floor has a voice. */
+  boot(on:Ground,force:number,skid=false){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002,on2=({stone:'step',wood:'plank',tile:'glaze',grass:'lawn'} as const)[on];this.foot=!this.foot;
+    m.hit(t,on2,(this.foot?1.07:.94)*(.97+.06*Math.random())*(1.10-.20*force),.050+.105*force,.16);
+    if(force>.55)m.hit(t,'kick',1.6,.075*force,.09);
+    if(skid){m.hit(t,'slide',on==='grass'?.9:1.5,.11,.28);if(on==='tile'||on==='wood')m.hit(t+.01,'squeak',.86,.075,.17);}
   }
   private spoke=0;
   babble(who:string){

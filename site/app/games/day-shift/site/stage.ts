@@ -3,15 +3,19 @@ import * as T from 'three';
 import {Person,type Act,type Mood} from '../crew/body';
 import {castLook,dress,type Me} from '../crew/looks';
 import {setRoom,type Dress,type Set} from './rooms';
-import {Batch,blob,discard,model,tone} from './clay';
+import {Batch,blob,discard,model,tone,windowLight} from './clay';
 import {parrot,perch,tapeBlob} from './props';
 import type {Room} from '../company/jobs';
+import {Puffs,type Ground} from '../crew/puffs';
+import type {Landing} from '../crew/gait';
+import type {Look} from '../film';
 
 const pi=Math.PI,{clamp}=T.MathUtils;
 type Actor={id:string;p:Person;x:number;z:number;yaw:number;to:[number,number]|null;speed:number;shade:T.Mesh;done?:()=>void};
 export type Marker='go'|'look'|'talk';
 const blue=0x2b7fbd,ray=new T.Raycaster();
 
+const floors:Partial<Record<Room,Ground>>={bath:'tile',laundry:'tile',kitchen:'tile',taqueria:'tile',hall:'wood',larrys:'wood',driveway:'grass',yard:'grass'};
 export class Stage{
  readonly scene=new T.Scene();readonly camera=new T.PerspectiveCamera(46,1,.08,90);
  set:Set|null=null;hero:Person;x=0;z=0;angle=pi;speed=0;
@@ -26,6 +30,8 @@ export class Stage{
  private eye=new T.Vector3();private aim=new T.Vector3();private snap=true;
  /** A camera shot for talking or for showing something off. */
  shot:null|{kind:'talk';who:string}|{kind:'spot';id:string}|{kind:'wide'}|{kind:'hero'}=null;
+ /** Every boot that landed since the last frame, for the sound. */
+ readonly falls:Landing[]=[];ground:Ground='stone';private puffs=new Puffs(30);
  private confetti:{m:T.InstancedMesh;p:Float32Array;t:number}|null=null;private dummy=new T.Object3D();
  private bg=new T.Color(0x202226);
  constructor(public me:Me,public rank:number){
@@ -34,17 +40,19 @@ export class Stage{
   this.scene.add(this.key,this.key.target,this.sky,this.fill,this.torch,this.torch.target,...this.bulbs,this.mark);
   this.arrow=model(b=>{b.add(new T.ConeGeometry(.13,.24,4),blue,0,0,0,{rx:pi,ry:pi/4,f:'glow'});b.add(new T.OctahedronGeometry(.075),0xffffff,0,.22,0,{f:'glow'});});
   this.halo=new T.Mesh(new T.RingGeometry(.34,.44,40).rotateX(-pi/2),new T.MeshBasicMaterial({color:blue,transparent:true,opacity:.95,toneMapped:false,depthWrite:false}));this.halo.renderOrder=4;this.mark.add(this.arrow,this.halo);this.mark.visible=false;
+  this.hero.gait.land=l=>{if(this.shot)return;this.falls.push(l);this.puffs.step(l,this.ground,this.vx,this.vz);};this.scene.add(this.puffs.mesh);
   this.heroShade=blob(.9,.75);this.flag.visible=false;this.flag.renderOrder=4;this.scene.add(this.heroShade,this.flag);
  }
  restyle(me:Me,rank:number){this.me=me;this.rank=rank;this.hero.restyle(dress(me,rank));}
  /** The parrot, when there is one. It hops when it has something to say. */
- private bird:T.Group|null=null;private hop=0;
+ private bird:T.Group|null=null;private hop=0;private sunbeam:ReturnType<typeof windowLight>|null=null;
  squawk(){this.hop=1;}
- enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number];parrot?:boolean;tape?:boolean}={}){
-  this.leave();const s=this.set=setRoom(room,d);this.scene.add(s.group);
+ enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number];parrot?:boolean;tape?:boolean;dark?:boolean}={}){
+  this.leave();const s=this.set=setRoom(room,d);this.scene.add(s.group);this.ground=floors[room]??'stone';
   [this.x,this.z,this.angle]=o.at??s.start;this.speed=0;this.snap=true;this.power=this.lit=1;
   s.lamps.slice(0,2).forEach((p,i)=>this.bulbs[i].position.set(...p));if(s.sky)this.bg.setHex(s.sky);else this.bg.setHex(s.wall).multiplyScalar(.16);
   if(o.client)this.add(o.client,s.client[0],s.client[1],s.client[2]);
+  this.sunbeam=s.out||o.dark?null:windowLight(s.w,s.d);if(this.sunbeam)s.group.add(this.sunbeam.g);
   this.bird=null;if(o.parrot){const x=clamp(s.client[0]+.95,-s.w/2+.6,s.w/2-.6),z=Math.max(-s.d/2+.75,s.client[1]-.75),p=model(perch);p.position.set(x,0,z);this.bird=model(parrot);this.bird.position.set(x-.04,1.24,z);s.group.add(p,this.bird);s.solids.push([x,z,.36,.36]);}
   // Somebody with a pink shirt has been here.
   if(o.tape)s.group.add(model(b=>{for(let i=0;i<6;i++)tapeBlob(b,(i/5-.5)*(s.w-1.6)+.25*Math.sin(i*5),.55+.5*((i*2)%3)+.1*Math.sin(i*3),-s.d/2+(s.out?.46:.07),.05+.012*(i%2));}));
@@ -53,7 +61,7 @@ export class Stage{
  dispose(){this.leave();this.hero.dispose();discard(this.scene);}
  // ---------------------------------------------------------------- people
  add(id:string,x:number,z:number,yaw=0){
-  this.remove(id);const p=new Person(castLook(id)),shade=blob(.9,.75);this.scene.add(p.root,shade);
+  this.remove(id);const p=new Person(castLook(id)),shade=blob(.9,.75);this.scene.add(p.root,shade);p.gait.land=l=>{if(a.to)this.falls.push({...l,force:l.force*.7});};
   const a:Actor={id,p,x,z,yaw,to:null,speed:0,shade};this.cast.set(id,a);return a;
  }
  remove(id:string){const a=this.cast.get(id);if(a){a.p.dispose();a.p.root.removeFromParent();a.shade.geometry.dispose();(a.shade.material as T.Material).dispose();a.shade.removeFromParent();this.cast.delete(id);}}
@@ -80,12 +88,17 @@ export class Stage{
  }
  near(at:{stand:[number,number];look:[number,number,number]},r=1.05){return Math.min(Math.hypot(this.x-at.stand[0],this.z-at.stand[1]),Math.hypot(this.x-at.look[0],this.z-at.look[2]))<r;}
  nearPerson(id:string){const a=this.cast.get(id);return !!a&&Math.hypot(this.x-a.x,this.z-a.z)<1.45;}
- move(dt:number,sx:number,sz:number,pace=3.1){
-  const len=Math.min(1,Math.hypot(sx,sz)),want=len>.08?len*pace*(this.load?.72:1):0;
-  this.speed+=(want-this.speed)*(1-Math.exp(-dt*12));if(this.speed<.03)this.speed=0;
-  if(want){const yaw=Math.atan2(sx,sz),d=Math.atan2(Math.sin(yaw-this.angle),Math.cos(yaw-this.angle));this.angle+=d*(1-Math.exp(-dt*14));}
-  let left=this.speed*dt;const dx=len>.08?sx/Math.hypot(sx,sz):Math.sin(this.angle),dz=len>.08?sz/Math.hypot(sx,sz):Math.cos(this.angle),ox=this.x,oz=this.z;
-  while(left>1e-4){const s=Math.min(.06,left);left-=s;if(this.free(this.x+dx*s,this.z))this.x+=dx*s;if(this.free(this.x,this.z+dz*s))this.z+=dz*s;}
+ private vx=0;private vz=0;
+ move(dt:number,sx:number,sz:number,pace=2.95){
+  const len=Math.min(1,Math.hypot(sx,sz)),want=len>.08?len*pace*(this.load?.74:1):0,n=Math.hypot(sx,sz)||1;
+  // Boots can only push so hard, so starting, stopping and turning around each take a step.
+  if(!this.speed)this.vx=this.vz=0;
+  const wx=sx/n*want-this.vx,wz=sz/n*want-this.vz,d=Math.hypot(wx,wz),push=(want?15:19)*(this.load?.75:1)*(this.going?1.7:1)*dt,k=d>push?push/d:1;
+  this.vx+=wx*k;this.vz+=wz*k;this.speed=Math.hypot(this.vx,this.vz);if(this.speed<.03)this.speed=this.vx=this.vz=0;
+  if(want){const yaw=Math.atan2(sx,sz),q=Math.atan2(Math.sin(yaw-this.angle),Math.cos(yaw-this.angle));this.angle+=q*(1-Math.exp(-dt*11));}
+  let left=this.speed*dt;const dx=this.vx/(this.speed||1),dz=this.vz/(this.speed||1),ox=this.x,oz=this.z;let hitX=false,hitZ=false;
+  while(left>1e-4){const s=Math.min(.06,left);left-=s;if(this.free(this.x+dx*s,this.z))this.x+=dx*s;else hitX=true;if(this.free(this.x,this.z+dz*s))this.z+=dz*s;else hitZ=true;}
+  if(hitX)this.vx*=.2;if(hitZ)this.vz*=.2;
   // Never trap someone who starts inside furniture.
   if(want&&this.x===ox&&this.z===oz&&!this.free(this.x,this.z)){this.x+=(0-this.x)*dt*2;this.z+=(1-this.z)*dt*2;}
   return Math.hypot(this.x-ox,this.z-oz);
@@ -122,7 +135,7 @@ export class Stage{
    const [x,z]=this.path[0],dx=x-this.x,dz=z-this.z,d=Math.hypot(dx,dz);
    if(d<Math.max(.08,this.speed*dt*1.15)){this.path.shift();if(!this.path.length){this.speed=0;this.stray();return null;}continue;}
    this.stuck=this.speed<.4?this.stuck+dt:0;if(this.stuck>.9){this.stray();return null;}
-   return [dx/d,dz/d];
+   const ease=this.path.length===1?Math.min(1,.34+d/.55):1;return [dx/d*ease,dz/d*ease];
   }return null;
  }
  face(x:number,z:number){this.angle=Math.atan2(x-this.x,z-this.z);}
@@ -143,17 +156,17 @@ export class Stage{
   h.root.position.set(this.x,0,this.z);h.root.rotation.y=this.angle;
   if(this.shot?.kind==='talk'){const a=this.cast.get(this.shot.who);h.gaze=a?new T.Vector3(a.x,1.5,a.z):null;}else h.gaze=null;
   h.update(t,dt,this.shot?0:this.speed);this.heroShade.position.set(this.x,.02,this.z);
-  if(this.load){this.load.position.set(this.x+Math.sin(this.angle)*.38,1.08+Math.sin(t*9)*.012*Math.min(1,this.speed),this.z+Math.cos(this.angle)*.38);this.load.rotation.y=this.angle;}
+  if(this.load){const g=h.gait;this.load.position.set(this.x+Math.sin(this.angle)*(.38+g.lean*.3),1.08+(g.hip.y-.85),this.z+Math.cos(this.angle)*(.38+g.lean*.3));this.load.rotation.set(g.lean*.6,this.angle,g.hip.roll*1.4,'YXZ');}
   for(const a of this.cast.values()){
    let v=0;if(a.to){const dx=a.to[0]-a.x,dz=a.to[1]-a.z,d=Math.hypot(dx,dz);if(d<.05){a.to=null;const f=a.done;a.done=undefined;f?.();}else{v=1.75;const m=Math.min(d,v*dt),yaw=Math.atan2(dx,dz);a.x+=dx/d*m;a.z+=dz/d*m;a.yaw+=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))*(1-Math.exp(-dt*10));}}
    a.speed+=(v-a.speed)*(1-Math.exp(-dt*10));a.p.root.position.set(a.x,0,a.z);a.p.root.rotation.y=a.yaw;a.shade.position.set(a.x,.019,a.z);
    a.p.gaze=Math.hypot(a.x-this.x,a.z-this.z)<4.5?new T.Vector3(this.x,1.5,this.z):null;a.p.update(t,dt,a.speed);
   }
-  s.tick?.(t,dt);
+  s.tick?.(t,dt);if(this.sunbeam){this.sunbeam.time.value=t;this.sunbeam.power.value=.35+.65*L;}
   if(this.bird){this.hop=Math.max(0,this.hop-dt*1.3);const b=this.bird;b.position.y=1.24+.09*Math.abs(Math.sin(this.hop*9))*Math.min(1,this.hop*2);b.rotation.set(0,.35+.5*Math.sin(t*.7)+.3*Math.sign(Math.sin(t*1.9)),.10*Math.sin(t*2.3)+.25*Math.sin(this.hop*16)*this.hop);}
   // Lights: warm bulbs with power, one headlamp without it.
   // A headlamp pointed at a face from a yard away is rude, so it dims for a chat.
-  const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.7:.12+2.05*L;this.sky.intensity=out?1.7:.30+1.05*L+.55*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.6:.10+.45*L;
+  const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.35:.12+1.48*L;this.sky.intensity=out?.95:.16+.40*L+.50*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.35:.06+.22*L;this.scene.environmentIntensity=out?.42:.05+.36*L;
   this.bulbs.forEach((b,i)=>{b.intensity=out||!s.lamps[i]?0:7*L;});
   const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:46*(1-L)-41*chat;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
@@ -163,7 +176,7 @@ export class Stage{
   if(this.flag.visible)this.flag.scale.setScalar(1+.14*Math.sin(t*9));
   this.tips.forEach((m,i)=>{m.scale.setScalar(1+.18*Math.sin(t*4+i));m.visible=!this.shot;m.lookAt(this.camera.position);});
   if(this.confetti&&this.confetti.t<4){const f=this.confetti;f.t+=dt;for(let i=0;i<110;i++){const y=f.p[i*4+1]-f.t*f.p[i*4+3]*1.25;this.dummy.position.set(this.x+f.p[i*4]+Math.sin(f.t*2+i)*.12,Math.max(.02,y),this.z+f.p[i*4+2]);this.dummy.rotation.set(f.t*5+i,i,f.t*4);this.dummy.scale.setScalar(f.t>3.2?(4-f.t)/.8:1);this.dummy.updateMatrix();f.m.setMatrixAt(i,this.dummy.matrix);}f.m.instanceMatrix.needsUpdate=true;if(f.t>=4)f.m.visible=false;}
-  this.frame(dt,t);
+  this.puffs.tick(dt);this.frame(dt,t);
  }
  private frame(dt:number,t:number){
   const s=this.set!,c=this.camera,tall=clamp(1-c.aspect,0,.55),e=new T.Vector3(),a=new T.Vector3();let fov=46+tall*12,rate=5;const k=this.shot;
@@ -180,5 +193,11 @@ export class Stage{
   if(Math.abs(c.fov-fov)>.05){c.fov+=(fov-c.fov)*q;c.updateProjectionMatrix();}
  }
  cut(){this.snap=true;}
+ /** How the room is photographed. A close-up throws the background out of focus. */
+ get look():Look{
+  const k=this.shot,who=k?.kind==='talk'?this.cast.get(k.who):null,q=k?.kind==='spot'?this.set?.spots[k.id]?.look:null;
+  const at=who?new T.Vector3(who.x,1.4,who.z):q?new T.Vector3(...q):k?.kind==='hero'?new T.Vector3(this.x,1.2,this.z):null,d=at?this.camera.position.distanceTo(at):0;
+  return {ao:.92,reach:.42,glow:.55+.75*(1-this.lit),warm:.8,rich:.12,edge:.26,focus:at?[d+(q?.35:.75),d+(q?1.9:4.2),.94]:undefined};
+ }
 }
 void Batch;

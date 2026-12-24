@@ -106,6 +106,32 @@ export function blob(w:number,d:number,o=.4){
  }
  const m=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:blobTex,transparent:true,opacity:o,depthWrite:false}));m.renderOrder=2;return m;
 }
+/** Late sun through a window behind the camera. It lands on the floor, climbs the wall and a branch moves in it. */
+export function windowLight(w:number,d:number){
+ const time={value:0},power={value:1},g=new T.Group();
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,uniforms:{time,power},
+  vertexShader:'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec3 at;uniform float time,power;
+  float leaf(vec2 p,float a){float c=cos(a),s=sin(a);p=mat2(c,-s,s,c)*p;return smoothstep(1.,.35,length(p*vec2(1.,3.1)));}
+  void main(){
+   // Follow the light back to a window frame that hangs in front of the room.
+   vec2 q=vec2(at.x-(at.z-3.)*.42-.42-at.y*.10,(at.z-1.1)*.66+at.y*.92);
+   vec2 pane=abs(q-vec2(-.25,-.85))-vec2(1.18,.92);float soft=.10,lit=(1.-smoothstep(-soft,soft,pane.x))*(1.-smoothstep(-soft,soft,pane.y));
+   lit*=smoothstep(.02,.09,abs(q.x+.25))*smoothstep(.02,.08,abs(q.y+.85));
+   float wind=sin(time*.8)*.10+sin(time*1.7)*.04,shade=0.;
+   for(int i=0;i<5;i++){float f=float(i);shade=max(shade,leaf(q-vec2(.05+f*.27+wind*(1.+f*.25),-1.35+.30*f+.05*sin(time*1.3+f)),.6+f*.5+wind*1.4)*.75);}
+   gl_FragColor=vec4(vec3(1.,.70,.36)*.62*lit*(1.-shade)*power,1.);
+  }`});
+ const floor=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),m);floor.position.y=.012;floor.renderOrder=3;g.add(floor);
+ // Dust only shows where the sun is.
+ const n=46,p=new Float32Array(n*3),k=new Float32Array(n);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*w*.8;p[i*3+1]=.3+Math.random()*2.1;p[i*3+2]=-d*.3+Math.random()*d*.75;k[i]=Math.random()*6.3;}
+ const b=new T.BufferGeometry();b.setAttribute('position',new T.BufferAttribute(p,3));b.setAttribute('k',new T.BufferAttribute(k,1));
+ const dust=new T.Points(b,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,uniforms:{time,power},
+  vertexShader:`attribute float k;uniform float time;varying float a;void main(){vec3 p=position+vec3(.22*sin(time*.21+k),.16*sin(time*.17+k*2.),.2*cos(time*.19+k*1.7));vec4 v=modelViewMatrix*vec4(p,1.);a=.35+.65*pow(.5+.5*sin(time*.9+k*3.),2.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(16./-v.z,1.5,5.);}`,
+  fragmentShader:'varying float a;uniform float power;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.86,.62)*.55*a*power*smoothstep(.5,.1,r),1.);}'}));
+ dust.frustumCulled=false;dust.renderOrder=6;g.add(dust);
+ return {g,time,power};
+}
 export function discard(o:T.Object3D){
  o.traverse(x=>{
   if(x instanceof T.Mesh||x instanceof T.Points||x instanceof T.Line){

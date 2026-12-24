@@ -99,7 +99,7 @@ export class Ops{
  enter(){
   if(!this.c.active){this.hq();return;}
   const s=this.stage!,a=this.c.active,j=jobOf(a.call.job);this.from=this.call;this.begin('site');this.where='job';s.restyle(this.c.me,this.c.rank);
-  s.enter(j.room,this.dress(false),{client:a.call.client,parrot:a.call.twist==='parrot',tape:a.call.twist==='larry'});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
+  s.enter(j.room,this.dress(false),{client:a.call.client,parrot:a.call.twist==='parrot',tape:a.call.twist==='larry',dark:a.call.twist==='dark'});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
   const list=j.steps,at=a.back??a.step,off=list.findIndex(x=>x.kind==='lockout'),on=list.map(x=>x.kind).lastIndexOf('energize');
   s.power=a.beat==='work'&&off>=0&&at>off&&at<=on||twistOf(a.call.twist).blind&&a.beat!=='pay'&&a.beat!=='inspect'?0:1;
   if(a.call.twist==='parrot')setTimeout(()=>{if(this.mode==='site'&&!this.talk&&!this.panel&&!this.card)this.heckle();},2200);

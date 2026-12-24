@@ -43,6 +43,8 @@ import type {Stage} from './site/stage';
 import type {Bench} from './bench/bench';
 import type {Me} from './crew/looks';
 import s from './city.module.css';
+import type {Landing} from './crew/gait';
+import type {Ground} from './crew/puffs';
 
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
@@ -54,7 +56,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
-type World={draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
 
 export default function DayShift(){
@@ -303,7 +305,8 @@ export default function DayShift(){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
      ops.stick={x:joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};
      if(ops.tick(dt,now/1000)||now-refresh>140){update();refresh=now;}
-     audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site',ops.stage?.speed??0);
+     audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site');
+     if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
      if(ops.mode==='city'){outside();return;}
      if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);}catch{useFlat();}}
      return;
@@ -336,7 +339,7 @@ export default function DayShift(){
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show)world.current.draw(now/1000,dt,false);else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
    }

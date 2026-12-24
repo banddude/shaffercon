@@ -17,7 +17,11 @@ import {deckFor} from './skateList';
 import {tape} from './tape';
 import type {Fx} from './skate';
 import {barks} from './company/scenes';
-import {places,roads,lakes,byId} from './cityMap';
+import {places,roads,lakes,parks,streetAt,byId} from './cityMap';
+import {Puffs,type Ground} from './crew/puffs';
+import {Film,surroundings,type Look} from './film';
+import {weather} from './cityLook';
+import type {Landing} from './crew/gait';
 import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
@@ -65,8 +69,9 @@ function badge(done:boolean){
  return new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,fog:false});
 }
 
+const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
- const r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance'});
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'}),film=new Film(r),air=surroundings(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
@@ -187,6 +192,12 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  // Steel on steel. Hot little streaks that fall behind the trucks.
  const sparks=new T.InstancedMesh(new T.BoxGeometry(.022,.022,.2),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),26);sparks.frustumCulled=false;for(let i=0;i<26;i++)sparks.setColorAt(i,color.setHex([0xfff3c4,0xffd257,0xff9a2e][i%3]));scene.add(sparks);
  // Dust from the wheels.
+ // Boots on the street: what they landed on, for the sound, and the dust they kick up.
+ const falls:(Landing&{on:Ground})[]=[],kicked=new Puffs(44);scene.add(kicked.mesh);
+ actor.gait.land=l=>{
+  if(game.boating||game.driving)return;const lawn=parks.some(q=>((l.x-q.x)/q.rx)**2+((l.z-q.z)/q.rz)**2<1)&&!streetAt(l.x,l.z),on:Ground=lawn?'grass':'stone',a=game.data.angle;
+  falls.push({...l,on});if(falls.length>6)falls.shift();kicked.step(l,on,Math.sin(a)*game.speed,Math.cos(a)*game.speed);
+ };
  const dust=new T.InstancedMesh(new T.IcosahedronGeometry(.11,1),new T.MeshBasicMaterial({color:0xf2e6d8,transparent:true,opacity:.72,depthWrite:false}),12);dust.frustumCulled=false;scene.add(dust);
  for(const o of [truck.root,dog.root,boat])live(o);
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
@@ -195,7 +206,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
    if(dt<=0||dt>=.1)return;lag+=(dt-lag)*.04;slowFor=lag>.0235?slowFor+dt:0;
-   if(slowFor>1.6&&sharp>.5){sharp=Math.max(.5,sharp*.82);slowFor=0;lag=.018;}
+   if(slowFor>1.6&&(sharp>.5||film.level>1)){slowFor=0;lag=.018;if(sharp<.9&&film.level>2)film.level=2;else if(sharp<.6&&film.level>1)film.level=1;else sharp=Math.max(.5,sharp*.82);}
  }
  function draw(t:number,dt:number,intro:boolean){
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
@@ -210,7 +221,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     dusk=late;fly.on=!!game.flight;const haze=scene.fog as T.Fog;haze.near=fly.on?90:60;haze.far=fly.on?420:250;
     hemi.intensity=fly.on?.92:dusk?1.3:1.5;fill.intensity=fly.on?.34:dusk?.7:.95;
     hemi.color.setHex(dusk?0xbccaff:0xd8ecff);
-    sun.intensity=fly.on?.7:dusk?1.1:2.5;sun.color.setHex(dusk?0xa4b5ff:0xffe1b3);
+    weather.day.value=dusk?0:1;sun.intensity=fly.on?.7:dusk?1.1:2.5;sun.color.setHex(dusk?0xa4b5ff:0xffe1b3);
     scene.fog!.color.setHex(dusk?0x554676:0xffd9bc);
     (scene.background as T.Color).setHex(dusk?0x554676:0xffd9bc);
    }
@@ -382,7 +393,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     const u=line[n-1],v=line[n],k=offset/Math.max(.01,distance(u,v));
     o.position.set(u.x+k*(v.x-u.x),.24,u.z+k*(v.z-u.z));offset+=1;
    }
-   puff+=dt;const spray=skating&&puff<.5&&!intro,rail=skating?game.skate.lock:null;
+   kicked.tick(dt);puff+=dt;const spray=skating&&puff<.5&&!intro,rail=skating?game.skate.lock:null;
    sparkle.visible=!!game.win||!!race?.finished||!!game.jam&&!game.jam.left;
    sparks.visible=!!rail&&!grinds[rail.kind].slide&&game.speed>.5;dust.visible=spray||skating&&game.skate.skid>.3&&game.speed>2;
    if(sparks.visible&&rail){
@@ -424,7 +435,9 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    sun.position.set(p.x-14.2,24,p.z-6.5);sun.target.position.set(p.x,0,p.z);
    catcher.position.set(p.x,.052,p.z);
    fill.position.copy(camera.position);fill.target.position.set(p.x,1,p.z);
-   r.render(scene,camera);
+   // A talk on the sidewalk gets a real lens. Everything else stays sharp, because you are going there.
+   const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):0;
+   film.render(scene,camera,{...street,glow:late?1.25:.6,focus:close?[close+1.4,close+12,.9]:undefined});
  }
  /** The camera, the dust and the sidewalk react to what the board just did. */
  function react(f:Fx,t:number){
@@ -440,17 +453,17 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    if(!ray.ray.intersectPlane(ground,target))return null;
    return {x:target.x,z:target.z};
  }
- const stage=new Stage(who,rank),bench=new Bench();
+ const stage=new Stage(who,rank),bench=new Bench();for(const q of [stage.scene,bench.scene])q.environment=air;scene.environment=air;scene.environmentIntensity=.30;
  function style(m:Me,k:number){who=m;rank=k;actor.restyle(dress(who,rank,boarding));}
  /** Draw a room or the workbench with the same renderer. */
  function show(what:'site'|'bench',dt=0){
    pacing(dt);
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
    if(w!==W||h!==H||sharp!==was){w=W;h=H;was=sharp;r.setPixelRatio(Math.max(.8,Math.min(2,devicePixelRatio||1,Math.sqrt(2600000/(W*H)))*Math.max(.6,sharp)));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-   if(what==='site'){stage.size(w,h);r.render(stage.scene,stage.camera);}else{bench.size(w,h);r.render(bench.scene,bench.camera);}
+   if(what==='site'){stage.size(w,h);film.render(stage.scene,stage.camera,stage.look);}else{bench.size(w,h);film.render(bench.scene,bench.camera,bench.look);}
  }
  function close(){
-   stage.dispose();bench.dispose();
+   stage.dispose();bench.dispose();film.dispose();air.dispose();
    const disposed=new Set<T.Material>();
    scene.traverse(o=>{
     if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line){
@@ -463,5 +476,5 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    r.dispose();
  }
  const board=(n:number)=>deck.paint(deckFor(n).color);
- return {draw,pick,close,stage,bench,show,style,react,board,rig:{r,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}};
+ return {draw,pick,close,stage,bench,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}};
 }

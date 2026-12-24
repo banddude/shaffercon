@@ -2,6 +2,7 @@ import * as T from 'three';
 import {crosswalks,flowerBeds,skateSolids} from './rails';
 import {at,channel,onWater,streetDistance,streetLines,type Lane} from './streetLayout';
 import {garageCurb} from './travel';
+import {sunlit,weather} from './cityLook';
 import { HALF_W, HALF_H, fromLatLng, byId, lots, roads, parks, lakes, places, type Lot } from './cityMap';
 
 // Hand-painted vertices, local lettering and a repeatable pavement grain.
@@ -648,7 +649,7 @@ export function streets(scene:T.Scene) {
     }
     return chunks.get(id)!;
   }
-  const solid=onPavement(aggregate());
+  const solid=sunlit(onPavement(aggregate()));
   function draw(b:PaintBuffer,mat:T.Material,name:string) {
     if(!b.xyz.length)return;
     const geo=b.geometry();
@@ -892,17 +893,17 @@ export function streets(scene:T.Scene) {
       far.face([u,y,z-d/2],[u,y+.49,z-d/2],[u,y+.49,z+d/2],[u,y,z+d/2],p.sky);
     }
   }
-  draw(ground,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,map:solid.map}),'Courtyards and river');
+  draw(ground,sunlit(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,map:solid.map})),'Courtyards and river');
   for(const paths of pavements)draw(paths,solid,'Boulevards and intersections');
-  draw(posts,sceneryMaterial(season),'Street lights and signs');
+  draw(posts,sunlit(sceneryMaterial(season)),'Street lights and signs');
   draw(water,ripples(season),'Echo Park, Silver Lake and the river');
   draw(far,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,fog:false}),'Hills and skyline');
-  draw(shadows,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.18,depthWrite:false,forceSinglePass:true}),'Afternoon shadows');
+  draw(shadows,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.34,depthWrite:false,forceSinglePass:true}),'Afternoon shadows');
   draw(signs,sceneryMaterial(season,signAtlas()),'Road and shop lettering');
-  const walls=sceneryMaterial(season);
+  const walls=sunlit(sceneryMaterial(season),true);
   // Preserve the skyline from long racing sightlines, without submitting
   // every window frame and palm frond across town on each frame.
-  const distantMaterial=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
+  const distantMaterial=sunlit(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
   for(const [id,b] of chunks){
     const near=draw(b,walls,'Block '+id);
     const back=draw(distant.get(b)!,distantMaterial,'Distant block '+id);
@@ -922,6 +923,6 @@ export function streets(scene:T.Scene) {
     if(van)parked.set(van.x,van.z,1-T.MathUtils.smoothstep(Math.hypot(van.x-x,van.z-z),13,19));
     else parked.set(x,z,-1);
     season.paddle.value=boating?1:0;
-    season.clock.value=reduced?0:t;
+    season.clock.value=weather.time.value=reduced?0:t;
   };
 }

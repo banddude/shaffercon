@@ -1,6 +1,7 @@
 // The person: skeleton, inverse kinematics, face and every animation.
 import * as T from 'three';
 import {assemble,kit,material,type Colors} from './kit';
+import {Gait} from './gait';
 
 export type Look={parts:string[];colors:Colors;height?:number;girth?:number;far?:boolean};
 export type Mood='calm'|'happy'|'talk'|'wow'|'sad'|'grit'|'smug'|'zap';
@@ -36,7 +37,7 @@ export class Person{
  gaze:T.Vector3|null=null;          // world point to look at
  hand:T.Vector3|null=null;          // root-space point the right hand works on
  private look2={x:0,y:0};private blinkAt=1.4;private blink=0;private dart={x:0,y:0,next:0};
- private phase=0;private blend={move:0,run:0,lean:0,air:0,kneel:0,carry:0,act:0};
+ readonly gait=new Gait();private blend={air:0,kneel:0,carry:0};
  private lastPush=0;private headYaw=0;private arch=0;private shown:Act='none';
  private seed=Math.random()*20;private cell:T.Mesh|null=null;
  constructor(public style:Look){
@@ -158,46 +159,36 @@ export class Person{
  update(t:number,dt:number,speed=0,air=-1){
   const b=this.bone,f=this.blend,ease=(k:number)=>1-Math.exp(-dt*k);
   t+=this.seed;this.actAt+=dt;
-  const moving=clamp(speed/1.1,0,1),running=smoothstep(speed,2.4,5.6);
-  f.move+=(moving-f.move)*ease(11);f.run+=(running-f.run)*ease(8);f.air+=((air>=0?1:0)-f.air)*ease(air>=0?26:15);
-  const kneel=this.act==='kneel'?1:0,carry=this.act==='carry'?1:0;
-  f.kneel+=(kneel-f.kneel)*ease(8);f.carry+=(carry-f.carry)*ease(9);
-  const m=f.move,r=f.run,cadence=lerp(1.75,2.65,r)*clamp(speed/lerp(2.1,6,r),.62,1.32);
-  if(speed>.05)this.phase=(this.phase+dt*cadence*.5*1)%1;
-  const ph=this.phase,u=ph*2*pi;
-  const stance=lerp(.60,.36,r),reach=lerp(.27,.40,r)*m,lift=lerp(.085,.25,r)*m;
-  const breathe=Math.sin(t*2.1),sway=Math.sin(t*.85)*(1-m);
-  // Pelvis: two bounces a cycle, dropping into each step and lifting off when running.
-  const bounce=lerp(-.016*Math.cos(2*u+.5),.050*Math.cos(2*u-2.3),r)*m;
-  b.hips.position.set(sway*.012+Math.cos(u)*.016*m*(1-r*.5),.86+bounce-.022*m-.045*r+breathe*.0025-.30*f.kneel,.012*r);
-  b.hips.rotation.set(.05*m+.12*r,-Math.sin(u)*lerp(.09,.17,r)*m,Math.cos(u)*.045*m+sway*.022,'YXZ');
-  b.spine.rotation.set(.02*m+.09*r+.30*f.kneel+breathe*.006,Math.sin(u)*lerp(.05,.12,r)*m,-Math.cos(u)*.035*m-sway*.014);
-  b.chest.rotation.set(.02*m+.06*r-breathe*.012,Math.sin(u)*lerp(.09,.21,r)*m,-Math.cos(u)*.03*m);
+  f.air+=((air>=0?1:0)-f.air)*ease(air>=0?26:15);
+  f.kneel+=((this.act==='kneel'?1:0)-f.kneel)*ease(8);f.carry+=((this.act==='carry'?1:0)-f.carry)*ease(9);
+  // The boots are placed in the world, so measure where the body really is.
+  this.root.updateWorldMatrix(true,false);
+  const e=this.root.matrixWorld.elements,yaw=Math.atan2(e[8],e[10]),g=this.gait;
+  g.update(dt,e[12],e[14],yaw,Math.max(.5,Math.hypot(e[0],e[2])),speed,air>=0,f.carry);
+  const m=g.move,r=g.run,h=g.hip,breathe=Math.sin(t*2.1);
+  b.hips.position.set(h.x,h.y+breathe*.0025-.30*f.kneel,h.z);
+  b.hips.rotation.set(g.lean*.30,h.yaw,h.roll+g.bank*.40,'YXZ');
+  b.spine.rotation.set(g.lean*.42+.30*f.kneel+breathe*.006,g.twist*.42,-h.roll*.9+g.bank*.35);
+  b.chest.rotation.set(g.lean*.28-breathe*.012,g.twist*.58,-h.roll*.45+g.bank*.25);
+  // The head rides level while everything under it works.
   this.lookAt(dt,0);
-  b.head.rotation.x-=.09*m+.18*r-.10*f.kneel;b.head.rotation.y-=Math.sin(u)*lerp(.04,.10,r)*m;
-  // Legs follow foot paths, so boots plant and roll instead of sliding.
+  b.head.rotation.x-=g.lean*.78+(h.y-.85)*.5-.10*f.kneel;b.head.rotation.y-=(h.yaw+g.twist)*.86;b.head.rotation.z-=g.bank*.6;
   this.legs.forEach((leg,i)=>{
-   const s=leg.side,p=(ph+(i?.5:0))%1;
-   let z:number,y=0,roll=0;
-   if(p<stance){const k=p/stance;z=lerp(reach,-reach,k);roll=k<.16?-(1-k/.16)*.30*m:smoothstep(k,.62,1)*lerp(.55,.85,r)*m;y=smoothstep(k,.62,1)*lerp(.05,.085,r)*m;}
-   else{const k=(p-stance)/(1-stance),e=k*k*(3-2*k);z=lerp(-reach,reach,e);y=lift*Math.sin(pi*Math.pow(k,.82))+lerp(.05,.085,r)*m*(1-k);roll=lerp(lerp(.55,.85,r),-.30,Math.min(1,k*1.25))*m;}
-   const goal=new T.Vector3(s*lerp(.112,.085,m),.10+y,-.012+z);
+   const s=leg.side,q=g.reach(i,yaw),goal=new T.Vector3(q.x,q.y,q.z);let roll=q.roll,turn=q.yaw;
    if(f.air>.01){
-    const a=clamp(air<0?1:air,0,1),up=Math.sin(pi*a);
-    v3.set(s*.12,.10+.20*up*(i?1:.55),-.012+(i?.15:-.17)*up);goal.lerp(v3,f.air);roll=lerp(roll,.45*up,f.air);
+    const up=Math.sin(pi*clamp(air<0?1:air,0,1));
+    v3.set(s*.12,.10+.20*up*(i?1:.55),-.012+(i?.15:-.17)*up);goal.lerp(v3,f.air);roll=lerp(roll,.45*up,f.air);turn*=1-f.air;
    }
    if(f.kneel>.01){v3.set(s*.13,i?.10:.13,i?.24:-.33);goal.lerp(v3,f.kneel);roll=lerp(roll,i?0:1.15,f.kneel);}
-   q3.setFromEuler(euler.set(roll,s*.10*(1-r),0,'YXZ'));
-   this.reach(leg,goal,new T.Vector3(s*.10,.05,1),q3.clone());
+   q3.setFromEuler(euler.set(roll,turn,0,'YXZ'));
+   this.reach(leg,goal,new T.Vector3(s*.10+Math.sin(turn)*.6,.05,1),q3.clone());
   });
-  // Arms swing against the legs, with elbows tucked at a run.
+  // Arms hang from the shoulders and swing late, with elbows tucked at a run.
   this.arms.forEach((a,i)=>{
-   const s=a.side,k=(i?-1:1)*Math.sin(u);
-   const swing=k*lerp(.44,.92,r)*m+.03*breathe*(1-m)+(1-m)*.02;
-   this.arm(i,swing-.10*r,.075+.05*r+.012*breathe,.16+lerp(.16,1.42,r)*m+Math.max(0,k)*.24*m,.0,.06);
+   const swing=g.arms[i];
+   this.arm(i,swing+.03*breathe*(1-m)-.10*r,.075+.05*r+.012*breathe+Math.abs(g.bank)*.5,.16+lerp(.14,1.36,r)*m+Math.max(0,swing)*.30,.0,.06);
    if(f.air>.02)this.arm(i,.35,.62+.30*Math.sin(pi*clamp(air,0,1)),.55,0,0,f.air*.85);
-   if(f.carry>.01)this.armTo(i,s*.155,1.075+bounce,.33,f.carry,.9);
-   void s;
+   if(f.carry>.01)this.armTo(i,a.side*.155,1.075+(h.y-.85),.33,f.carry,.9);
   });
   if(this.act!=='kneel'&&this.act!=='carry'&&this.act!=='none')this.gesture(t,dt);
   else this.shown='none';

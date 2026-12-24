@@ -151,6 +151,8 @@ export function decode(raw:string|null):Profile|null{
 export class City {
  data=first();
  speed=0;steer=0;coasting=false;wallImpact=0;
+ /** Which way the runner is really going, which is not always where the stick points. */
+ private stride:Point|null=null;
  /** The view rises over the city. `lit` counts the addresses that are glowing, `at` is the one to look at. */
  flight:null|{t:number;lit:number;at:number}=null;
  /** A framed shot. With `at` it is a conversation, without it a postcard. */
@@ -303,7 +305,7 @@ export class City {
   if(this.data.ride==='skate')this.hold=0;
  }
  spin=false;
- stop(){this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ stop(){this.stride=null;this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
  jumpNow(){
   if(this.driving||this.boating||this.jump)return;
   this.jump=.62;this.feedback('dash');
@@ -399,7 +401,7 @@ export class City {
      this.steer=Math.atan2(Math.sin(turn),Math.cos(turn));
      a.angle+=skating&&this.speed>1.5
       ?clamp(this.steer,-dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)),dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)))
-      :this.steer*(1-Math.exp(-dt*(van?13:18)));
+      :this.steer*(1-Math.exp(-dt*(van?13:onFoot?12:18)));
      a.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
      if(van&&!guided){
       // Turn into a joystick command instead of sliding sideways at full speed.
@@ -419,7 +421,15 @@ export class City {
    if(move||!skating||this.speed<1.2)this.coasting=false;
    // Wheels coast after you let go. Airborne steering only carves slightly.
    const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?(move<this.speed?5:this.speed<3.5?8:2.7):this.coasting?.54:3.8):15;
-   this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
+   if(onFoot&&!guided){
+    // A runner has momentum. Boots can only push so hard, so a start, a stop or a turn around takes a step or two.
+    const v=this.stride??={x:Math.sin(a.angle)*this.speed,z:Math.cos(a.angle)*this.speed},wx=(move?dx*move:0)-v.x,wz=(move?dz*move:0)-v.z;
+    const need=Math.hypot(wx,wz),push=(move?17:21)*dt,k=need>push?push/need:1;
+    v.x+=wx*k;v.z+=wz*k;this.speed=Math.hypot(v.x,v.z);if(this.speed>.01){dx=v.x/this.speed;dz=v.z/this.speed;}
+   }else{
+    this.stride=null;
+    this.speed+=onFoot?clamp(move-this.speed,-34*dt,19*dt):(move-this.speed)*(1-Math.exp(-dt*response));
+   }
    if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.
    let left=Math.min(this.route.length?norm:Infinity,this.speed*dt);
@@ -433,12 +443,12 @@ export class City {
      }else{
       const radius=van?vanRadius:.43;
       const board=a.ride==='skate'&&!guided,open=(x:number,z:number)=>board?clear(x,z,radius,false)&&!rampBlocks(x,z,p):clear(x,z,radius);
-      if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
-      if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
+      if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);else if(this.stride)this.stride.x*=.3;
+      if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);else if(this.stride)this.stride.z*=.3;
      }
    }
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
-   if(!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
+   if(!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001){this.speed=0;this.stride=null;}
    if(van)a.van={...p,angle:a.angle};
    for(const point of places)if(!a.visited.includes(point.id)&&distance(door(point.id),p)<6){
      a.visited.push(point.id);this.changed=true;
