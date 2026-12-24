@@ -27,7 +27,7 @@ import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Wild,type Fuss} from './town/wild';
 import {Skids} from './town/skids';
 import {Strings} from './town/bulbs';
-import {bulbs} from './strings';
+import {bulbs,festive} from './strings';
 import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
@@ -92,7 +92,7 @@ function badge(done:boolean){
 
 /** How bright the camera is set outdoors. */
 const outside=.72;
-const vanGap={d:9,nx:0,nz:1};
+const vanGap={d:9,nx:0,nz:1},season=festive();
 for(const l of buildings){const e=eave(l),z=l.d/2+(e?.d??0)/2;if(e)awnings.push(block(l.x+Math.sin(l.turn)*z,l.z+Math.cos(l.turn)*z,e.w,e.d,l.turn));}
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
@@ -604,7 +604,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     const at=eye.copy(chat.s.position).project(camera).x,up=eye.y,high=away*Math.tan(camera.fov*pi/360),half=bw*near/2/(high*camera.aspect),right=tall&&up+bh*near/high>.56?.52:.97,left=!tall&&game.lifts.ride&&chat.up?Math.min(.1,-1+2*330/(canvas.clientWidth||1)):-.97;chat.s.center.x=.5+clamp(Math.max(0,at+half-right)-Math.max(0,left-at+half),-half*.94,half*.94)/(2*half);}}
    else if(dt&&!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
-    if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout(dew.rain>.4&&Math.random()<.7?'rain':'hello',t,3,dew.rain>.4?'shrug':'wave');
+    if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout(dew.rain>.4&&Math.random()<.7?'rain':season&&Math.random()<.5?'season':'hello',t,3,dew.rain>.4?'shrug':'wave');
    }
    // Live shadows fall the same way as the painted ones. The fill rides with the lens.
    sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position.set(hub.x,0,hub.z));

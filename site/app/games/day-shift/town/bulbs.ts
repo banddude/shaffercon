@@ -7,14 +7,18 @@ import {M,Mason} from './mason';
 import {townSkin} from './look';
 
 const colors=[0xff4a38,0xffb82e,0x35b566,0x3a86ff,0xff6fc4],off=[0x6b4a46,0x6e6350,0x47584c,0x47546b,0x6a5162];
-/** `lit` is how many are on, counting from the plug. */
-export function string(b:Mason,l:Site,lit=bulbs){
- const {x,y,z}=porch(l),n=bulbs,at=(i:number)=>{const k=i/(n-1);return [-x+2*x*k,y-.075*Math.abs(Math.sin(k*Math.PI*(n-1)/3)),z] as [number,number,number];};
- b.at(l.x,l.z,l.turn);for(let i=0;i<n;i++){
-  const [px,py,pz]=at(i),on=i<lit;if(i)b.rod(at(i-1),[px,py,pz],.009,0x1f3527,{n:3});b.box(px,py-.055,pz,.032,.05,.032,0x1f3527);b.blob(px,py-.115,pz,.046,.066,.046,(on?colors:off)[i%5],{n:6,kind:on?M.lamp:0});
+/** A run of bulbs from one side to the other. `lit` is how many are on, counting from the plug. */
+export function garland(b:Mason,x:number,y:number,z:number,n:number,lit=n,k=1){
+ const at=(i:number)=>{const q=i/(n-1);return [-x+2*x*q,y-.075*k*Math.abs(Math.sin(q*Math.PI*(n-1)/3)),z] as [number,number,number];};
+ for(let i=0;i<n;i++){
+  const [px,py,pz]=at(i),on=i<lit;if(i)b.rod(at(i-1),[px,py,pz],.009,0x1f3527,{n:3});b.box(px,py-.055*k,pz,.032*k,.05*k,.032*k,0x1f3527);b.blob(px,py-.115*k,pz,.046*k,.066*k,.046*k,(on?colors:off)[i%5],{n:6,kind:on?M.lamp:0});
  }
+}
+/** One house, one string. */
+export function string(b:Mason,l:Site,lit=bulbs){
+ const {x,y,z}=porch(l);b.at(l.x,l.z,l.turn);garland(b,x,y,z,bulbs,lit);
  // Down to the outlet by the door. It has a cover on it, because this is a good neighborhood.
- b.rod(at(0),[-x,.62,z-.12],.008,0x1f3527,{n:3});b.box(-x,.5,z-.14,.13,.18,.07,0xd9dcdd);
+ b.rod([-x,y,z],[-x,.62,z-.12],.008,0x1f3527,{n:3});b.box(-x,.5,z-.14,.13,.18,.07,0xd9dcdd);
 }
 /** A lit window's worth of bubble with a sad bulb in it. */
 export function bulbSprite(){

@@ -16,7 +16,7 @@ import {sky} from './sky';
 import {carBody} from './vehicles';
 import {banks} from '../fishing';
 import {bankSign} from './magnet';
-import {string} from './bulbs';
+import {garland,string} from './bulbs';
 import {festive,strands} from '../strings';
 import {DIP,edges,flowers,furniture,markings,ponds,poleTop,riverbed,trunk,yard} from './streetside';
 
@@ -76,6 +76,8 @@ export function streets(scene:T.Scene,r:T.WebGLRenderer){
  markings(pick);riverbed(ground);ponds(ground);edges(ground);
  for(const s of skateSolids())if(s.kind!=='palm'&&s.kind!=='tree'&&s.kind!=='hydrant')furniture(pick(s.x,s.z),s);
  for(const q of banks())bankSign(pick(q.x,q.z),q.x,q.z,q.face);
+ // In December everybody hangs lights, and the shop goes first. The rest of the year it’s ten porches and a dream.
+ const party=festive();if(party){const q=byId.shop,b=pick(q.x,q.z).at(q.x,q.z);garland(b,5.62,3.08,2.92,25,25,1.35);garland(b,5.62,4.86,2.86,25,25,1.35);}
  // Mostly palms. It is Los Angeles. But some streets got jacarandas, and in spring nobody complains.
  const trees:Tree[]=skateSolids().filter(s=>s.kind==='palm'||s.kind==='tree').map((s,i)=>s.kind==='palm'&&i*7919%10>2?{x:s.x,z:s.z,h:s.height*1.28+(i%7===0?2.4:0),kind:'palm',seed:i}:{x:s.x,z:s.z,h:s.kind==='palm'?4.4+i%5*.4:s.height*1.12,kind:'tree',seed:i});
  for(const t of trees)if(t.kind==='tree')trunk(pick(t.x,t.z),t.x,t.z,t.h);
@@ -95,8 +97,6 @@ export function streets(scene:T.Scene,r:T.WebGLRenderer){
  // One picture from the sun, then the shadows of the whole town cost next to nothing.
  const phone=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,shade=new Shade(r,Math.min(r.capabilities.maxTextureSize,phone?3072:4096));
  const casters=()=>{plants.all();shade.bake(group);plants.look(1e8,1e8);};group.updateMatrixWorld(true);
- // In December everybody hangs lights. The other eleven months it’s only the ones on Bev’s side of the family.
- const party=festive();
  // The small stuff, a block at a time.
  type Cell={sites:Site[];solids:ReturnType<typeof skateSolids>[number][];beds:typeof flowerBeds[number][];poles:number[];slabs:[number,number,number,number,number][];mesh:T.Mesh|null;x:number;z:number};
  const cells=new Map<number,Cell>(),cell=(x:number,z:number)=>{const i=Math.floor((x+HALF_W)/CELL),j=Math.floor((z+HALF_H)/CELL),k=i*64+j;let c=cells.get(k);if(!c)cells.set(k,c={sites:[],solids:[],beds:[],poles:[],slabs:[],mesh:null,x:(i+.5)*CELL-HALF_W,z:(j+.5)*CELL-HALF_H});return c;};
