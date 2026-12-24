@@ -1,0 +1,23 @@
+// Runs inside the page on the simulator: presses the button, plays a little, and reports everything that goes wrong.
+(()=>{
+ const q=new URLSearchParams(location.search),t0=performance.now(),lines=[];let sent=0,n=0,game=null,frames=0,worst=0,last=0;
+ const say=m=>{lines.push(((performance.now()-t0)/1000).toFixed(1)+' '+m);};window.__say=say;
+ const flush=()=>{if(lines.length>sent){const body=lines.slice(sent).join('\n');sent=lines.length;fetch('/__log?run='+(q.get('run')||'x'),{method:'POST',body}).catch(()=>{});}};setInterval(flush,700);addEventListener('pagehide',flush);
+ say('START '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+' '+navigator.userAgent.replace(/.*(CPU|Version)/,'$1').slice(0,60));
+ const get=HTMLCanvasElement.prototype.getContext;
+ HTMLCanvasElement.prototype.getContext=function(k,o){const c=get.call(this,k,o);
+  if(k==='webgl2'&&!this.__seen){this.__seen=1;const i=n++;say('3D canvas '+i+(c?'':' REFUSED'));if(c){game={c,canvas:this,i};for(const e of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])this.addEventListener(e,x=>say(e+' '+i+' '+(x.statusMessage||'')));const L=(q.get('lose')||'').split(',').filter(Boolean).map(Number);if(L[i]>=0)setTimeout(()=>{say('taking the graphics away from '+i);c.getExtension('WEBGL_lose_context').loseContext();},L[i]);}}
+  else if(k==='2d'&&!this.__seen){this.__seen=1;setTimeout(()=>{if(this.isConnected&&this.clientHeight>innerHeight*.6)say('BIG FLAT CANVAS');},50);}return c;};
+ for(const k of ['error','warn']){const old=console[k];console[k]=function(...a){say(k.toUpperCase()+' '+a.map(x=>x&&x.stack?x.message+' '+x.stack.split('\n').slice(0,4).join(' < '):String(x)).join(' ').slice(0,420));old.apply(this,a);};}
+ addEventListener('error',e=>say('UNCAUGHT '+(e.message||'')+' '+((e.error&&e.error.stack)||e.filename||(e.target&&e.target.src)||'').toString().split('\n').slice(0,4).join(' < ').slice(0,400)),true);
+ addEventListener('unhandledrejection',e=>say('REJECTED '+((e.reason&&(e.reason.message+' '+e.reason.stack))||e.reason).toString().slice(0,400)));
+ for(const e of ['day-shift-here','day-shift-ready','day-shift-built','day-shift-playing'])addEventListener(e,()=>say(e));document.addEventListener('visibilitychange',()=>say('visible '+!document.hidden));
+ const tick=now=>{requestAnimationFrame(tick);frames++;if(last)worst=Math.max(worst,now-last);last=now;};requestAnimationFrame(tick);
+ setInterval(()=>{const g=game;say('fps '+(frames/3).toFixed(0)+' worst '+worst.toFixed(0)+'ms '+(g?(g.canvas.isConnected?'3D '+g.canvas.width+'x'+g.canvas.height+(g.c.isContextLost()?' LOST':' err '+g.c.getError()):'3D canvas gone'):'')+' canvases '+[...document.querySelectorAll('canvas')].filter(c=>c.isConnected&&c.clientHeight>innerHeight*.6).length);frames=0;worst=0;},3000);
+ const press=el=>{const r=el.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,pointerId:1,isPrimary:true,pointerType:'touch',clientX:r.x+r.width/2,clientY:r.y+r.height/2,button:0,buttons:1};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0}));el.dispatchEvent(new MouseEvent('click',o));};
+ const find=re=>[...document.querySelectorAll('button,a')].find(b=>re.test((b.getAttribute('aria-label')||'')+' '+b.textContent)&&b.getClientRects().length);
+ const start=q.get('start')||'roam',ms=+(q.get('wait')||1500);if(q.get('sound')==='off')try{localStorage.setItem('shaffer-day-shift-sound','off');}catch{}
+ const begin=()=>{const b=document.querySelector('[data-start='+start+']')||find(start==='roam'?/Free roam/:/Play now|Continue/);if(!b){setTimeout(begin,300);return;}say('pressing '+b.textContent.trim());press(b);};setTimeout(begin,ms);
+ let beat=0;addEventListener('day-shift-playing',()=>{if(beat)return;beat=setInterval(()=>{const drop=find(/^\s*Drop in/);if(drop)press(drop);const push=document.querySelector('button[aria-label="Push"]');if(push){press(push);const pad=document.querySelector('[aria-label="Skating gestures"]');if(pad){const r=pad.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:3,isPrimary:true,pointerType:'touch',clientX:r.right-50,clientY:r.bottom-90,button:0,buttons:1};pad.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>pad.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0})),260);}}else{const s=find(/Skate/);if(s&&q.get('skate')!=='no'){say('getting on the board');press(s);}}},1600);});
+ const until=+(q.get('for')||60);setTimeout(()=>{say('END '+[...document.querySelectorAll('canvas')].filter(c=>c.clientHeight>innerHeight*.6).map(c=>c.width+'x'+c.height+(game&&game.canvas===c?' 3D':' FLAT')).join());flush();},until*1000);
+})();
