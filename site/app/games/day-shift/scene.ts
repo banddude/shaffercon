@@ -317,7 +317,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,vault=0,parkedAt:Point|null=null,droppedAt=-9;
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,vault=0,tuck=0,tucked=0,arm2=0,parkedAt:Point|null=null,droppedAt=-9;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -443,11 +443,14 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
      const back=vanAt(yaw),over=back<far?clamp(1.34*far/Math.max(1.1,back)-rise,0,4.2):0;vault+=(over-vault)*(snap?1:1-Math.exp(-dt*(over>vault?6:2.4)));
-     const d=far*pull*(1-.2*vault/4.2),up=chase.y+vault+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9:.2);
-     camera.position.set(focus.x-dx*d,focus.y+up,focus.z-dz*d);
+     // With a wall at your back the lens ends up right behind your helmet. Slide it over a shoulder so you still see where you are going.
+     const tight=game.driving||skating||game.boating||vault>.3?0:clamp((.50-pull)/.26,0,1),gap=(k:number)=>sightline(p,dz*k,-dx*k,1.1,.5);
+     if(tight&&Math.abs(tuck)<.02)arm2=gap(1)>=gap(-1)-.1?1:-1;{const to=tight?arm2*tight*clamp(gap(arm2)-.4,0,Math.min(.24+.40*wide,.12+.50*far*pull)):0;const k=snap?1:1-Math.exp(-dt*4.5);tuck+=(to-tuck)*k;tucked+=(tight-tucked)*k;}
+     const d=far*pull*(1-.2*vault/4.2),up=chase.y+vault+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9-.6*tucked:.2),ox=-dz*tuck,oz=dx*tuck;
+     camera.position.set(focus.x-dx*d+ox,focus.y+up,focus.z-dz*d+oz);
      jolt=Math.max(0,jolt-dt*(1.6+2.5*jolt));if(jolt>.01){camera.position.x+=Math.sin(t*71)*jolt*.075;camera.position.y+=Math.cos(t*83)*jolt*.10;}
      const near=1-Math.min(1,Math.abs(swing)/.62)*.8;
-     const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*lead,focus.y+chase.y,focus.z+dz*lead);
+     const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*(lead+tucked*2.6)+ox,focus.y+chase.y+tucked*.12,focus.z+dz*(lead+tucked*2.6)+oz);
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
