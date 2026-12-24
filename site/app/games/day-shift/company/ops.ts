@@ -154,6 +154,8 @@ export class Ops{
  }
  private eager=false;
  /** A tap in the room. Tap a thing and you walk over and use it. */
+ /** Holding shift, or the stick pushed all the way for a while. */
+ run=false;
  tap(nx:number,ny:number){
   const s=this.stage;if(this.mode!=='site'||!s?.set||s.shot||this.talk||this.card||this.panel||this.busy)return;
   const set=s.set,list:{at:[number,number,number];stand:[number,number]}[]=[...[...s.cast.values()].map(a=>({at:[a.x,1.15,a.z] as [number,number,number],stand:[a.x+Math.sin(a.yaw)*.95,a.z+Math.cos(a.yaw)*.95] as [number,number]})),...Object.values(set.spots).map(q=>({at:q.look,stand:q.stand})),{at:[set.exit[0],.7,set.exit[1]],stand:set.exit}];
@@ -351,8 +353,8 @@ export class Ops{
    if(b.run.over){this.result(b.run.over);dirty=true;}
   }else if(this.mode==='site'){
    const s=this.stage!,still=!!(this.talk||this.card||this.panel||this.busy);let {x,z}=this.stick;
-   if(still||x||z){s.stray();this.eager=false;}else{const v=s.lead(dt);if(v)[x,z]=v;}
-   s.move(dt,still?0:x,still?0:z);s.tick(dt,t);if(s.speed>1&&!this.c.seen.includes('walked')&&(this.strolled+=dt)>1.1){this.set(L.saw(this.c,'walked'));dirty=true;}
+   if(still||x||z){s.stray();this.eager=false;[x,z]=s.steer(x,z);}else{const v=s.lead(dt);if(v)[x,z]=v;}
+   s.move(dt,still?0:x,still?0:z,this.run);s.tick(dt,t);if(s.speed>1&&!this.c.seen.includes('walked')&&(this.strolled+=dt)>1.1){this.set(L.saw(this.c,'walked'));dirty=true;}
    if(this.c.active?.beat==='work'&&!still)this.c=L.tick(this.c,dt);
    const next=this.choices();if(next.map(a=>a.label).join()!==this.actions.map(a=>a.label).join())dirty=true;this.actions=next;if(this.eager&&!s.going)this.arrive();
   }

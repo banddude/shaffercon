@@ -2,8 +2,11 @@
 import * as T from 'three';
 import {assemble,kit,material,type Colors} from './kit';
 import {Gait} from './gait';
+import {patches} from './patch';
 
-export type Look={parts:string[];colors:Colors;height?:number;girth?:number;far?:boolean};
+export type Look={parts:string[];colors:Colors;height?:number;girth?:number;far?:boolean;
+ /** Works for the company, so the company's name is on the clothes. */
+ crew?:boolean};
 export type Mood='calm'|'happy'|'talk'|'wow'|'sad'|'grit'|'smug'|'zap';
 export type Act='none'|'wave'|'cheer'|'dance'|'shrug'|'point'|'thumbs'|'facepalm'|'talk'|'think'|'phone'|'write'|'zap'|'work'|'kneel'|'carry'|'hammer'|'arms'|'sit'|'inspect'|'high'|'slam';
 export type BoardPose={yaw:number;spin:number;roll:number;pitch:number;height:number;tuck:number;crouch:number;air:number;flip:number;push:number;
@@ -58,7 +61,7 @@ export class Person{
   this.mesh.castShadow=true;this.mesh.receiveShadow=true;
   this.mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.5);
   this.mesh.geometry.boundingSphere=this.mesh.boundingSphere;
-  this.root.scale.setScalar(style.height??1);
+  this.root.scale.setScalar(style.height??1);this.badge();
   const chain=(u:string,l:string,e:string,side:number):Chain=>{
    const a=this.rest[l].clone().sub(this.rest[u]),b=this.rest[e].clone().sub(this.rest[l]);
    return {upper:this.bone[u],lower:this.bone[l],end:this.bone[e],a,b,la:a.length(),lb:b.length(),side};
@@ -66,11 +69,13 @@ export class Person{
   this.legs=sides.map(s=>{const n=s>0?'L':'R';return chain('thigh'+n,'shin'+n,'foot'+n,s);});
   this.arms=sides.map(s=>{const n=s>0?'L':'R';return chain('arm'+n,'fore'+n,'hand'+n,s);});
  }
+ private prints:T.Mesh[]=[];
+ private badge(){for(const m of this.prints)m.removeFromParent();this.prints=[];if(!this.style.crew)return;for(const {bone,mesh} of patches(this.style.parts,this.rest)){this.bone[bone].add(mesh);this.prints.push(mesh);}}
  restyle(style:Look){
   this.style=style;this.mesh.geometry.dispose();
   this.mesh.geometry=assemble(style.parts,style.colors,style.far);
   this.mesh.geometry.boundingSphere=this.mesh.boundingSphere;
-  this.root.scale.setScalar(style.height??1);
+  this.root.scale.setScalar(style.height??1);this.badge();
  }
  dispose(){if(this.cell){this.cell.geometry.dispose();(this.cell.material as T.Material).dispose();}this.mesh.geometry.dispose();this.mesh.skeleton.dispose();}
  play(act:Act,mood?:Mood){if(this.act!==act){this.act=act;this.actAt=0;}if(mood)this.mood=mood;}

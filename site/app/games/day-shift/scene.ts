@@ -26,8 +26,11 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
+import {block,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,sightline,type Point} from './travel';
+
+const {lerp}=T.MathUtils;
 
 const pi=Math.PI;
 // The city is painted, sun and all. Only things that move cast a live shadow.
@@ -128,7 +131,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     obj.position.set(x+pos*dx-side*dz,0,z+pos*dz+side*dx);
     const echo=lakes[1];
     obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
-    if(obj.visible){obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1)*(npc?.style.height??1));npc?.update(t,dt,moving?1.43:0);}
+    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9)game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1)*(npc?.style.height??1));npc?.update(t,dt,moving?1.43:0);}
    };
  });
  // People on the street have opinions.
@@ -152,7 +155,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  function neighbors(t:number,dt:number,hide:boolean){
    gather();const p=game.player,talking=!!game.camera?.at;
    for(const l of locals){
-    const {f,npc,art,mark}=l,d=distance(p,f);npc.root.visible=art.visible=!hide&&d<74;mark.visible=npc.root.visible&&!f.done&&!talking&&d<60;if(!npc.root.visible)continue;
+    const {f,npc,art,mark}=l,d=distance(p,f);if(d<9)game.bumps.push(post(f.x,f.z,.26,1.7),post(f.cart.x,f.cart.z,.92,1.5));npc.root.visible=art.visible=!hide&&d<74;mark.visible=npc.root.visible&&!f.done&&!talking&&d<60;if(!npc.root.visible)continue;
     const near=d<9||talking,turn=near?Math.atan2(p.x-f.x,p.z-f.z):f.yaw,off=Math.atan2(Math.sin(turn-npc.root.rotation.y),Math.cos(turn-npc.root.rotation.y));npc.root.rotation.y+=off*(1-Math.exp(-dt*6));
     npc.gaze=near?eye.set(p.x,1.6,p.z).clone():null;
     const act=talking&&d<3?f.mood==='cheer'?'cheer':'talk':f.done?d<9?'thumbs':'none':d<15?'wave':'think';npc.play(act,f.done||f.mood==='cheer'?'happy':talking?'talk':'sad');npc.update(t,dt,0);
@@ -210,7 +213,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  }
  function draw(t:number,dt:number,intro:boolean){
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
-   pacing(dt);
+   pacing(dt);const solid=game.bumps;solid.length=0;
    if(w!==W||h!==H||sharp!==was){
      w=W;h=H;was=sharp;r.setPixelRatio(Math.max(.7,Math.min(2,devicePixelRatio||1,Math.sqrt(2400000/(W*H)))*sharp));r.setSize(w,h,false);
      camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -261,24 +264,26 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      // quickly in the van and gently on foot, so the skyline stays in frame.
      const wide=clamp((camera.aspect-.5)*1.2,0,1);
      const rig=game.driving?{d:10.6,h:4.7,y:1.35,f:57,r:2.3}:game.boating?{d:9.6,h:4.6,y:.8,f:55,r:1.4}
-       :skating?{d:game.skate.airborne?6.3:5.3,h:game.skate.airborne?2.75:2.3,y:game.skate.airborne?1.3:1.02,f:(game.skate.airborne?64:60)-(game.skate.tempo(0)<.8?9:0),r:2.9}:{d:6.6,h:3.15,y:1.32,f:55,r:game.route.length?1.5:.85};
+       :skating?{d:game.skate.airborne?6.3:5.3,h:game.skate.airborne?2.75:2.3,y:game.skate.airborne?1.3:1.02,f:(game.skate.airborne?64:60)-(game.skate.tempo(0)<.8?9:0),r:2.9}:{d:lerp(5.9,4.9,wide),h:lerp(2.75,2.2,wide),y:1.28,f:54,r:game.route.length?1.5:.95};
      const behind=pi-a.angle,delta=Math.atan2(Math.sin(behind-game.look),Math.cos(behind-game.look));
      if(snap)game.look=behind;
      else{
       const pace=clamp(game.speed/(game.driving?9:6),0,1);
       // Running straight at the lens should not spin the view around.
       const ease=game.driving||skating||game.route.length?1:Math.abs(delta)>2.5?0:Math.abs(Math.sin(delta))+.15;
-      game.look+=delta*(1-Math.exp(-dt*rig.r*pace*ease));
+      // A finger on the view wins. The follow camera waits its turn, then takes over gently.
+      game.swung+=dt;const mine=clamp((game.swung-(game.driving?1.1:1.9))/1.2,0,1);
+      game.look+=delta*(1-Math.exp(-dt*rig.r*pace*ease*mine));if(mine>=1&&pace>.3)game.tilt*=Math.exp(-dt*.9);
      }
      for(const k of ['d','h','y','f','r'] as const)chase[k]+=(rig[k]-chase[k])*(snap?1:1-Math.exp(-4*dt));
      const lift=skating?(game.skate.lock?.rail.height||0)*.6+Math.max(0,game.skate.pose(game.jump).height)*.42+game.lift*.8:0;
      groundLift+=(lift-groundLift)*(snap?1:1-Math.exp(-8*dt));
      eye.set(p.x,groundLift,p.z);
      focus.lerp(eye,snap?1:1-Math.exp(-(game.driving?14:18)*dt));
-     const fast=clamp(game.speed/18,0,1),far=(chase.d+fast*(game.driving?2.2:1.1))*(1-wide*.12);
-     const open=(yaw:number)=>sightline(p,Math.sin(yaw),-Math.cos(yaw),far,chase.h);
+     const fast=clamp(game.speed/18,0,1),tilt=skating?0:game.tilt,arm=(chase.d+fast*(game.driving?2.2:1.1))*(1-wide*.12)*(skating?1:game.zoom),lofty=(chase.h-chase.y)*(skating?1:game.zoom),angle=Math.atan2(lofty,arm)+tilt,reach=Math.hypot(arm,lofty),far=Math.max(.8,Math.cos(angle)*reach),rise=Math.max(.35-chase.y,Math.sin(angle)*reach);
+     const open=(yaw:number)=>sightline(p,Math.sin(yaw),-Math.cos(yaw),far,rise);
      // Backed up against a building, look along the wall instead of into it.
-     if(open(game.look)<far*.62){
+     if(game.swung>1.9&&open(game.look)<far*.62){
       let best=0;
       for(let i=1;i<=12&&!best;i++)for(const s of side>0?[1,-1]:[-1,1])if(!best&&open(game.look+s*i*pi/12)>far*.82)best=s*i*pi/12;
       if(best){side=Math.sign(best);game.look+=snap?best:best*(1-Math.exp(-3.4*dt));}
@@ -289,11 +294,11 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      const yaw=game.look+swing,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
-     const d=far*pull,up=chase.h*(1+1.15*(1-pull));
+     const d=far*pull,up=chase.y+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(rise>.4?.9:.2);
      camera.position.set(focus.x-dx*d,focus.y+up,focus.z-dz*d);
      jolt=Math.max(0,jolt-dt*(1.6+2.5*jolt));if(jolt>.01){camera.position.x+=Math.sin(t*71)*jolt*.075;camera.position.y+=Math.cos(t*83)*jolt*.10;}
      const near=1-Math.min(1,Math.abs(swing)/.62)*.8;
-     camera.lookAt(focus.x+dx*2.4*pull*near,focus.y+chase.y,focus.z+dz*2.4*pull*near);
+     const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*lead,focus.y+chase.y,focus.z+dz*lead);
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
@@ -363,6 +368,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     npc.root.position.x+=stepping?clamp(drift,-dt*6,dt*6):drift;
     npc.root.rotation.y=shot?shot.yaw:stepping?Math.sign(drift)*pi/2:d<7?Math.atan2(p.x-npc.root.position.x,p.z-pt.z):.24;
     npc.gaze=d<9?eye.set(p.x,1.6,p.z).clone():null;
+    if(d<9)game.bumps.push(post(npc.root.position.x,pt.z,.26,1.7));
     npc.play(d<5&&!stepping&&!game.speed?'talk':d<11&&!stepping?'wave':'none',d<11?'happy':'calm');
     npc.update(t,dt,stepping?3:0);
     mark.visible=!game.jam&&!shot&&d<24;mark.material=badgeMat[+a.completed.includes(id)];
@@ -425,8 +431,10 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     peeled=game.log.tape.length;
     tape.forEach((q,i)=>{const on=!game.log.tape.includes(i);matrix.position.set(q.x,on?1.22:-5,q.z);matrix.rotation.set(.16,i,.1);matrix.scale.set(q.r+.045,1,q.r+.045);matrix.updateMatrix();pink.setMatrixAt(i,matrix.matrix);});matrix.scale.setScalar(1);pink.instanceMatrix.needsUpdate=true;
    }
+   // Nobody gets to stand inside the lens.
+   if(!shot)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
    // Talk of the town.
-   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const near=clamp(camera.position.distanceTo(chat.who.position)/7.2,.8,2.6)*k;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);}}
+   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);}}
    else if(!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
     if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout('hello',t,3,'wave');

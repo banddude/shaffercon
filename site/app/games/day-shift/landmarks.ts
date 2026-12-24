@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {drawLogo} from './brand';
 import { places } from './cityMap';
 
 // Pigments for the illustrated buildings, printed signs and sunset reflections.
@@ -209,7 +210,7 @@ function shop(l:Lot){
     l.box(p.blue,x,.728,.882,w+.053,1.221,3.384);
   }
   l.box(p.plaster,0,3.942,.876,11.46,1.84,3.37);
-  l.sign(0,3.532,-4.283,9.215,1.865,label('SHAFFER','SILVER LAKE   /   SERVICE GARAGE',p.blue,p.ivory,p.brass),Math.PI);
+  l.sign(0,3.532,-4.283,9.215,1.865,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);drawLogo(c,w*.05,h*.1,w*.9,h*.8);},Math.PI);
   l.box(p.night,.14,1.56,-.74,3.21,2.95,.14);
   l.box(p.night,.14,2.985,.82,3.2,.089,3.44);
   l.box(p.bulb,.14,2.88,1.78,2.31,.082,.344);
@@ -230,14 +231,13 @@ function shop(l:Lot){
   l.box(p.night,0,4.933,-.842,11.749,.251,7.091);
   l.box(p.blue,0,3.904,2.629,11.46,1.681,.191);
   l.box(p.ivory,0,3.153,2.764,11.46,.099,.143);
+  // The real sign: the company logo, the license and the phone number.
+  l.box(p.ivory,0,3.957,2.735,11.1,1.56,.06);
   l.sign(0,3.957,2.771,10.96,1.45,(c,w,h)=>{
-    c.fillStyle=css(p.brass);c.beginPath();
-    c.moveTo(.055*w,.094*h);c.lineTo(.021*w,.573*h);c.lineTo(.056*w,.573*h);
-    c.lineTo(.034*w,.928*h);c.lineTo(.111*w,.366*h);c.lineTo(.07*w,.366*h);
-    c.lineTo(.092*w,.094*h);c.fill();
-    lettering(c,'SHAFFER',.389*w,.561*h,.49*w,.847*h,p.ivory);
-    lettering(c,'ELECTRICAL',.822*w,.36*h,.285*w,.337*h,p.ivory);
-    lettering(c,'CONSTRUCTION',.822*w,.716*h,.297*w,.307*h,p.brass);
+    c.fillStyle='#ffffff';c.fillRect(0,0,w,h);drawLogo(c,w*.02,h*.1,w*.5,h*.8);
+    lettering(c,'ELECTRICAL CONTRACTOR',.765*w,.29*h,.42*w,.25*h,0x000000);
+    lettering(c,'(323) 642-8509',.765*w,.54*h,.36*w,.27*h,0x2b7fbd);
+    lettering(c,'LICENSE 994593',.765*w,.78*h,.27*w,.19*h,0x000000);
   });
   for(const x of [-3.64]){
     l.box(p.night,x,1.521,2.649,3.55,2.865,.23);

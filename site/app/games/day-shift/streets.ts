@@ -589,6 +589,7 @@ function sceneryMaterial(season:Season,map?:T.Texture) {
       uniform vec4 pond;
       varying float cutaway;
       varying float groundHeight;
+      varying float lensGap;
       float obstructs(vec2 target,float radius) {
         vec2 eye=cameraPosition.xz-target;
         vec2 axis=eye/max(.001,length(eye));
@@ -603,18 +604,20 @@ function sceneryMaterial(season:Season,map?:T.Texture) {
       }
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
-      cutaway=obstructs(roofFocus,parked.z<0.?2.42:1.05);
-      if(parked.z>0.) cutaway=max(cutaway,parked.z*obstructs(parked.xy,2.42));
+      // Walls stay standing, because the camera walks around them. Only trunks and posts step aside.
+      cutaway=min(parcel.z,parcel.w)>1.9?0.:obstructs(roofFocus,parked.z<0.?2.42:.5);
       if(paddling>.5&&length((parcel.xy-pond.xy)/(pond.zw+.55))<1.03)cutaway=1.;
       // Leave the obstacle's foot visible when the camera cuts away the crown.
       groundHeight=position.y;
-    `);
-    shader.fragmentShader='varying float cutaway; varying float groundHeight;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    `).replace('#include <project_vertex>',`#include <project_vertex>
+      lensGap=length(mvPosition.xyz);`);
+    shader.fragmentShader='varying float cutaway; varying float groundHeight; varying float lensGap;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
-      if (groundHeight>.48 && cutaway>.01) {
+      float gone=max(cutaway,1.-smoothstep(.9,2.7,lensGap));
+      if (groundHeight>.48 && gone>.01) {
         vec2 g=floor(gl_FragCoord.xy);
         float pattern=fract(g.x*.25+g.y*.5625);
-        if(pattern < cutaway) discard;
+        if(pattern < gone) discard;
       }
     `);
   };

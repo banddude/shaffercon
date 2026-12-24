@@ -1,6 +1,8 @@
 import {byId,lakes,places} from './cityMap';
 import {rampBlocks} from './ramps';
 import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
+import {block,footing,type Shape} from './footing';
+import {Walker,type Solid} from './crew/walk';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
 import {readBoard} from '../night-shift/puzzleSave';
@@ -151,14 +153,22 @@ export function decode(raw:string|null):Profile|null{
 export class City {
  data=first();
  speed=0;steer=0;coasting=false;wallImpact=0;
- /** Which way the runner is really going, which is not always where the stick points. */
- private stride:Point|null=null;
+ /** Your legs, whenever you are on them. */
+ readonly legs=new Walker(.32);
+ /** Holding shift, for people in a hurry. */
+ run=false;
+ /** Anything solid that moves: carts, cars, somebody's dog. */
+ bumps:Shape[]=[];
  /** The view rises over the city. `lit` counts the addresses that are glowing, `at` is the one to look at. */
  flight:null|{t:number;lit:number;at:number}=null;
  /** A framed shot. With `at` it is a conversation, without it a postcard. */
  camera:null|{yaw:number;range:number;at?:Point}=null;
  /** Yaw of the follow camera. The controls are read relative to it. */
  look=0;
+ /** How far the view is tipped and pulled back, and how long since a finger moved it. */
+ tilt=0;zoom=1;swung=9;
+ orbit(dx:number,dy:number){this.look+=dx;this.tilt=clamp(this.tilt+dy,-.42,.62);this.swung=0;}
+ dolly(k:number){this.zoom=clamp(this.zoom*k,.45,1.7);}
  /** Today's company address. It leads unless a stop was picked on the map. */
  call:(Point&{name:string})|null=null;tracking:'call'|'place'='call';
  /** Golden hour after a day's work. */
@@ -305,7 +315,7 @@ export class City {
   if(this.data.ride==='skate')this.hold=0;
  }
  spin=false;
- stop(){this.stride=null;this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ stop(){this.legs.stop();this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
  jumpNow(){
   if(this.driving||this.boating||this.jump)return;
   this.jump=.62;this.feedback('dash');
@@ -367,23 +377,10 @@ export class City {
    a.boat=-1;a.position=door('echo');this.stop();
    if(a.moored)this.save(); // Finishing the lap saves the reward and docking together.
  }
- tick(dt:number,x:number,z:number){
-   const a=this.data;
-   dt=clamp(dt,0,.1);this.time+=dt;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
-   this.jump=Math.max(0,this.jump-dt);
-   if(Math.hypot(x,z)>.1)this.route=[];
-   else x=z=0;
-   const van=this.driving;
-   if(this.route.length){
-    while(this.route.length&&distance(this.player,this.route[0])<.001)this.route.shift();
-    if(this.route.length){const p=this.route[0];x=p.x-this.player.x;z=p.z-this.player.z;}
-    else {this.stop();x=z=0;}
-   }
-   const norm=Math.hypot(x,z);
-   const onFoot=a.ride==='foot'&&!this.boating;
-   const pace=(a.owned.includes('sprint')?8.9:6.8)*(a.lunchBoost>0?1.2:1);
-   const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:a.ride==='skate'?10.6:pace;
-   const guided=this.route.length>0;
+ /** Wheels, blades and swans. */
+ private roll(dt:number,x:number,z:number,norm:number,guided:boolean){
+   const a=this.data,van=this.driving;
+   const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:10.6;
    let move=norm>.0001?(guided?1:Math.min(1,norm))*max:0;
    const skating=a.ride==='skate'&&!guided;
    let dx=Math.sin(a.angle),dz=Math.cos(a.angle);
@@ -401,7 +398,7 @@ export class City {
      this.steer=Math.atan2(Math.sin(turn),Math.cos(turn));
      a.angle+=skating&&this.speed>1.5
       ?clamp(this.steer,-dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)),dt*(this.jump?.6:Math.max(4.6,9-.42*this.speed)))
-      :this.steer*(1-Math.exp(-dt*(van?13:onFoot?12:18)));
+      :this.steer*(1-Math.exp(-dt*(van?13:18)));
      a.angle=Math.atan2(Math.sin(a.angle),Math.cos(a.angle));
      if(van&&!guided){
       // Turn into a joystick command instead of sliding sideways at full speed.
@@ -421,20 +418,11 @@ export class City {
    if(move||!skating||this.speed<1.2)this.coasting=false;
    // Wheels coast after you let go. Airborne steering only carves slightly.
    const response=guided?18:van?(move<this.speed?11:6.5):skating?(this.jump&&this.speed>1?.09:move?(move<this.speed?5:this.speed<3.5?8:2.7):this.coasting?.54:3.8):15;
-   if(onFoot&&!guided){
-    // A runner has momentum. Boots can only push so hard, so a start, a stop or a turn around takes a step or two.
-    const v=this.stride??={x:Math.sin(a.angle)*this.speed,z:Math.cos(a.angle)*this.speed},wx=(move?dx*move:0)-v.x,wz=(move?dz*move:0)-v.z;
-    const need=Math.hypot(wx,wz),push=(move?17:21)*dt,k=need>push?push/need:1;
-    v.x+=wx*k;v.z+=wz*k;this.speed=Math.hypot(v.x,v.z);if(this.speed>.01){dx=v.x/this.speed;dz=v.z/this.speed;}
-   }else{
-    this.stride=null;
-    this.speed+=onFoot?clamp(move-this.speed,-34*dt,19*dt):(move-this.speed)*(1-Math.exp(-dt*response));
-   }
+   this.speed+=(move-this.speed)*(1-Math.exp(-dt*response));
    if(!move&&this.speed<.05)this.speed=0;
    // Avoid passing corners at low frame rates.
    let left=Math.min(this.route.length?norm:Infinity,this.speed*dt);
-   const p=this.player,fromX=p.x,fromZ=p.z;
-   this.wallImpact=0;
+   const p=this.player;
    while(left>1e-5){
      const step=Math.min(.2,left),nx=p.x+dx*step,nz=p.z+dz*step;left-=step;
      if(this.boating){
@@ -443,12 +431,55 @@ export class City {
      }else{
       const radius=van?vanRadius:.43;
       const board=a.ride==='skate'&&!guided,open=(x:number,z:number)=>board?clear(x,z,radius,false)&&!rampBlocks(x,z,p):clear(x,z,radius);
-      if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);else if(this.stride)this.stride.x*=.3;
-      if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);else if(this.stride)this.stride.z*=.3;
+      if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
+      if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
      }
    }
+ }
+ private readonly solid:Solid=(x,z,o)=>footing(x,z,o,this.jump>0?1.27*Math.sin(Math.PI*this.jump/.62):0,this.bumps);
+ private readonly parked=block(0,0,2.06,4.6,0,2.4);
+ /** On foot. Push the stick a little to stroll and all the way to run. */
+ private hike(dt:number,x:number,z:number,norm:number,guided:boolean){
+   const a=this.data,p=this.player,l=this.legs;
+   if(Math.hypot(l.x-p.x,l.z-p.z)>.02)l.place(p.x,p.z,a.angle);else if(Math.abs(Math.atan2(Math.sin(l.yaw-a.angle),Math.cos(l.yaw-a.angle)))>.02)l.yaw=a.angle;
+   const top=(a.owned.includes('sprint')?8.3:6.6)*(a.lunchBoost>0?1.2:1),push=guided?1:Math.min(1,norm);
+   let pace=norm<1e-4?0:push<.5?.8+push*2.6:Math.min(1,.42+push*.62)*top;if(this.run&&pace)pace=Math.max(pace,top*1.28);
+   if(guided&&this.route.length===1&&norm<1.6)pace=Math.min(pace*(.35+.65*norm/1.6),Math.max(.7,norm/Math.max(dt,.001)*.9));
+   // Lined up with a trunk or a pole: step around it.
+   if(guided&&l.stuck>.08&&norm>.01){const s=Math.floor(this.time/.9)%2?1:-1,q=1.15*s,cx=x*Math.cos(q)+z*Math.sin(q),cz=z*Math.cos(q)-x*Math.sin(q);x=cx;z=cz;}
+   const v=a.van;Object.assign(this.parked,{x:v.x,z:v.z,c:Math.cos(v.angle),s:Math.sin(v.angle)});if(!this.bumps.includes(this.parked))this.bumps.push(this.parked);
+   l.step(dt,x,z,pace,this.solid,[],this.jump>0?.22:1);
+   // Running at a bench or a low rail, you hop it.
+   if(!this.jump&&l.speed<l.r&&pace>4)void 0;
+   p.x=l.x;p.z=l.z;a.angle=l.yaw;this.speed=l.speed;this.steer=0;
+   if(guided&&l.stuck>1.4){this.stop();this.note('Try a spot on the street');}
+ }
+ tick(dt:number,x:number,z:number){
+   const a=this.data;
+   dt=clamp(dt,0,.1);this.time+=dt;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
+   this.jump=Math.max(0,this.jump-dt);
+   if(Math.hypot(x,z)>.1)this.route=[];
+   else x=z=0;
+   const van=this.driving;
+   if(this.route.length){
+    // Boots round off the corners and settle on the last mark. Wheels follow the line exactly.
+    const walking=a.ride==='foot'&&!this.boating;
+    while(this.route.length){
+     const q=this.route[0],d=distance(this.player,q),last=this.route.length===1;
+     if(d>=(walking?last?Math.max(.14,this.speed*dt):Math.max(.34,this.speed*dt*1.25):.001))break;
+     if(walking&&last){a.position={x:q.x,z:q.z};this.legs.place(q.x,q.z,a.angle);}
+     this.route.shift();
+    }
+    if(this.route.length){const p=this.route[0];x=p.x-this.player.x;z=p.z-this.player.z;}
+    else {this.stop();x=z=0;}
+   }
+   const norm=Math.hypot(x,z);
+   const onFoot=a.ride==='foot'&&!this.boating;
+   const guided=this.route.length>0,p=this.player,fromX=p.x,fromZ=p.z;
+   this.wallImpact=0;
+   if(onFoot)this.hike(dt,x,z,norm,guided);else this.roll(dt,x,z,norm,guided);
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
-   if(!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001){this.speed=0;this.stride=null;}
+   if(!onFoot&&!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};
    for(const point of places)if(!a.visited.includes(point.id)&&distance(door(point.id),p)<6){
      a.visited.push(point.id);this.changed=true;

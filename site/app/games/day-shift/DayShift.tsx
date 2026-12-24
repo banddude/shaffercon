@@ -8,7 +8,9 @@ import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
 import SaveDesk from './SaveDesk';
+import Logo from './Logo';
 import {useStick} from './useStick';
+import {useLook} from './useLook';
 import {SkateSurface} from './SkateSurface';
 import {SkateControls,SkateMeter,coach,type Banner} from './SkateHUD';
 import {flick,tricks,trickIndex,type Fx} from './skate';
@@ -60,6 +62,7 @@ const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
 type World={falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
+const fine=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(pointer:fine)').matches;
 
 export default function DayShift(){
  const [game]=useState(()=>new Adventure()),[audio]=useState(()=>new CityAudio());
@@ -67,13 +70,19 @@ export default function DayShift(){
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
  const [desk,setDesk]=useState(false);
  const [flatView,setFlat]=useState(false);
- const [ops]=useState(()=>new Ops(game)),opening=useRef(false),plain=useRef(false);
+ const [ops]=useState(()=>new Ops(game)),opening=useRef(false),plain=useRef(false),roam=useRef(false);
+ /** Free roamers who never met Jo have no pin to follow and nobody to call. */
+ const hired=()=>ops.c.seen.includes('me'),pinned=()=>plain.current||roam.current&&!hired()?null:ops.call;
  const [,update]=useReducer((n:number)=>n+1,0);
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
  if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
  const pressed=useRef(new Set<string>());
  const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
+ const {look,wheel,reset:unlook}=useLook((x,y)=>poke(x,y),(dx,dy)=>{
+  if(phase.current==='site'){if(ops.mode==='site')world.current?.stage?.orbit(dx*.0052,dy*.0042);}
+  else if(['play','jam'].includes(phase.current)&&game.data.ride!=='skate')game.orbit(dx*.0058,dy*.0044);
+ },k=>{if(phase.current==='site')world.current?.stage?.dolly(k);else game.dolly(k);});
  const [speaker,setSpeaker]=useState('shop');
  const [job,setJob]=useState<{id:string;stash:Stash;side?:boolean}|null>(null);
  const [receipt,setReceipt]=useState('');
@@ -84,7 +93,7 @@ export default function DayShift(){
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
  function release(){
-   pressed.current.clear();unstick();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
+   pressed.current.clear();unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
    if(mode!=='camera'&&mode!=='street')game.camera=null;
@@ -116,7 +125,7 @@ export default function DayShift(){
  function outside(){
    // A favor ends where it started, with a thank-you.
    if(ops.favor){ops.thank();show('street');return;}
-   const p=ops.from;game.stop();game.data.position={x:p.x,z:p.z};game.data.ride='foot';game.data.angle=0;game.call=ops.call;game.tracking='call';world.current?.style?.(ops.c.me,ops.c.rank);
+   const p=ops.from;game.stop();game.data.position={x:p.x,z:p.z};game.data.ride='foot';game.data.angle=0;game.call=pinned();game.tracking='call';world.current?.style?.(ops.c.me,ops.c.rank);
    if(!curtain())show('play');
  }
  /** The ending, the first time or on request. */
@@ -127,7 +136,7 @@ export default function DayShift(){
  /** Stop and help somebody on the sidewalk. */
  function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
  const helpable=()=>game.driving||game.boating||game.jam||plain.current?undefined:game.folk.find(f=>!f.done&&distance(f,game.player)<2.7);
- function goIn(){if(!world.current?.stage)return;game.stop();ops.enter();show('site');}
+ function goIn(){if(!world.current?.stage)return;game.stop();if(!hired())ops.start();else ops.enter();show('site');}
  function begin(){
    // Runs once the city has loaded: story first, then whatever was in progress.
    if(!world.current?.stage)return false;
@@ -135,10 +144,15 @@ export default function DayShift(){
    if(ops.start()){show('site');return true;}
    return false;
  }
- function start(){
+ /** `free` drops you straight into the city: no story, no first job, board under your arm. */
+ function start(free=false){
    if(game.newer()){window.location.reload();return;}
-   if(audioOn())soundToggle(true);
-   if(!saved){game.note(help);game.save();setSaved(true);}
+   if(audioOn())soundToggle(true);roam.current=free;
+   if(free){
+    if(game.boating)game.dock();const a=game.data;if(!a.owned.includes('deck'))a.owned.push('deck');if(a.ride==='skate')a.ride='foot';if(!hired()&&!a.started.length)a.track='';
+    game.call=pinned();game.note(fine()?'Drag to look. Shift to run. V for the van, B for the board.':'Left thumb walks. Drag the right side to look around.');game.hold=6;game.save();setSaved(true);opening.current=false;show('play');return;
+   }
+   if(!saved){game.note(help);game.save();setSaved(true);}game.call=pinned();
    if(game.log.rally){game.launch(game.log.rally.id,game.log.rally);show('rush');}
    else if(game.log.jam){game.session(game.log.jam);show('jam');}
    else if(game.log.activeGig)startGig(game.log.activeGig);
@@ -191,7 +205,7 @@ export default function DayShift(){
  function travel(){
    if(game.route.length){game.stop();return;}
    if(game.tracking==='place'&&game.nearest&&game.nearest===game.data.track&&!game.objectives.length)talk(game.nearest);
-   else if(game.tracking==='call'&&distance(ops.call,game.player)<3.4&&!game.driving&&!flatView)goIn();
+   else if(game.tracking==='call'&&game.call&&distance(ops.call,game.player)<3.4&&!game.driving&&!flatView)goIn();
    else if(game.goal)game.guide();else show('map');
    update();
  }
@@ -231,7 +245,7 @@ export default function DayShift(){
  useEffect(()=>{
    const hasSave=game.load();
    ops.load();setSaved(hasSave);
-   ops.change=()=>{game.call=plain.current?null:ops.call;update();};game.call=ops.call;
+   ops.change=()=>{game.call=pinned();update();};game.call=pinned();
    ops.hooks.skate=()=>{ops.leave();outside();act('practice');};
    ops.sfx=(n,r)=>{audio.tool(n,r);const k=felt[n];if(k&&ops.mode!=='city')feel(k);};ops.babble=who=>audio.babble(who);
    // The practice link respects any interrupted job or timed session.
@@ -305,7 +319,7 @@ export default function DayShift(){
     if(game.stale&&mode!=='old'){show('old');return;}
     if(mode==='site'&&world.current.show){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
-     ops.stick={x:joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};
+     ops.stick={x:joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};ops.run=!!down('ShiftLeft','ShiftRight');
      if(ops.tick(dt,now/1000)||now-refresh>140){update();refresh=now;}
      audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site');
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
@@ -314,7 +328,7 @@ export default function DayShift(){
      return;
     }
     if(mode==='phone'||mode==='street'){
-     if(ops.mode!=='city')show('site');else if(curtain())return;else if(!ops.panel&&!ops.talk){game.call=ops.call;show('play');if(ops.toast){game.note(ops.toast);ops.toast='';}}
+     if(ops.mode!=='city')show('site');else if(curtain())return;else if(!ops.panel&&!ops.talk){game.call=pinned();show('play');if(ops.toast){game.note(ops.toast);ops.toast='';}}
      else if(ops.tick(dt,now/1000)||now-refresh>240){update();refresh=now;}
     }
     if(mode==='play'||mode==='jam'||mode==='rush'){
@@ -323,7 +337,7 @@ export default function DayShift(){
      else {
        const x=joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
        const z=joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-       const theta=slow||game.skate.lock?0:game.viewAngle;
+       const theta=slow||game.skate.lock?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');
        const pace=game.data.ride==='skate'?game.skate.tempo(dt):1;
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
        if(game.data.ride==='skate')reactions(now/1000);
@@ -374,7 +388,7 @@ export default function DayShift(){
      if(k==='Escape'||k==='KeyP'){e.preventDefault();show('pause');return;}
      if(ops.panel)return;
      if(k==='Space'||k==='KeyE'||k==='Enter'){if((e.target as HTMLElement)?.closest('button')?.matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;if(ops.talk||ops.card)ops.next();else ops.actions[0]?.run();return;}
-     if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k)){e.preventDefault();pressed.current.add(k);}
+     if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k)){e.preventDefault();pressed.current.add(k);}
      return;
     }
     if(k==='Space'&&!((m==='jam'||m==='play')&&game.data.ride==='skate')&&(e.target as HTMLElement)?.closest('button,a')?.matches(':focus-visible'))return;
@@ -413,7 +427,7 @@ export default function DayShift(){
      if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched));return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
-    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))return;
+    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
     if(m!=='play'&&m!=='jam'&&k!=='Escape'&&k!=='KeyP'&&k!=='KeyM')return;
     e.preventDefault();if(e.repeat)return;
     if(k==='Escape'||k==='KeyP'){
@@ -459,10 +473,8 @@ export default function DayShift(){
    const r=e.currentTarget.getBoundingClientRect();b[kind](b.at((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2));
  }
  const grab=useRef<{id:number;run:object}|null>(null);
- function touch(e:PointerEvent<HTMLDivElement>){
-   if(phase.current==='site'&&ops.mode==='bench'){hand(e,'press');return;}
-   poke(e.clientX,e.clientY);
- }
+ const working=()=>phase.current==='site'&&ops.mode==='bench';
+ function touch(e:PointerEvent<HTMLDivElement>,kind:'press'|'drag'|'release'){if(working()||grab.current)hand(e,kind);else look(e);}
  /** A tap on the world: walk there, talk to them, get in the van. */
  function poke(x:number,y:number){
    if(phase.current==='site'){const r=holder.current?.getBoundingClientRect();if(r)ops.tap((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);return;}
@@ -500,26 +512,27 @@ export default function DayShift(){
    <button className={s.back+" "+s.saves} onClick={openDesk}><Cloud size={17}/> Game saves</button>
    <Link href="/games/" prefetch={false} className={s.back}><ChevronLeft size={17}/> Arcade</Link>
    <div className={s.headline}>
-    <div className={s.tag}><Zap fill="currentColor" size={17}/> Shaffer Construction</div>
+    <span className={s.logo}><Logo/></span>
     <h1 className="sc-display">Day Shift <em>LA</em></h1>
     <p>{saved&&ops.c.seen.includes('me')?(resumable||'Day '+ops.c.day+' · '+ranks[ops.c.rank].name)+' · $'+a.money.toLocaleString():'Start as an apprentice. Fix homes, pass inspections, skate to work and earn your own electrical license.'}</p>
-    <div className={s.row}><button className={s.primary} onClick={start}><Play fill="currentColor" size={18}/>{saved?'Continue':'Play now'}</button>
+    <div className={s.row}><button className={s.primary} onClick={()=>start()}><Play fill="currentColor" size={18}/>{saved&&hired()?'Continue':'Play now'}</button>
+     <button data-roam="" onClick={()=>start(true)}><Compass size={19}/>Free roam</button>
      {!resumable&&!game.boating&&<button onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}
      <Link href="/games/night-shift/" prefetch={false}>Night Shift <ArrowRight size={17}/></Link></div>
     <small>{game.saving?'Autosaves in this browser':'Storage unavailable · Keep this page open'}</small>
    </div>
   </div>}
   {open&&<>
-   <div ref={holder} className={s.world} onPointerDown={touch} onPointerMove={e=>hand(e,'drag')} onPointerUp={e=>hand(e,'release')} onPointerCancel={e=>hand(e,'release')} onLostPointerCapture={e=>hand(e,'release')}/>
+   <div ref={holder} className={s.world} onPointerDown={e=>touch(e,'press')} onPointerMove={e=>touch(e,'drag')} onPointerUp={e=>touch(e,'release')} onPointerCancel={e=>touch(e,'release')} onLostPointerCapture={e=>touch(e,'release')} onWheel={wheel} onContextMenu={e=>e.preventDefault()}/>
    {screen==='site'&&ready&&<OpsView ops={ops} progress={progress} pause={()=>show('pause')}/>}
    {screen==='site'&&ready&&ops.mode==='site'&&!ops.talk&&!ops.card&&!ops.panel&&<div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>}
-   {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Zap/>Opening Los Angeles</div>}
+   {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Logo part="mark" night/>Opening Los Angeles</div>}
    {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?'Free roam · '+district:'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
       <b>{game.route.length?'Stop':!goal?'Map':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
@@ -527,7 +540,7 @@ export default function DayShift(){
      </div>
     </div>
     {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
-    {ride!=='skate'&&!flatView&&!game.boating&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
+    {ride!=='skate'&&!flatView&&!game.boating&&hired()&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
     {ride!=='skate'&&<button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>}
     {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
@@ -604,7 +617,7 @@ export default function DayShift(){
       <div className={s.menu}>
        <button data-main="" autoFocus onClick={back}><Play fill="currentColor"/>Resume</button>
        {ops.mode==='city'&&<><button onClick={()=>show('map')}><MapPinned/>Map</button>
-       {!game.boating&&!flatView&&<button onClick={()=>show('phone')}><Phone/>Phone</button>}
+       {!game.boating&&!flatView&&(hired()?<button onClick={()=>show('phone')}><Phone/>Phone</button>:<button onClick={goIn}><DoorOpen/>Start the story</button>)}
        {!game.boating&&<button onClick={()=>show('dispatch')}><Radio/>Side gigs</button>}
        {(ride==='skate'||hasBoard)&&<button onClick={()=>act('moves')}><BookOpen/>Skate list</button>}
        <button onClick={()=>show('kit')}><Backpack/>Gear</button>

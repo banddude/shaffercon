@@ -2,6 +2,7 @@
 // parts, takes one draw call and needs no downloads, fonts or canvas textures.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {logoDecal} from './decal';
 
 const pi=Math.PI, half=pi/2, sides=[-1,1];
 const coal=0x191f35, tire=0x242638, glass=0x254c6c, glint=0x6ebddd;
@@ -98,18 +99,6 @@ const bolt=new T.ShapeGeometry(new T.Shape([
   new T.Vector2(.29,.09),new T.Vector2(-.18,-.53),new T.Vector2(-.055,-.055),
   new T.Vector2(-.33,-.055),
 ]));
-// Hand-lettered block decals survive closeups even when the road is in motion.
-const letters=[[7,4,7,1,7],[5,5,7,5,5],[7,5,7,5,5],[7,4,6,4,4],[7,4,6,4,4],[7,4,7,4,7],[7,5,6,5,5]];
-function logo(a:Rig,x:number,y:number,z:number,yaw:number,size:number,color:number){
-  const u=size/27;
-  letters.forEach((glyph,j)=>glyph.forEach((bits,row)=>{
-    for(let k=0;k<3;k++)if(bits&(4>>k)){
-      const dx=(j*4+k-13)*u;
-      a.add(color,stamp,x+Math.cos(yaw)*dx,y+(2-row)*u,z-Math.sin(yaw)*dx,u*1.01,u*1.01,1,0,0,yaw);
-    }
-  }));
-}
-const stamp=new T.PlaneGeometry();
 function wheel(b:Rig,s:number,x:number,y:number,z:number,r:number,detailed=false){
   b.axle(tire,x,y,z,r,.22);
   b.axle(trim,x+s*.112,y,z,r*.63,.022);
@@ -141,8 +130,6 @@ export function van(){
     a.box(silver,1.146*s,1.431,1.101,.092,.215,.02);
     a.box(sky,.994*s,.781,0,.021,.076,3.963);
     a.box(blue,.987*s,.881,-.135,.022,.04,3.568);
-    logo(a,.999*s,1.491,-.86,s*half,1.92,blue);
-    a.box(sky,.994*s,1.211,-.862,.017,.052,1.925);
     a.add(blue,bolt,1.003*s,1.075,1.06,.506,.443,1,0,0,s*half);
     for(const z of [-1.394,1.435]){
       a.add(coal,arch,s*.915,.393,z,.184);
@@ -161,8 +148,7 @@ export function van(){
     a.box(blue,s*.696,.543,-2.139,.351,.113,.014);
   }
   a.box(trim,0,1.418,-2.112,.021,1.25,.018);
-  a.box(blue,0,1.003,-2.126,1.49,.402,.035);
-  logo(a,0,1.009,-2.148,pi,1.315,white);
+  a.box(white,0,1.003,-2.126,1.49,.46,.035);
   a.box(red,0,2.032,-2.092,.527,.082,.063);
   for(const s of sides){
     a.box(coal,0,.455,s*2.099,2,.237,.189,.058);
@@ -197,6 +183,9 @@ export function van(){
     wheels.push({pivot,hub,front:end===1});
   }
   const root=a.finish();
+  // The real logo, on both sides and the back doors. It leans with the body.
+  for(const s of sides){const d=logoDecal(1.98,{px:1024});d.position.set(1.003*s,1.45,-.82);d.rotation.y=s*half;body.add(d);}
+  {const d=logoDecal(1.36,{px:512});d.position.set(0,1.003,-2.146);d.rotation.y=pi;body.add(d);}
   let last=0,spin=0;
   return {root,animate(t:number,speed:number,steer:number){
     const dt=Math.min(.09,Math.max(0,t-last));last=t;

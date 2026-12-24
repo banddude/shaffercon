@@ -4,6 +4,7 @@ import * as T from 'three';
 import {Batch,lettering,tone,crease,model} from './clay';
 import * as P from './props';
 import type {Room} from '../company/jobs';
+import {logoDecal} from '../decal';
 
 /** `lift` raises the close-up camera above the thing. `far` backs it away. */
 export type At={stand:[number,number];look:[number,number,number];lift?:number;far?:number};
@@ -67,10 +68,10 @@ const rooms:Record<Room,(d:Dress)=>Set>={
   if(has('driver'))b.at(-.95,.945,-2.98,.4,()=>{b.rod(tone.blue,0,.05,0,.035,.2,{rz:half,f:'gloss'});b.rod(tone.silver,.16,.05,0,.01,.14,{rz:half,f:'metal'});});
   if(has('meter'))b.at(-.28,.945,-2.98,-.2,()=>{b.slab(tone.blue,0,0,0,.12,.05,.2,{r:.015});b.box(0xb9c9b8,0,.052,-.04,.08,.004,.06,{r:0});});
   P.windowPane(b,-4.19,1.75,-.1,1.4,.8,half);P.picture(b,4.19,1.75,-2.1,.7,.5,tone.blue,-half);
-  P.trash(b,1.2,-3.1);P.box3(b,2.75,0,-2.2,.55,.42,.48,.3);P.box3(b,2.85,.42,-2.22,.42,.3,.36,-.2,0xd8a86a);
+  P.trash(b,1.2,-3.1);P.box3(b,3.84,0,-2.12,.5,.42,.46,.1);P.box3(b,3.86,.42,-2.14,.4,.3,.36,-.2,0xd8a86a);
   b.at(1.05,0,3.2,0,()=>{for(const s of [-1,1])b.slab(tone.yellow,s*1.6,0,0,.1,.5,.1);});
   put(g,b);
-  if(!d.look){const sign=lettering('SHAFFER',2.1,.46,{fg:has('neon')?'#7fd0ff':'#2b7fbd',font:'"Barlow Condensed","Arial Narrow",Arial',size:.95});sign.position.set(-1.0,2.52,-3.47);g.add(sign);
+  if(!d.look){const sign=logoDecal(2.0,{px:1024,glow:has('neon')});sign.position.set(-1.0,2.60,-3.47);g.add(sign);
   const plan=lettering('CALLS',.9,.24,{fg:'#fff',bg:'#1b1d21',radius:.2});plan.position.set(4.17,1.72,-.35);plan.rotation.y=-half;g.add(plan);
   const cert=['Apprentice','Journey','Foreman','C-10','Legend'].slice(0,d.rank+1);cert.forEach((t,i)=>{const c=lettering(t,.42,.28,{fg:'#1b1d21',bg:'#f7f5ef',border:'#b98552',size:.42});c.position.set(4.17,2.25,-2.55+i*.48);c.rotation.y=-half;g.add(c);});}
   return {w,d:dp,h:3,wall,group:g,start:[1.0,2.7,Math.PI],client:[.55,-1.0,.15],exit:[1.0,3.15],lamps:[[-1,2.5,-1.4],[1.9,2.5,.2]],

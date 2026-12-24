@@ -50,6 +50,9 @@ export function clear(x:number,z:number,r=.43,kickers=true){
  const blocks=buckets.get(bucket(x,z));
  return !blocks||!blocks.some(b=>Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r);
 }
+/** Room around a pair of boots. footing.ts fills this in, so walking routes go around benches and trunks. */
+export const boots:{room:((x:number,z:number)=>number)|null}={room:null};
+const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||!boots.room||boots.room(x,z)>=.36);
 /** The tallest wall at a point. Used to keep the chase camera out of buildings. */
 export function wallAt(x:number,z:number,r=.45){
  let h=0;
@@ -58,7 +61,8 @@ export function wallAt(x:number,z:number,r=.45){
 }
 /** How far the camera can back away from the player before it meets a wall. */
 export function sightline(p:Point,dx:number,dz:number,far:number,rise:number){
- for(let d=.9;d<=far;d+=.3)if(wallAt(p.x-dx*d,p.z-dz*d)>.9+rise*d/far)return Math.max(.6,d-.5);
+ // The eye sits at shoulder height and climbs by `rise` on the way out.
+ for(let d=.5;d<=far;d+=.22)if(wallAt(p.x-dx*d,p.z-dz*d,.32)>1.28+rise*d/far)return Math.max(.55,d-.3);
  return far;
 }
 export function nearby(goal:Point,r=.43){
@@ -81,7 +85,7 @@ function mesh(drive:boolean,r:number){
   // A bridge ends at a cell edge, while the bank is continuous. Require a
   // full dry cell at each approach to avoid gaps between legal waypoints.
   if(nearRiver[i]&&!(drive?bridge:surface)[i]&&distanceTo(p.x,p.z,river)<bankWidth+r+Math.SQRT1_2)continue;
-  if(clear(p.x,p.z,r))a[i]=surface[i]?1:drive?4:2;
+  if(step(p.x,p.z,r))a[i]=surface[i]?1:drive?4:2;
  }
  // Isolated courtyards can be wide enough for a vehicle without an
  // exit. Keep the connected component that includes the garage.
@@ -93,7 +97,7 @@ function mesh(drive:boolean,r:number){
  }
  meshes.set(r,linked);return linked;
 }
-export function visible(a:Point,b:Point,r:number){
+export function visible(a:Point,b:Point,r:number,open=clear as (x:number,z:number,r:number)=>boolean){
  const length=distance(a,b);
  if(!Number.isFinite(length)||length>Math.hypot(W,H))return false;
  const steps=Math.ceil(length*5);
@@ -102,7 +106,7 @@ export function visible(a:Point,b:Point,r:number){
  let z=a.z;
  for(let i=1;i<=steps;i++){
   const t=i/steps,x=a.x+(b.x-a.x)*t,nextZ=a.z+(b.z-a.z)*t;
-  if(!clear(x,z,r)||!clear(x,nextZ,r))return false;
+  if(!open(x,z,r)||!open(x,nextZ,r))return false;
   z=nextZ;
  }
  return true;
@@ -114,7 +118,7 @@ function closest(p:Point,m:Uint8Array,r=0){
   if(Math.abs(x)>=HALF_W||Math.abs(z)>=HALF_H)continue;
   const i=index(x,z);if(!m[i])continue;
   const a=Math.hypot(x-p.x,z-p.z);
-  if(a<d&&(!r||visible(p,{x,z},r))){best=i;d=a;}
+  if(a<d&&(!r||visible(p,{x,z},r)&&(r>1||a<1.6||visible(p,{x,z},r,step)))){best=i;d=a;}
  }
  return best;
 }
@@ -150,7 +154,7 @@ export function path(start:Point,end:Point,drive:boolean):Point[]{
  if(![start,end].every(p=>Math.abs(p.x)<=HALF_W&&Math.abs(p.z)<=HALF_H))return [];
  const radius=drive?vanRadius:.43;
  // Honor short taps exactly, without turning toward an unrelated grid point first.
- if(distance(start,end)<8&&clear(end.x,end.z,radius)&&visible(start,end,radius))return [{x:end.x,z:end.z}];
+ if(distance(start,end)<8&&step(end.x,end.z,radius)&&visible(start,end,radius,step))return [{x:end.x,z:end.z}];
  const route=findPath(start,end,radius,mesh(drive,drive?vanRadius:.74));
  return drive||route.length?route:findPath(start,end,radius,mesh(false,radius));
 }
@@ -193,7 +197,7 @@ function findPath(start:Point,end:Point,r:number,m:Uint8Array){
       previous=direction;
     }
     route.reverse();
-    if(clear(end.x,end.z,r)&&visible(goal,end,r)&&distance(goal,end)>.001)
+    if(step(end.x,end.z,r)&&visible(goal,end,r,step)&&distance(goal,end)>.001)
      route.push({x:end.x,z:end.z});
     return soften(start,route,r);
   }
@@ -229,7 +233,7 @@ function soften(start:Point,route:Point[],r:number){
     }
     if(onRoad<count*.8)continue;
    }
-   if(visible(base,to,r)){take=n;break;}
+   if(visible(base,to,r,step)){take=n;break;}
   }
   base=route[take];output.push(base);i=take;
  }

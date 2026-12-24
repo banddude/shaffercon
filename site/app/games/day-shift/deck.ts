@@ -1,6 +1,7 @@
 // The skateboard, the launch ramps and the speech bubbles of the street.
 import * as T from 'three';
-import {Batch,lettering} from './site/clay';
+import {Batch} from './site/clay';
+import {inks,logoDecal} from './decal';
 import {face,ramps} from './ramps';
 
 const tint=new T.Color();
@@ -23,7 +24,7 @@ export function makeDeck(){
  const root=new T.Group(),wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T.DoubleSide}),grip=new T.MeshStandardMaterial({vertexColors:true,roughness:.95});
  const paint=new T.MeshStandardMaterial({color:0x2b7fbd,emissive:0x2b7fbd,emissiveIntensity:.34,roughness:.32});
  const under=ply(.146,0xffffff,true);
- const art=lettering('SHAFFER',.62,.17,{fg:'#ffffff',weight:800,size:.95});art.rotation.set(Math.PI/2,0,Math.PI/2);art.position.set(0,.142,0);
+ const art=logoDecal(.66,{ink:inks.white,px:512,rough:.35});art.rotation.set(Math.PI/2,0,Math.PI/2);art.position.set(0,.142,0);
  const gear=new Batch();
  for(const s of [-1,1]){
   gear.box(0xc6ccd2,0,.128,.393*s,.13,.024,.2,{f:'metal',r:.008});gear.box(0xaab2ba,0,.1,.393*s,.075,.05,.09,{f:'metal',r:.012});gear.rod(0xc6ccd2,0,.073,.393*s,.021,.33,{rz:Math.PI/2,f:'metal',n:10});
@@ -46,11 +47,11 @@ export function rampArt(scene:T.Scene){
    b.add(flat,0xc99a63,0,0,0);
    for(let i=1;i<6;i++){const [z,y]=at(i/6);b.box(0x9c7040,0,y+.022,z,r.w,.004,.02,{r:0,rx:-Math.atan2(at(i/6+.02)[1]-at(i/6-.02)[1],.04*r.len)});}
    b.rod(0xcfd6dc,0,r.h+.018,r.len/2-.01,.03,r.w+.02,{rz:Math.PI/2,f:'metal'});
-   for(const s of [-1,1]){b.box(0x2b7fbd,s*(w+.012),r.h*.24,.55,.02,.16,1.5,{r:.004});b.box(0xffffff,s*(w-.12),.032,-r.len/2+.16,.1,.012,.3,{r:0});}
+   for(const s of [-1,1]){b.box(0xffffff,s*(w-.12),.032,-r.len/2+.16,.1,.012,.3,{r:0});}
    // Painted arrows on the way in.
    for(let i=0;i<3;i++)for(const s of [-1,1])b.box(0x2b7fbd,s*.2,.012,-r.len/2-.7-i*.62,.5,.006,.13,{r:0,ry:s*.62});
   });
-  const sign=lettering('SHAFFER',1.5,.3,{fg:'#1b1d21',weight:800,size:.9});sign.position.set(r.x-Math.cos(r.angle)*(w+.024)+Math.sin(r.angle)*.66,r.h*.24,r.z+Math.sin(r.angle)*(w+.024)+Math.cos(r.angle)*.66);sign.rotation.y=r.angle-Math.PI/2;void sign;
+  for(const s of [-1,1]){const d=logoDecal(1.3,{bg:'#ffffff',px:512});d.position.set(r.x+Math.cos(r.angle)*s*(w+.026)+Math.sin(r.angle)*.72,.27,r.z-Math.sin(r.angle)*s*(w+.026)+Math.cos(r.angle)*.72);d.rotation.y=r.angle+s*Math.PI/2;out.add(d);}
  }
  if(ramps.length)out.add(b.build());scene.add(out);return out;
 }

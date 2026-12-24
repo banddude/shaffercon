@@ -39,7 +39,7 @@ export function dress(m:Me,rank=0,board=false):Look{
  if(board&&!o.skate)colors.hat=0x2b7fbd;
  // A curly or tall cut tucks under a hat. Only what sticks out is kept.
  const hair=m.style==='none'?[]:hat.length&&(m.style==='quiff'||m.style==='curls')?['hair_crop']:['hair_'+m.style];
- return {parts:[...faceParts,...hair,...(m.face==='none'?[]:[m.face]),...hat,...o.parts],colors};
+ return {parts:[...faceParts,...hair,...(m.face==='none'?[]:[m.face]),...hat,...o.parts],colors,crew:!['skate','aloha','pink'].includes(o.id)};
 }
 
 const base=['shirt','collar',...both('short','barearm','hand','shoe','shoesole'),'pants'];
@@ -83,7 +83,7 @@ export const cast:Record<string,Cast>={
 };
 export function castLook(id:string,far=false):Look{
  const c=cast[id],covered=c.parts.some(p=>p.startsWith('hat_'));
- return {parts:[...faceParts,...c.parts.map(p=>covered&&(p==='hair_curls'||p==='hair_quiff')?'hair_crop':p)],colors:c.colors,height:c.height,far};
+ return {parts:[...faceParts,...c.parts.map(p=>covered&&(p==='hair_curls'||p==='hair_quiff')?'hair_crop':p)],colors:c.colors,height:c.height,far,crew:['jo','tala','bix'].includes(id)};
 }
 /** Passers-by, repeatable from a number. */
 export function stranger(n:number):Look{
