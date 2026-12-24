@@ -1,7 +1,7 @@
 // Getting the game across a bad connection. Everything is fetched ahead of time, counted
 // for the progress bar and tried again when the line drops.
 export type Item={f:string;b:number};
-export type Pack={boot:string;css:Item;now:Item[];later:Item[];loading:string};
+export type Pack={boot:string;css:Item;now:Item[];story:Item[];later:Item[];loading:string};
 declare global{interface Window{__dayShift?:Pack}}
 export const pack=()=>typeof window==='undefined'?undefined:window.__dayShift;
 const got=new Map<string,Promise<void>>(),part=new Map<string,number>();
@@ -21,10 +21,23 @@ export function grab(x:Item,urgent=true){
  }catch(e){if(n>=9)throw e;await pause(Math.min(8000,500*1.8**n));}})();
  p.catch(()=>got.delete(x.f));got.set(x.f,p);return p;
 }
-/** Everything the city needs. */
-export function first(){const k=pack();if(!k)return Promise.resolve();goal=[k.css,...k.now];return Promise.all(goal.map(x=>grab(x))).then(()=>{});}
-/** The rest of the game, quietly, one at a time. */
-export async function rest(){const k=pack();if(!k)return;for(const x of k.later)try{await grab(x,false);}catch{}}
+/** The styles arrive through a normal stylesheet link, so they are only downloaded once. */
+export function sheet(x:Item):Promise<void>{
+ let p=got.get(x.f);if(p)return p;
+ p=(async()=>{for(let n=0;;n++){
+  const l=document.createElement('link');l.rel='stylesheet';l.href=x.f;l.dataset.dayShift='';
+  const ok=await new Promise<boolean>(d=>{l.onload=()=>d(true);l.onerror=()=>d(false);document.head.append(l);});
+  if(ok){part.set(x.f,x.b);tell();return;}l.remove();if(n>=9)throw new Error(x.f);await pause(Math.min(8000,500*1.8**n));
+ }})();
+ p.catch(()=>got.delete(x.f));got.set(x.f,p);return p;
+}
+/** Everything the city needs, and the first room too when the story starts indoors. */
+export function first(story=false){const k=pack();if(!k)return Promise.resolve();goal=[k.css,...k.now,...story?k.story:[]];tell();return Promise.all(goal.map(x=>x===k.css?sheet(x):grab(x))).then(()=>{});}
+/** The rest of the game, quietly, a couple of files at a time. */
+export async function rest(){
+ const k=pack();if(!k)return;const list=[...k.story,...k.later];
+ await Promise.all([0,1,2].map(async()=>{for(let x=list.shift();x;x=list.shift())try{await grab(x,false);}catch{}}));
+}
 /** After the first visit the game lives on the device. */
 export function keep(){
  if(!pack()||!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')return;

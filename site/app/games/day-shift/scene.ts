@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Person} from './crew/body';
 import {castLook,stranger,dress,me,type Me} from './crew/looks';
+import {Extra} from './crew/extra';
 import type {Stage} from './site/stage';
 import type {Bench} from './bench/bench';
 import {beam,helpSprite,makeCart} from './carts';
@@ -105,7 +106,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const feet=new T.Group();scene.add(feet);shadow(feet,.61,.41);
  shadow(truck.root,1.3,2.35);shadow(dog.root,.33,.41);
  const contacts=places.map(({id},i)=>{
-   const p=door(id),npc=new Person(castLook(hosts[id])),mark=new T.Sprite(badgeMat[0]);
+   const p=door(id),npc=new Extra(castLook(hosts[id])),mark=new T.Sprite(badgeMat[0]);
    npc.root.position.set(p.x,0,p.z);shadow(npc.root,.52,.34);
    scene.add(npc.root,mark);
    void i;return {id,p,npc,mark,offset:0};
@@ -115,9 +116,9 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    const [a,b]=points[i],len=Math.hypot(x-a,z-b);
    return len<23?[]:[{x:a,z:b,dx:(x-a)/len,dz:(z-b)/len,len,width}];
  }));
- const late:{npc:Person;busy:number}[]=[];
+ const late:{npc:Extra;busy:number}[]=[];
  const traffic=routes.map(({x,z,dx,dz,len,width},i)=>{
-   const walk=i%3===0||i===1,npc=walk?new Person(stranger(i)):null;
+   const walk=i%3===0||i===1,npc=walk?new Extra(stranger(i)):null;
    const obj=npc?.root||car(i),dir=i%2?-1:1,me2=npc?{npc,busy:0}:null;if(me2)late.push(me2);
    const side=(walk?width*.5+1.08:width*.235)*dir;
    obj.rotation.y=Math.atan2(dx*dir,dz*dir);shadow(obj,walk?.47:1.05,walk?.32:1.86);scene.add(obj);
@@ -131,7 +132,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     obj.position.set(x+pos*dx-side*dz,0,z+pos*dz+side*dx);
     const echo=lakes[1];
     obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
-    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9)game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1)*(npc?.style.height??1));npc?.update(t,dt,moving?1.43:0);}
+    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9)game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.update(t,dt,moving?1.43:0);}
    };
  });
  // People on the street have opinions.
@@ -144,12 +145,12 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  }
  function hush(){if(chat){chat.s.material.map?.dispose();chat.s.material.dispose();chat.s.removeFromParent();chat=null;}}
  // Somebody with a small problem and something next to them that quit working.
- type Local={f:Folk;npc:Person;art:T.Group;mark:T.Sprite;at:number};
+ type Local={f:Folk;npc:Extra;art:T.Group;mark:T.Sprite;at:number};
  let locals:Local[]=[],crowd:Folk[]|null=null;
  function gather(){
    if(crowd===game.folk)return;crowd=game.folk;hush();for(const l of locals){l.npc.dispose();l.npc.root.removeFromParent();discard(l.art);l.mark.material.map?.dispose();l.mark.material.dispose();l.mark.removeFromParent();}
    locals=crowd.map(f=>{
-    const npc=new Person(castLook(f.favor.look)),art=makeCart(f.favor),mark=helpSprite();npc.root.position.set(f.x,0,f.z);npc.root.rotation.y=f.yaw;shadow(npc.root,.5,.34);art.position.set(f.cart.x,0,f.cart.z);art.rotation.y=f.yaw;scene.add(npc.root,art,mark);live(art);return {f,npc,art,mark,at:-9};
+    const npc=new Extra(castLook(f.favor.look)),art=makeCart(f.favor),mark=helpSprite();npc.root.position.set(f.x,0,f.z);npc.root.rotation.y=f.yaw;shadow(npc.root,.5,.34);art.position.set(f.cart.x,0,f.cart.z);art.rotation.y=f.yaw;scene.add(npc.root,art,mark);live(art);return {f,npc,art,mark,at:-9};
    });
  }
  function neighbors(t:number,dt:number,hide:boolean){

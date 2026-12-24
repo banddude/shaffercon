@@ -8,6 +8,7 @@ import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
 import type SaveDeskType from './SaveDesk';
+import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
 import {Loading} from './play/Loading';
 import Logo from './Logo';
@@ -30,10 +31,8 @@ import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
-import {flat} from './flat';
 import {loadKit,wholeKit} from './crew/kit';
 import {Ops} from './company/ops';
-import {OpsView} from './company/OpsView';
 import {earn,ranks} from './company/logic';
 import type {Stage} from './site/stage';
 import type {Bench} from './bench/bench';
@@ -46,7 +45,7 @@ import type {Ground} from './crew/puffs';
 
 // Everything that is not the city itself arrives after the city does.
 const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
- Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
+ OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView}))),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
 // puzzle drawings, where they mean cheese, sunshine and hot sauce.
@@ -155,6 +154,8 @@ export default function DayShift({auto}:{auto?:string}){
  function start(free=false){
    if(game.newer()){window.location.reload();return;}
    if(audioOn())soundToggle(true);roam.current=free;
+   // Whatever you picked up while the city was loading is yours.
+   try{const n=Math.min(80,Math.floor(Number(sessionStorage.getItem('day-shift-bolts')))||0);sessionStorage.removeItem('day-shift-bolts');if(n>0){game.data.money+=n;ops.sync();window.setTimeout(()=>{game.note('$'+n+' from the ride in');game.hold=4;},2600);}}catch{}
    if(free){
     if(game.boating)game.dock();const a=game.data;if(!a.owned.includes('deck'))a.owned.push('deck');if(a.ride==='skate')a.ride='foot';if(!hired()&&!a.started.length)a.track='';
     game.call=pinned();game.note(fine()?'Drag to look. Shift to run. V for the van, B for the board.':'Left thumb walks. Drag the right side to look around.');game.hold=6;game.save();setSaved(true);opening.current=false;show('play');return;
@@ -297,8 +298,8 @@ export default function DayShift({auto}:{auto?:string}){
    function useFlat(){
     if(disposed||slow)return;
     // Without 3D there are no rooms to walk into, only the city and its games.
-    slow=true;plain.current=true;game.call=null;setFlat(true);world.current?.close();world.current=flat(surface(),game);
-    world.current.draw(0,.01,false);setReady(true);
+    slow=true;plain.current=true;game.call=null;world.current?.close();world.current=null;
+    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);world.current.draw(0,.01,false);setReady(true);});
    }
    async function setup(){
     if(typeof WebGL2RenderingContext==='undefined'){useFlat();return;}
@@ -319,7 +320,7 @@ export default function DayShift({auto}:{auto?:string}){
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
      canvas.addEventListener('webglcontextlost',useFlat,{once:true});
-    }catch{useFlat();}
+    }catch(e){console.error('Day Shift could not start in 3D',e);useFlat();}
     finally{window.clearTimeout(timer);}
    }
    function draw(now:number){
@@ -336,7 +337,7 @@ export default function DayShift({auto}:{auto?:string}){
      audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site');
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
      if(ops.mode==='city'){outside();return;}
-     if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);}catch{useFlat();}}
+     if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);}catch(e){console.error('Day Shift room',e);useFlat();}}
      return;
     }
     if(mode==='phone'||mode==='street'){
