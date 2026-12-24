@@ -18,7 +18,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.waitForFunction(()=>__ds.game.fishing.swing>.9,null,{timeout:9000,polling:16});await big.dispatchEvent('pointerdown',{button:0,pointerId:1,isPrimary:true});await big.dispatchEvent('pointerup',{button:0,pointerId:1});
  await p.waitForFunction(()=>__ds.game.fishing.phase==='fly'&&__ds.game.fishing.t>.42,null,{timeout:4000,polling:16});await shot('f2');
  await p.waitForFunction(()=>__ds.game.fishing.phase==='sink'&&__ds.game.fishing.t>.12,null,{timeout:4000,polling:16});await shot('f3');
- if(process.env.WHAT)await p.evaluate(id=>{const f=__ds.game.fishing;const k=f.step.bind(f);f.step=(dt,h)=>{const e=k(dt,h);if(e==='clunk'||e==='lost'&&!f.catch){f.phase='pull';f.reel=.22;f.catch={...(f.catch||{}),...id};return 'clunk';}return e;};},JSON.parse(process.env.WHAT));
+ if(process.env.WHAT)await p.evaluate(id=>{const f=__ds.game.fishing;const k=f.step.bind(f);let once=true;f.step=(dt,h)=>{const e=k(dt,h);if(once&&(e==='clunk'||e==='lost'&&!f.catch)){once=false;f.phase='pull';f.reel=.22;f.catch={...(f.catch||{}),...id};return 'clunk';}return e;};},JSON.parse(process.env.WHAT));
  await p.waitForFunction(()=>__ds.game.fishing.phase!=='sink',null,{timeout:6000,polling:16});
  // A robot thumb on the real button.
  await p.evaluate(()=>{const f=__ds.game.fishing;window.__bot=setInterval(()=>{const b=document.querySelector('[class*=big]');if(!b||f.phase!=='pull'){return;}const want=f.pin+f.v*.12<f.zone,is=__ds.game.tugging;if(want!==is)b.dispatchEvent(new PointerEvent(want?'pointerdown':'pointerup',{bubbles:true,button:0,pointerId:1,isPrimary:true}));},30);});
