@@ -7,7 +7,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
  await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(2600);
  await p.evaluate(()=>{Object.defineProperty(__ds.game,'rain',{get:()=>0,configurable:true});});await wait(500);await shot('f0');
- console.log(await p.evaluate(([x,z])=>{const g=__ds.game;g.data.position={x,z};return JSON.stringify(g.bank);},[x,z]));await wait(500);
+ console.log(await p.evaluate(([x,z])=>{const g=__ds.game;g.data.position={x,z};return JSON.stringify(g.bank);},[x,z]));await wait(900);await shot('fb');
  await p.getByRole('button',{name:'Magnet fish'}).click();await p.waitForFunction(()=>__ds.game.fishing,null,{timeout:8000});await wait(900);await shot('f1');
  const list=['cart','keys','socket','toaster','pan','hubcap','scooter','bike','sign','legs','larry','safe','trophy','drum','anvil','pedal','grounds','manhole','extinguisher','magnet'];
  if(process.env.ONLY==='junk'){
@@ -26,7 +26,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.waitForFunction(()=>__ds.game.fishing.phase!=='pull',null,{timeout:20000,polling:16});await wait(1100);await shot('f6');
  console.log(await p.evaluate(()=>JSON.stringify([__ds.game.fishing.phase,__ds.game.fishing.catch,__ds.game.log.fish,__ds.game.log.tally,document.querySelector('[class*=card]')?.innerText])));
  await p.getByRole('button',{name:'Throw again'}).click();await wait(700);await shot('f7');console.log(await p.evaluate(()=>__ds.game.fishing.phase));
- await p.evaluate(()=>{const f=__ds.game.fishing;f.phase='none';f.t=.1;f.text='Felt like copper pipe. Copper doesn’t stick to a magnet. That’s one way to know it’s copper.';__ds.act&&0;});await wait(1500);await shot('f8');
+ await p.keyboard.press('Space');await p.waitForFunction(()=>{const f=__ds.game.fishing;return f.phase==='pull'||f.phase==='none';},null,{timeout:9000,polling:16});await p.evaluate(()=>{const f=__ds.game.fishing;if(f.phase==='pull')f.reel=.001;});await wait(1900);await shot('f8');
  await p.getByRole('button',{name:'Done'}).click();await wait(900);await shot('f9');console.log(await p.evaluate(()=>[!!__ds.game.fishing,__ds.game.data.ride].join()));
  console.log('bad',JSON.stringify(bad));
 };
