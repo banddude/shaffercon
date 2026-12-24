@@ -5,7 +5,7 @@ import {dress} from '../crew/looks';
 import type {Bench,Env,Pt,Result,Sfx} from '../bench/bench';
 import type {bench as Makers} from '../bench/steps';
 import {fromLatLng,byId,lots,places,roads,distanceTo} from '../cityMap';
-import {clear,nearby,distance,type Point} from '../travel';
+import {clear,nearby,distance,type Point,reachable,roomy} from '../travel';
 import type {Adventure} from '../adventure';
 import {jobs,jobOf,spots,titleFor,twistOf,type Job,type Line,type Step} from './jobs';
 import {favorOf,type Folk} from './favors';
@@ -21,10 +21,13 @@ export const names:Record<string,string>={jo:'Jo',larry:'Lightning Larry',pell:'
 export const nameOf=(id:string)=>names[id]??favorOf(id)?.name??id[0].toUpperCase()+id.slice(1);
 const pick=<X>(a:readonly X[])=>a[Math.floor(Math.random()*a.length)];
 /** The front step of the building closest to an address. */
-function curb(at:[number,number]):Point{
+export function curb(at:[number,number]):Point{
  const [x,z]=fromLatLng(...at),lot=lots.reduce((p,q)=>Math.hypot(q.x-x,q.z-z)<Math.hypot(p.x-x,p.z-z)?q:p);
  const tries:[number,number][]=[[lot.x,lot.z+lot.d/2+1.5],[lot.x+lot.w/2+1.5,lot.z],[lot.x-lot.w/2-1.5,lot.z],[lot.x,lot.z-lot.d/2-1.5]];
- const ok=tries.find(([a,b])=>clear(a,b,.6))??tries[0];return nearby({x:ok[0],z:ok[1]});
+ // A step with a way in from the street, or the closest piece of sidewalk there is.
+ for(const [a,b] of tries)if(clear(a,b,.6)&&reachable({x:a,z:b}))return {x:a,z:b};
+ const [a,b]=tries[0];for(let k=.5;k<14;k+=.5)for(let i=0;i<24;i++){const q={x:a+k*Math.sin(i*Math.PI/12),z:b+k*Math.cos(i*Math.PI/12)};if(reachable(q))return q;}
+ return nearby({x:a,z:b});
 }
 
 export class Ops{
@@ -60,7 +63,7 @@ export class Ops{
  private seats?:(Point&{yaw:number})[];private crowd='';
  /** Sidewalk with a building behind it, a street in front and room for a cart. */
  private get walk(){const steps=this.seats?[]:[...jobs.map(j=>curb(j.at)),...spots.map(q=>curb([q[0],q[1]]))];return this.seats??=lots.flatMap(l=>{
-  const sides=[[0,1,l.d/2],[1,0,l.w/2],[-1,0,l.w/2],[0,-1,l.d/2]].map(([a,b,h])=>({x:l.x+a*(h+1.5),z:l.z+b*(h+1.5),yaw:Math.atan2(a,b),a,b})).filter(p=>[-1.6,0,1.6].every(k=>clear(p.x+p.b*k,p.z-p.a*k,.55))&&clear(p.x+p.a*1.4,p.z+p.b*1.4,.5)&&!places.some(o=>distance(o,p)<10));
+  const sides=[[0,1,l.d/2],[1,0,l.w/2],[-1,0,l.w/2],[0,-1,l.d/2]].map(([a,b,h])=>({x:l.x+a*(h+1.5),z:l.z+b*(h+1.5),yaw:Math.atan2(a,b),a,b})).filter(p=>[-1.6,0,1.6].every(k=>clear(p.x+p.b*k,p.z-p.a*k,.55))&&clear(p.x+p.a*1.4,p.z+p.b*1.4,.5)&&roomy(p.x-p.a*.42,p.z-p.b*.42,.85)&&roomy(p.x+p.b*1.16,p.z-p.a*1.16,.34)&&reachable({x:p.x+p.a*1.4,z:p.z+p.b*1.4})&&!places.some(o=>distance(o,p)<10));
   const [best]=sides.map(p=>({p,gap:Math.min(...roads.map(r=>distanceTo(p.x,p.z,r.points)-r.width/2))})).filter(q=>q.gap>1.9&&q.gap<7).sort((p,q)=>p.gap-q.gap);
   return best?[{x:best.p.x,z:best.p.z,yaw:best.p.yaw}]:[];
  }).filter(p=>!steps.some(q=>distance(p,q)<8));}

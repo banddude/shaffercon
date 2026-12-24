@@ -15,10 +15,16 @@ export const shared={
 type Mood={sun:T.Vector3;sky:T.Vector3;dirt:T.Vector3;zen:T.Vector3;hor:T.Vector3;cool:T.Vector3;glow:T.Vector3;fog:number};
 export const day:Mood={sun:c(2.95,2.06,1.20),sky:c(.32,.45,.70),dirt:c(.42,.32,.24),zen:c(.10,.33,.78),hor:c(1.10,.82,.56),cool:c(.62,.76,.92),glow:c(1.25,.64,.28),fog:1/290};
 export const night:Mood={sun:c(.20,.27,.48),sky:c(.13,.15,.30),dirt:c(.11,.08,.12),zen:c(.018,.026,.085),hor:c(.26,.15,.26),cool:c(.14,.12,.28),glow:c(.10,.12,.20),fog:1/230};
-/** Blend the whole mood of the city. 1 is afternoon, 0 is night. */
+export const dusk:Mood={sun:c(2.15,.98,.40),sky:c(.33,.31,.54),dirt:c(.36,.22,.21),zen:c(.085,.13,.42),hor:c(1.30,.50,.23),cool:c(.50,.34,.56),glow:c(1.7,.60,.20),fog:1/255};
+/** Blend the whole mood of the city. 1 is afternoon, a half is sunset, 0 is night. */
 export function setDay(k:number){
- const s=shared,m=(to:{value:T.Vector3},n:'sun'|'sky'|'dirt'|'zen'|'hor'|'cool'|'glow')=>to.value.lerpVectors(night[n],day[n],k);
- m(s.uSunC,'sun');m(s.uSkyC,'sky');m(s.uDirtC,'dirt');m(s.uZen,'zen');m(s.uHor,'hor');m(s.uCool,'cool');m(s.uGlow,'glow');s.uDay.value=k;s.uFog.value=night.fog+(day.fog-night.fog)*k;
+ const s=shared,low=k<.5,from=low?night:dusk,to=low?dusk:day,f=low?k*2:k*2-1,m=(o:{value:T.Vector3},n:'sun'|'sky'|'dirt'|'zen'|'hor'|'cool'|'glow')=>o.value.lerpVectors(from[n],to[n],f);
+ m(s.uSunC,'sun');m(s.uSkyC,'sky');m(s.uDirtC,'dirt');m(s.uZen,'zen');m(s.uHor,'hor');m(s.uCool,'cool');m(s.uGlow,'glow');s.uDay.value=low?k*.8:.4+(k-.5)*1.2;s.uFog.value=from.fog+(to.fog-from.fog)*f;
+}
+/** What the light is doing at an hour of the day. */
+export function daylight(hour:number){
+ const h=((hour%24)+24)%24,ramp=(a:number,b:number)=>{const t=Math.max(0,Math.min(1,(h-a)/(b-a)));return t*t*(3-2*t);};
+ if(h>=7.4&&h<16.6)return 1;if(h>=16.6&&h<18.3)return 1-ramp(16.6,18.3)*.5;if(h>=18.3&&h<19.6)return .5-ramp(18.3,19.6)*.5;if(h>=5.4&&h<6.4)return ramp(5.4,6.4)*.5;if(h>=6.4&&h<7.4)return .5+ramp(6.4,7.4)*.5;return 0;
 }
 
 /** Tiling noise. Red is soft clouds, green is fine speckle, blue is leafy cells, alpha is ridges for cracks. */
@@ -85,7 +91,11 @@ varying vec3 vW,vN;varying vec4 vC;varying vec2 vU;flat varying vec4 vS;flat var
 #include <common>
 #include <shadowmap_pars_vertex>
 void main(){
- vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*(face.xyz-128.)/127.);vK=int(face.w+.5);vC=vec4(pow(tone.rgb,vec3(2.2)),tone.a);vU=uv;vS=trait;
+ mat4 I=modelMatrix;
+ #ifdef USE_INSTANCING
+ I=modelMatrix*instanceMatrix;
+ #endif
+ vec4 w=I*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(I)*(face.xyz-128.)/127.);vK=int(face.w+.5);vC=vec4(pow(tone.rgb,vec3(2.2)),tone.a);vU=uv;vS=trait;
  #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
  vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*vec4(vW+vN*.03,1.);
  #endif
@@ -115,7 +125,7 @@ vec3 room(vec2 p,vec2 k,vec2 h,float depth,float seed,bool shop,out float lit){
  vec3 wall=mix(vec3(.62,.52,.40),vec3(.45,.52,.55),hash(vec2(seed,3.1)));if(shop)wall=mix(wall,vec3(.75,.70,.62),.6);
  vec3 k3=wall*(back>.5?.62:side>.5?.42:q.y>0.?.75:.30);
  if(shop){
-  if(back>.5||side>.5){float kind=hash(vec2(seed,2.2)),wide=kind<.4?7.5:kind<.75?4.6:2.6;vec2 g=vec2((back>.5?q.x:d)*wide,(q.y+h.y)*(kind<.75?2.5:1.25));vec2 i=floor(g),f=fract(g);float r=hash(i+seed);vec3 stuff=.5+.45*cos(6.283*(vec3(0.,.33,.67)+hash(vec2(seed,7.1))+r*(kind<.4?.45:.22)));stuff=mix(stuff,vec3(.60,.52,.42),.35+.3*hash(i.yx));float tall=.30+.52*hash(i.yx+seed),on=step(.12,r)*step(f.y,tall)*step(.06,f.x)*step(f.x,.94)*step(q.y,h.y*.5);k3=mix(k3,stuff*stuff*(.45+.35*f.y/tall),on);k3*=mix(1.,.40,step(.94,f.y));}
+  if(back>.5||side>.5){float kind=hash(vec2(seed,2.2)),wide=kind<.4?7.5:kind<.75?4.6:2.6;vec2 g=vec2((back>.5?q.x:d)*wide,(q.y+h.y)*(kind<.75?2.5:1.25));vec2 i=floor(g),f=fract(g);float r=hash(i+seed);vec3 stuff=.5+.45*cos(6.283*(vec3(0.,.33,.67)+hash(vec2(seed,7.1))+r*(kind<.4?.45:.22)));stuff=mix(stuff,vec3(.60,.52,.42),.50+.3*hash(i.yx));float tall=.30+.52*hash(i.yx+seed),on=step(.12,r)*step(f.y,tall)*step(.06,f.x)*step(f.x,.94)*step(q.y,h.y*.5);k3=mix(k3,stuff*stuff*(.45+.35*f.y/tall),on);k3*=mix(1.,.40,step(.94,f.y));}
   else if(q.y>0.){k3+=vec3(1.6,1.45,1.15)*step(.72,fract(q.x*.9+.3))*step(.2,fract(d*.8));}
  }else{
   float n=hash(vec2(seed,8.8));if(back>.5){k3=mix(k3,vec3(.32,.20,.13),step(abs(q.x-h.x*(n-.5)),h.x*.42)*step(q.y,-h.y*.15));k3=mix(k3,.5+.5*cos(6.283*(vec3(0.,.33,.67)+n)),step(abs(q.x+h.x*.35),h.x*.22)*step(abs(q.y-h.y*.35),h.y*.25)*.8);}

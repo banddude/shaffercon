@@ -60,7 +60,9 @@ export function clear(x:number,z:number,r=.43,kickers=true){
 }
 /** Room around a pair of boots. footing.ts fills this in, so walking routes go around benches and trunks. */
 export const boots:{room:((x:number,z:number)=>number)|null}={room:null};
-const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||!boots.room||boots.room(x,z)>=.36);
+/** Nothing within r: no trunk, pole, bench or bin. */
+export const roomy=(x:number,z:number,r:number)=>!boots.room||boots.room(x,z)>=r;
+const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||roomy(x,z,.36));
 /** The tallest wall at a point. Used to keep the chase camera out of buildings. */
 export function wallAt(x:number,z:number,r=.45){
  let h=0;
@@ -133,6 +135,8 @@ function closest(p:Point,m:Uint8Array,r=0){
 export function canPark(p:Point,angle:number){
  return Number.isFinite(angle)&&clear(p.x,p.z,vanRadius)&&closest(p,mesh(true,vanRadius),vanRadius)>=0;
 }
+/** Can somebody on foot actually get to this spot from the shop? */
+export function reachable(p:Point){const i=clear(p.x,p.z)&&roomy(p.x,p.z,.5)?closest(p,mesh(false,.74),.43):-1;return i>=0&&distance(point(i),p)<1.5;}
 function nearestStreet(p:Point,m:Uint8Array){
  let best=-1,cost=Infinity;
  for(let i=0;i<m.length;i++)if(m[i]){

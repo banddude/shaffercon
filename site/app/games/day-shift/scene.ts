@@ -10,12 +10,14 @@ import type {Folk} from './company/favors';
 import {lamps} from './company/ops';
 import {paint} from '../night-shift/view';
 import {streets,setDay,shared,DIP} from './town';
-import {shaded,sunDir} from './town/look';
+import {daylight,shaded,sunDir} from './town/look';
 import {streetDistance} from './streetLayout';
 import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
 import {puppy} from './motion';
 import {van,car} from './town/vehicles';
+import {Clutter,type Knock,type Mover} from './town/clutter';
+import {Skids} from './town/skids';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
 import {tape} from './tape';
@@ -85,13 +87,13 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
- scene.background=new T.Color(0xe8d3bd);scene.fog=new T.Fog(0xe9cfb4,50,420);
+ scene.fog=new T.Fog(0xe9cfb4,50,420);
  const sun=new T.DirectionalLight(0xffe1b3,2.04);
  const hemi=new T.HemisphereLight(0xdcecff,0xc09f86,1.5),fill=new T.DirectionalLight(0xffeedd,.95);scene.add(hemi,sun,sun.target,fill,fill.target);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
  Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:70});
  const shop=byId.shop;
- const town=streets(scene,r);landmarks(scene);let light=1;
+ const town=streets(scene,r);landmarks(scene);let light=1;const cool=new T.Color();
  const highlights=railArt(scene);rampArt(scene);
  const lights=nightLights(scene),circuit=raceArt(scene);let dusk=false;
  const plots=scene.children.filter(o=>o.userData.place);
@@ -119,10 +121,13 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    const [a,b]=points[i],len=Math.hypot(x-a,z-b);
    return len<23?[]:[{x:a,z:b,dx:(x-a)/len,dz:(z-b)/len,len,width}];
  }));
- const late:{npc:Extra;busy:number}[]=[];
+ const autos:T.Object3D[]=[];
+ const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number}[]=[];
+ const scram=(w:{npc:Extra;busy:number;hop:number},t:number)=>{if(t-w.hop<3.2)return false;w.hop=t;w.npc.play('cheer','wow');w.busy=t+2.6;return true;};
+ const headed=(o:T.Vector3,ahead:number,wide:number)=>{const a=game.data.angle,p=game.player,s=Math.sin(a),c=Math.cos(a),dx=o.x-p.x,dz=o.z-p.z,u=(dx*s+dz*c)*(game.wheel.pace<0?-1:1);return u>-1&&u<ahead&&Math.abs(dx*c-dz*s)<wide;};
  const traffic=routes.map(({x,z,dx,dz,len,width},i)=>{
    const walk=i%3===0||i===1,npc=walk?new Extra(stranger(i)):null;
-   const obj=npc?.root||car(i),dir=i%2?-1:1,me2=npc?{npc,busy:0}:null;if(me2)late.push(me2);
+   const obj=npc?.root||car(i),dir=i%2?-1:1,me2=npc?{npc,busy:0,hop:-9,out:0}:null;if(me2)late.push(me2);else autos.push(obj);
    const side=(walk?width*.5+1.08:width*.235)*dir;
    obj.rotation.y=Math.atan2(dx*dir,dz*dir);shadow(obj,walk?.47:1.05,walk?.32:1.86);if(!walk)live(obj);scene.add(obj);
    let pos=(i*13.71+7)%len;
@@ -130,12 +135,14 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     const next=(pos+len+dir*dt*(walk?1.43:5.45+i%4))%len;
     const dest={x:x+next*dx-side*dz,z:z+next*dz+side*dx};
     if(me2&&me2.busy&&t>me2.busy){me2.busy=0;npc!.play('none','calm');}
+    const steering=game.driving&&!game.route.length;let up=0;
+    if(me2){const k=(t-me2.hop)/.52;if(k>=0&&k<1)up=.62*Math.sin(pi*k);me2.out+=((t-me2.hop<2.4?1.05:0)-me2.out)*(1-Math.exp(-dt*(t-me2.hop<2.4?8:1.6)));if(steering&&game.speed>3.4&&obj.visible&&headed(obj.position,2.6+game.speed*.42,1.75)&&scram(me2,t))shout('van',t,9);}
     const moving=!me2?.busy&&distance(dest,game.player)>(walk?1.08:3.6)&&distance(dest,game.data.van)>3.87;
     if(moving)pos=next;
-    obj.position.set(x+pos*dx-side*dz,walk?0:-DIP,z+pos*dz+side*dx);
+    {const s=side+(me2?.out??0)*Math.sign(side);obj.position.set(x+pos*dx-s*dz,walk?up:-DIP,z+pos*dz+s*dx);}
     const echo=lakes[1];
-    obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?.82:2.8)&&distance(obj.position,game.data.van)>2.88;
-    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9)game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.update(t,dt,moving?1.43:0);}
+    obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?steering?.2:.5:steering?1.2:game.driving?2.8:.7)&&(steering||distance(obj.position,game.data.van)>(walk?1.3:2.6));
+    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9&&!(up&&game.driving))game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.update(t,dt,moving?1.43:0);}
    };
  });
  // People on the street have opinions.
@@ -145,6 +152,11 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    const p=game.player,near=[...walkers.map(w=>w.npc),...contacts.map(c=>c.npc)].filter(n=>n.root.visible&&Math.hypot(n.root.position.x-p.x,n.root.position.z-p.z)<range).sort((a,b)=>a.root.position.distanceTo(actor.root.position)-b.root.position.distanceTo(actor.root.position))[0];
    if(!near)return false;hush();const s=bubble(pickOf(barks[kind]));scene.add(s);chat={s,who:near.root,at:t};quiet=t+7+Math.random()*6;
    const w=walkers.find(x=>x.npc===near);if(w&&act){near.play(act,act==='facepalm'?'sad':'happy');w.busy=t+1.7;}return true;
+ }
+ /** Everybody hears it. Everybody has something to say. Returns how many cars talked back. */
+ function honk(t:number){
+   let jumped=false,cars=0;for(const w of walkers)if(w.npc.root.visible&&distance(w.npc.root.position,game.player)<9&&scram(w,t))jumped=true;
+   if(jumped||t>quiet-5)shout('honk',t,11);for(const o of autos)if(o.visible&&distance(o.position,game.player)<16)cars++;return cars;
  }
  function hush(){if(chat){chat.s.material.map?.dispose();chat.s.material.dispose();chat.s.removeFromParent();chat=null;}}
  // Somebody with a small problem and something next to them that quit working.
@@ -193,22 +205,23 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const color=new T.Color(),matrix=new T.Object3D();
  for(let i=0;i<68;i++)sparkle.setColorAt(i,color.setHex([paint.blue,paint.hot,paint.gold,paint.mint][i%4]));
  sparkle.material=material(0xffffff);scene.add(sparkle);sparkle.frustumCulled=false;
- actor.root.rotation.order='YXZ';
+ actor.root.rotation.order=truck.root.rotation.order='YXZ';
  // Larry was here. And here. And here.
  const pink=new T.InstancedMesh(new T.CylinderGeometry(1,1,.17,14),new T.MeshStandardMaterial({color:0xff6fa8,roughness:.45,emissive:0xff4f93,emissiveIntensity:.35}),tape.length);pink.castShadow=true;pink.frustumCulled=false;scene.add(pink);let peeled=-1;
  // Steel on steel. Hot little streaks that fall behind the trucks.
  const sparks=new T.InstancedMesh(new T.BoxGeometry(.022,.022,.2),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),26);sparks.frustumCulled=false;for(let i=0;i<26;i++)sparks.setColorAt(i,color.setHex([0xfff3c4,0xffd257,0xff9a2e][i%3]));scene.add(sparks);
  // Dust from the wheels.
  // Boots on the street: what they landed on, for the sound, and the dust they kick up.
- const falls:(Landing&{on:Ground})[]=[],kicked=new Puffs(44);scene.add(kicked.mesh);
+ const falls:(Landing&{on:Ground})[]=[],kicked=new Puffs(110,shared);scene.add(kicked.mesh);
  actor.gait.land=l=>{
   if(game.boating||game.driving)return;const lawn=parks.some(q=>((l.x-q.x)/q.rx)**2+((l.z-q.z)/q.rz)**2<1)&&!streetAt(l.x,l.z),on:Ground=lawn?'grass':'stone',a=game.data.angle;
   falls.push({...l,on});if(falls.length>6)falls.shift();kicked.step(l,on,Math.sin(a)*game.speed,Math.cos(a)*game.speed);
  };
- const dust=new T.InstancedMesh(new T.IcosahedronGeometry(.11,1),new T.MeshBasicMaterial({color:0xf2e6d8,transparent:true,opacity:.72,depthWrite:false}),12);dust.frustumCulled=false;scene.add(dust);
  for(const o of [truck.root,dog.root,boat,actor.root,deck])live(o);
+ const junk=new Clutter(step),knocks:Knock[]=[],hitter:Mover={x:0,z:0,vx:0,vz:0,air:0,r:.32},went=new T.Vector3();scene.add(junk.group);
+ const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,puff=9;const puffs=new Float32Array(3*12),puffAt=new T.Vector3();
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -223,14 +236,15 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      camera.aspect=w/h;camera.updateProjectionMatrix();
    }
    const a=game.data,p=game.player,skating=a.ride==='skate';
-   const late=a.night||game.evening||!!game.flight;
+   const late=a.night||!!game.flight||daylight(game.hour)<.3;
    if(late!==dusk||fly.on!==!!game.flight){
     dusk=late;fly.on=!!game.flight;const haze=scene.fog as T.Fog;haze.near=fly.on?90:60;haze.far=fly.on?420:250;
    }
-   // Evening comes on over a few seconds.
-   const to=late?0:1;light=first?to:light+clamp(to-light,-dt*.4,dt*.4);setDay(light);
-   sun.intensity=lerp(1.5,7.9,light);sun.color.setRGB(lerp(.42,1,light),lerp(.56,.81,light),lerp(1,.57,light));hemi.intensity=lerp(1.5,2.3,light);hemi.color.setRGB(lerp(.42,.54,light),lerp(.50,.72,light),1);hemi.groundColor.setRGB(lerp(.34,.57,light),lerp(.26,.45,light),lerp(.42,.35,light));
-   fill.intensity=lerp(.8,.55,light);scene.fog!.color.setRGB(lerp(.17,.92,light),lerp(.12,.76,light),lerp(.24,.62,light));r.toneMappingExposure=lerp(1.25,outside,light);
+   // Evening comes on slowly, the lamps come up and the windows follow.
+   const to=fly.on||a.night?0:daylight(game.hour);light=first?to:light+clamp(to-light,-dt*.35,dt*.35);setDay(light);
+   {const {uSunC:q,uSkyC:e,uDirtC:g}=shared,m=Math.max(q.value.x,q.value.y,q.value.z),n=Math.max(e.value.x,e.value.y,e.value.z);
+    sun.intensity=m*pi*.86;sun.color.setRGB(q.value.x/m,q.value.y/m,q.value.z/m);hemi.intensity=n*pi;hemi.color.setRGB(e.value.x/n,e.value.y/n,e.value.z/n);hemi.groundColor.setRGB(g.value.x/n,g.value.y/n,g.value.z/n);}
+   fill.intensity=lerp(.8,.55,light);scene.fog!.color.setRGB(shared.uHor.value.x*.8,shared.uHor.value.y*.85,shared.uHor.value.z).lerp(cool.setRGB(shared.uCool.value.x,shared.uCool.value.y,shared.uCool.value.z),.5);r.toneMappingExposure=light>.5?lerp(.92,outside,light*2-1):lerp(1.25,.92,light*2);
    lights(t,dusk,a.night||fly.on,fly.on?3.2:1,p.x,p.z);
    const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
    const blend=snap?1:1-Math.exp(-9*dt);
@@ -279,7 +293,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
       game.look+=delta*(1-Math.exp(-dt*rig.r*pace*ease*mine));if(mine>=1&&pace>.3)game.tilt*=Math.exp(-dt*.9);
      }
      for(const k of ['d','h','y','f','r'] as const)chase[k]+=(rig[k]-chase[k])*(snap?1:1-Math.exp(-4*dt));
-     const lift=skating?(game.skate.lock?.rail.height||0)*.6+Math.max(0,game.skate.pose(game.jump).height)*.42+game.lift*.8:0;
+     const lift=skating?(game.skate.lock?.rail.height||0)*.6+Math.max(0,game.skate.pose(game.jump).height)*.42+game.lift*.8:game.driving?game.wheel.y*.62:0;
      groundLift+=(lift-groundLift)*(snap?1:1-Math.exp(-8*dt));
      eye.set(p.x,groundLift,p.z);
      focus.lerp(eye,snap?1:1-Math.exp(-(game.driving?14:18)*dt));
@@ -327,6 +341,12 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
    else{if(actor.act==='sit'||actor.act==='slam')actor.play('none','calm');actor.update(t,dt,intro?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   // Anything loose on the sidewalk finds out who is coming.
+   if(!intro&&!game.boating&&!game.flight&&!race){
+    const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
+    junk.step(dt,hitter);for(const k of junk.knocks){knocks.push(k);if(k.first&&k.force>.35&&t>quiet-5)shout('mess',t,12,'shrug');}if(knocks.length>14)knocks.splice(0,knocks.length-14);
+   }
+   went.set(p.x,0,p.z);
    feet.position.set(actor.root.position.x,lifted+sink,actor.root.position.z);feet.visible=actor.root.visible&&!game.boating;
    deck.visible=riding;
    if(down){
@@ -342,7 +362,14 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    truck.root.visible=!game.jam;
    truck.root.position.set(intro?shop.x+4.63:a.van.x,intro?0:step(a.van.x,a.van.z),intro?shop.z+5.7:a.van.z);
    truck.root.rotation.y=intro?-.53:a.van.angle;
-   truck.animate(t,game.driving?game.speed:0,clamp(game.steer,-1,1));
+   {
+    const v=game.wheel,mine=game.driving&&!intro,free=mine&&!game.route.length;truck.root.rotation.x=free?-v.pitch:0;if(free)truck.root.position.y=Math.max(truck.root.position.y,step(p.x,p.z)+v.y);
+    truck.animate(t,mine?free?v.pace:game.speed:0,mine?clamp(game.steer,-1,1):0,free?v.yaw:undefined,free?v.slip:0,free&&v.flying);
+    if(free&&v.landed>.12){truck.bounce(Math.min(1,v.landed*1.1));jolt=Math.max(jolt,Math.min(1.3,v.landed*1.1));kicked.slam(p.x,p.z,Math.min(1,v.landed));}
+    if(free&&v.hit>.12){jolt=Math.max(jolt,v.hit*1.35);truck.bounce(v.hit*.3);}
+    const sliding=free&&!v.flying&&v.slip>.34&&game.speed>2;fume+=dt;const s=Math.sin(a.angle),c=Math.cos(a.angle),puffing=sliding&&fume>.034;if(puffing)fume=0;
+    for(const i of [0,1]){const lx=i?.86:-.86,x=p.x+c*lx-s*1.30,z=p.z-s*lx-c*1.30;skids.lay(i,x,z,step(x,z),sliding);if(puffing)kicked.smoke(x,z,v.vx,v.vz,v.slip);}
+   }
    dog.root.visible=intro||!!game.dog||game.following;
    if(dog.root.visible){
     const at=intro?{x:shop.x+.2,z:shop.z+7.94}:shot&&game.following?{x:p.x+1.05,z:p.z+.45}:game.dog||{x:p.x-1.2-Math.sin(a.angle),z:p.z-Math.cos(a.angle)};
@@ -403,9 +430,9 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     const u=line[n-1],v=line[n],k=offset/Math.max(.01,distance(u,v));
     o.position.set(u.x+k*(v.x-u.x),.24,u.z+k*(v.z-u.z));offset+=1;
    }
-   kicked.tick(dt);puff+=dt;const spray=skating&&puff<.5&&!intro,rail=skating?game.skate.lock:null;
+   kicked.tick(dt);const rail=skating?game.skate.lock:null;
    sparkle.visible=!!game.win||!!race?.finished||!!game.jam&&!game.jam.left;
-   sparks.visible=!!rail&&!grinds[rail.kind].slide&&game.speed>.5;dust.visible=spray||skating&&game.skate.skid>.3&&game.speed>2;
+   sparks.visible=!!rail&&!grinds[rail.kind].slide&&game.speed>.5;if(skating&&game.skate.skid>.3&&game.speed>2){fume+=dt;if(fume>.03){fume=0;kicked.scuff(p.x-hx*.3,p.z-hz*.3,hx*game.speed,hz*game.speed);}}
    if(sparks.visible&&rail){
     const both=rail.kind===0,back=grinds[rail.kind].on<0;
     for(let i=0;i<26;i++){
@@ -414,13 +441,6 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
       matrix.rotation.set(-.4+f*1.5,Math.atan2(rail.ux,rail.uz)+fan*.5,0,'YXZ');matrix.scale.setScalar(Math.max(.01,1.25-f*1.15));matrix.updateMatrix();sparks.setMatrixAt(i,matrix.matrix);
     }
     matrix.scale.setScalar(1);sparks.instanceMatrix.needsUpdate=true;
-   }
-   if(dust.visible){
-    const k=spray?puff/.5:.5;
-    for(let i=0;i<12;i++){const u=i*pi/6,f=(t*2.6+i*.37)%1,r=.25+k*(.7+.5*puffs[i*3]);
-     if(spray)matrix.position.set(puffAt.x+Math.cos(u)*r,puffAt.y+.07+k*.3*puffs[i*3+1],puffAt.z+Math.sin(u)*r);else matrix.position.set(p.x-hx*f*.9+hz*(i%4-1.5)*.17,.08+f*.3,p.z-hz*f*.9-hx*(i%4-1.5)*.17);
-     matrix.rotation.set(u,k*5+i,u);matrix.scale.setScalar((spray?1.1:.7)*(1-(spray?k:f)*.92));matrix.updateMatrix();dust.setMatrixAt(i,matrix.matrix);}
-    matrix.scale.setScalar(1);dust.instanceMatrix.needsUpdate=true;
    }
    if(sparkle.visible){
     sparkle.count=68;
@@ -453,7 +473,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  /** The camera, the dust and the sidewalk react to what the board just did. */
  function react(f:Fx,t:number){
    if(f.kind==='land'||f.kind==='slam'||f.kind==='rail'){
-     jolt=Math.min(1.5,f.kind==='slam'?1.4:f.kind==='rail'?.4:.28*f.power);puff=f.kind==='rail'?9:0;puffAt.set(game.player.x,game.lift,game.player.z);for(let i=0;i<puffs.length;i++)puffs[i]=Math.random();
+     jolt=Math.min(1.5,f.kind==='slam'?1.4:f.kind==='rail'?.4:.28*f.power);if(f.kind!=='rail')kicked.burst(game.player.x,game.lift,game.player.z,f.kind==='slam'?1:.4+.15*f.power);
    }
    if(f.kind==='slam')shout('bail',t,14,'facepalm');else if(f.kind==='bank'&&f.power>=4)shout('combo',t,16,'cheer');else if((f.kind==='rail'||f.kind==='over')&&t>quiet-4&&Math.random()<.4)shout('skate',t,11,'point');
  }
@@ -494,5 +514,5 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{knocks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

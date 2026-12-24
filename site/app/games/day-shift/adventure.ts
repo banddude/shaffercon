@@ -1,6 +1,6 @@
 import type {Sound} from '../night-shift/game';
 import {StreetSkate,airtime,approach,bookSize,grinds,moveCount,tricks,type RideCheckpoint} from './skate';
-import {rampAt} from './ramps';
+import {rampAt,ramps} from './ramps';
 import {peel,tape,tapePay,tapePrize} from './tape';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance} from './travel';
@@ -16,7 +16,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];coach:number;tape:number[];
+  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -56,7 +56,8 @@ function read(raw?:string|null):Log{
  const trickBook=Array.isArray(book)?Array.from({length:bookSize},(_,i)=>i).filter(i=>book.includes(i)):[];
  const goals=Array.isArray(value?.goals)?skateList.map(g=>g.id).filter(id=>value!.goals.includes(id)):[];
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
- return {tape:stuck,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
+ return {tape:stuck,air,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -259,6 +260,13 @@ export class Adventure extends City{
     const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>=r)continue;
     const x=q.x+(d>.01?dx/d:Math.sin(f.yaw))*r,z=q.z+(d>.01?dz/d:Math.cos(f.yaw))*r;if(clear(x,z,.4)){p.x=x;p.z=z;}
    }
+ }
+ /** Taking a work van off a skate ramp pays once per ramp. Nobody knows who is paying. */
+ protected override leaped(id:string,seconds:number){
+   const r=ramps.find(q=>q.id===id)!,air=seconds.toFixed(1)+' seconds of air';
+   if(this.log.air.includes(id)){this.note(seconds>.9?air+'. The copper is fine.':air);return;}
+   this.log.air.push(id);const n=this.log.air.length,all=n===ramps.length,pay=all?250:40;this.data.money+=pay;if(this.home)this.home.money=this.data.money;this.save();this.feedback('perfect');
+   this.note(all?'All '+n+' ramps, in a van. +$'+pay+'. The insurance company is crying.':r.name+', in a van! '+n+' of '+ramps.length+' · +$'+pay);this.hold=4.2;
  }
  /** Pink tape peeled since the screen last looked. */
  peeled=0;

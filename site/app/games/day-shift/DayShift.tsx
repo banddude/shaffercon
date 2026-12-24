@@ -2,14 +2,16 @@
 
 import {useEffect,useReducer,useRef,useState,type CSSProperties,type PointerEvent} from 'react';
 import Link from 'next/link';
-import {Anchor,ArrowRight,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
+import {Anchor,ArrowRight,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
 import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
+import {ramps} from './ramps';
 import type SaveDeskType from './SaveDesk';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
+import type {Knock} from './town/clutter';
 import {Loading} from './play/Loading';
 import Logo from './Logo';
 import {useStick} from './useStick';
@@ -56,7 +58,9 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+/** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
+const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
 const fine=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(pointer:fine)').matches;
 
@@ -88,8 +92,14 @@ export default function DayShift({auto}:{auto?:string}){
  const flash=(title:string,sub?:string)=>setBanner({id:++bannerId.current,title,sub});
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
+ const slide=useRef(false);
+ /** Two notes. If anybody else is driving, they answer. */
+ function honk(){
+   if(!game.driving||phase.current!=='play')return;audio.horn();feel(1);
+   const cars=Math.min(2,world.current?.honk?.(performance.now()/1000)??0);for(let i=0;i<cars;i++)audio.horn(1.16-i*.34,.46+i*.31,.09);
+ }
  function release(){
-   pressed.current.clear();unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
+   pressed.current.clear();slide.current=game.hand=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
    if(mode!=='camera'&&mode!=='street')game.camera=null;
@@ -285,7 +295,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   let disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0};let bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -352,10 +362,11 @@ export default function DayShift({auto}:{auto?:string}){
      else {
        const x=joy.current.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
        const z=joy.current.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-       const theta=slow||game.skate.lock?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');
+       const theta=slow||game.skate.lock?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');game.hand=game.driving&&(slide.current||!!down('Space','Space'));
        const pace=game.data.ride==='skate'?game.skate.tempo(dt):1;
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
        if(game.data.ride==='skate')reactions(now/1000);
+       if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}}
        if(game.peeled){
         game.peeled=0;const n=game.log.tape.length;audio.tool('zip');audio.tool('coin');ops.sync();
         game.note(texts[n]??'Pink tape. That’s '+n+' of '+tape.length+'.');if(texts[n])game.hold=5;
@@ -370,7 +381,8 @@ export default function DayShift({auto}:{auto?:string}){
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.first){spill.n++;spill.at=now;}}
+      if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
    }
@@ -442,7 +454,7 @@ export default function DayShift({auto}:{auto?:string}){
      if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched));return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
-    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
+    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyH','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
     if(m!=='play'&&m!=='jam'&&k!=='Escape'&&k!=='KeyP'&&k!=='KeyM')return;
     e.preventDefault();if(e.repeat)return;
     if(k==='Escape'||k==='KeyP'){
@@ -453,7 +465,8 @@ export default function DayShift({auto}:{auto?:string}){
      if(k==='KeyV')game.toggleRide();
      else if(k==='KeyB')game.board();
      else if(k==='KeyE'){if(helpable())lend();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
-     else if(k==='Space')game.jumpNow();
+     else if(k==='KeyH')honk();
+     else if(k==='Space'&&!game.driving)game.jumpNow();
      else pressed.current.add(k);
     }
    }
@@ -515,7 +528,7 @@ export default function DayShift({auto}:{auto?:string}){
  const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  // Everything there is to finish, for the phone.
- const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
+ const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Ramps jumped in the van',game.log.air.length,ramps.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
  const close=<button type="button" className={s.close} aria-label="Close" onClick={()=>show(ops.mode==='city'?'play':'site')}><X/></button>;
  const kind=job&&tasks[job.id].type;
  const ActivityPanel=job?.stash.activity&&activities[job.stash.activity];
@@ -547,7 +560,7 @@ export default function DayShift({auto}:{auto?:string}){
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?'Free roam · '+district:'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
       <b>{game.route.length?'Stop':!goal?'Map':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
@@ -570,6 +583,8 @@ export default function DayShift({auto}:{auto?:string}){
      {ride!=='skate'&&<div>{game.boating?<button onClick={()=>{game.dock();update();}}><Anchor/>Dock</button>:<>
       {hasBoard&&!game.driving&&<button onClick={()=>{game.board();update();}}><Board/>Skate</button>}
       {!game.driving&&<button onClick={()=>game.jumpNow()}><MoveUp/>Jump</button>}
+      {game.driving&&<button aria-label="Hold to slide" onPointerDown={e=>{slide.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}}} onPointerUp={()=>{slide.current=false;}} onPointerCancel={()=>{slide.current=false;}} onLostPointerCapture={()=>{slide.current=false;}} onContextMenu={e=>e.preventDefault()}><Tornado/>Slide</button>}
+      {game.driving&&<button onClick={honk}><Megaphone/>Honk</button>}
       <button onClick={()=>{game.toggleRide();update();}}><Truck/>{game.driving?'Park':game.canBoard?'Drive':'Van'}</button>
      </>}</div>}
     </div>}

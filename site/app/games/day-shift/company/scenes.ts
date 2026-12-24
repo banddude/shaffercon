@@ -33,7 +33,9 @@ export const barks={
  bail:['Ooooh.','You okay?','I felt that.','That’s workers’ comp.','The curb wins again.'],
  run:['Where’s the fire?','Slow down, sparky!','Somebody’s late.','Go get ’em!'],
  hello:['Hey! You fixed my cousin’s lights!','Morning!','Nice hat.','Do you do ceiling fans?','Is it going to rain? It’s never going to rain.','I love your van.','My outlet buzzes. Is that bad?','Can you look at my toaster?'],
- van:['HEY! I’m walking here!','Nice driving, Shaffer!','Blinker! BLINKER!'],
+ van:['HEY! I’m walking here!','Nice driving, Shaffer!','Blinker! BLINKER!','There’s a phone number on that van!','I felt the WIND of it!','You missed. Do you feel good about that?'],
+ honk:['I HEARD you!','It’s a sidewalk. I live here.','Honk if you love permits!','Do it again. DO IT AGAIN.','My baby was asleep. My baby is a parrot.'],
+ mess:['That was a perfectly good trash can.','I JUST set those up!','My flamingo! HAROLD!','The city is going to hear about this.','Do you feel better now?','That box had my name on it. Literally.','Who’s going to pick that up? You? No?'],
  combo:['WHAT.','That was SICK!','Somebody film this!','Free taco if you do it again!']};
 export const phoneTips=['Test before you touch.','Black to brass. White to silver. Green to green.','The breaker protects the wire. You protect the people.','Six inches of free wire. Always.','If it’s warm, it’s wrong.','Label it so a stranger can read it.','Measure twice. Then ask Tala.'];
 

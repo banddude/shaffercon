@@ -1,7 +1,8 @@
 import {byId,lakes,places} from './cityMap';
-import {rampBlocks} from './ramps';
+import {rampAt,rampBlocks,ramps} from './ramps';
 import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
 import {block,footing,type Shape} from './footing';
+import {Drive} from './crew/drive';
 import {Walker,type Solid} from './crew/walk';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
@@ -172,7 +173,10 @@ export class City {
  /** Today's company address. It leads unless a stop was picked on the map. */
  call:(Point&{name:string})|null=null;tracking:'call'|'place'='call';
  /** Golden hour after a day's work. */
- evening=false;
+ /** The hour on the clock. Eighteen real minutes make a day, and only while you are outside. */
+ hour=15;
+ get evening(){return this.hour>=17.4||this.hour<5;}
+ set evening(on:boolean){if(on){if(this.hour<17.4&&this.hour>=5)this.hour=17.4;}else this.hour=8.5;}
  route:Point[]=[];
  time=0;
  message='';hold=0;
@@ -247,11 +251,9 @@ export class City {
  }
  go(p:Point){
    if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
-   if(this.driving&&!clear(this.player.x,this.player.z,vanRadius)){
-     this.data.position=recoverPosition(this.player,true);
-     this.data.van={...this.player,angle:this.data.angle};
-   }
-   this.route=this.boating?[lakePoint(p)]:path(this.player,p,this.driving);
+   // Tucked in close to a wall, the van backs out to the street first.
+   const tight=this.driving&&!clear(this.player.x,this.player.z,vanRadius)?recoverPosition(this.player,true):null;
+   this.route=this.boating?[lakePoint(p)]:tight?[tight,...path(tight,p,true)]:path(this.player,p,this.driving);
    if(!this.route.length){
     const safe=recoverPosition(this.player,this.driving);
     if(!this.boating&&distance(safe,this.player)>.001){
@@ -315,7 +317,7 @@ export class City {
   if(this.data.ride==='skate')this.hold=0;
  }
  spin=false;
- stop(){this.legs.stop();this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ stop(){this.legs.stop();this.wheel.place(this.player.x,this.player.z,this.data.angle);this.hand=false;this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
  jumpNow(){
   if(this.driving||this.boating||this.jump)return;
   this.jump=.62;this.feedback('dash');
@@ -377,6 +379,22 @@ export class City {
    a.boat=-1;a.position=door('echo');this.stop();
    if(a.moored)this.save(); // Finishing the lap saves the reward and docking together.
  }
+ readonly wheel=new Drive();/** Hand brake. */hand=false;
+ private seen:Shape[]=[];
+ private readonly bump=(x:number,z:number,o:{d:number;nx:number;nz:number},over:number,climb:boolean)=>footing(x,z,o,over,this.seen,climb||this.lined);
+ private lined=false;private off='';
+ /** Four wheels left the ground at a ramp and came back down. */
+ protected leaped(ramp:string,seconds:number){void ramp;void seconds;}
+ /** You have the wheel. */
+ private drive(dt:number,x:number,z:number){
+  const a=this.data,p=this.player,w=this.wheel;if(Math.hypot(w.x-p.x,w.z-p.z)>.05||Math.abs(Math.atan2(Math.sin(w.a-a.angle),Math.cos(w.a-a.angle)))>.05)w.place(p.x,p.z,a.angle);
+  // Coming at a ramp from the low end, it is a road. From any other side it is a wall.
+  this.lined=ramps.some(r=>{const dx=p.x-r.x,dz=p.z-r.z;if(dx*dx+dz*dz>50)return false;const s=Math.sin(r.angle),c=Math.cos(r.angle);return Math.sin(a.angle)*s+Math.cos(a.angle)*c>.80&&Math.abs(dx*c-dz*s)<1.15&&dx*s+dz*c<r.len/2+.3;});
+  this.seen.length=0;for(const q of this.bumps)if(q!==this.parked)this.seen.push(q);
+  w.step(dt,x,z,this.hand,a.owned.includes('turbo')?23:16.7,this.bump,(u,v)=>{const r=rampAt({x:u,z:v});return r&&Math.sin(w.a)*Math.sin(r.ramp.angle)+Math.cos(w.a)*Math.cos(r.ramp.angle)>.5?{height:r.height,slope:r.slope}:null;});
+  p.x=w.x;p.z=w.z;a.angle=w.a;this.speed=Math.abs(w.pace);this.steer=w.steer;
+  const r=w.flying?null:rampAt(p);if(r)this.off=r.ramp.id;else if(w.landed){if(this.off&&w.landed>.45)this.leaped(this.off,w.landed);this.off='';}else if(!w.flying)this.off='';
+ }
  /** Wheels, blades and swans. */
  private roll(dt:number,x:number,z:number,norm:number,guided:boolean){
    const a=this.data,van=this.driving;
@@ -430,7 +448,7 @@ export class City {
       p.x=point.x;p.z=point.z;
      }else{
       const radius=van?vanRadius:.43;
-      const board=a.ride==='skate'&&!guided,open=(x:number,z:number)=>board?clear(x,z,radius,false)&&!rampBlocks(x,z,p):clear(x,z,radius);
+      const board=a.ride==='skate'&&!guided,open=(x:number,z:number)=>board?clear(x,z,radius,false)&&!rampBlocks(x,z,p):clear(x,z,radius)||van&&!clear(p.x,p.z,radius);
       if(open(nx,p.z))p.x=nx;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dx)*this.speed);
       if(open(p.x,nz))p.z=nz;else if(skating)this.wallImpact=Math.max(this.wallImpact,Math.abs(dz)*this.speed);
      }
@@ -456,7 +474,7 @@ export class City {
  }
  tick(dt:number,x:number,z:number){
    const a=this.data;
-   dt=clamp(dt,0,.1);this.time+=dt;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
+   dt=clamp(dt,0,.1);this.time+=dt;this.hour=(this.hour+dt/45)%24;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
    this.jump=Math.max(0,this.jump-dt);
    if(Math.hypot(x,z)>.1)this.route=[];
    else x=z=0;
@@ -477,7 +495,7 @@ export class City {
    const onFoot=a.ride==='foot'&&!this.boating;
    const guided=this.route.length>0,p=this.player,fromX=p.x,fromZ=p.z;
    this.wallImpact=0;
-   if(onFoot)this.hike(dt,x,z,norm,guided);else this.roll(dt,x,z,norm,guided);
+   if(onFoot)this.hike(dt,x,z,norm,guided);else if(van&&!guided)this.drive(dt,x,z);else this.roll(dt,x,z,norm,guided);
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
    if(!onFoot&&!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};

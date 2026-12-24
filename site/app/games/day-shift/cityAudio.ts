@@ -59,6 +59,9 @@ function instruments(ctx:AudioContext){
         +.11*sin(tau*(270*t+220*t*t))*exp(-13*t)),
     motor:render(1,t=>(.44*sin(tau*48*t)+.2*sin(tau*96*t)+.15*sin(tau*144*t)
         +.075*sin(tau*288*t))*(.9+.1*sin(tau*8*t))+.36*low),
+    // A V8 with opinions, tires that disagree, and the horn off a work van.
+    skid:render(1,t=>(.24*sin(tau*883*t+7*sin(tau*11*t))+.17*sin(tau*1327*t+9*sin(tau*13*t))+.30*(high-body)+.25*body)*(.78+.22*sin(tau*23*t))),
+    horn:render(.62,t=>{const q=(f:number)=>Math.tanh(3.2*sin(tau*f*t)+.7*sin(tau*2*f*t));return .30*(q(349.2)+q(440))*Math.min(1,t*60);}),
     bell:render(.85,t=>{
       const p=tau*587.33*t;
       return .58*sin(p)*exp(-5*t)+.26*sin(2.015*p)*exp(-10*t)+.11*sin(3.5*p)*exp(-17*t);
@@ -94,7 +97,7 @@ function instruments(ctx:AudioContext){
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;
-type Loop='motor'|'roll'|'grind'|'slide';
+type Loop='motor'|'roll'|'grind'|'slide'|'skid';
 
 // Right-hand stabs, soft keys, lead and drums share a short room. The lead
 // also hits a pair of discrete repeats. The sends have no feedback cycle.
@@ -102,7 +105,7 @@ class Mixer {
   private master:GainNode;
   private track:GainNode;
   private channels:Record<'center'|'left'|'right'|'lead'|'fx',GainNode>;
-  private bed?:{kind:Loop;voice:AudioBufferSourceNode;gain:GainNode};
+  private beds:({kind:Loop;voice:AudioBufferSourceNode;gain:GainNode}|undefined)[]=[];
   private duckUntil=0;
   private volume=-1;
   constructor(private a:AudioContext,private kit:Bank){
@@ -148,25 +151,26 @@ class Mixer {
     this.track.gain.setTargetAtTime(next,t,next<this.volume?.022:.22);
     this.volume=next;
   }
-  drive(t:number,kind:Loop|null,rate=1,volume=0){
-    if(this.bed&&this.bed.kind!==kind){
-      this.bed.gain.gain.setTargetAtTime(0,t,.024);
-      this.bed.voice.stop(t+.12);this.bed=undefined;
+  drive(t:number,kind:Loop|null,rate=1,volume=0,slot=0){
+    let bed=this.beds[slot];
+    if(bed&&bed.kind!==kind){
+      bed.gain.gain.setTargetAtTime(0,t,.024);
+      bed.voice.stop(t+.12);this.beds[slot]=bed=undefined;
     }
     if(!kind)return;
-    if(!this.bed){
+    if(!bed){
       const voice=this.a.createBufferSource(),gain=this.a.createGain();
       voice.buffer=this.kit[kind];voice.loop=true;
       voice.playbackRate.value=rate;gain.gain.value=0;
       voice.connect(gain).connect(this.master);voice.start(t);
-      this.bed={kind,voice,gain};
+      this.beds[slot]=bed={kind,voice,gain};
     }
-    this.bed.voice.playbackRate.setTargetAtTime(rate,t,.085);
-    this.bed.gain.gain.setTargetAtTime(volume,t,.054);
+    bed.voice.playbackRate.setTargetAtTime(rate,t,.085);
+    bed.gain.gain.setTargetAtTime(volume,t,.054);
   }
   retire(){
     const t=this.a.currentTime;
-    this.drive(t,null);
+    this.drive(t,null);this.drive(t,null,1,0,1);
     this.master.gain.setTargetAtTime(0,t,.004);
   }
 }
@@ -278,7 +282,7 @@ export class CityAudio {
   private rollAt=0;
   private footAt=0;
   private foot=false;
-  private jumped=false;
+  private jumped=false;private gear=0;private shiftAt=0;
   private board?:BoardAudio;
   private bpm=104;
   private retrigger=new Map<Sound,number>();
@@ -332,6 +336,14 @@ export class CityAudio {
     return this.mixer??=new Mixer(this.ctx,this.kit!);
   }
 
+  /** Two notes and a point of view. */
+  horn(pitch=1,wait=0,loud=.2){const m=this.bus();if(m)m.hit(this.ctx!.currentTime+.004+wait,'horn',pitch,loud,.42);}
+  /** The van met something, or came back down. */
+  crash(k:number,down=false){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.003,p=.92+.16*Math.random();
+    m.hit(t,'boom',(down?1.5:1.15)*p,.10+.34*k,.34);m.hit(t+.004,'clank',(down?.52:.68)*p,.05+.17*k,.42);if(!down&&k>.3)m.hit(t+.02,'crash',.7*p,.10*k,.5);if(down)m.hit(t+.05,'clank',.86*p,.05*k,.3);
+  }
+
   update(game:City,mode:string){
     this.mode=mode;
     if(!this.enabled||this.away||!this.ctx)return;
@@ -347,14 +359,22 @@ export class CityAudio {
     const work=mode==='call'||mode==='job';
     m.mix(now,roam?.88:work?.34:.48);
     if(skate&&roam){
-      (this.board??=new BoardAudio()).update(m,now,game);
+      m.drive(now,null,1,0,1);(this.board??=new BoardAudio()).update(m,now,game);
       this.jumped=false;
     }else if(this.board||now>=this.rollAt){
       this.board=undefined;
       this.rollAt=now+.05;
       const speed=active?game.speed:0;
-      if(van&&roam)m.drive(now,'motor',.84+.087*speed,.045+.003*speed);
-      else m.drive(now,null);
+      if(van&&roam){
+        // Three gears and a kickdown. Lift off and it settles back.
+        const w=game.wheel,v=Math.abs(game.route.length?game.speed:w.pace),tops=[5.4,10.2,24];let g=this.gear;
+        if(v>tops[g]*.97&&g<2)g++;else if(g>0&&v<tops[g-1]*.72)g--;
+        if(g!==this.gear){this.gear=g;this.shiftAt=now+.16;}
+        const low=g?tops[g-1]*.55:0,rev=Math.max(0,Math.min(1.1,(v-low)/(tops[g]-low))),push=now<this.shiftAt?.55:1;
+        m.drive(now,'motor',.80+(w.flying?1.25:.92*rev)*(.85+.15*push),(.044+.040*rev)*push+(w.flying?.02:0));
+        const squeal=!w.flying&&!game.route.length?Math.max(0,w.slip-.22)*Math.min(1,v/5):0;
+        m.drive(now,squeal>.02?'skid':null,.82+.22*squeal+.012*v,Math.min(.13,.21*squeal),1);
+      }else{m.drive(now,null);m.drive(now,null,1,0,1);}
       if(roam&&this.jumped&&!game.jump){
         m.hit(now,'step',.79,.16,.14);
       }
@@ -466,6 +486,15 @@ export class CityAudio {
     m.hit(t,on2,(this.foot?1.07:.94)*(.97+.06*Math.random())*(1.10-.20*force),.050+.105*force,.16);
     if(force>.55)m.hit(t,'kick',1.6,.075*force,.09);
     if(skid){m.hit(t,'slide',on==='grass'?.9:1.5,.11,.28);if(on==='tile'||on==='wood')m.hit(t+.01,'squeak',.86,.075,.17);}
+  }
+  /** Something loose got knocked over. */
+  knock(kind:'cone'|'can'|'box'|'ball'|'flamingo'|'gnome',force:number){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002,r=.92+.16*Math.random(),v=.35+.65*force;
+    if(kind==='can'){m.hit(t,'clank',.62*r,.26*v,.5);m.hit(t+.04,'clank',.9*r,.14*v,.35);m.hit(t,'kick',1.2,.22*v,.12);}
+    else if(kind==='ball'){m.hit(t,'kick',2.0*r,.26*v,.12);m.hit(t,'step',1.6*r,.12*v,.08);}
+    else if(kind==='box'){m.hit(t,'step',.62*r,.30*v,.14);m.hit(t,'kick',1.1,.16*v,.1);}
+    else if(kind==='gnome'){m.hit(t,'deck',.9*r,.26*v,.12);m.hit(t+.03,'glaze',1.2*r,.14*v,.2);}
+    else{m.hit(t,'deck',1.35*r,.24*v,.09);m.hit(t+.05,'step',1.5*r,.12*v,.1);}
   }
   private spoke=0;
   babble(who:string){

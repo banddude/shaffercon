@@ -32,6 +32,8 @@ export function vanBody(b:Mason){
  const box=[{z:-2.15,y0:.42,y1:1.90,w:.95,b:.20},{z:-2.10,y0:.37,y1:1.96,w:.985,b:.21},{z:-1.2,y0:.36,y1:1.98,w:.99,b:.21},{z:0,y0:.36,y1:1.98,w:.99,b:.21}].map(c=>slice({...c,t:c.w*.90}));
  const tip=slice({z:1.50,y0:.36,y1:1.97,w:.985,t:.875,b:.20},lean),mid=slice({z:.80,y0:.36,y1:1.98,w:.99,t:.89,b:.21},y=>lean(y)*.45);
  b.sheet([...box,mid,tip],paint,M.metal);cap(b,box[0],false,paint,M.metal);
+ // A floor, so the shadow is a van and not a picture frame.
+ b.quad([-.94,.36,-2.12],[.94,.36,-2.12],[.94,.36,2.04],[-.94,.36,2.04],0x2a2c30);
  // The nose.
  const nose=[{z:1.30,y0:.36,y1:1.30,w:.982},{z:1.52,y0:.36,y1:1.27,w:.98},{z:1.86,y0:.37,y1:1.15,w:.965},{z:2.06,y0:.40,y1:1.04,w:.93},{z:2.15,y0:.46,y1:.90,w:.87}].map(c=>slice({...c,t:c.w*.90,b:.13}));b.sheet(nose,paint,M.metal);cap(b,nose[nose.length-1],true,black,0);
  // Glass. The windshield follows the lean of the box.
@@ -66,13 +68,15 @@ export function van(){
  for(const s of sides){const d=logoDecal(1.72,{px:1024,rough:.35});d.position.set(s*.976,1.555,-.72);d.rotation.set(0,s*Math.PI/2,0);d.rotateX(-.075);body.add(d);}
  const wheels:{pivot:T.Group;hub:T.Mesh;front:boolean}[]=[];
  for(const s of sides)for(const z of [1.44,-1.30]){const w=new Mason();wheel(w,0,0,0,.37,s,true);const hub=w.mesh(skin,'wheel'),pivot=new T.Group();hub.matrixAutoUpdate=true;hub.castShadow=true;pivot.position.set(s*.86,.37,z);pivot.add(hub);root.add(pivot);wheels.push({pivot,hub,front:z>0});}
- let last=0,spin=0,lean=0,dive=0,was=0,bob=0;
- return {root,animate(t:number,speed:number,steer:number){
+ let last=0,spin=0,lean=0,dive=0,was=0,bob=0,sag=0,drop=0;
+ return {root,/** The springs take the hit. */bounce(k:number){drop-=k*2.4;},animate(t:number,speed:number,steer:number,yaw=steer*speed*.13,slip=0,air=false){
   const dt=Math.min(.09,Math.max(0,t-last));last=t;spin=(spin+speed*dt/.37)%(Math.PI*2);
   for(const w of wheels){if(w.front)w.pivot.rotation.y=steer*.45;w.hub.rotation.x=spin;}
   // Weight moves the way it does with a thousand pounds of copper in the back.
-  const go=Math.min(1,Math.abs(speed)*.095),push=dt>0?(speed-was)/dt:0;was=speed;lean+=(steer*.062*go-lean)*(1-Math.exp(-dt*6));dive+=(Math.max(-.05,Math.min(.05,-push*.0032))-dive)*(1-Math.exp(-dt*5));bob+=dt*(4+Math.abs(speed)*1.4);
-  body.rotation.z=lean;body.rotation.x=-dive;body.position.y=.010*go*Math.sin(bob*2.1)+.006*go*Math.sin(bob*3.7);
+  const go=Math.min(1,Math.abs(speed)*.095),push=dt>0?(speed-was)/dt:0;was=speed;lean+=(Math.max(-.13,Math.min(.13,speed*yaw*.0088*(1+slip*.5)))-lean)*(1-Math.exp(-dt*7));dive+=(Math.max(-.06,Math.min(.06,-push*.0038))-dive)*(1-Math.exp(-dt*5));bob+=dt*(4+Math.abs(speed)*1.4);
+  // Springs. They droop in the air and squash on the way down.
+  for(let i=0;i<2;i++){drop+=(-(sag-(air?.13:0))*210-drop*13)*dt/2;sag=Math.max(-.17,Math.min(.17,sag+drop*dt/2));}
+  body.rotation.z=lean;body.rotation.x=-dive;body.position.y=sag+(air?0:.010*go*Math.sin(bob*2.1)+.006*go*Math.sin(bob*3.7));for(const w of wheels)w.pivot.position.y=.37-(air?Math.max(0,sag)*.6:0);
  }};
 }
 
@@ -88,7 +92,7 @@ export function carBody(b:Mason,n:number,still=false){
  const tall=kind===2?.10:kind===3?.08:0,w=.84,belt=.90+tall,L=kind===4?2.02:1.84;
  const cuts:Cut[]=kind===3?[{z:-L,y0:.40,y1:belt-.02,w:.78},{z:-L+.08,y0:.34,y1:belt,w},{z:-.35,y0:.32,y1:belt,w},{z:.75,y0:.32,y1:belt-.01,w},{z:1.35,y0:.32,y1:belt-.06,w:.83},{z:L-.12,y0:.36,y1:belt-.12,w:.80},{z:L,y0:.44,y1:belt-.24,w:.72}]
   :[{z:-L,y0:.40,y1:belt-.12,w:.72},{z:-L+.10,y0:.32,y1:belt-.02,w:.80},{z:-1.1,y0:.28+tall*.4,y1:belt,w},{z:.65,y0:.28+tall*.4,y1:belt-.01,w},{z:1.25,y0:.28+tall*.4,y1:belt-.10,w:.83},{z:L-.12,y0:.32,y1:belt-.20,w:.79},{z:L,y0:.40,y1:belt-.32,w:.70}];
- const rows=cuts.map(c=>slice({...c,t:c.w*.90,b:.09}));b.sheet(rows,col,M.metal);cap(b,rows[0],false,col,M.metal);cap(b,rows[rows.length-1],true,col,M.metal);
+ b.quad([-.76,.31,-L+.1],[.76,.31,-L+.1],[.76,.31,L-.12],[-.76,.31,L-.12],0x1c1e21);const rows=cuts.map(c=>slice({...c,t:c.w*.90,b:.09}));b.sheet(rows,col,M.metal);cap(b,rows[0],false,col,M.metal);cap(b,rows[rows.length-1],true,col,M.metal);
  // The cabin: four panes, a roof and the posts between them.
  const top=belt+(kind===2?.52:kind===4?.30:.46),[zb,zf,tb,tf]=kind===0?[-1.22,.86,-.74,.22]:kind===1?[-1.62,.90,-1.22,.24]:kind===2?[-1.66,.82,-1.48,.30]:kind===3?[-.30,.86,-.18,.28]:[-.10,.78,.30,.40],wb=.755,wt=.60,y=belt-.03;
  if(kind!==4){

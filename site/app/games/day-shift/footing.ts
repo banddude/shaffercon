@@ -8,7 +8,7 @@ import type {Near} from './crew/walk';
 import {boots} from './travel';
 import {parked,poles,sites} from './infill';
 
-export type Shape={k:0;x:number;z:number;w:number;d:number;c:number;s:number;h:number}|{k:1;x:number;z:number;r:number;h:number}|{k:2;x:number;z:number;u:number;v:number;l:number;r:number;h:number};
+export type Shape={k:0;x:number;z:number;w:number;d:number;c:number;s:number;h:number;/** A launch ramp. Wheels go up it. */ramp?:true}|{k:1;x:number;z:number;r:number;h:number}|{k:2;x:number;z:number;u:number;v:number;l:number;r:number;h:number};
 export const block=(x:number,z:number,w:number,d:number,turn=0,h=9):Shape=>({k:0,x,z,w:w/2,d:d/2,c:Math.cos(turn),s:Math.sin(turn),h});
 export const post=(x:number,z:number,r:number,h=9):Shape=>({k:1,x,z,r,h});
 const beam=(ax:number,az:number,bx:number,bz:number,r:number,h:number):Shape=>{const l=Math.hypot(bx-ax,bz-az)||1;return {k:2,x:ax,z:az,u:(bx-ax)/l,v:(bz-az)/l,l,r,h};};
@@ -28,7 +28,7 @@ function survey(){
  for(const p of places)add(p.id==='river'?block(p.x,p.z-1.14,12,6.72):block(p.x,p.z,12,9));
  for(const q of skateSolids())add(post(q.x,q.z,q.radius+.02,q.height));
  for(const r of skateLines())if(r.kind!=='curb')add(beam(r.a.x,r.a.z,r.b.x,r.b.z,(r.width??.16)/2+.02,r.height));
- for(const r of ramps)add(block(r.x,r.z,r.w,r.len,r.angle,r.h));
+ for(const r of ramps){const a=block(r.x,r.z,r.w,r.len,r.angle,r.h);if(a.k===0)a.ramp=true;add(a);}
 }
 /** Signed distance to one shape, with the way out. */
 export function measure(a:Shape,x:number,z:number,o:Near){
@@ -41,10 +41,10 @@ export function measure(a:Shape,x:number,z:number,o:Near){
 const half=roads.map(r=>r.width/2),tmp:Near={d:9,nx:0,nz:1},BANK=3.55;
 const onDeck=(x:number,z:number)=>roads.some((r,i)=>r.points.some((b,n)=>n>0&&segment(x,z,r.points[n-1],b)<half[i]+.15));
 /** `over` is how high the boots are, so a jump clears a bench. */
-export function footing(x:number,z:number,o:Near,over=0,extra:readonly Shape[]=[]){
+export function footing(x:number,z:number,o:Near,over=0,extra:readonly Shape[]=[],climb=false){
  if(!ready)survey();o.d=9;
  const take=()=>{if(tmp.d<o.d){o.d=tmp.d;o.nx=tmp.nx;o.nz=tmp.nz;}};
- for(const a of grid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))??[])if(a.h>over){measure(a,x,z,tmp);take();}
+ for(const a of grid.get(key(Math.floor(x/CELL),Math.floor(z/CELL)))??[])if(a.h>over&&!(climb&&a.k===0&&a.ramp)){measure(a,x,z,tmp);take();}
  for(const a of extra)if(a.h>over){measure(a,x,z,tmp);take();}
  for(const l of lakes){const u=(x-l.x)/l.rx,v=(z-l.z)/l.rz,k=Math.hypot(u,v);if(k>1.6)continue;const nx=u/l.rx,nz=v/l.rz,m=Math.hypot(nx,nz)||1;tmp.d=(k-1)*k/m;tmp.nx=nx/m;tmp.nz=nz/m;take();}
  for(let i=1;i<river.length;i++){
