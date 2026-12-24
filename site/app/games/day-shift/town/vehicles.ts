@@ -82,6 +82,13 @@ function load(kind:string){
   const pts=[[.205,0],[.23,.10],[.34,.30],[.50,.55],[.575,.82],[.52,1.08],[.35,1.27],[.14,1.36],[0,1.375]].map(([x,y])=>new T.Vector2(x,y)),glass=new T.Mesh(new T.LatheGeometry(pts,28),new T.MeshStandardMaterial({color:0xfff0c9,emissive:0xffc45c,emissiveIntensity:.5,roughness:.12,transparent:true,opacity:.86})),halo=new T.Sprite(new T.SpriteMaterial({map:soft(),color:0xffc66b,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));
   glass.position.set(0,2.60,-.62);halo.position.set(0,3.35,-.62);halo.scale.setScalar(4.2);g.add(glass,halo);live=t=>{const dark=1-shared.uDay.value,hum=.96+.04*Math.sin(t*61);(glass.material as T.MeshStandardMaterial).emissiveIntensity=(.45+2.3*dark)*hum;halo.material.opacity=.62*dark*hum;};
  }
+ if(kind==='taxi'){
+  // A lit sign, so there is no confusion. There is still confusion.
+  const c=document.createElement('canvas');c.width=768;c.height=176;const k=c.getContext('2d')!;k.fillStyle='#ffc93c';k.fillRect(0,0,768,176);k.fillStyle='#17181b';for(let i=0;i<32;i++)for(let j=0;j<2;j++)if((i+j)%2)for(const y of [0,152])k.fillRect(i*24,y+j*12,24,12);k.font='900 104px Manrope,Arial,sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText('NOT A TAXI',384,92,700);
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;const face=new T.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.2,roughness:.4}),side=new T.MeshStandardMaterial({color:0x2a2d31,roughness:.6}),sign=new T.Mesh(new T.BoxGeometry(.34,.46,2.0),[face,face,side,side,side,side]);sign.position.set(0,2.40,-.75);sign.castShadow=true;g.add(sign);
+  const front=new T.Mesh(new T.BoxGeometry(1.5,.36,.20),[side,side,side,side,face,face]);front.position.set(0,2.32,.42);front.castShadow=true;g.add(front);
+  live=()=>{face.emissiveIntensity=.18+.46*(1-shared.uDay.value);};
+ }
  if(kind==='disco'){
   // A few hundred little mirrors, each one pointing somewhere slightly different.
   const tiles=mirrors(),ball=new T.Mesh(new T.SphereGeometry(.56,28,18),new T.MeshStandardMaterial({color:0xffffff,map:tiles,emissive:0xffffff,emissiveMap:tiles,emissiveIntensity:.25,metalness:.35,roughness:.22})),stem=new T.Mesh(new T.CylinderGeometry(.05,.09,.36,12),new T.MeshStandardMaterial({color:0x6d747b,metalness:.8,roughness:.4}));stem.position.set(0,2.32,-.62);ball.position.set(0,2.98,-.62);ball.castShadow=true;g.add(stem,ball);

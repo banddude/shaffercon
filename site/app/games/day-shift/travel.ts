@@ -62,7 +62,9 @@ export function clear(x:number,z:number,r=.43,kickers=true){
 export const boots:{room:((x:number,z:number)=>number)|null;/** Every map square closer than r to something, all at once. */tight:((r:number,at:(x:number,z:number)=>number,size:number)=>Uint8Array)|null}={room:null,tight:null};
 /** Nothing within r: no trunk, pole, bench or bin. */
 export const roomy=(x:number,z:number,r:number)=>!boots.room||boots.room(x,z)>=r;
-const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||roomy(x,z,.36));
+/** What a van keeps between itself and a lamp post, a tree or somebody's parked car. */
+const fender=1.16;
+const step=(x:number,z:number,r:number)=>clear(x,z,r)&&roomy(x,z,r>1?fender:.36);
 /** The tallest wall at a point. Used to keep the chase camera out of buildings. */
 export function wallAt(x:number,z:number,r=.45){
  let h=0;
@@ -86,10 +88,10 @@ export function nearby(goal:Point,r=.43){
  return {...garageCurb};
 }
 // The routing grid and the manual collision solver must agree on clearance.
-const meshes=new Map<number,Uint8Array>();let snug:Uint8Array|null=null;
+const meshes=new Map<number,Uint8Array>();let snug:Uint8Array|null=null,wide:Uint8Array|null=null;
 function mesh(drive:boolean,r:number){
  const found=meshes.get(r);if(found)return found;
- const a=new Uint8Array(W*H),full=r>1?null:snug??=boots.tight?.(.36,index,W*H)??null;
+ const a=new Uint8Array(W*H),full=r>1?wide??=boots.tight?.(fender,index,W*H)??null:snug??=boots.tight?.(.36,index,W*H)??null;
  for(let i=0;i<a.length;i++){
   if(full?.[i])continue;const p=point(i);
   // A bridge ends at a cell edge, while the bank is continuous. Require a
@@ -133,7 +135,7 @@ function closest(p:Point,m:Uint8Array,r=0){
  return best;
 }
 export function canPark(p:Point,angle:number){
- return Number.isFinite(angle)&&clear(p.x,p.z,vanRadius)&&closest(p,mesh(true,vanRadius),vanRadius)>=0;
+ return Number.isFinite(angle)&&clear(p.x,p.z,vanRadius)&&[-1.4,0,1.4].every(o=>roomy(p.x+Math.sin(angle)*o,p.z+Math.cos(angle)*o,1.02))&&closest(p,mesh(true,vanRadius),vanRadius)>=0;
 }
 /** Can somebody on foot actually get to this spot from the shop? */
 export function reachable(p:Point){const i=clear(p.x,p.z)&&roomy(p.x,p.z,.5)?closest(p,mesh(false,.74),.43):-1;return i>=0&&distance(point(i),p)<1.5;}

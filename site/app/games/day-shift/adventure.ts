@@ -4,13 +4,14 @@ import {rampAt,ramps} from './ramps';
 import type {Rig} from './skateCollision';
 import {deedOf,deeds,type Deed} from './deeds';
 import {peel,tape,tapePay,tapePrize} from './tape';
+import {Lifts,type Paid} from './lifts';
 import {reached,skateList} from './skateList';
-import {clear,nearby,clamp,distance} from './travel';
+import {clear,nearby,clamp,distance,path,visible,type Point,recoverPosition,vanRadius} from './travel';
 import type {Folk} from './company/favors';
 import {dropIn,rails,skateLines} from './rails';
 import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
-import {readRig,trimOf,type VanRig} from './vanshop';
+import {readRig,signAt,trimOf,type VanRig} from './vanshop';
 
 type RaceRecord={best:number;stars:number;bolts:number};
 type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number[];practice:boolean;moves:number[];spots:string[];mode:number;mark:number;ride:RideCheckpoint|null;switched:boolean;cam:boolean;best:number;started:boolean};
@@ -19,7 +20,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
+  goals:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -61,7 +62,7 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {rig:readRig(value?.rig),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -283,7 +284,7 @@ export class Adventure extends City{
  }
  /** Paint it, put something on the roof or change the horn. Buys it first if it has to. Says no with false. */
  fit(id:string){
-  const t=trimOf(id),r=this.log.rig;if(!t||t.prize==='list'&&this.log.list.length<deeds.length)return false;
+  const t=trimOf(id),r=this.log.rig;if(!t||t.prize==='list'&&this.log.list.length<deeds.length||t.prize==='lifts'&&this.log.lifts.n<signAt)return false;
   if(t.cost&&!r.own.includes(id)){if(this.data.money<t.cost)return false;this.data.money-=t.cost;if(this.home)this.home.money=this.data.money;r.own.push(id);}
   r[t.slot]=id;if(t.slot==='paint'&&id!=='white')this.deed('paint');this.save();return true;
  }
@@ -295,6 +296,27 @@ export class Adventure extends City{
  }
  private countAt=0;
  private recount(){if(this.time<this.countAt||this.race||this.jam)return;this.countAt=this.time+.7;for(const id of ['stops','tape','rails','ramps','help','swan','dog'])this.settle(id);}
+ /** People who think the van is a taxi, and the ones who just got out. */
+ lifts=new Lifts();dropped:Paid[]=[];
+ /** The line on the road to the drop-off. */
+ trail:Point[]=[];private trailAt=0;private strayed=0;
+ private lead(dt:number){
+   const r=this.lifts.ride,p=this.player;if(!r||!this.driving){this.trail=[];this.trailAt=this.strayed=0;return;}
+   if((this.trailAt-=dt)>0)return;this.trailAt=.3;
+   while(this.trail.length>1&&(distance(p,this.trail[0])<6||visible(p,this.trail[1],1.2)))this.trail.shift();
+   this.strayed=this.trail.length&&visible(p,this.trail[0],.9)?0:this.strayed+.3;
+   if(this.trail.length&&this.strayed<.8)return;
+   // Halfway up a lawn there is no route. Point back to the street first.
+   const open=clear(p.x,p.z,vanRadius),from=open?p:recoverPosition(p,true),way=path(from,r.to,true);this.trail=open||!way.length?way:[from,...way];this.strayed=0;if(!way.length)this.trailAt=1.6;
+ }
+ private cab(dt:number){
+   this.lead(dt);
+   const l=this.lifts;if(this.race||this.jam||this.boating){l.bail();return;}
+   if(l.ride&&!this.driving&&distance(this.player,this.data.van)>42){this.note(l.ride.who.name+' got tired of waiting and walked');this.hold=4;l.bail();}
+   const w=this.wheel,led=this.route.length>0;l.step(dt,{x:this.player.x,z:this.player.z,driving:this.driving,pace:led?this.speed:w.pace,slip:led?0:w.slip,hit:led?0:w.hit,landed:led?0:w.landed,led},this.folk.map(f=>f.favor.look));
+   const p=l.paid;if(!p)return;l.paid=null;this.route=[];this.dropped.push(p);this.log.lifts.n++;this.log.lifts.stars+=p.stars;this.data.money+=p.pay;if(this.home)this.home.money=this.data.money;this.deed('lift');if(p.stars>4&&p.who.id==='nana')this.deed('nana');this.save();
+ }
+ override get goal(){const r=this.lifts?.ride;return r&&this.driving&&!this.race?{x:r.to.x,z:r.to.z,name:r.to.name}:super.goal;}
  /** Pink tape peeled since the screen last looked. */
  peeled=0;
  private hunt(){
@@ -302,7 +324,7 @@ export class Adventure extends City{
    this.log.tape.push(i);this.peeled++;this.data.money+=tapePay+(this.log.tape.length===tape.length?tapePrize:0);if(this.home)this.home.money=this.data.money;this.save();
  }
  override tick(dt:number,x:number,z:number){
-   this.hunt();this.recount();
+   this.hunt();this.recount();this.cab(clamp(dt,0,.1));
    if(this.data.ride!=='skate'){super.tick(dt,x,z);this.yieldTo();return;}
    dt=clamp(dt,0,.1);
    const st=this.skate,jam=this.jam,from={...this.player},l=st.lock,h=this.data.angle;

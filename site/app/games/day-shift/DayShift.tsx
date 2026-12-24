@@ -13,6 +13,8 @@ import {DeedDone,DeedList,nextDeed} from './DeedList';
 import {deeds,type Deed} from './deeds';
 import type SaveDeskType from './SaveDesk';
 import type PostcardType from './Postcard';
+import type {Lift,Paid} from './lifts';
+import {LiftChip,LiftDone} from './LiftBits';
 import type KitType from './Kit';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
@@ -66,7 +68,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];paid?:Paid[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -98,7 +100,7 @@ export default function DayShift({auto}:{auto?:string}){
  const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
  const [banner,setBanner]=useState<Banner|null>(null),bannerId=useRef(0);
  const flash=(title:string,sub?:string)=>setBanner({id:++bannerId.current,title,sub});
- const [won,setWon]=useState<{id:number;d:Deed}|null>(null),wonAt=useRef(0);
+ const [won,setWon]=useState<{id:number;d?:Deed;lift?:Paid}|null>(null),wonAt=useRef(0),riding=useRef<Lift|null>(null);
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
  const slide=useRef(false),blimp=useRef(false);
@@ -296,7 +298,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0};let losses=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0};let losses=0,taxi=false,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -378,7 +380,11 @@ export default function DayShift({auto}:{auto?:string}){
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
        if(game.data.ride==='skate')reactions(now/1000);
        if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}}
-       if(game.earned.length&&now>wonAt.current){const d=game.earned.shift()!;wonAt.current=now+3600;setWon({id:++bannerId.current,d});audio.tool('great');audio.tool('coin');feel(2);ops.sync();}
+       game.lifts.on=!slow&&(!hired()||ops.c.day>1||ops.c.worked);
+       if(!taxi&&game.driving&&!game.log.lifts.n&&!game.lifts.ride&&game.hold<=0&&game.lifts.offers.some(o=>distance(o,game.player)<52)){taxi=true;game.note('Somebody thinks you’re a taxi. Pull up next to them.');game.hold=5;}
+       if(game.lifts.ride!==riding.current){riding.current=game.lifts.ride;if(riding.current){game.hold=0;audio.tool('thud');audio.tool('good');feel(2);}}
+       if(world.current.paid?.length&&now>wonAt.current-3000){const lift=world.current.paid.shift()!;wonAt.current=now+4200;setWon({id:++bannerId.current,lift});audio.tool('coin');audio.tool(lift.stars>4?'cheer':lift.stars>2?'good':'bad');feel(2);ops.sync();}
+       else if(game.earned.length&&now>wonAt.current){const d=game.earned.shift()!;wonAt.current=now+3600;setWon({id:++bannerId.current,d});audio.tool('great');audio.tool('coin');feel(2);ops.sync();}
        else if(wonAt.current&&now>wonAt.current){wonAt.current=0;setWon(null);}
        if(game.peeled){
         game.peeled=0;const n=game.log.tape.length;audio.tool('zip');audio.tool('coin');ops.sync();
@@ -533,7 +539,7 @@ export default function DayShift({auto}:{auto?:string}){
  const current=byId[a.track],hasBoard=a.owned.includes('deck');
  const locked=speaker==='downtown'&&!game.hallReady;
  const jobs=Object.fromEntries(order.map(id=>[id,id==='downtown'&&!game.hallReady?'Finish the other ten stops':(a.started.includes(id)?'Resume · ':'')+game.mission(id).title]));
- const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,extras:[...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),onSelect:track,onExit:()=>show('play')};
+ const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,extras:[...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
  const district=near?byId[near].district:streetAt(game.player.x,game.player.z)?.name||places.reduce((u,v)=>distance(u,game.player)<distance(v,game.player)?u:v).district;
  const atDoor=distance(ops.call,game.player)<3.4,friend=helpable();
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
@@ -575,7 +581,7 @@ export default function DayShift({auto}:{auto?:string}){
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'&&!(game.lifts.ride&&game.driving)?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
       <b>{game.route.length?'Stop':!goal?'List':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
@@ -584,9 +590,11 @@ export default function DayShift({auto}:{auto?:string}){
     </div>
     {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear and van shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
     {ride!=='skate'&&!flatView&&!game.boating&&hired()&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
-    {won&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
+    {won?.d&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
+    {won?.lift&&<LiftDone key={won.id} paid={won.lift} rating={game.log.lifts.stars/Math.max(1,game.log.lifts.n)}/>}
+    {game.lifts.ride&&<LiftChip ride={game.lifts.ride}/>}
     {ride!=='skate'&&<button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>}
-    {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
+    {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} data-low={!!game.lifts.ride} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
    {(playing||free)&&<>
     {ride==='skate'&&<SkateMeter game={game} banner={banner}/>}

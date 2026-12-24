@@ -16,7 +16,7 @@ type Props = Position & {
   notes: Record<string,string>;
   extras?: (Position & { name: string })[];
   /** People on the sidewalk who could use a hand. */
-  folk?: (Position & { name: string })[];
+  folk?: (Position & { name: string; wants?: string })[];
   route?: Position[];
   mini: boolean;
   onSelect: (id: string) => void;
@@ -297,7 +297,7 @@ export default function MapBook(props: Props) {
         <div className={s.list} role="region" aria-label="Destinations">
           <p className={s.target}><Crosshair size={18} aria-hidden="true"/>{target ? 'Tracking ' + target.name : 'Pick a stop to track'}</p>
           {extras?.map((stop,i)=><p key={i} className={s.extra}><b>{String.fromCharCode(65+i)}</b>{stop.name}</p>)}
-          {folk?.map(p=><p key={p.name} className={s.extra}><b>!</b>{p.name} needs a hand</p>)}
+          {folk?.map(p=><p key={p.name} className={s.extra}><b>!</b>{p.name} {p.wants??'needs a hand'}</p>)}
           {places.map((p,i)=>{
             const current=p.id===active, complete=completed.includes(p.id), seen=visited.includes(p.id);
             return <button key={p.id} type="button" onClick={()=>onSelect(p.id)} className={s.job}

@@ -456,3 +456,31 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  for(const bad of [undefined,null,7,'x',[],{paint:'disco',roof:'purple',horn:9,own:'all'},{paint:'midnight',own:['nope']}])assert.deepEqual(readRig(bad),{...stock,own:[]});
  console.log('PASS: the van shop charges once, saves, and keeps the gold paint for last.');
 }
+// Lifts: people at the curb, a ride across town, stars, money, and nobody left standing in a wall.
+{
+ const {Lifts,curbs,drop,near,riders,stopped}=load('lifts'),{deeds}=load('deeds'),{distance,canPark:park}=load('travel');local.clear();session.clear();
+ assert.ok(curbs().length>200);for(const c of curbs())assert.ok(clear(c.x,c.z,.45)&&clear(c.x+Math.sin(c.yaw)*2.6,c.z+Math.cos(c.yaw)*2.6,1.1),'somebody can stand here with a van in front of them');
+ for(const p of places){const d=drop(p.id);assert.ok(park(d,0),p.id+' has somewhere to pull up');assert.ok(distance(d,{x:p.x-1.65,z:p.z+5.92})<8);}
+ for(const r of riders){assert.ok(r.yay.length&&r.ouch.length&&r.bye.length===3);for(const line of [r.hop,r.dull,r.late,...r.yay,...r.ouch,...r.bye])assert.ok(line.length<66,line);}
+ // Drive somebody the whole way, the way they like it or not.
+ const ride=(taste,feel,speed=10.5)=>{
+  const l=new Lifts(()=>seeded.random());l.on=true;const v={x:20,z:-18,driving:false,pace:0,slip:0,hit:0,landed:0};
+  for(let tries=0;tries<4000;tries++){l.step(1.2,v);const o=l.offers.find(q=>q.who.taste===taste);if(!o){l.offers=[];continue;}
+   l.step(.1,{...v,x:o.x,z:o.z,driving:true,pace:stopped+2});assert.equal(l.ride,null,'nobody jumps into a moving van');l.step(.1,{...v,x:o.x,z:o.z,driving:true});assert.ok(l.ride);assert.ok(l.said);
+   const r=l.ride,len=r.far*1.32;let d=0;for(let t=0;l.ride&&t<300;t+=.1){d+=speed*.1;const f=Math.min(1,d/len);l.step(.1,{x:o.x+(r.to.x-o.x)*f,z:o.z+(r.to.z-o.z)*f,driving:true,pace:f<1?speed:0,slip:0,hit:0,landed:0,...(f<1?feel(t):{})});}
+   assert.ok(l.paid,'everybody gets there');assert.ok(l.paid.pay>=16&&l.paid.pay<=90,l.paid.pay);assert.equal(l.ride,null);return l.paid.stars;
+  }throw new Error('nobody '+taste);
+ };
+ const every=(s,k)=>t=>Math.floor(t/s)!==Math.floor((t-.1)/s)?k:{};
+ assert.ok(ride('calm',()=>({}))>=4);assert.ok(ride('calm',every(4,{hit:.4}))<=2);assert.ok(ride('wild',every(5,{landed:.6}))>=5);assert.ok(ride('wild',()=>({}),4.5)<=3);assert.ok(ride('fast',()=>({}))>=4);assert.ok(ride('fast',()=>({}),4.2)<=2);
+ // In the real game it pays, counts and saves, and the arrow points at the drop-off only while you are at the wheel.
+ const g=new Adventure();g.lifts.on=true;g.data.ride='van';g.data.van={...g.player,angle:0};for(let i=0;i<90&&!g.lifts.offers.length;i++)g.tick(.1,0,0);
+ const o=g.lifts.offers[0],put=(p)=>{g.data.position={x:p.x,z:p.z};g.data.van={x:p.x,z:p.z,angle:0};g.wheel.place(p.x,p.z,0);};put({x:o.x+Math.sin(o.yaw)*3,z:o.z+Math.cos(o.yaw)*3});g.tick(.1,0,0);assert.ok(g.lifts.ride);
+ assert.equal(g.goal.name,g.lifts.ride.to.name);const cash=g.data.money;put(g.lifts.ride.to);for(let i=0;i<4;i++)g.tick(.1,0,0);assert.equal(g.lifts.ride,null);assert.equal(g.dropped.length,1);assert.equal(g.log.lifts.n,1);assert.equal(g.data.money,cash+g.dropped[0].pay);assert.equal(g.far('lift'),1);
+ const again=new Adventure();assert.ok(again.load());assert.equal(again.log.lifts.n,1);assert.ok(again.log.lifts.stars>=1&&again.log.lifts.stars<=5);
+ // Leave them in the van and wander off, and they walk.
+ for(let i=0;i<90&&!g.lifts.ride;i++){const q=g.lifts.offers[0];if(q)put({x:q.x+Math.sin(q.yaw)*3,z:q.z+Math.cos(q.yaw)*3});g.tick(.1,0,0);}
+ assert.ok(g.lifts.ride);g.data.ride='foot';g.data.position={...door('griffith')};g.tick(.1,0,0);assert.equal(g.lifts.ride,null);
+ assert.equal(g.fit('taxi'),false);g.log.lifts.n=10;assert.equal(g.fit('taxi'),true);
+ console.log('PASS: '+riders.length+' people get lifts from '+curbs().length+' curbs, and tip like they mean it.');
+}
