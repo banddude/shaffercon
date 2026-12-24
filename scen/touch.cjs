@@ -25,7 +25,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
    if(kind==='attic'){const need=.3+1.5*c.hold;await p.waitForFunction(n=>(__ds.ops.bench.run?.gauge?.()??9)>=n-.03,need,{polling:'raf',timeout:5000}).catch(()=>{});await T('End');await wait(900);continue;}
    if(c.hold&&(kind==='pull'||kind==='tuck')){const t1=Date.now();while(Date.now()-t1<(kind==='pull'?1500:480))await wait(40);await T('End');await wait(260);continue;}
    if(c.hold){const s=Date.now();while(Date.now()-s<3000){const k=await S(()=>{const b=__ds.ops.bench;const g=b.root.children.find(o=>o.visible&&o.type==='Group'&&o.children.length===3&&o.children.every(m=>m.renderOrder>=21));return g?-g.children[2].rotation.z/(2*Math.PI):null;});if(k!==null&&k>.6)break;}await T('End');await wait(200);continue;}
-   const path=c.via??(c.to?[c.to]:[]);let q=c.from;for(const z of path){const d=Math.hypot(z.x-q.x,z.y-q.y),m=Math.max(2,Math.ceil(d/.22));for(let j=1;j<=m;j++)await T('Move',await px({x:q.x+(z.x-q.x)*j/m,y:q.y+(z.y-q.y)*j/m}));q=z;}
+   const path=c.via??(c.to?[c.to]:[]);let q=c.from;for(const z of path){const d=Math.hypot(z.x-q.x,z.y-q.y),m=Math.max(2,Math.ceil(d/.22));for(let j=1;j<=m;j++){await T('Move',await px({x:q.x+(z.x-q.x)*j/m,y:q.y+(z.y-q.y)*j/m}));if(c.slow)await wait(22);}q=z;}
    if(kind==='probe')await wait(1300);await T('End');await wait(200);
   }
   console.log(kind,ok?'ok':'STUCK',moves+' touches',Math.round((Date.now()-t0)/1000)+' s');if(!ok){await S(()=>__res(1));await wait(200);await shot('stuck-'+kind);await S(()=>__res(.3));}
