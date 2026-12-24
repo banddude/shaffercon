@@ -337,7 +337,7 @@ export class Ops{
  sleep(){const r=L.sleep(this.c);this.set(r.c);this.game.evening=false;this.night=r.night;this.panel='night';this.sfx('hum',.6);this.change();}
  wake(){this.panel=null;this.night=null;if(this.mode==='site')this.hq();this.note(L.examReady(this.c)?'Day '+this.c.day+'. It’s exam day. Jo has your papers at the shop.':'Day '+this.c.day+'. '+pick(S.phoneTips));this.change();}
  /** Walk over to Jo, from across the shop or from across town. */
- toExam(){this.shut();if(this.mode==='site')this.follow();else{this.game.tracking='call';if(this.game.goal)this.game.guide();}}
+ toExam(){this.shut();if(this.mode==='site')this.follow();else{this.game.tracking='call';this.game.mark=null;if(this.game.goal)this.game.guide();}}
  take(i:number){
   const n=L.take(this.c,i);if(n===this.c)return;this.set(n);this.panel=null;this.wiring='ok';this.learned=[];this.sfx('good');this.game.tracking='call';
   if(this.atShop){this.enter();return;}this.note(titleFor(n.active!.call)+'. '+L.areaOf(n.active!.call)+'.');if(this.stage)this.stage.shot=null;this.refresh();

@@ -163,8 +163,9 @@ export default function DayShift({auto}:{auto?:string}){
  /** One magnet, one rope, one city’s worth of things that fell in. */
  async function cast(){
    if(!game.bank||!world.current?.equip)return;
-   try{const [m]=await Promise.all([import('./town/tackle'),import('./Fish')]);world.current?.equip?.(m);}catch{game.note('No signal. Try the magnet again.');return;}
-   if(phase.current==='play'&&game.startFishing()){audio.tool('zip');show('fish');}
+   const slow=window.setTimeout(()=>{game.note('Untangling the rope');update();},350);
+   try{const [m]=await Promise.all([import('./town/tackle'),import('./Fish')]);world.current?.equip?.(m);}catch{game.note('No signal. Try the magnet again.');return;}finally{window.clearTimeout(slow);}
+   if(phase.current==='play'&&game.startFishing()){game.hold=0;audio.tool('zip');show('fish');}
  }
  /** Pulling on the rope, or whatever the big button means right now. */
  function tug(on:boolean){
@@ -255,7 +256,8 @@ export default function DayShift({auto}:{auto?:string}){
  }
  function travel(){
    if(game.route.length){game.stop();return;}
-   if(game.tracking==='place'&&game.nearest&&game.nearest===game.data.track&&!game.objectives.length)talk(game.nearest);
+   if(game.mark)game.guide();
+   else if(game.tracking==='place'&&game.nearest&&game.nearest===game.data.track&&!game.objectives.length)talk(game.nearest);
    else if(game.tracking==='call'&&game.call&&distance(ops.call,game.player)<3.4&&!game.driving&&!flatView)goIn();
    else if(game.goal)game.guide();else show('deeds');
    update();
@@ -340,7 +342,7 @@ export default function DayShift({auto}:{auto?:string}){
    function lost(e:Event){
     e.preventDefault();if(disposed||slow)return;if(++losses>3){useFlat();return;}
     const room=ops.mode!=='city';try{world.current?.close();}catch{}world.current=null;setReady(false);
-    if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera)show('play');
+    if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera||phase.current==='fish')show('play');
     const again=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',again,{once:true});else void setup();};
     window.setTimeout(again,300);
    }
@@ -579,7 +581,7 @@ export default function DayShift({auto}:{auto?:string}){
  const current=byId[a.track],hasBoard=a.owned.includes('deck');
  const locked=speaker==='downtown'&&!game.hallReady;
  const jobs=Object.fromEntries(order.map(id=>[id,id==='downtown'&&!game.hallReady?'Finish the other ten stops':(a.started.includes(id)?'Resume · ':'')+game.mission(id).title]));
- const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,water:flatView?[]:banks(),extras:[...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
+ const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,water:flatView?[]:banks(),extras:[...(game.mark?[game.mark]:[]),...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
  const district=near?byId[near].district:streetAt(game.player.x,game.player.z)?.name||places.reduce((u,v)=>distance(u,game.player)<distance(v,game.player)?u:v).district;
  const atDoor=distance(ops.call,game.player)<3.4,friend=helpable();
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
@@ -621,14 +623,14 @@ export default function DayShift({auto}:{auto?:string}){
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'&&!(game.lifts.ride&&game.driving)?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
-      <b>{game.route.length?'Stop':!goal?'List':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'&&!game.mark&&!(game.lifts.ride&&game.driving)?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
+      <b>{game.route.length?'Stop':!goal?'List':game.mark?'Go':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
       <button aria-label="Pause" onClick={()=>show('pause')}><Pause size={20} fill="currentColor"/></button>
      </div>
     </div>
-    {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear and van shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
+    {ride!=='skate'&&<button className={s.wallet} data-under={game.hold>0?Math.min(2,Math.max(0,Math.ceil(game.message.length/23)-2)):0} onClick={()=>show('kit')} aria-label={'Gear and van shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
     {ride!=='skate'&&!flatView&&!game.boating&&hired()&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
     {won?.d&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
     {won?.lift&&<LiftDone key={won.id} paid={won.lift} rating={game.log.lifts.stars/Math.max(1,game.log.lifts.n)}/>}

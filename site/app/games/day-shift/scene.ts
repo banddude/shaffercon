@@ -539,7 +539,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    const goal=game.goal,extras=game.objectives,call=game.call;
    pin.visible=pad.visible=!!call&&!intro&&!shot&&!game.flight&&!race&&!game.jam&&!game.boating;
    if(call){{const far=clamp(distance(call,p)/16,1,3.4);pin.scale.set(1.02*far,1.36*far,1);pin.position.set(call.x,2.35+.12*Math.sin(t*2.6),call.z);}pad.position.set(call.x,.17,call.z);pad.scale.setScalar(1+.07*Math.sin(t*4));}
-   ring.visible=!!goal&&!intro&&!shot&&goal!==call;const fare=game.lifts.ride;if(fare&&game.driving&&!intro&&!shot){pin.visible=true;pad.visible=false;const far=clamp(distance(fare.to,p)/16,1,3.4);pin.scale.set(1.02*far,1.36*far,1);pin.position.set(fare.to.x,2.35+.12*Math.sin(t*2.6),fare.to.z);}
+   ring.visible=!!goal&&!intro&&!shot&&goal!==call;const fare=game.lifts.ride,flag=fare&&game.driving?fare.to:game.mark;if(flag&&!intro&&!shot&&!game.fishing&&!game.flight&&!race&&!game.jam&&!game.boating){pin.visible=true;pad.visible=false;const far=clamp(distance(flag,p)/16,1,3.4);pin.scale.set(1.02*far,1.36*far,1);pin.position.set(flag.x,2.35+.12*Math.sin(t*2.6),flag.z);}
    if(goal){
     ring.position.set(goal.x,.16,goal.z);ring.scale.setScalar((game.boating?1.58:fare?3.2:1.15)+Math.sin(t*4)*.09);
    }

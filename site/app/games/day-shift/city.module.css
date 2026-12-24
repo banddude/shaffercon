@@ -60,6 +60,7 @@
 .tools{display:flex;gap:.42rem;margin-left:auto}
 .tools button{min-width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0}
 .wallet{position:absolute;top:calc(var(--top) + 132px);right:var(--right);min-width:54px;min-height:42px;border:0;border-radius:1.05rem;padding:.3rem .75rem;font-weight:800;font-variant-numeric:tabular-nums;font-size:1.02rem;line-height:1.05;color:var(--paper);background:var(--glass);text-align:right}
+.wallet{transition:translate .22s ease-out}.wallet[data-under='1']{translate:0 30px}.wallet[data-under='2']{translate:0 52px}
 .wallet small{display:block;font-size:.7rem;font-weight:700;margin-top:.1rem}
 .mini{position:absolute;top:calc(var(--top) + 68px);left:var(--left);width:clamp(84px,23vw,132px);aspect-ratio:1;padding:0;border:3px solid var(--paper);border-radius:1.15rem;overflow:hidden;background:var(--ink);color:var(--paper)}
 .mini>svg,.mini>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -95,6 +96,7 @@
 .deeds li{display:flex;align-items:center;gap:.75rem;padding:.62rem 0;border-bottom:1px solid var(--line);line-height:1.3}
 .deeds i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line)}
 .deeds span{flex:1;min-width:0}.deeds b{display:block;font-weight:760;font-size:1rem}.deeds small{display:block;font-size:.88rem;color:var(--mute)}.deeds em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.deeds button{flex:none;min-height:40px;padding:.4rem .8rem;border:0;border-radius:.85rem;background:color-mix(in srgb,var(--primary) 13%,var(--paper));color:var(--primary);font-weight:780;font-size:.9rem}
 .deeds [data-done=true] i{background:var(--primary);border-color:var(--primary);color:var(--paper)}.deeds [data-done=true] b{font-weight:680}.deeds [data-done=true] em{color:var(--mute)}
 @keyframes toast{from{opacity:0;transform:translateY(-16px)}}
 /* Sheets */
@@ -139,6 +141,7 @@
  .headline .row [data-roam]{flex:1 1 100%}.headline .row :is(a,button):not(.primary):not([data-roam]){flex:1;min-height:46px}
 }
 @media(max-height:540px) and (orientation:landscape){
+ .wallet[data-under]{translate:none}
  .goal{max-width:20rem;min-height:50px}.mini{width:84px;top:calc(var(--top) + 58px)}
  .toast,.toast[data-low=true]{top:auto;bottom:var(--bottom);left:calc(var(--left) + 116px);right:calc(var(--right) + 198px)}
  .lift{top:calc(var(--top) + 58px);left:calc(var(--left) + 92px);right:auto;width:13.5rem;margin:0;padding:.38rem .6rem .48rem}

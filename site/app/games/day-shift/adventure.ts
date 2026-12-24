@@ -5,12 +5,13 @@ import type {Rig} from './skateCollision';
 import {deedOf,deeds,type Deed} from './deeds';
 import {peel,tape,tapePay,tapePrize} from './tape';
 import {Lifts,type Paid} from './lifts';
-import {catches,Fishing,nearBank} from './fishing';
+import {banks,catches,Fishing,nearBank} from './fishing';
+import {byId,places} from './cityMap';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance,path,visible,type Point,recoverPosition,vanRadius} from './travel';
 import type {Folk} from './company/favors';
-import {dropIn,rails,skateLines} from './rails';
-import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
+import {dropIn,rails,skateLines,skateSolids} from './rails';
+import {City,decode,door,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
 import {readRig,signAt,trimOf,type VanRig} from './vanshop';
 
@@ -308,22 +309,50 @@ export class Adventure extends City{
  /** The line on the road to the drop-off. */
  trail:Point[]=[];private trailAt=0;private strayed=0;
  private lead(dt:number){
-   const r=this.lifts.ride,p=this.player;if(!r||!this.driving){this.trail=[];this.trailAt=this.strayed=0;return;}
+   const r=this.lifts.ride,p=this.player,van=this.driving,to=r&&van?r.to:this.boating||this.race||this.jam?null:this.mark,wide=van?1.2:.45;if(!to){this.trail=[];this.trailAt=this.strayed=0;return;}
    if((this.trailAt-=dt)>0)return;this.trailAt=.3;
-   while(this.trail.length>1&&(distance(p,this.trail[0])<6||visible(p,this.trail[1],1.2)))this.trail.shift();
-   this.strayed=this.trail.length&&visible(p,this.trail[0],.9)?0:this.strayed+.3;
+   while(this.trail.length>1&&(distance(p,this.trail[0])<(van?6:2.2)||visible(p,this.trail[1],wide)))this.trail.shift();
+   this.strayed=this.trail.length&&visible(p,this.trail[0],van?.9:.36)?0:this.strayed+.3;
    if(this.trail.length&&this.strayed<.8)return;
    // Halfway up a lawn there is no route. Point back to the street first.
-   const open=clear(p.x,p.z,vanRadius),from=open?p:recoverPosition(p,true),way=path(from,r.to,true);this.trail=open||!way.length?way:[from,...way];this.strayed=0;if(!way.length)this.trailAt=1.6;
+   const open=clear(p.x,p.z,van?vanRadius:.43),from=open?p:recoverPosition(p,van),way=path(from,to,van);this.trail=open||!way.length?way:[from,...way];this.strayed=0;if(!way.length)this.trailAt=1.6;
  }
  private cab(dt:number){
-   this.lead(dt);
+   this.lead(dt);this.near();
    const l=this.lifts;if(this.race||this.jam||this.boating){l.bail();return;}
    if(l.ride&&!this.driving&&distance(this.player,this.data.van)>42){this.note(l.ride.who.name+' got tired of waiting and walked');this.hold=4;l.bail();}
    const w=this.wheel,led=this.route.length>0;l.step(dt,{x:this.player.x,z:this.player.z,driving:this.driving,pace:led?this.speed:w.pace,slip:led?0:w.slip,hit:led?0:w.hit,landed:led?0:w.landed,led},this.folk.map(f=>f.favor.look));
    const p=l.paid;if(!p)return;l.paid=null;this.route=[];this.dropped.push(p);this.log.lifts.n++;this.log.lifts.stars+=p.stars;this.data.money+=p.pay;if(this.home)this.home.money=this.data.money;this.deed('lift');if(p.stars>4&&p.who.id==='nana')this.deed('nana');this.save();
  }
- override get goal(){const r=this.lifts?.ride;return r&&this.driving&&!this.race?{x:r.to.x,z:r.to.z,name:r.to.name}:super.goal;}
+ override get goal(){const r=this.lifts?.ride;return r&&this.driving&&!this.race?{x:r.to.x,z:r.to.z,name:r.to.name}:this.mark&&!this.race&&!this.jam&&!this.boating?this.mark:super.goal;}
+ /** The part of the LA list you asked for directions to. It lets go when you get there, or when something else comes up. */
+ mark:(Point&{name:string;id:string})|null=null;private markCall='';
+ /** The closest place to do something on the list, when there is such a place. */
+ where(id:string):(Point&{name:string})|null{
+   const a=this.data,p=this.player,near=(l:(Point&{name:string})[])=>l.length?l.reduce((m,q)=>distance(m,p)<=distance(q,p)?m:q):null,at=(id:string)=>({...door(id),name:byId[id].name});
+   // In front of the low end, pointed the right way.
+   const foot=(r:typeof ramps[number])=>({x:r.x-Math.sin(r.angle)*7.5,z:r.z-Math.cos(r.angle)*7.5,name:r.name});
+   switch(id){
+    case 'ramp':return near(ramps.map(foot));
+    case 'ramps':return near(ramps.filter(r=>!this.log.air.includes(r.id)).map(foot));
+    case 'stops':return near(places.filter(q=>!a.visited.includes(q.id)).map(q=>at(q.id)));
+    case 'photo':return near(places.filter(q=>!a.photos.includes(q.id)).map(q=>at(q.id)));
+    case 'swan':return at('echo');case 'dog':return at('station');
+    case 'help':return near(this.folk.filter(f=>!f.done).map(f=>({x:f.x+Math.sin(f.yaw)*1.3,z:f.z+Math.cos(f.yaw)*1.3,name:f.favor.name})));
+    case 'hydrant':return near(skateSolids().filter(q=>q.kind==='hydrant').map(q=>({x:q.x,z:q.z,name:'A fire hydrant'})));
+    case 'fish':case 'fishall':return near(banks().map(b=>({x:b.x,z:b.z,name:b.name})));
+   }
+   return null;
+ }
+ follow(id:string){const w=this.where(id);if(!w||this.boating)return false;this.stop();this.mark={...w,id};this.markCall=this.call?.name??'';this.trail=[];this.trailAt=0;return true;}
+ private near(){
+   const m=this.mark;if(!m)return;if(this.log.list.includes(m.id)||(this.call?.name??'')!==this.markCall){this.mark=null;return;}
+   // A van can't pull up to a duck pond. Close enough counts.
+   if(distance(this.player,m)>(this.driving?m.id==='ramp'||m.id==='ramps'?4:9:this.data.ride==='skate'?3.4:2.1))return;
+   this.mark=null;this.route=[];this.note(deedOf(m.id)!.how);this.hold=4.6;
+ }
+ override select(id:string){this.mark=null;super.select(id);}
+ override accept(id:string){this.mark=null;super.accept(id);}
  /** Pink tape peeled since the screen last looked. */
  peeled=0;
  private hunt(){
