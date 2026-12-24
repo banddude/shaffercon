@@ -102,15 +102,15 @@ const outside=.72;
 const vanGap={d:9,nx:0,nz:1},season=festive();
 for(const l of buildings){const e=eave(l),z=l.d/2+(e?.d??0)/2;if(e)awnings.push(block(l.x+Math.sin(l.turn)*z,l.z+Math.cos(l.turn)*z,e.w,e.d,l.turn));}
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
-export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
- const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=process.env.NODE_ENV!=='production';slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
+export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve(),diet=0){
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=process.env.NODE_ENV!=='production';slow.shade=!compares(r);const film=new Film(r,diet),air=surroundings(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
  scene.fog=new T.Fog(0xe9cfb4,50,420);
  const sun=new T.DirectionalLight(0xffe1b3,2.04);
  const hemi=new T.HemisphereLight(0xdcecff,0xc09f86,1.5),fill=new T.DirectionalLight(0xffeedd,.95);scene.add(hemi,sun,sun.target,fill,fill.target);
- sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+ sun.castShadow=true;sun.shadow.mapSize.set(diet?1024:2048,diet?1024:2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
  Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:70});
  const shop=byId.shop;
  const town=streets(scene,r);landmarks(scene);let light=1;const cool=new T.Color();
@@ -323,7 +323,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  let posed=false,stance=0,facing=false,lens:Look=street;
  const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,cut=0,spare=0,vault=0,tuck=0,tucked=0,arm2=0,parkedAt:Point|null=null,droppedAt=-9;
  // Sharp when the phone can keep up, a little softer when it can't.
- let sharp=1,was=1,lag=.016,slowFor=0;
+ let sharp=[1,.78,.6][diet],was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
    if(dt<=0||dt>=.1)return;lag+=(dt-lag)*.04;slowFor=lag>.0235?slowFor+dt:0;
    if(slowFor>1.6&&(sharp>.5||film.level>1)){slowFor=0;lag=.018;if(sharp<.9&&film.level>2)film.level=2;else if(sharp<.6&&film.level>1)film.level=1;else sharp=Math.max(.5,sharp*.82);}

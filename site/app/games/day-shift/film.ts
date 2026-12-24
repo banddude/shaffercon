@@ -87,11 +87,12 @@ export class Film{
  private main:T.WebGLRenderTarget;private half:T.WebGLRenderTarget[];private soft:T.WebGLRenderTarget[];private glow:T.WebGLRenderTarget[][];
  private quads:Record<'shade'|'smooth'|'soft'|'bright'|'blur'|'final',{q:FullScreenQuad;m:T.ShaderMaterial}>;
  private w=0;private h=0;private seed=0;private last=0;
- constructor(private r:T.WebGLRenderer){
-  this.ready=r.extensions.has('EXT_color_buffer_float')||r.extensions.has('EXT_color_buffer_half_float');
+ /** `diet` is for a phone that already lost its graphics: 1 skips the expensive extras, 2 draws straight to the screen. */
+ constructor(private r:T.WebGLRenderer,private diet=0){
+  this.level=diet?2:3;this.ready=diet<2&&(r.extensions.has('EXT_color_buffer_float')||r.extensions.has('EXT_color_buffer_half_float'));
   const rt=(o:T.RenderTargetOptions={})=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,...o});
   const depth=new T.DepthTexture(4,4,T.UnsignedIntType);
-  this.main=rt({depthBuffer:true,samples:4,depthTexture:depth});this.half=[rt(),rt()];this.soft=[rt(),rt()];this.glow=[0,1,2].map(()=>[rt(),rt()]);
+  this.main=rt({depthBuffer:true,samples:diet?0:4,depthTexture:depth});this.half=[rt(),rt()];this.soft=[rt(),rt()];this.glow=[0,1,2].map(()=>[rt(),rt()]);
   const make=(code:string,uniforms:Record<string,unknown>,defines:Record<string,number>={},toneMapped=false)=>{
    const m=new T.ShaderMaterial({vertexShader:pass,fragmentShader:code,uniforms:Object.fromEntries(Object.entries(uniforms).map(([k,value])=>[k,{value}])),defines,depthTest:false,depthWrite:false,toneMapped});
    return {q:new FullScreenQuad(m),m};
@@ -125,8 +126,12 @@ export class Film{
  }
  /** Have the graphics driver get every material ready off to the side, so the first frame does not freeze. */
  async warm(scene:T.Scene,camera:T.PerspectiveCamera){
-  const r=this.r;try{if(this.ready){this.size();r.setRenderTarget(this.main);}const done=r.compileAsync(scene,camera);r.setRenderTarget(null);await done;}catch{r.setRenderTarget(null);}
-  try{this.lineUp(scene);await this.greet(scene,camera);}catch{this.waiting.length=0;}
+  const r=this.r;try{if(this.ready){this.size();r.setRenderTarget(this.main);}r.compile(scene,camera);r.setRenderTarget(null);await this.mixed();}catch{r.setRenderTarget(null);}
+  if(this.diet)return;try{this.lineUp(scene);await this.greet(scene,camera);}catch{this.waiting.length=0;}
+ }
+ /** Wait for the chip to finish mixing. three.js can wait forever here when something it was waiting for gets thrown away, so this asks what is left instead. */
+ private async mixed(limit=45000){
+  const began=performance.now();while(!this.over&&performance.now()-began<limit&&(this.r.info.programs??[]).some(p=>!(p as unknown as {isReady():boolean}).isReady()))await new Promise(done=>setTimeout(done,16));
  }
  /** Compiling is only half of it. The chip finishes the job the first time it really draws something, and that can take half a second, right in the middle of a kickflip.
   * So one of everything gets drawn where nobody can see it, before the city opens. */

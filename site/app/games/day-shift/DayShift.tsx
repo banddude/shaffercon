@@ -84,7 +84,7 @@ export default function DayShift({auto}:{auto?:string}){
  const [screen,setScreen]=useState<Screen>('title'),[saved,setSaved]=useState(false);
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
  const [desk,setDesk]=useState(false);
- const [flatView,setFlat]=useState(false);
+ const [flatView,setFlat]=useState(false),[trouble,setTrouble]=useState(''),rebuild=useRef(()=>{});
  const [ops]=useState(()=>new Ops(game)),opening=useRef(false),plain=useRef(false),roam=useRef(false);
  /** Free roamers who never met Jo have no pin to follow and nobody to call. */
  const hired=()=>ops.c.seen.includes('me'),pinned=()=>plain.current||roam.current&&!hired()?null:ops.call;
@@ -335,7 +335,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0};let losses=0,curtainUp=false,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0},troubles:number[]=[];let runs=0,snags=0,chip:WebGL2RenderingContext|null=null,tried=0,curtainUp=false,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -346,38 +346,57 @@ export default function DayShift({auto}:{auto?:string}){
     return canvas;
    }
    const walking=()=>game.data.ride==='foot'&&!game.boating;
-   function useFlat(){
+   const said=(e:unknown)=>String((e as Error)?.message??e).slice(0,80),rest=(ms:number)=>new Promise<void>(done=>{window.setTimeout(done,ms);});
+   /** A phone that had trouble before starts out a little lighter, for a day or two. */
+   const lighter='shaffer-day-shift-light';let diet=0;try{const q=JSON.parse(localStorage.getItem(lighter)??'null');if(q&&Date.now()-q.at<1.7e8)diet=Math.min(2,Math.max(0,q.n|0));}catch{}
+   /** Let go of the graphics right away instead of whenever the browser gets around to it. */
+   function drop(){try{world.current?.close();}catch{}world.current=null;try{chip?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}chip=null;}
+   /** The last resort. Without 3D there are no rooms to walk into, only the city and its games. */
+   function useFlat(why:string){
     if(disposed||slow)return;
-    // Without 3D there are no rooms to walk into, only the city and its games.
-    slow=true;plain.current=true;game.call=null;world.current?.close();world.current=null;
-    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);curtainUp=true;world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));});
+    slow=true;runs++;tried=performance.now();plain.current=true;game.call=null;drop();
+    const lay=()=>void import('./flat').then(({flat})=>{if(disposed||!slow)return;setFlat(true);setTrouble(why);world.current=flat(surface(),game);curtainUp=true;world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));}).catch(()=>{if(!disposed&&slow)window.setTimeout(lay,1500);});lay();
    }
-   /** Phones take the graphics away when they are short on memory, usually while you are off answering a text. Build it all again and carry on. */
-   function lost(e:Event){
-    e.preventDefault();if(disposed||slow)return;if(++losses>3){useFlat();return;}
-    const room=ops.mode!=='city';try{world.current?.close();}catch{}world.current=null;curtainUp=false;setReady(false);
+   /** Something took the 3D away. Phones do that when they are hot, short on memory, or off answering a text. Build it all
+    * again and carry on, a little lighter if it keeps happening. */
+   function again(why:string){
+    if(disposed||slow)return;console.warn('Day Shift builds the city again: '+why);
+    const now=performance.now();troubles.push(now);while(now-troubles[0]>150000)troubles.shift();runs++;snags=0;
+    if(troubles.length>5){useFlat(why);return;}
+    if(troubles.length>1&&diet<2){diet++;try{localStorage.setItem(lighter,JSON.stringify({n:diet,at:Date.now()}));}catch{}}
+    const room=ops.mode!=='city';drop();curtainUp=false;setReady(false);
     if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera||phase.current==='fish'||phase.current==='bulbs')show('play');
-    const again=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',again,{once:true});else void setup();};
-    window.setTimeout(again,300);
+    const go=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',go,{once:true});else void setup();};
+    window.setTimeout(go,[300,700,1500,2600,4000][troubles.length-1]);
    }
+   /** The way back from the flat map. */
+   rebuild.current=()=>{if(disposed||!slow)return;slow=false;tried=performance.now();plain.current=false;troubles.length=0;game.call=pinned();drop();curtainUp=false;setFlat(false);setTrouble('');setReady(false);void setup();};
+   /** One bad frame is not the end of the world. A whole row of them is. */
+   function snag(e:unknown){if(!snags++)console.error('Day Shift dropped a frame',e);if(snags>24)again('frame: '+said(e));}
    async function setup(){
-    if(typeof WebGL2RenderingContext==='undefined'){useFlat();return;}
-    let timer=0;
+    if(typeof WebGL2RenderingContext==='undefined'){useFlat('no WebGL 2 here');return;}
+    const run=++runs,gone=()=>disposed||slow||run!==runs;
     try{
      const canvas=surface();
-     if(!canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})){useFlat();return;}
+     // Listening from the first moment on. A phone can change its mind while the streets are still going up.
+     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!gone())again('the phone took the graphics back');},{once:true});
+     const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'}) as WebGL2RenderingContext|null;
+     if(!gl||gl.isContextLost()){again('no graphics right now');return;}
+     chip=gl;
      // The streets go up while the people are still on their way.
      const people=loadKit();people.catch(()=>{});const {renderCity}=await import('./scene');
      // Let the loading screen paint before the city takes over the main thread.
      await new Promise<void>(done=>requestAnimationFrame(()=>window.setTimeout(done,40)));
-     if(disposed||slow)return;const built=await renderCity(canvas,game,people);if(disposed||slow){built.close();return;}
-     world.current=built;timer=window.setTimeout(useFlat,30000);canvas.addEventListener('webglcontextlost',lost,{once:true});
+     if(gone())return;const built=await renderCity(canvas,game,people,diet);if(gone()){try{built.close();}catch{}return;}
+     world.current=built;
      // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
      const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
-     const gone=()=>disposed||slow||world.current!==built;await Promise.all([inside?furnish():null,world.current.warm?.()]);if(gone())return;window.clearTimeout(timer);
+     const rooms=async()=>{for(let n=0;;n++)try{await furnish();return;}catch(e){if(gone()||n>30)throw e;await rest(1200);}};
+     // A hot phone needs a while to mix all that paint. Let it. If it takes forever, the door opens anyway.
+     await Promise.all([inside?rooms():null,Promise.race([built.warm?.(),rest(50000)])]);if(gone())return;
      // Somebody may still be skating on the loading screen. Wait for them at the door.
      const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(gone())return;}
-     curtainUp=true;world.current.draw(0,.01,false);
+     curtainUp=true;try{built.draw(0,.01,false);}catch(e){snag(e);}
      if(opening.current)begin();opening.current=false;
      // The rooms download right away. Building them takes a moment you would feel on a board, so that waits until you stand still or get close to somebody who needs you.
      if(!inside){let tries=0;const calm=()=>{const w=world.current;if(gone()||w!==built||w.stage)return;
@@ -386,8 +405,7 @@ export default function DayShift({auto}:{auto?:string}){
        if(tries>1&&soon&&!game.skate.airborne)void furnish().catch(()=>{});else window.setTimeout(calm,450);};window.setTimeout(calm,700);}
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
-    }catch(e){console.error('Day Shift could not start in 3D',e);useFlat();}
-    finally{window.clearTimeout(timer);}
+    }catch(e){if(gone())return;console.error('Day Shift could not start in 3D',e);again('start: '+said(e));}
    }
    function draw(now:number){
     if(disposed)return;
@@ -405,7 +423,7 @@ export default function DayShift({auto}:{auto?:string}){
      audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site',game.rain);
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
      if(ops.mode==='city'){outside();return;}
-     if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);}catch(e){console.error('Day Shift room',e);useFlat();}}
+     if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);snags=0;}catch(e){snag(e);}}
      return;
     }
     if(mode==='phone'||mode==='street'){
@@ -462,8 +480,11 @@ export default function DayShift({auto}:{auto?:string}){
     const live=['play','fish','bulbs','rush','jam','win','finish','camera','street','finale'].includes(mode)||mode==='kit'&&!!game.camera;
     if(live&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,live?dt:0,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
-      if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
+     const w=world.current,outdoors=ops.mode==='city'||!w.show;
+     try{if(outdoors)w.draw(now/1000,live?dt:0,false);else w.show!(ops.mode==='bench'?'bench':'site');snags=0;}catch(e){snag(e);old=now;return;}
+     // Only the picture can bring the city down. A sound that will not play is just a quiet moment.
+     if(outdoors){for(const l of w.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of w.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of w.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of w.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
+      if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}
      old=now;
     }
    }
@@ -571,14 +592,14 @@ export default function DayShift({auto}:{auto?:string}){
    }
    function up(e:KeyboardEvent){pressed.current.delete(e.code);if(['Space','KeyE','Enter'].includes(e.code))game.tugging=false;if(e.code==='Space')spaceBar.lift(performance.now());if(e.code==='KeyG')game.skate.release();if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
    function persist(){release();game.save();}
-   function hide(){if(document.hidden){persist();if(['play','site'].includes(phase.current))show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
+   function hide(){if(!document.hidden&&slow&&performance.now()-tried>45000){rebuild.current();return;}if(document.hidden){persist();if(['play','site'].includes(phase.current))show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);
    window.addEventListener('pagehide',persist);window.addEventListener('blur',persist);
    document.addEventListener('visibilitychange',hide);
    if(!frame.current?.contains(document.activeElement))frame.current?.focus({preventScroll:true});
    void setup();id=requestAnimationFrame(draw);
    return ()=>{
-    disposed=true;cancelAnimationFrame(id);persist();world.current?.close();world.current=null;
+    disposed=true;cancelAnimationFrame(id);persist();drop();rebuild.current=()=>{};
     div.replaceChildren();document.body.style.overflow=before;others.forEach((el,i)=>el.inert=inert[i]);
     window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);
     window.removeEventListener('pagehide',persist);window.removeEventListener('blur',persist);
@@ -678,7 +699,8 @@ export default function DayShift({auto}:{auto?:string}){
     {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} data-low={!!game.lifts.ride} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
    {(playing||free)&&<>
-    {ride==='skate'&&<SkateMeter game={game} banner={banner}/>}
+    {ride==='skate'&&!flatView&&<SkateMeter game={game} banner={banner}/>}
+    {flatView&&<button className={s.redo} onClick={()=>rebuild.current()}><b>This is the backup map</b><span>The 3D city stopped. Tap here to bring it back.</span>{trouble&&<small>{trouble}</small>}</button>}
     <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>
     {ride==='skate'&&<SkateControls game={game} off={free?undefined:()=>{game.board();update();}} list={()=>act('moves')}/>}
     {!free&&!rolling&&<div className={s.actions} data-skate={ride==='skate'}>
@@ -747,6 +769,7 @@ export default function DayShift({auto}:{auto?:string}){
       <h2 id="conversation" className="sc-display">On break</h2>
       <div className={s.menu}>
        <button data-main="" autoFocus onClick={back}><Play fill="currentColor"/>Resume</button>
+       {flatView&&<button onClick={()=>{back();rebuild.current();}}><Zap/>Bring back the 3D city</button>}
        {ops.mode==='city'&&<><button onClick={()=>show('map')}><MapPinned/>Map</button>
        {!game.boating&&!flatView&&(hired()?<button onClick={()=>show('phone')}><Phone/>Phone</button>:<button onClick={goIn}><DoorOpen/>Start the story</button>)}
        {!game.boating&&<button onClick={()=>show('dispatch')}><Radio/>Side gigs</button>}
