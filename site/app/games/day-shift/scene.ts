@@ -34,7 +34,7 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
-import {block,post} from './footing';
+import {backup,block,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,sightline,type Point,type Spot} from './travel';
 
@@ -238,6 +238,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const junk=new Clutter(step),knocks:Knock[]=[],hitter:Mover={x:0,z:0,vx:0,vz:0,air:0,r:.32},went=new T.Vector3();scene.add(junk.group);
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
+ let posed=false,stance=0,facing=false,lens:Look=street;
  const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
@@ -253,12 +254,12 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      camera.aspect=w/h;camera.updateProjectionMatrix();
    }
    const a=game.data,p=game.player,skating=a.ride==='skate';
-   const late=a.night||!!game.flight||daylight(game.hour)<.3;
+   const hour=game.camera?.hour??(a.night?23:game.hour),late=!!game.flight||daylight(hour)<.3;
    if(late!==dusk||fly.on!==!!game.flight){
     dusk=late;fly.on=!!game.flight;const haze=scene.fog as T.Fog;haze.near=fly.on?90:60;haze.far=fly.on?420:250;
    }
    // Evening comes on slowly, the lamps come up and the windows follow.
-   const to=fly.on||a.night?0:daylight(game.hour);light=first?to:light+clamp(to-light,-dt*.35,dt*.35);setDay(light);
+   const to=fly.on?0:daylight(hour),ease=dt*(game.camera?.hour===undefined?.35:3);light=first?to:light+clamp(to-light,-ease,ease);setDay(light);
    {const {uSunC:q,uSkyC:e,uDirtC:g}=shared,m=Math.max(q.value.x,q.value.y,q.value.z),n=Math.max(e.value.x,e.value.y,e.value.z);
     sun.intensity=m*pi*.86;sun.color.setRGB(q.value.x/m,q.value.y/m,q.value.z/m);hemi.intensity=n*pi;hemi.color.setRGB(e.value.x/n,e.value.y/n,e.value.z/n);hemi.groundColor.setRGB(g.value.x/n,g.value.y/n,g.value.z/n);}
    fill.intensity=lerp(.8,.55,light);scene.fog!.color.setRGB(shared.uHor.value.x*.8,shared.uHor.value.y*.85,shared.uHor.value.z).lerp(cool.setRGB(shared.uCool.value.x,shared.uCool.value.y,shared.uCool.value.z),.5);r.toneMappingExposure=light>.5?lerp(.92,outside,light*2-1):lerp(1.25,.92,light*2);
@@ -288,9 +289,16 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      if(shot.at){
       const tall=clamp(1.15-camera.aspect,0,.6);camera.position.set(shot.at.x+Math.sin(shot.yaw)*(shot.range+tall*.9),1.62,shot.at.z+Math.cos(shot.yaw)*(shot.range+tall*.9));camera.lookAt(shot.at.x,1.16-tall*.55,shot.at.z);
       if(Math.abs(camera.fov-44)>.05){camera.fov=44;camera.updateProjectionMatrix();}
-     }else{const radius=shot.range*(game.driving?1.5:1);
-     camera.position.set(p.x+Math.sin(shot.yaw)*radius,1.6+radius*.18,p.z+Math.cos(shot.yaw)*radius);
-     camera.lookAt(p.x,1.23+radius*.06,p.z);}
+     }else{
+      // Your own camera. It goes all the way around you, low or high, and stays out of the walls.
+      const tilt=shot.tilt??.12,sy=Math.sin(shot.yaw),sz=Math.cos(shot.yaw),flat=Math.cos(tilt)*shot.range,rise=Math.sin(tilt)*shot.range,up=(game.driving?truck.root:actor.root).position.y+(game.driving?1.2:game.boating?.95:skating?.72:1.02)+shot.range*.035;
+      const room=backup(p.x,p.z,sy,sz,flat,up,up+rise)/flat;pull+=(room-pull)*(posed?1-Math.exp(-dt*(room<pull?16:4)):1);
+      camera.position.set(p.x+sy*flat*pull,Math.max(up+rise*pull,step(p.x+sy*flat*pull,p.z+sz*flat*pull)+.28),p.z+sz*flat*pull);
+      // Close up, a picture is about the face.
+      camera.lookAt(p.x,up+(game.driving||game.boating?0:.42*clamp(1.45-shot.range*pull*.5,0,1)),p.z);
+      if(Math.abs(camera.fov-46)>.05){camera.fov=46;camera.updateProjectionMatrix();}
+      const f=shot.frame;if(f){const x=(.5-f.x)*W,y=(.5-f.y)*H,v=camera.view;if(!v?.enabled||v.offsetX!==x||v.offsetY!==y||v.width!==W||v.height!==H)camera.setViewOffset(W,H,x,y,W,H);}
+     }
    }else if(intro){
      camera.position.set(shop.x+4.1,2.62,shop.z+11.65);camera.lookAt(shop.x-.07,1.37,shop.z+5.5);
    }else{
@@ -336,6 +344,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
+   if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
    first=false;lastTitle=intro;town.step(p.x,p.z,t);
    for(const plot of plots){
     const {x,z}=plot.position;
@@ -350,20 +359,23 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
       const jump=skating&&style?style.height:game.hop;
    const riding=skating&&!!style&&!intro,down=riding&&game.skate.bailed,hx=Math.sin(a.angle),hz=Math.cos(a.angle),off=riding?style.shift??0:0,lifted=riding?game.lift:0;
    actor.root.visible=!game.driving||intro;
+   // Hold still for the camera, and turn to face it when it wanders off.
+   const selfie=!!shot&&!shot.at&&!intro;if(selfie){const off=Math.atan2(Math.sin(shot.yaw-stance),Math.cos(shot.yaw-stance));if(!posed)stance=shot.yaw;else{if(Math.abs(off)>1.15)facing=true;if(facing){stance+=off*(1-Math.exp(-dt*6));if(Math.abs(off)<.06)facing=false;}}}
    const lock=riding?game.skate.lock:null,sink=intro||game.boating?0:lock?lock.rail.kind==='curb'?-DIP:0:step(p.x,p.z);
    actor.root.position.set(intro?shop.x+1.22:p.x-hz*off,intro?0:(down?0:jump)+lifted+sink+(game.boating?.58:0),intro?shop.z+7.3:p.z+hx*off);
-   actor.root.rotation.set(riding&&!down?-game.slope:0,intro?.32:shot&&!shot.at&&!game.boating?shot.yaw:a.angle,0);
+   actor.root.rotation.set(riding&&!down?-game.slope:0,intro?.32:selfie&&!game.boating&&!riding?stance:a.angle,0);
    if(skating!==boarding){boarding=skating;actor.restyle(dress(who,rank,skating));}
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
-   else{if(actor.act==='sit'||actor.act==='slam')actor.play('none','calm');actor.update(t,dt,intro?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   else{if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   actor.gaze=selfie&&!down?camera.position:null;posed=selfie;
    // Anything loose on the sidewalk finds out who is coming.
    if(!intro&&!game.boating&&!game.flight&&!race){
     const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
     junk.step(dt,hitter);for(const k of junk.knocks){knocks.push(k);if(k.first&&k.force>.35&&t>quiet-5)shout('mess',t,12,'shrug');}if(knocks.length>14)knocks.splice(0,knocks.length-14);
     // Pigeons, plumbing and air support.
-    wild.step(t,dt,{x:p.x,z:p.z,pace:snap?0:game.speed,r:game.driving?2.3:.35,air:game.driving?0:jump+lifted},game.hour);
+    wild.step(t,dt,{x:p.x,z:p.z,pace:snap?0:game.speed,r:game.driving?2.3:.35,air:game.driving?0:jump+lifted},hour);
     for(const f of wild.fuss.splice(0)){if(f.kind==='flock')game.deed('pigeons');if(f.kind==='lights'){if(t-shone>90){shone=t;game.note('The helicopter lost interest.');}continue;}fuss.push(f);}if(fuss.length>14)fuss.splice(0,fuss.length-14);
     if(a.ride==='foot'&&!game.jump&&wild.soaked(p.x,p.z))game.spring();
    }
@@ -477,7 +489,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     tape.forEach((q,i)=>{const on=!game.log.tape.includes(i);matrix.position.set(q.x,on?1.22:-5,q.z);matrix.rotation.set(.16,i,.1);matrix.scale.set(q.r+.045,1,q.r+.045);matrix.updateMatrix();pink.setMatrixAt(i,matrix.matrix);});matrix.scale.setScalar(1);pink.instanceMatrix.needsUpdate=true;
    }
    // Nobody gets to stand inside the lens.
-   if(!shot)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
+   if(!shot?.at)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
    // Talk of the town.
    if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);
     // Keep the whole sentence on the screen, even when the person saying it is at the edge.
@@ -490,8 +502,16 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position.set(p.x,0,p.z));
    fill.position.copy(camera.position);fill.target.position.set(p.x,1,p.z);
    // A talk on the sidewalk gets a real lens. Everything else stays sharp, because you are going there.
-   const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):0;
-   film.render(scene,camera,{...street,glow:late?1.25:.6,focus:close?[close+1.4,close+12,.9]:undefined});
+   const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):selfie&&shot.range<7&&!game.driving?camera.position.distanceTo(eye.set(p.x,1.2,p.z)):0;
+   lens={...street,glow:late?1.25:.6,focus:close?shot?.at?[close+1.4,close+12,.9]:[close+2.6,close+30,clamp((7-shot!.range)/3,0,1)*.62]:undefined};film.render(scene,camera,lens);
+ }
+ /** The part of the screen inside the white corners, sharp enough to print. */
+ function still(long=1800){
+  const f=game.camera?.frame,W=canvas.clientWidth||1,H=canvas.clientHeight||1;if(!f)return null;
+  const wide=f.w*W,tall=f.h*H,k=long/Math.max(wide,tall),{fov,aspect}=camera,c=document.createElement('canvas');
+  camera.clearViewOffset();camera.aspect=wide/tall;camera.fov=2*Math.atan(Math.tan(fov*pi/360)*f.h)*180/pi;camera.updateProjectionMatrix();r.setPixelRatio(1);r.setSize(Math.round(wide*k),Math.round(tall*k),false);
+  film.render(scene,camera,lens);c.width=canvas.width;c.height=canvas.height;c.getContext('2d')!.drawImage(canvas,0,0);
+  camera.fov=fov;camera.aspect=aspect;was=-1;return c;
  }
  /** The camera, the dust and the sidewalk react to what the board just did. */
  function react(f:Fx,t:number){
@@ -537,5 +557,5 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{knocks,fuss,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{still,knocks,fuss,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

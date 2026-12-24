@@ -4,11 +4,14 @@ import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,n
 import {block,footing,measure,type Shape} from './footing';
 import {Drive} from './crew/drive';
 import {Walker,type Solid} from './crew/walk';
+import type {Act,Mood} from './crew/body';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
 import {readBoard} from '../night-shift/puzzleSave';
 import {makeGrid} from '../night-shift/gridLogic';
 
+/** A framed shot. With `at` it is a conversation, without it a postcard: how high the lens is, what you are doing with your arms, what time the sun thinks it is, and which part of the screen is the picture. */
+export type Shot={yaw:number;range:number;at?:Point;tilt?:number;hour?:number;pose?:[Act,Mood];frame?:{x:number;y:number;w:number;h:number}};
 type Mission={who:string;title:string;pitch:string;verb:string;type:'hunt'|'delivery'|'dog'|'buoys'|JobKind|number;pay:number};
 export const tasks:Record<string,Mission>={
  shop:{who:'Jo',title:'First call',pitch:'The crew is ready, but half the garage is dark. Route power to the block and I’ll put you on the dispatch board.',verb:'Fix the outage',type:0,pay:45},
@@ -162,8 +165,7 @@ export class City {
  bumps:Shape[]=[];
  /** The view rises over the city. `lit` counts the addresses that are glowing, `at` is the one to look at. */
  flight:null|{t:number;lit:number;at:number}=null;
- /** A framed shot. With `at` it is a conversation, without it a postcard. */
- camera:null|{yaw:number;range:number;at?:Point}=null;
+ camera:null|Shot=null;
  /** Yaw of the follow camera. The controls are read relative to it. */
  look=0;
  /** How far the view is tipped and pulled back, and how long since a finger moved it. */

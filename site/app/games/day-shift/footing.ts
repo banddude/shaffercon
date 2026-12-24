@@ -56,6 +56,13 @@ export function footing(x:number,z:number,o:Near,over=0,extra:readonly Shape[]=[
  const ex=HALF_W-1-Math.abs(x),ez=HALF_H-2-Math.abs(z);if(ex<o.d){o.d=ex;o.nx=-Math.sign(x);o.nz=0;}if(ez<o.d){o.d=ez;o.nx=0;o.nz=-Math.sign(z);}
  return o;
 }
+/** How far a lens can back away before a wall, a ramp or a parked van taller than the view gets in front of it. */
+export function backup(x:number,z:number,dx:number,dz:number,far:number,from:number,to:number){
+ if(!ready)survey();
+ for(let d=.5;d<=far;d+=.17){const px=x+dx*d,pz=z+dz*d,y=from+(to-from)*d/far-.12;
+  for(const a of grid.get(key(Math.floor(px/CELL),Math.floor(pz/CELL)))??[])if(a.k===0&&a.h>y){measure(a,px,pz,tmp);if(tmp.d<.3)return Math.max(.7,d-.3);}}
+ return far;
+}
 const probe:Near={d:9,nx:0,nz:1};
 boots.room=(x,z)=>footing(x,z,probe).d;
 // The same answer for the whole map at once, asked of each thing instead of each square.

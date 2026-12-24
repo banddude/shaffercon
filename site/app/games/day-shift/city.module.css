@@ -113,22 +113,13 @@
 .progress{display:flex;gap:4px;margin:.7rem 0;max-width:22rem}
 .progress i{height:8px;flex:1;border-radius:5px;background:color-mix(in srgb,currentColor 18%,transparent)}
 .progress i[data-done=true]{background:var(--primary)}
-/* Postcards */
+/* The ending */
 .finale{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:var(--paper);padding:var(--top) var(--right) calc(var(--bottom) + 3vh) var(--left);background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 74%,transparent),transparent 58%);cursor:pointer}
 .finale>div{width:min(100%,30rem);animation:credit .7s ease-out}
 .finale h2{font-size:clamp(2.3rem,10vmin,3.7rem);line-height:1;letter-spacing:-.02em;margin:0 0 .6rem;color:var(--paper);text-wrap:balance}.finale h2 em{font-style:normal;color:color-mix(in srgb,var(--primary) 62%,var(--paper))}
 .finale p{font-size:1.2rem;font-weight:600;line-height:1.42;margin:0;color:var(--paper);text-wrap:balance}
 .finale .row{justify-content:center;margin-top:1.2rem}.finale .row :is(a,button){background:color-mix(in srgb,var(--paper) 18%,transparent);color:var(--paper)}.finale .row .primary{background:var(--primary)}.finale .tag{justify-content:center}
 @keyframes credit{from{opacity:0;transform:translateY(18px)}}
-.camera{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;overflow:auto;align-items:center;padding:var(--top) var(--right) var(--bottom) var(--left);touch-action:pan-y}
-.camera>.row,.lens{width:min(100%,25rem);background:var(--glass);padding:.7rem .95rem;border-radius:1.2rem;font-weight:760}
-.camera .row{margin:0;justify-content:space-between;flex-wrap:nowrap}
-.camera .row button{background:color-mix(in srgb,var(--paper) 18%,transparent);color:var(--paper);min-width:48px}
-.camera .row .primary{background:var(--primary)}
-.camera small{display:block;opacity:.8;font-size:.84rem}
-.lens label{display:flex;align-items:center;justify-content:space-between;gap:.65rem;font-size:.92rem;min-height:40px}
-.lens input{width:72%;height:35px;accent-color:var(--primary);touch-action:none;cursor:ew-resize}
-.lens .row{margin-top:.4rem}
 @media(max-width:700px){
  .frame{--top:max(10px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
  .frame[data-open=false]{height:clamp(36rem,86svh,52rem)}
@@ -149,7 +140,6 @@
  .actions[data-skate=true]{bottom:calc(var(--bottom) + 124px)}
  .shade[data-panel=talk] .panel{margin:auto}
  .menu{grid-template-columns:repeat(3,1fr)}
- .camera{flex-direction:row;align-items:flex-end}.camera>.row{width:32%;align-self:flex-start}.lens{width:min(39%,19rem)}
  .headline h1{font-size:4.2rem}
 }
 /* Hands on a keyboard don't need a thumb stick on the screen. */

@@ -177,7 +177,7 @@ export class Stage{
   if(k?.kind==='talk'){
    const p=this.cast.get(k.who);if(p){const dx=this.x-p.x,dz=this.z-p.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
     // Over the shoulder on a wide screen, closer and straight on for a phone.
-    e.set(p.x+ux*(2.15+tall*.5)+uz*.62,1.62*(p.p.style.height??1),p.z+uz*(2.15+tall*.5)-ux*.62);a.set(p.x+uz*.05,1.36*(p.p.style.height??1)-tall*.24,p.z-ux*.05);fov=34+tall*14;this.hero.root.visible=Math.hypot(e.x-this.x,e.z-this.z)>.9;}
+    const side=.62+tall*.62,shy=.05-tall*.16;e.set(p.x+ux*(2.15+tall*.5)+uz*side,1.62*(p.p.style.height??1),p.z+uz*(2.15+tall*.5)-ux*side);a.set(p.x+uz*shy,1.36*(p.p.style.height??1)-tall*.24,p.z-ux*shy);fov=34+tall*14;this.hero.root.visible=Math.hypot(e.x-this.x,e.z-this.z)>.9;}
   }else if(k?.kind==='spot'){const q=s.spots[k.id];if(q){const m=s.movers?.[k.id]?.position,[x,y,z]=m?[m.x,m.y+.2,m.z]:q.look,dx=q.stand[0]-x,dz=q.stand[1]-z,d=Math.hypot(dx,dz)||1,r=1.75*(q.far??1);e.set(x+dx/d*r+.3*Math.min(1,q.far??1),Math.max(y+(q.lift??.28),.5),z+dz/d*r);a.set(x,y,z);fov=38+tall*10;this.hero.root.visible=false;}}
   else if(k?.kind==='hero'){const x=Math.sin(this.angle),z=Math.cos(this.angle);e.set(this.x+x*2.9+z*.5,1.45,this.z+z*2.9-x*.5);a.set(this.x,1.05-tall*.3,this.z);fov=36+tall*12;this.hero.root.visible=true;}
   else{

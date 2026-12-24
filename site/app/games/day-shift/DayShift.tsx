@@ -12,6 +12,7 @@ import {Pad} from './pad';
 import {DeedDone,DeedList,nextDeed} from './DeedList';
 import {deeds,type Deed} from './deeds';
 import type SaveDeskType from './SaveDesk';
+import type PostcardType from './Postcard';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
 import type {Knock} from './town/clutter';
@@ -52,7 +53,7 @@ import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
 // Everything that is not the city itself arrives after the city does.
-const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
+const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Postcard=part<Parameters<typeof PostcardType>[0]>(()=>import('./Postcard')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
  OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView})),'story'),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
@@ -64,7 +65,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -87,11 +88,11 @@ export default function DayShift({auto}:{auto?:string}){
  const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
  const {look,wheel,reset:unlook}=useLook((x,y)=>poke(x,y),(dx,dy)=>{
   if(phase.current==='site'){if(ops.mode==='site')world.current?.stage?.orbit(dx*.0052,dy*.0042);}
+  else if(phase.current==='camera'&&game.camera){const c=game.camera;c.yaw-=dx*.0085;c.tilt=Math.max(-.24,Math.min(1.2,(c.tilt??.1)+dy*.0062));}
   else if(['play','jam'].includes(phase.current)&&game.data.ride!=='skate')game.orbit(dx*.0058,dy*.0044);
- },k=>{if(phase.current==='site')world.current?.stage?.dolly(k);else game.dolly(k);});
+ },k=>{if(phase.current==='site')world.current?.stage?.dolly(k);else if(phase.current==='camera'&&game.camera){const c=game.camera,far=game.driving?22:15;c.range=Math.max(game.driving?5.5:1.6,Math.min(far,c.range*k));}else game.dolly(k);});
  const [speaker,setSpeaker]=useState('shop');
  const [job,setJob]=useState<{id:string;stash:Stash;side?:boolean}|null>(null);
- const [receipt,setReceipt]=useState('');
  const open=screen!=='title';
  const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
  const [banner,setBanner]=useState<Banner|null>(null),bannerId=useRef(0);
@@ -118,7 +119,8 @@ export default function DayShift({auto}:{auto?:string}){
    }
    release();phase.current=mode;setScreen(mode);
    if(!['play','rush','jam','old'].includes(mode)){
-    if(!game.race&&!game.jam)game.stop();
+    // A break, or a picture, holds everything exactly where it was. Even in the air.
+    if(!game.race&&!game.jam&&mode!=='pause'&&mode!=='camera')game.stop();
     game.save();
    }
    if(['play','jam','rush'].includes(mode))frame.current?.focus({preventScroll:true});
@@ -237,28 +239,18 @@ export default function DayShift({auto}:{auto?:string}){
  function after(next:Screen){
    game.win='';game.hold=0;show(next);
  }
- function capture(){
-   const canvas=holder.current?.querySelector('canvas');
-   if(!canvas||!world.current||!game.camera)return;
-   try{
-    // Copy the current frame synchronously, before WebGL releases its back buffer.
-    world.current.draw(performance.now()/1000,0,false);
-    const card=document.createElement('canvas');
-    card.width=canvas.width;card.height=canvas.height;
-    const ctx=card.getContext('2d')!;
-    ctx.drawImage(canvas,0,0);
-    const size=Math.min(card.width/19,card.height/13),pad=size*.62;
-    ctx.fillStyle=ink(paint.edge);
-    ctx.fillRect(0,card.height-size*2.48,card.width,size*2.5);
-    ctx.fillStyle=ink(paint.gold);ctx.font='bold '+size*.54+'px sans-serif';
-    ctx.fillText('DAY SHIFT LA   /   SHAFFER',pad,card.height-size*1.56);
-    ctx.fillStyle=ink(paint.white);ctx.font='bold '+size+'px sans-serif';
-    ctx.fillText(near?byId[near].name:district,pad,card.height-pad,card.width-pad*2);
-    const link=document.createElement('a');
-    link.download='day-shift-'+(near||'la')+'.png';link.href=card.toDataURL('image/png');link.click();
-    const tip=game.stamp();
-    setReceipt(tip?'New stamp! +$'+tip:'Postcard ready');update();
-   }catch{setReceipt('Can’t export this image. Try a screenshot.');}
+ /** The picture inside the white corners. The flat map has no lens, so it hands over the whole screen. */
+ function still(){
+   const canvas=holder.current?.querySelector('canvas'),w=world.current;if(!canvas||!w||!game.camera)return null;
+   const print=w.still?.();if(print)return print;
+   // Copy the current frame before the browser lets go of it.
+   w.draw(performance.now()/1000,0,false);const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;copy.getContext('2d')!.drawImage(canvas,0,0);return copy;
+ }
+ function pose(){
+   const ride=game.data.ride;game.camera={yaw:flatView?0:-game.look,range:game.driving?9.5:game.boating?7.5:ride==='skate'?5.2:4.4,tilt:.1};show('camera');
+ }
+ function snapped(){
+   audio.tool('snap');audio.tool('click',.7);feel(2);const tip=game.stamp();game.deed('photo');game.save();if(tip)audio.tool('coin');update();return tip?'New stamp! +$'+tip:'';
  }
  const audioOn=()=>{try{return localStorage.getItem('shaffer-day-shift-sound')!=='off';}catch{return true;}};
  function soundToggle(force?:boolean){
@@ -466,7 +458,7 @@ export default function DayShift({auto}:{auto?:string}){
      if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched));return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
-    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyH','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
+    if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyH','KeyF','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
     if(m!=='play'&&m!=='jam'&&k!=='Escape'&&k!=='KeyP'&&k!=='KeyM')return;
     e.preventDefault();if(e.repeat)return;
     if(k==='Escape'||k==='KeyP'){
@@ -478,6 +470,7 @@ export default function DayShift({auto}:{auto?:string}){
      else if(k==='KeyB')game.board();
      else if(k==='KeyE'){if(helpable())lend();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
      else if(k==='KeyH')honk();
+     else if(k==='KeyF'){if(m==='play')pose();}
      else if(k==='Space'&&!game.driving)game.jumpNow();
      else pressed.current.add(k);
     }
@@ -610,18 +603,7 @@ export default function DayShift({auto}:{auto?:string}){
    {(free||screen==='rush'&&ready||['dispatch','break','moves','finish'].includes(screen))&&<Bonus game={game} screen={screen} act={act} openDesk={openDesk} startGig={startGig}/>}
    {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
    {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
-   {screen==='camera'&&game.camera&&<div className={s.camera}>
-    <div className={s.row}><span>{near?byId[near].name:district}<small>{a.photos.length}/11 stamps · {near?(a.photos.includes(near)?'Stamped':'New stop!'):'Stand by a neighbor for a stamp'}</small></span>
-     <button aria-label="Close camera" onClick={play}><X size={18}/></button></div>
-    <div className={s.lens}>
-     {receipt&&<span role="status">{receipt}</span>}
-     {!flatView&&<>
-      <label>Angle<input type="range" min="-180" max="180" defaultValue="0" onChange={e=>{if(game.camera)game.camera.yaw=+e.target.value*Math.PI/180;}}/></label>
-      <label>Distance<input type="range" min="3" max="14" step=".1" defaultValue="6" onChange={e=>{if(game.camera)game.camera.range=+e.target.value;}}/></label>
-     </>}
-     <div className={s.row}><button autoFocus className={s.primary} onClick={capture}><Camera size={20}/>Save postcard</button><button onClick={play}>Done</button></div>
-    </div>
-   </div>}
+   {screen==='camera'&&game.camera&&<Postcard shot={game.camera} place={near?byId[near].name:district} stamps={a.photos.length+' of 11 stamps · '+(near?a.photos.includes(near)?'Got this one':'New stop!':'Stand by a landmark')} time={clock} hour={game.hour} plain={flatView} posing={ride==='foot'&&!game.boating} still={still} onSnap={snapped} done={play}/>}
    {screen==='map'&&<MapBook {...mapProps} mini={false}/>}
    {screen==='job'&&job&&(ActivityPanel?
     <ActivityPanel seed={job.stash.seed} initial={job.stash.text} onFeedback={feedback} onExit={exitJob} onWin={exitJob}
@@ -665,7 +647,7 @@ export default function DayShift({auto}:{auto?:string}){
        {(ride==='skate'||hasBoard)&&<button onClick={()=>act('moves')}><BookOpen/>Skate list</button>}
        <button onClick={()=>show('deeds')}><ListChecks/>LA list {game.log.list.length}/{deeds.length}</button>
        <button onClick={()=>show('kit')}><Backpack/>Gear</button>
-       <button onClick={()=>{setReceipt('');game.camera={yaw:0,range:6};show('camera');}}><Camera/>Postcards {a.photos.length}/11</button></>}
+       <button onClick={pose}><Camera/>Camera</button></>}
        <button aria-pressed={sound} onClick={()=>soundToggle()}>{sound?<Volume2/>:<VolumeX/>}{sound?'Sound on':'Sound off'}</button>
        {a.completed.includes('station')&&<button aria-pressed={a.companion} onClick={()=>{a.companion=!a.companion;game.save();update();}}><PawPrint/>{a.companion?'Leave Pancake home':'Bring Pancake'}</button>}
        {a.completed.includes('downtown')&&<button onClick={()=>{a.night=!a.night;game.save();back();}}>{a.night?<Sun/>:<Moon/>}{a.night?'Play by day':'Play at night'}</button>}

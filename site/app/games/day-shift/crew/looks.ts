@@ -19,19 +19,19 @@ export const outfits:Outfit[]=[
   colors:{shirt:0x4f6f94,pants:0x2a3547,trim:0xd9a45b,boot:0x5d3a24,glove:0xc99350},hat:lamp},
  {id:'skate',name:'Off the clock',how:'Finish the river session',parts:['shirt','hood',...both('long','hand','shoe','shoesole'),'pants','watch'],
   colors:{shirt:0x24262a,pants:0x8f8468,boot:0xe8472f,sole:0xf5f1e8,hat:0x2b7fbd},hat:['hat_beanie'],skate:true},
- {id:'night',name:'Night crew',how:'Reach Journey level',parts:work,colors:{shirt:0x2a2c31,vest:0xd9ee3a,pants:0x24262b,stripe:0xf4f6ea,glove:0x33363c,boot:0x33302e,belt:0x3a3532,hat:0xf3f4f5},hat:lamp},
+ {id:'night',name:'Night crew',how:'Reach Journey level',parts:work,colors:{shirt:0x2a2c31,vest:0xd9ee3a,pants:0x24262b,stripe:0xf4f6ea,glove:0x33363c,boot:0x33302e,belt:0x3a3532,hat:0xe0e1e0},hat:lamp},
  {id:'aloha',name:'Friday shirt',how:'Make a Friday payroll',parts:['shirt','collar',...both('short','barearm','hand','shoe','shoesole'),'shorts','legs','watch'],
   colors:{shirt:0xef6f4d,trim:0xffd9a0,pants:0xd8c6a0,boot:0xf3efe6,sole:0xd9d2c4,hat:0xe9cf97},hat:['hat_sun']},
  {id:'boss',name:'Contractor',how:'Pass the C-10 exam',parts:['shirt','collar',...both('sleeve','cuff','bare'),'tie','pants','belt','buckle',...both('hand','boot','sole'),'watch'],
-  colors:{shirt:0xf4f4f2,pants:0x2a2d33,accent:0x2b7fbd,boot:0x2e2622,hat:0xffffff},hat:lamp},
+  colors:{shirt:0xf4f4f2,pants:0x2a2d33,accent:0x2b7fbd,boot:0x2e2622,hat:0xe3e1da},hat:lamp},
  {id:'pink',name:'Half price, full power',how:'Peel all 20 pieces of pink tape in the city',parts:['shirt','collar',...both('short','barearm','hand','boot','sole'),'pants','belt','buckle','watch'],
   colors:{shirt:0xff7bac,trim:0xffe37a,pants:0xf3efe6,belt:0x6b4a2c,metal:0xffc62e,boot:0x7a4a2a,hat:0xff7bac},hat:lamp},
- {id:'block',name:'Block captain',how:'Help all 12 people on the street',parts:work,colors:{shirt:0x2b7fbd,vest:0xffffff,stripe:0x2b7fbd,pants:0x24262b,hat:0xffffff,glove:0x2b7fbd,boot:0x33302e,belt:0x3a3532},hat:lamp},
+ {id:'block',name:'Block captain',how:'Help all 12 people on the street',parts:work,colors:{shirt:0x2b7fbd,vest:0xffffff,stripe:0x2b7fbd,pants:0x24262b,hat:0xe3e1da,glove:0x2b7fbd,boot:0x33302e,belt:0x3a3532},hat:lamp},
  {id:'legend',name:'Solid gold',how:'Become an LA Legend',parts:work,colors:{shirt:0xfff3d0,vest:0xe8a91c,stripe:0xfffbe6,pants:0x3b2f1c,hat:0xffc62e,glove:0xe8a91c,boot:0xb87d18,belt:0x6b4a18},hat:lamp}
 ];
 export const outfitOf=(id:string)=>outfits.find(o=>o.id===id)??outfits[0];
 /** Hard hat colors mark each rank, the way many crews do it. */
-export const rankHats=[0xffc21c,0x2b7fbd,0xf5f6f7,0x23262b,0xffc62e];
+export const rankHats=[0xffc21c,0x2b7fbd,0xe3e3df,0x23262b,0xffc62e];
 export function dress(m:Me,rank=0,board=false):Look{
  const o=outfitOf(m.outfit),hat=board&&!o.skate?['hat_beanie']:o.hat??[];
  const colors:Colors={...o.colors,skin:skins[m.skin]??skins[2],hair:hairs[m.hair]??hairs[1]};
@@ -58,7 +58,7 @@ export const cast:Record<string,Cast>={
  kai:{parts:['hair_quiff','specs',...base,'watch'],colors:{skin:0xe3b087,hair:0x18181c,shirt:0x2b7fbd,pants:0x2a2c33,boot:0xf5f1e8},height:1},
  sam:{parts:['hair_crop','shirt','collar',...both('long','hand','shoe','shoesole'),'tie','pants'],colors:{skin:0x563122,hair:0x14100f,shirt:0xf4f4f2,pants:0x31343c,accent:0x2b7fbd,boot:0x2c2320},height:1.05},
  larry:{parts:['hair_quiff','shades','tash','belly','collar',...both('short','barearm','hand','boot','sole'),'pants','belt','buckle','watch'],colors:{skin:0xe6ab80,hair:0xe0b04a,shirt:0xff7bac,trim:0xffe37a,pants:0xf3efe6,belt:0x6b4a2c,metal:0xffc62e,boot:0x7a4a2a},height:1.04},
- pell:{parts:['hair_crop','specs','tash','shirt','collar',...both('long','hand','shoe','shoesole'),'tie','pants','belt','hat_hard'],colors:{skin:0xf0c49c,hair:0x77736c,hat:0xffffff,shirt:0xdfe6ea,pants:0x5d5a50,accent:0x7a2430,boot:0x33291f},height:1.07},
+ pell:{parts:['hair_crop','specs','tash','shirt','collar',...both('long','hand','shoe','shoesole'),'tie','pants','belt','hat_hard'],colors:{skin:0xf0c49c,hair:0x77736c,hat:0xe3e1da,shirt:0xdfe6ea,pants:0x5d5a50,accent:0x7a2430,boot:0x33291f},height:1.07},
  tala:{parts:['hair_long','hat_hard','shirt','collar',...both('sleeve','cuff','bare','glove','boot','sole'),'vest','stripe','pants','belt','buckle','pouches','handles'],colors:{skin:0xc78a5a,hair:0x1b1412,hat:0x2b7fbd,shirt:0x3a4150,pants:0x2d3440},height:.95},
  bix:{parts:['hair_curls','hat_hard','shirt','collar',...both('short','barearm','glove','boot','sole'),'vest','stripe','pants','belt','buckle','pouches','handles2'],colors:{skin:0xe8b890,hair:0xb8432c,hat:0xffc21c,shirt:0x3fae7c,pants:0x4a4f5c},height:1.06},
  marisol:{parts:['hair_long',...base.filter(p=>p!=='pants'),'skirt','legs'],colors:{skin:0xc78a5a,hair:0x2a1b16,shirt:0xf5c84c,pants:0x2f7f9a,boot:0xf3efe6},height:.95},
