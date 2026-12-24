@@ -16,9 +16,11 @@ module.exports=async({p,shot,url,wait})=>{
    if(g.trail!==first){replans++;first=g.trail;}
    const q=g.trail[0]??l.ride.to,dx=q.x-g.player.x,dz=q.z-g.player.z,d=Math.hypot(dx,dz)||1,end=Math.hypot(l.ride.to.x-g.player.x,l.ride.to.z-g.player.z);{const h=g.data.angle,to=Math.atan2(dx,dz),off=Math.atan2(Math.sin(to-h),Math.cos(to-h)),stuck=performance.now()-(window.__mv??=performance.now())>1400&&Math.abs(g.wheel.pace)<.6;if(Math.abs(g.wheel.pace)>1)window.__mv=performance.now();
     // Turn around like a person: swing the nose, and back off a wall when you hit one.
-    if(stuck)window.__back=performance.now()+900;const back=performance.now()<(window.__back||0),aim=back?h+Math.PI+Math.sign(off)*.5:h+Math.max(-1.25,Math.min(1.25,off));want=end<7?{x:0,z:0}:{x:Math.sin(aim),z:Math.cos(aim)};}
+    if(stuck)window.__back=performance.now()+900;const back=performance.now()<(window.__back||0),aim=back?h+Math.PI+Math.sign(off)*.5:h+Math.max(-1.25,Math.min(1.25,off));// Ease off before a corner.
+    const nx=g.trail[1],turn=nx?Math.abs(Math.atan2(Math.sin(Math.atan2(nx.x-q.x,nx.z-q.z)-to),Math.cos(Math.atan2(nx.x-q.x,nx.z-q.z)-to))):0,v=g.wheel.pace,cap=Math.min(back?4:14,Math.abs(off)>.8?4.5:Math.abs(off)>.35?8:14,turn>.5&&d<22?3.5+d*.42:14,3+end*.5),mag=v>cap+1.5?0:v>cap?.25:1;
+    if(v>cap+4&&!back)want={x:-Math.sin(h),z:-Math.cos(h)};else want=end<7?{x:0,z:0}:{x:Math.sin(aim)*mag,z:Math.cos(aim)*mag};if(g.wheel.hit>.14)window.__hits=(window.__hits||0)+1;}
    const k=Math.round((performance.now()-t0)/3000);if(k!==last){last=k;out.log.push([Math.round(end),+g.wheel.pace.toFixed(1),g.trail.length,+l.ride.mood.toFixed(1)].join('/'));}}
-  g.tick=tick;out.replans=replans;if(l.ride)out.stuck={x:g.player.x,z:g.player.z,to:l.ride.to};return out;
+  g.tick=tick;out.replans=replans;out.hits=window.__hits||0;if(l.ride)out.stuck={x:g.player.x,z:g.player.z,to:l.ride.to};return out;
  },[Number(process.env.LONG||30000),process.env.WHO||'']).catch(e=>String(e).slice(0,300));
  console.log(JSON.stringify(res));await wait(500);await shot('d9');
 };
