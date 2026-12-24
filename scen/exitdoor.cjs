@@ -5,6 +5,8 @@ module.exports=async({p,shot,url,wait})=>{
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
  await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&__ds.world.current.stage&&!document.querySelector('[role=status]'),null,{timeout:40000});await wait(900);
  const say=async n=>console.log(n,await p.evaluate(()=>JSON.stringify({van:__ds.game.data.van,p:__ds.game.player,look:+__ds.game.look.toFixed(2),cam:__ds.world.current.rig.camera.position.toArray().map(v=>+v.toFixed(1))})));
- await say('before');await shot('e0');let i=1;
- for(const look of [0,Math.PI/2,Math.PI,-Math.PI/2]){await p.evaluate(l=>{const g=__ds.game,c=__ds.ops.call;g.data.position={x:c.x,z:c.z+.6};g.look=l;},look);await wait(300);await p.keyboard.press('e');await wait(2200);await p.getByRole('button',{name:'Go outside'}).click();await wait(1800);await say('out');await shot('e'+i++);}
+ let i=0;const at=async(dx,dz,look)=>{await p.evaluate(([dx,dz,l])=>{const g=__ds.game,v=g.data.van;g.data.position={x:v.x+dx,z:v.z+dz};g.look=l;g.data.angle=Math.PI-l;},[dx,dz,look]);await wait(1500);await say('at');await shot('e'+i++);};
+ // The van is right behind you, then beside you, then a few steps back.
+ await at(0,2.1,Math.PI);await at(0,-2.1,0);await at(-3.4,0,-Math.PI/2);await at(0,3.6,Math.PI);
+ {await p.evaluate(()=>{const g=__ds.game,c=__ds.ops.call;g.data.position={x:c.x,z:c.z+.6};});await wait(300);await p.keyboard.press('e');await wait(2200);await p.getByRole('button',{name:'Go outside'}).click();await wait(1800);await say('out');await shot('e'+i++);}
 };
