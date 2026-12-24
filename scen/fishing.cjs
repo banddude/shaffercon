@@ -26,7 +26,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.waitForFunction(()=>__ds.game.fishing.phase!=='pull',null,{timeout:20000,polling:16});await wait(1100);await shot('f6');
  console.log(await p.evaluate(()=>JSON.stringify([__ds.game.fishing.phase,__ds.game.fishing.catch,__ds.game.log.fish,__ds.game.log.tally,document.querySelector('[class*=card]')?.innerText])));
  await p.getByRole('button',{name:'Throw again'}).click();await wait(700);await shot('f7');console.log(await p.evaluate(()=>__ds.game.fishing.phase));
- await p.keyboard.press('Space');await p.waitForFunction(()=>{const f=__ds.game.fishing;return f.phase==='pull'||f.phase==='none';},null,{timeout:9000,polling:16});await p.evaluate(()=>{const f=__ds.game.fishing;if(f.phase==='pull'){f.reel=.004;f.pin=0;f.zone=.8;}});await wait(1900);await shot('f8');
+ await p.keyboard.press('Space');await p.waitForFunction(()=>{const f=__ds.game.fishing;return f.phase==='pull'||f.phase==='none';},null,{timeout:9000,polling:16});await p.evaluate(()=>{const f=__ds.game.fishing;if(f.phase==='pull'){clearInterval(window.__bot);__ds.game.tugging=false;f.reel=.004;f.pin=0;f.zone=.8;}});await wait(1900);await shot('f8');
  await p.getByRole('button',{name:'Done'}).click();await wait(900);await shot('f9');console.log(await p.evaluate(()=>[!!__ds.game.fishing,__ds.game.data.ride].join()));
  console.log('bad',JSON.stringify(bad));
 };
