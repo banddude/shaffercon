@@ -63,7 +63,7 @@ export class Stage{
   this.bird=null;if(o.parrot){const x=clamp(s.client[0]+.95,-s.w/2+.6,s.w/2-.6),z=Math.max(-s.d/2+.75,s.client[1]-.75),p=model(perch);p.position.set(x,0,z);this.bird=model(parrot);this.bird.position.set(x-.04,1.24,z);s.group.add(p,this.bird);}
   // Somebody with a pink shirt has been here.
   if(o.tape)s.group.add(model(b=>{for(let i=0;i<6;i++)tapeBlob(b,(i/5-.5)*(s.w-1.6)+.25*Math.sin(i*5),.55+.5*((i*2)%3)+.1*Math.sin(i*3),-s.d/2+(s.out?.46:.07),.05+.012*(i%2));}));
-  this.floor=measure(s);for(const q of Object.values(s.spots))q.stand=this.floor.open(q.stand[0],q.stand[1],BODY+.02);
+  this.floor=measure(s);s.group.add(contact(s,this.floor));for(const q of Object.values(s.spots))q.stand=this.floor.open(q.stand[0],q.stand[1],BODY+.02);
   [this.x,this.z]=this.floor.open(this.x,this.z,BODY+.02);if(o.client)this.add(o.client,...this.floor.open(s.client[0],s.client[1],.3),s.client[2]);
  }
  leave(){this.stray();for(const id of [...this.cast.keys()])this.remove(id);if(this.set){discard(this.set.group);this.set=null;}this.target(null);this.hint([]);this.carry(false);this.shot=null;this.hero.play('none','calm');this.hero.gaze=null;}
@@ -160,10 +160,10 @@ export class Stage{
   if(this.bird){this.hop=Math.max(0,this.hop-dt*1.3);const b=this.bird;b.position.y=1.24+.09*Math.abs(Math.sin(this.hop*9))*Math.min(1,this.hop*2);b.rotation.set(0,.35+.5*Math.sin(t*.7)+.3*Math.sign(Math.sin(t*1.9)),.10*Math.sin(t*2.3)+.25*Math.sin(this.hop*16)*this.hop);}
   // Lights: warm bulbs with power, one headlamp without it.
   // A headlamp pointed at a face from a yard away is rude, so it dims for a chat.
-  const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.35:.12+1.48*L;this.sky.intensity=out?.95:.16+.40*L+.50*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.35:.06+.22*L;this.scene.environmentIntensity=out?.42:.05+.36*L;
+  const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.35:.12+1.62*L;this.sky.intensity=out?.95:.16+.18*L+.50*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.35:.06+.10*L;this.scene.environmentIntensity=out?.42:.05+.23*L;
   // A bulb right next to what you are looking at would wash it out, so it dims for the close-up.
   const q=this.shot?.kind==='spot'?s.spots[this.shot.id]?.look:null;
-  this.bulbs.forEach((b,i)=>{const near=q?clamp((Math.hypot(b.position.x-q[0],b.position.y-q[1],b.position.z-q[2])-.45)/1.5,.12,1):1,to=out||!s.lamps[i]?0:7*L*near;b.intensity+=(to-b.intensity)*(this.snap||!q&&b.intensity<to*.2?1:1-Math.exp(-dt*9));});
+  this.bulbs.forEach((b,i)=>{const near=q?clamp((Math.hypot(b.position.x-q[0],b.position.y-q[1],b.position.z-q[2])-.45)/1.5,.12,1):1,to=out||!s.lamps[i]?0:3.6*L*near;b.intensity+=(to-b.intensity)*(this.snap||!q&&b.intensity<to*.2?1:1-Math.exp(-dt*9));});
   const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:36*(1-L)-32*chat;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
   // Markers.
@@ -209,6 +209,19 @@ export class Stage{
  }
 }
 
+/** Whatever stands on a floor darkens the floor around its feet. The walking grid already knows how far away everything is. */
+function contact(s:Set,f:Floor){
+ const k=.06,back=-s.d/2,front=s.d/2+.18,W=Math.ceil(s.w/k),D=Math.ceil((front-back)/k),px=new Uint8Array(W*D*4);
+ for(let j=0;j<D;j++)for(let i=0;i<W;i++){
+  const x=-s.w/2+(i+.5)/W*s.w,z=front-(j+.5)/D*(front-back),d=f.at(x,z),n=(i+j*W)*4;
+  // The open side of the set is not a wall, and neither is any side of a yard.
+  const edge=Math.min(front-z,s.out?Math.min(s.w/2-Math.abs(x),z-back):9),real=clamp((edge-d-.02)/.10,0,1);
+  px[n]=30;px[n+1]=18;px[n+2]=12;px[n+3]=255*real*(.52*Math.exp(-Math.max(0,d)/.07)+.30*Math.exp(-Math.max(0,d)/.24));
+ }
+ const t=new T.DataTexture(px,W,D);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;
+ const m=new T.Mesh(new T.PlaneGeometry(s.w,front-back).rotateX(-pi/2),new T.MeshBasicMaterial({map:t,transparent:true,opacity:s.out?.6:.72,depthWrite:false}));
+ m.position.set(0,.0185,(front+back)/2);m.renderOrder=2;return m;
+}
 /** Drag a grid over the room and mark every spot where something between your shins and your forehead is in the way. */
 function measure(s:Set){
  const c=.05,x0=-s.w/2-.2,z0=-s.d/2-.2,x1=s.w/2+.2,z1=s.d/2+.6,W=Math.round((x1-x0)/c),D=Math.round((z1-z0)/c),shut=new Uint8Array(W*D),v=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
