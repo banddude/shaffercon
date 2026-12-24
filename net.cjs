@@ -16,6 +16,7 @@ const nets={slow3g:{latency:400,down:400},bad:{latency:300,down:1000},lte:{laten
   let open=0;while(!open){open=await p.evaluate(()=>{const c=document.querySelector('canvas');return !!c&&!document.querySelector('[role=status]')&&(document.querySelector('[role=dialog] button')||document.querySelector('[aria-label="Drag to move"]'))?1:0;}).catch(()=>0);
    if(!open){if(await p.evaluate(()=>!document.querySelector('canvas,[role=status]')).catch(()=>0))await btn.click({timeout:500}).catch(()=>{});await p.waitForTimeout(120);}}
   console.log('visit',round,process.argv[3],'title',title+'s','playing',at()+'s','| KB so far',Math.round(bytes/1024),'files',count,errs.length?errs[0]:'');
+  if(process.env.WATER)console.log(await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>[Math.round(e.startTime),Math.round(e.responseStart),Math.round(e.responseEnd),Math.round(e.encodedBodySize/1024),e.name.split('/').slice(-1)[0].slice(0,44)].join('\t')).join('\n')));
   await p.waitForTimeout(+(process.env.STAY||25000));console.log('   after staying: KB',Math.round(bytes/1024),'files',count);await p.close();
  }
  await b.close();srv?.kill();process.exit(0);
