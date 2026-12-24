@@ -8,5 +8,5 @@ module.exports=async({p,shot,url,wait})=>{
  if(process.env.DARK)await p.evaluate(()=>{window.__dark=1;});let i=0;for(const part of (process.env.LIST||'kitchen').split(';')){const [room,id]=part.split(':');
   await p.evaluate(r=>{const s=__ds.ops.stage;s.enter(r,{upgrades:[],rank:2,fixed:false,look:0,wall:0xf4ecdc},{client:'marisol'});s.shot=null;if(window.__dark)s.power=0;},room);await wait(1200);await shot('l'+i+'a');
   await p.evaluate(()=>{const s=__ds.ops.stage;s.meet('marisol');s.shot={kind:'talk',who:'marisol'};});await wait(1200);await shot('l'+i+'b');
-  await p.evaluate(id=>{const s=__ds.ops.stage;s.shot={kind:'spot',id:id||Object.keys(s.set.spots)[0]};},id);await wait(1200);await shot('l'+i+'c');i++;}
+  await p.evaluate(id=>{const s=__ds.ops.stage,k=id||Object.keys(s.set.spots)[0],q=s.set.spots[k];s.legs.place(q.stand[0],q.stand[1],0);s.face(q.look[0],q.look[2]);s.shot={kind:'spot',id:k};},id);await wait(1200);await shot('l'+i+'c');i++;}
 };
