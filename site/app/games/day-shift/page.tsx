@@ -7,7 +7,7 @@ import { deeds } from './deeds';
 import s from './guide.module.css';
 
 const href = '/games/day-shift/';
-const preview = '/games/covers/day-shift.webp?v=4';
+const preview = '/games/covers/day-shift.webp?v=5';
 const title = 'Day Shift LA | Free 3D Electrician Adventure Game';
 const description = 'Start as an apprentice and earn your electrical license in a free 3D game. Wire homes by hand, pass inspections and skate across Los Angeles.';
 
