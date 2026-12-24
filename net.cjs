@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');const cp=require('child_process');
 const nets={slow3g:{latency:400,down:400},bad:{latency:300,down:1000},ok3g:{latency:150,down:1600},lte:{latency:60,down:12000}};
 (async()=>{
  let url=process.argv[2],srv,own=false;const n=nets[process.argv[3]||'slow3g'],which=process.argv[4]||'roam';
- if(!/^http/.test(url)){const port=8360+Math.floor(Math.random()*30);srv=cp.spawn(process.execPath,['server.cjs',''+port,url],{stdio:'ignore',env:{...process.env,NET:n.down+','+n.latency}});own=true;url='http://127.0.0.1:'+port+'/games/day-shift/';await new Promise(r=>setTimeout(r,500));}
+ if(!/^http/.test(url)){const port=18360+Math.floor(Math.random()*300);srv=cp.spawn(process.execPath,['server.cjs',''+port,url],{stdio:'ignore',env:{...process.env,NET:n.down+','+n.latency}});own=true;url='http://127.0.0.1:'+port+'/games/day-shift/';await new Promise(r=>setTimeout(r,500));}
  const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
  setTimeout(()=>{console.log('TIMEOUT');process.exit(1);},+(process.env.MAX||170)*1000);
  const ctx=await b.newContext({viewport:{width:390,height:700},deviceScaleFactor:2,hasTouch:true,isMobile:true});
