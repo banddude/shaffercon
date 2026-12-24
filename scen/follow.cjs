@@ -11,7 +11,7 @@ module.exports=async({p,shot,url,wait})=>{
  console.log(await p.evaluate(()=>JSON.stringify([__ds.game.mark,__ds.game.trail.length,document.querySelector('[class*=goal]').innerText])));
  await p.locator('[class*=goal]').first().click();await wait(2600);await shot('l2');console.log(await p.evaluate(()=>JSON.stringify([__ds.game.route.length,__ds.game.player])));
  await p.keyboard.press('KeyM');await wait(700);await shot('l3');await p.keyboard.press('KeyM');await wait(300);
- await p.evaluate(()=>{const g=__ds.game,m=g.mark;g.stop();g.data.position={x:m.x-2.6,z:m.z+.4};});await wait(300);await p.evaluate(()=>{const g=__ds.game;g.go(g.mark);});await wait(2000);await shot('l4');console.log(await p.evaluate(()=>JSON.stringify([__ds.game.mark,__ds.game.message])));
+ await p.evaluate(()=>{const g=__ds.game;if(g.mark)g.go(g.mark);});await p.waitForFunction(()=>!__ds.game.mark,null,{timeout:16000}).catch(()=>console.log('never arrived'));await wait(700);await shot('l4');console.log(await p.evaluate(()=>JSON.stringify([__ds.game.mark,__ds.game.message])));
  await p.evaluate(()=>{const g=__ds.game,v=g.data.van;g.data.ride='van';g.data.position={x:v.x,z:v.z};g.data.angle=v.angle;g.wheel.place(v.x,v.z,v.angle);});await wait(700);
  await list();await p.getByRole('button',{name:/Show me where: (Take the van|Jump all)/}).first().click();await wait(1300);await shot('l5');await p.locator('[class*=goal]').first().click();await wait(3000);await shot('l6');
  await list();await shot('l7');console.log('bad',JSON.stringify(bad));
