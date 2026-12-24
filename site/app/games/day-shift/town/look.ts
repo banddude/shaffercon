@@ -43,9 +43,20 @@ export function grain(){
 }
 
 /** Pieces every city shader shares: sky, haze, shadows. */
+/** Set once, before anything is painted: this device cannot compare depths inside the texture unit, so the shader does it the long way. */
+export const slow={shade:false};
+const taps=`#ifdef RAW_SHADE
+uniform highp sampler2D uShade;
+float sunTap(vec3 q){vec2 s=q.xy/uShadePx-.5,f=fract(s);ivec2 i=ivec2(floor(s));vec4 k=step(vec4(q.z),vec4(texelFetch(uShade,i,0).r,texelFetch(uShade,i+ivec2(1,0),0).r,texelFetch(uShade,i+ivec2(0,1),0).r,texelFetch(uShade,i+ivec2(1,1),0).r));return mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y);}
+#else
+uniform highp sampler2DShadow uShade;
+float sunTap(vec3 q){return texture(uShade,q);}
+#endif
+`;
+const how=()=>slow.shade?{RAW_SHADE:''}:{};
 export const air=`
 uniform vec3 uSun,uSunC,uSkyC,uDirtC,uZen,uHor,uCool,uGlow;uniform float uDay,uTime,uFog,uShadePx;uniform sampler2D uGrain;
-uniform highp sampler2DShadow uShade;uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;
+${taps}uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;
 /** Pools of light under the street lamps and in front of the shops. */
 vec3 lampLight(vec3 w,float up){
  if(uDay>.985)return vec3(0.);vec3 l=texture2D(uLamps,(w.xz-uPlanBox.xy)*uPlanBox.zw).rgb;return l*l*1.55*(1.-uDay)*smoothstep(6.4,2.4,w.y)*(.40+.60*max(up,0.));
@@ -62,9 +73,13 @@ vec3 haze(vec3 k,vec3 toEye,float D){
 }
 float townShade(vec3 w){
  vec3 q=(uShadeM*vec4(w,1.)).xyz;if(q.x<.002||q.y<.002||q.x>.998||q.y>.998||q.z>.999)return 1.;
- float s=texture(uShade,q)*2.;vec2 e=vec2(uShadePx*1.15,uShadePx*.55);
- s+=texture(uShade,vec3(q.xy+e.xy,q.z))+texture(uShade,vec3(q.xy-e.xy,q.z))+texture(uShade,vec3(q.xy+vec2(-e.y,e.x),q.z))+texture(uShade,vec3(q.xy+vec2(e.y,-e.x),q.z));
+ vec2 e=vec2(uShadePx*1.15,uShadePx*.55);
+ #ifdef RAW_SHADE
+ return .5*(sunTap(vec3(q.xy+e*.6,q.z))+sunTap(vec3(q.xy-e*.6,q.z)));
+ #else
+ float s=sunTap(q)*2.;s+=sunTap(vec3(q.xy+e.xy,q.z))+sunTap(vec3(q.xy-e.xy,q.z))+sunTap(vec3(q.xy+vec2(-e.y,e.x),q.z))+sunTap(vec3(q.xy+vec2(e.y,-e.x),q.z));
  return s/6.;
+ #endif
 }`;
 /** Shadows from things that move. three.js draws that map every frame. */
 const moving=`
@@ -285,7 +300,7 @@ void main(){
 }`;
 
 function townMaterial(ground:boolean){
- const m=new T.ShaderMaterial({uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),vertexShader:vert,fragmentShader:frag,lights:true,defines:ground?{GROUND:''}:{}});
+ const m=new T.ShaderMaterial({uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),vertexShader:vert,fragmentShader:frag,lights:true,defines:{...how(),...(ground?{GROUND:''}:{})}});
  Object.assign(m.uniforms,shared);m.name=ground?'ground':'town';return m;
 }
 let town:T.ShaderMaterial|null=null,earth:T.ShaderMaterial|null=null;
@@ -294,7 +309,7 @@ export const townSkin=()=>town??=townMaterial(false);
 export const groundSkin=()=>earth??=townMaterial(true);
 /** Plants, laundry, flags and anything else you can see through between the leaves. */
 export function leafMaterial(kind:'palm'|'crown'|'blade'){
- const m=new T.ShaderMaterial({uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),lights:true,side:kind==='crown'?T.FrontSide:T.DoubleSide,defines:{[kind.toUpperCase()]:''},vertexShader:`
+ const m=new T.ShaderMaterial({uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),lights:true,side:kind==='crown'?T.FrontSide:T.DoubleSide,defines:{...how(),[kind.toUpperCase()]:''},vertexShader:`
 attribute float sway;attribute vec3 tint;
 varying vec3 vW,vN,vC;varying vec2 vU;varying float vTop;
 uniform float uTime;
@@ -357,8 +372,8 @@ export function shaded(m:T.Material){
    townAt=instanceMatrix*townAt;
    #endif
    vTownAt=(modelMatrix*townAt).xyz;`);
-  sh.fragmentShader='varying vec3 vTownAt;uniform highp sampler2DShadow uShade;uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;uniform float uShadePx,uTown,uDay;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\(\s*directionalLight,\s*directLight\s*\);/,`getDirectionalLightInfo(directionalLight,directLight);
-   if(uTown>.5){vec3 tq=(uShadeM*vec4(vTownAt+vec3(-.12,.16,.08),1.)).xyz;if(tq.x>.002&&tq.y>.002&&tq.x<.998&&tq.y<.998&&tq.z<.999){float ts=0.;for(int ti=0;ti<4;ti++)ts+=texture(uShade,vec3(tq.xy+uShadePx*vec2(ti<2?-.8:.8,ti==0||ti==2?-.8:.8),tq.z));directLight.color*=mix(.04,1.,ts*.25);}}`)+`
+  sh.fragmentShader=(slow.shade?'#define RAW_SHADE\n':'')+'varying vec3 vTownAt;uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;uniform float uShadePx,uTown,uDay;\n'+taps+sh.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\(\s*directionalLight,\s*directLight\s*\);/,`getDirectionalLightInfo(directionalLight,directLight);
+   if(uTown>.5){vec3 tq=(uShadeM*vec4(vTownAt+vec3(-.12,.16,.08),1.)).xyz;if(tq.x>.002&&tq.y>.002&&tq.x<.998&&tq.y<.998&&tq.z<.999){float ts=0.;for(int ti=0;ti<4;ti++)ts+=sunTap(vec3(tq.xy+uShadePx*vec2(ti<2?-.8:.8,ti==0||ti==2?-.8:.8),tq.z));directLight.color*=mix(.04,1.,ts*.25);}}`)+`
    if(uTown>.5&&uDay<.985){vec3 pool=texture2D(uLamps,(vTownAt.xz-uPlanBox.xy)*uPlanBox.zw).rgb;reflectedLight.directDiffuse+=diffuseColor.rgb*pool*pool*(1.-uDay)*1.1;}`);
  };
  m.customProgramCacheKey=()=>'shaded'+key.call(m);m.needsUpdate=true;

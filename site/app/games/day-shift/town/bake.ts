@@ -3,7 +3,7 @@
 // every roof and tree, which is what puts the whole town in shadow for free.
 import * as T from 'three';
 import {HALF_H,HALF_W,lakes,parks,places,river,roads} from '../cityMap';
-import {shared,sunDir} from './look';
+import {shared,sunDir,slow} from './look';
 
 export type Yard={x:number;z:number;w:number;d:number;turn:number;lawn:number;wall:boolean};
 const EDGE=46,quad=[-1,-1,0,1,-1,0,1,1,0,-1,1,0];
@@ -66,13 +66,30 @@ void main(){vU=uv;vec4 p=vec4(position,1.);
  p=instanceMatrix*p;
  #endif
  gl_Position=projectionMatrix*modelViewMatrix*p;}`;
+/** Draw half of a tiny depth map, then ask the texture unit which half is closer. Not every phone gives the right answer. */
+export function compares(r:T.WebGLRenderer){
+ const g=r.getContext() as WebGL2RenderingContext,made:(()=>void)[]=[];let good=false;
+ try{
+  const program=(f:string)=>{const p=g.createProgram()!;made.push(()=>g.deleteProgram(p));for(const [t,s] of [[g.VERTEX_SHADER,'uniform vec2 xr;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(xr.x,xr.y,q.x),q.y*2.-1.,0.,1.);}'],[g.FRAGMENT_SHADER,f]] as const){const h=g.createShader(t)!;g.shaderSource(h,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);g.compileShader(h);g.attachShader(p,h);g.deleteShader(h);}g.linkProgram(p);return p;};
+  const texture=(format:number)=>{const t=g.createTexture();made.push(()=>g.deleteTexture(t));g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,format,8,8);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,format===g.DEPTH_COMPONENT16?g.LINEAR:g.NEAREST);return t;};
+  const frame=(color:WebGLTexture|null,depth:WebGLTexture|null)=>{const f=g.createFramebuffer();made.push(()=>g.deleteFramebuffer(f));g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,color,0);if(depth)g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,depth,0);return f;};
+  g.activeTexture(g.TEXTURE0);const va=g.createVertexArray();made.push(()=>g.deleteVertexArray(va));g.bindVertexArray(va);for(const k of [g.BLEND,g.CULL_FACE,g.SCISSOR_TEST,g.STENCIL_TEST])g.disable(k);
+  const depth=texture(g.DEPTH_COMPONENT16);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_FUNC,g.LEQUAL);
+  frame(texture(g.RGBA8),depth);g.viewport(0,0,8,8);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.colorMask(true,true,true,true);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  const fill=program('out vec4 o;void main(){o=vec4(1.);}');g.useProgram(fill);g.uniform2f(g.getUniformLocation(fill,'xr'),-1,0);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.disable(g.DEPTH_TEST);
+  frame(texture(g.RGBA8),null);const look=program('uniform sampler2DShadow t;out vec4 o;void main(){o=vec4(texture(t,vec3(.25,.5,.3)),texture(t,vec3(.25,.5,.7)),texture(t,vec3(.75,.5,.7)),1.);}');g.useProgram(look);g.bindTexture(g.TEXTURE_2D,depth);g.uniform1i(g.getUniformLocation(look,'t'),0);g.uniform2f(g.getUniformLocation(look,'xr'),-1,1);g.viewport(0,0,1,1);g.drawArrays(g.TRIANGLE_STRIP,0,4);
+  const px=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);good=px[0]>200&&px[1]<50&&px[2]>200;
+ }catch{good=false;}
+ for(const f of made)try{f();}catch{}
+ g.bindFramebuffer(g.FRAMEBUFFER,null);r.resetState();return good;
+}
 /** Everything on layer 1 is solid. Layer 2 is palm fronds, which let light through. */
 export class Shade{
  private rt:T.WebGLRenderTarget;private cam=new T.OrthographicCamera(-1,1,1,-1,1,900);
  private a=new T.ShaderMaterial({vertexShader:solid,fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
  private b=new T.ShaderMaterial({vertexShader:leafy,fragmentShader:'varying vec2 vU;void main(){if(vU.y<1.5){float s=abs(vU.x*2.-1.);if(s>.1&&abs(fract(vU.y*7.-s*.55)-.5)*2.<.25+.5*s*s)discard;}gl_FragColor=vec4(1.);}',side:T.DoubleSide});
  constructor(private r:T.WebGLRenderer,size:number){
-  const depth=new T.DepthTexture(size,size,T.UnsignedShortType);depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;
+  const depth=new T.DepthTexture(size,size,T.UnsignedShortType);if(slow.shade)depth.minFilter=depth.magFilter=T.NearestFilter;else{depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;}
   this.rt=new T.WebGLRenderTarget(size,size,{format:T.RedFormat,type:T.UnsignedByteType,depthTexture:depth,depthBuffer:true,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   shared.uShade.value=depth;shared.uShadePx.value=1/size;this.cam.layers.disableAll();
  }

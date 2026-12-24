@@ -414,11 +414,11 @@ export default function DayShift({auto}:{auto?:string}){
     if(m==='site'){
      if(k==='Escape'||k==='KeyP'){e.preventDefault();show('pause');return;}
      if(ops.panel)return;
-     if(k==='Space'||k==='KeyE'||k==='Enter'){if((e.target as HTMLElement)?.closest('button')?.matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;if(ops.talk||ops.card)ops.next();else ops.actions[0]?.run();return;}
+     if(k==='Space'||k==='KeyE'||k==='Enter'){if((e.target as HTMLElement)?.closest?.('button')?.matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;if(ops.talk||ops.card)ops.next();else ops.actions[0]?.run();return;}
      if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k)){e.preventDefault();pressed.current.add(k);}
      return;
     }
-    if(k==='Space'&&!((m==='jam'||m==='play')&&game.data.ride==='skate')&&(e.target as HTMLElement)?.closest('button,a')?.matches(':focus-visible'))return;
+    if(k==='Space'&&!((m==='jam'||m==='play')&&game.data.ride==='skate')&&(e.target as HTMLElement)?.closest?.('button,a')?.matches(':focus-visible'))return;
     const back=k==='KeyP'||k==='Escape';
     if(m==='rush'){
      if(!['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(k)&&!back)return;
@@ -542,7 +542,7 @@ export default function DayShift({auto}:{auto?:string}){
    <div className={s.headline}>
     <span className={s.logo}><Logo/></span>
     <h1 className="sc-display">Day Shift <em>LA</em></h1>
-    <p>{saved&&ops.c.seen.includes('me')?(resumable||'Day '+ops.c.day+' · '+ranks[ops.c.rank].name)+' · $'+a.money.toLocaleString():'Start as an apprentice. Fix homes, pass inspections, skate to work and earn your own electrical license.'}</p>
+    <p>{saved&&ops.c.seen.includes('me')?(resumable||'Day '+ops.c.day+' · '+ranks[ops.c.rank].name)+' · $'+a.money.toLocaleString():'Fix homes, drive the van, skate to work and earn your own electrical license.'}</p>
     <div className={s.row}><button className={s.primary} data-start="story" onClick={()=>start()}><Play fill="currentColor" size={18}/>{saved&&hired()?'Continue':'Play now'}</button>
      <button data-roam="" data-start="roam" onClick={()=>start(true)}><Compass size={19}/>Free roam</button>
      {!resumable&&!game.boating&&<button data-start="gigs" onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}

@@ -10,7 +10,8 @@ import type {Folk} from './company/favors';
 import {lamps} from './company/ops';
 import {paint} from '../night-shift/view';
 import {streets,setDay,shared,DIP} from './town';
-import {daylight,shaded,sunDir} from './town/look';
+import {daylight,shaded,sunDir,slow} from './town/look';
+import {compares} from './town/bake';
 import {streetDistance} from './streetLayout';
 import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
@@ -80,10 +81,10 @@ function badge(done:boolean){
 }
 
 /** How bright the camera is set outdoors. */
-const outside=.80;
+const outside=.72;
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
- const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'}),film=new Film(r),air=surroundings(r);
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);

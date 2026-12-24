@@ -118,9 +118,12 @@
 @media(max-width:700px){
  .frame{--top:max(10px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
  .frame[data-open=false]{height:clamp(36rem,86svh,52rem)}
- .cover{background:linear-gradient(0deg,var(--ink) 32%,color-mix(in srgb,var(--ink) 80%,transparent) 48%,transparent 68%),var(--art) center top/cover,var(--dot) center top/cover}
+ .cover{background:linear-gradient(0deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 78%,transparent) 42%,transparent 60%),var(--art) center top/cover,var(--dot) center top/cover}
  .loading{background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),var(--art) center top/cover,var(--dot) center top/cover,var(--ink)}
- .headline h1{font-size:clamp(3.6rem,19vw,6rem)}
+ /* The logo is already on the van and the shop up there. Give the picture the room. */
+ .headline .logo{display:none}
+ .headline{padding-bottom:max(1.1rem,env(safe-area-inset-bottom))}
+ .headline h1{font-size:clamp(2.9rem,15.2vw,5.4rem);white-space:nowrap;margin:0 0 .45rem}.headline p{margin:.3rem 0}.headline .row{margin-top:.8rem}.headline small{margin-top:.65rem}
  .headline .row .primary{flex:1 1 100%}
  .headline .row [data-roam]{flex:1 1 100%}.headline .row :is(a,button):not(.primary):not([data-roam]){flex:1;min-height:46px}
 }
@@ -135,5 +138,8 @@
  .camera{flex-direction:row;align-items:flex-end}.camera>.row{width:32%;align-self:flex-start}.lens{width:min(39%,19rem)}
  .headline h1{font-size:4.2rem}
 }
+/* Hands on a keyboard don't need a thumb stick on the screen. */
+@media(hover:hover) and (pointer:fine){.stick{visibility:hidden;pointer-events:none}}
+@media(any-pointer:coarse){.stick{visibility:visible;pointer-events:auto}}
 @media(max-width:360px){.goal>svg{display:none}.actions button{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){.panel,.toast,.loading svg,.finale>div{animation:none}}

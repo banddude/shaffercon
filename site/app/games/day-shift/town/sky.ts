@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {air,shared} from './look';
+import {air,shared,slow} from './look';
 import {dice} from './mason';
 
 const W=1536,H=224,TOP=.66;
@@ -30,7 +30,7 @@ function clouds(){
 }
 /** Sun, haze and slow clouds. At night the same dome has stars and a moon. */
 export function sky(){
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',fragmentShader:`
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,defines:slow.shade?{RAW_SHADE:''}:{},uniforms:{},vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',fragmentShader:`
 varying vec3 ray;uniform sampler2D uClouds;${air}
 void main(){
  vec3 d=normalize(ray),k=heaven(d);float s=max(dot(d,uSun),0.);
