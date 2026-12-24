@@ -8,6 +8,7 @@ module.exports=async({p,shot,url,wait})=>{
  const tap=async n=>{await p.getByRole('button',{name:n}).first().click({timeout:2500}).catch(e=>console.log('no',String(n)));await wait(700);};
  await tap(/^Flamingo/);await shot('va');await tap(/^Roof/);await tap(/^Surfboard/);await shot('v2');await tap(/^Paint/);await tap(/^Midnight/);await shot('v3');await tap(/^Buy/);await tap(/^Roof/);await tap(/^Giant light bulb/);await tap(/^Buy/);await shot('v4');
  await p.evaluate(()=>{__ds.game.hour=21.5;});await wait(3400);await shot('v5');await tap(/^Disco ball/);await wait(500);await shot('v6');await tap(/^Buy/);await tap(/^Paint/);await tap(/^Sunday purple/);await shot('v7');await tap(/^Solid gold/);await shot('v8');
+ await tap(/^Roof/);await tap(/^Disco ball/);await wait(300);await shot('vb');
  console.log(await p.evaluate(()=>JSON.stringify([__ds.game.log.rig,__ds.game.data.money,__ds.game.log.list])));
  await p.getByRole('button',{name:'Close'}).click();await wait(600);await p.evaluate(()=>{const g=__ds.game,v=g.data.van;g.data.position={x:v.x,z:v.z};g.data.ride='van';g.data.angle=v.angle;g.look=Math.PI-v.angle;g.tilt=0;});await wait(1800);await shot('v9');
 };
