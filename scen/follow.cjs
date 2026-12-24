@@ -2,7 +2,7 @@
 const fs=require('fs');
 module.exports=async({p,shot,url,wait})=>{
  const bad=[];p.on('pageerror',e=>bad.push(String(e.stack||e).slice(0,300)));
- const save=JSON.parse(fs.readFileSync(__dirname+'/save-late.json','utf8'));save.ride='foot';save.elapsed=60;save.position={x:22,z:-8};save.angle=1.2;
+ const save=JSON.parse(fs.readFileSync(__dirname+'/save-late.json','utf8'));save.ride='foot';save.elapsed=60;save.position={x:22,z:-8};save.angle=+(process.env.A||1.2);
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
  await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(1200);
  await p.evaluate(()=>{Object.defineProperty(__ds.game,'rain',{get:()=>0,configurable:true});});
