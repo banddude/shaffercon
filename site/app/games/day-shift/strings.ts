@@ -26,7 +26,7 @@ export const festive=(now=new Date())=>now.getMonth()===11||now.getMonth()===0&&
 
 /** Three days a year somebody leaves a present by the garage. This gives the year, so each one is opened once. */
 export const christmas=(now=new Date())=>now.getMonth()===11&&now.getDate()>=24&&now.getDate()<=26?now.getFullYear():0;
-export const presentAt:Point={x:byId.shop.x-5.6,z:byId.shop.z+6.6};
+export const presentAt:Point={x:byId.shop.x-4.9,z:byId.shop.z+7.15};
 
 export type Beep='hot'|'cold'|'dead';
 /** One string, one bad bulb and a tester that beeps where there is power. */
