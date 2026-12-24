@@ -156,6 +156,12 @@ export class Ops{
   const set=s.set,list:{at:[number,number,number];stand:[number,number]}[]=[...[...s.cast.values()].map(a=>({at:[a.x,1.15,a.z] as [number,number,number],stand:[a.x+Math.sin(a.yaw)*.95,a.z+Math.cos(a.yaw)*.95] as [number,number]})),...Object.values(set.spots).map(q=>({at:q.look,stand:q.stand})),{at:[set.exit[0],.7,set.exit[1]],stand:set.exit}];
   const p=s.pick(nx,ny,list);if(!p)return;this.sfx('tick');const moved=s.walkTo(...p.to);this.eager=p.thing;if(!moved&&this.eager)this.arrive();
  }
+ /** The goal bar walks you to whatever is next, the same as it does in the city. */
+ follow(){
+  const s=this.stage,g=s?.way;if(!s||!g||this.mode!=='site'||s.shot||this.talk||this.card||this.panel||this.busy)return;
+  if(s.going){s.stray();this.eager=false;}else{this.sfx('tick');this.eager=true;if(!s.walkTo(...g.stand))this.arrive();}
+  this.change();
+ }
  private arrive(){this.eager=false;const a=this.actions[0];if(a&&!['leave','bed','skate'].includes(a.icon))a.run();}
  private choices():Action[]{
   const s=this.stage!,c=this.c,a=c.active,set=s.set!,at=(id:string,r?:number)=>!!set.spots[id]&&s.near(set.spots[id],r),out:Action[]=[],exit=Math.hypot(s.x-set.exit[0],s.z-set.exit[1])<1.0;

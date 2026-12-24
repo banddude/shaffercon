@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowRight,BedDouble,BookOpen,Check,ChevronRight,DoorOpen,Eye,Hand,Hammer,Lock,MapPinned,MessageCircle,Package,Phone,Star,Store,Shirt,Users,X,Zap,Pause} from 'lucide-react';
+import {ArrowRight,BedDouble,BookOpen,Check,ChevronRight,DoorOpen,Eye,Hand,Hammer,Lock,MapPinned,MessageCircle,Navigation2,Package,Phone,Star,Store,Shirt,Users,X,Zap,Pause} from 'lucide-react';
 import {Ops,nameOf,type Icon} from './ops';
 import * as L from './logic';
 import {jobOf,titleFor,twistOf} from './jobs';
@@ -16,10 +16,11 @@ export const Stars=({n,size=16}:{n:number;size?:number})=><span className={s.sta
 
 export type Progress=[string,number,number][];
 export function OpsView({ops,progress,pause}:{ops:Ops;progress:Progress;pause:()=>void}){
- const c=ops.c,p=ops.panel;
+ const c=ops.c,p=ops.panel,way=ops.mode==='site'?ops.stage?.way:null;
+ const aim=<span><small>{ops.where==='hq'?'Day '+c.day+' · '+L.ranks[c.rank].name:c.active?titleFor(c.active.call):''}</small><b>{ops.objective||'Shaffer garage'}</b></span>;
  return <div className={s.ops} data-mode={ops.mode}>
   {ops.mode==='site'&&!ops.talk&&!ops.card&&!p&&<header className={s.top}>
-   <div className={s.goal}><small>{ops.where==='hq'?'Day '+c.day+' · '+L.ranks[c.rank].name:c.active?titleFor(c.active.call):''}</small><b>{ops.objective||'Shaffer garage'}</b></div>
+   {way?<button className={s.goal} onClick={()=>ops.follow()}><Navigation2 fill="currentColor" style={{transform:'rotate('+way.turn+'rad)'}}/>{aim}<em>{ops.stage!.going?'Stop':'Go'}</em></button>:<div className={s.goal}>{aim}</div>}
    <Clock ops={ops}/><button aria-label="Pause" className={s.round} onClick={pause}><Pause size={19} fill="currentColor"/></button></header>}
   {ops.mode==='site'&&!p&&!ops.talk&&!ops.card&&!c.seen.includes('walked')&&<div className={s.walk} aria-hidden="true"><Hand size={30} fill="currentColor"/>Drag to walk, or tap a spot</div>}
   {ops.mode==='site'&&!p&&ops.actions.length>0&&<div className={s.actions}>{ops.actions.map((a,i)=><button key={a.label} data-main={i===0} onClick={a.run}>{icons[a.icon]}<span>{a.label}</span></button>)}</div>}
@@ -109,7 +110,8 @@ function Quote({ops}:{ops:Ops}){
 }
 function Permit({ops}:{ops:Ops}){const j=ops.job!;return <div className={s.sheet} role="dialog" aria-modal="true" aria-label="Permit"><Head title="Pull the permit" sub={money(j.permit)+' to the city'}/><p>{page('permit').text}</p><button className={s.primary+' '+s.wide} onClick={()=>ops.permit()}>Pull the permit</button><button className={s.wide} onClick={()=>ops.pop('“Larry never pulls permits.” Exactly.',false,.5,.3)}>What if we skipped it?</button></div>;}
 function Inspect({ops}:{ops:Ops}){
- const list=L.inspection(ops.c),[n,setN]=useState(0);
+ // Made once. A new list on every redraw would restart the timer below and it would never get there.
+ const [list]=useState(()=>L.inspection(ops.c)),[n,setN]=useState(0);
  useEffect(()=>{if(n>=list.length)return;const t=setTimeout(()=>{ops.sfx(list[n].ok?'tick':'bad');setN(n+1);},620);return ()=>clearTimeout(t);},[n,list,ops]);
  return <div className={s.sheet+' '+s.low} role="dialog" aria-modal="true" aria-label="Inspection"><Head title="Inspection" sub="Inspector Pell is looking. Loudly."/><ul className={s.checks}>{list.slice(0,n).map((x,i)=><li key={i} data-ok={x.ok}>{x.ok?<Check size={18}/>:<X size={18}/>}{x.text}</li>)}</ul>{n>=list.length&&<button className={s.primary+' '+s.wide} onClick={()=>ops.passed()}>{list.every(x=>x.ok)?'Get the signature':'Fix it and sign off'}</button>}</div>;
 }
