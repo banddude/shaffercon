@@ -1,0 +1,8 @@
+// the real page on the real site: anything missing, does it start, how long did it take
+module.exports=async({p,shot,wait})=>{
+ const bad=[];p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url().slice(0,140));});p.on('requestfailed',r=>bad.push('failed '+r.url().slice(0,120)+' '+(r.failure()?.errorText||'')));p.on('pageerror',e=>bad.push('PAGE '+String(e).slice(0,200)));p.on('console',m=>{if(m.type()==='error')bad.push('console '+m.text().slice(0,160));});
+ const t=Date.now();await p.goto('https://shaffercon.com/games/day-shift/');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('shaffer-day-shift-sound','off');});await p.reload();console.log('page',Date.now()-t,'ms');await wait(600);await shot('v0');
+ const t1=Date.now();await p.getByRole('button',{name:'Free roam'}).click();const drop=p.getByRole('button',{name:'Drop in'});await Promise.race([drop.waitFor({timeout:30000}),p.locator('[aria-label="City map"]').waitFor({timeout:30000})]).catch(()=>{});if(await drop.count())await drop.click();await p.locator('[aria-label="City map"]').waitFor({timeout:30000});console.log('city',Date.now()-t1,'ms');await wait(2500);await shot('v1');
+ await p.getByRole('button',{name:'Pause'}).click();await wait(300);await p.getByRole('button',{name:/^LA list/}).click();await wait(500);await shot('v2');await p.getByRole('button',{name:/Show me where: Magnet fish 5/}).click();await wait(1500);await shot('v3');
+ console.log(await p.evaluate(()=>JSON.stringify([location.href,document.title,performance.getEntriesByType('resource').length,document.querySelector('[class*=goal]')?.innerText])));console.log('bad',JSON.stringify([...new Set(bad)],null,1));
+};
