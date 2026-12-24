@@ -384,9 +384,10 @@ export default function DayShift({auto}:{auto?:string}){
      if(now-refresh>(mode==='play'?110:58)){update();refresh=now;game.helped=ops.c.helped.length;}
     }
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
-    if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
+    const live=['play','rush','jam','win','finish','camera','street','finale'].includes(mode);
+    if(live&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,live?dt:0,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
       if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }

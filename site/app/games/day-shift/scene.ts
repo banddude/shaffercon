@@ -351,7 +351,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const onRail=skating&&!!game.skate.lock,out=onRail?(open(game.look+.75)>=open(game.look-.75)?.62:-.62):0;
      swing+=(out*(onRail?Math.min(1,game.skate.railTime*1.6):0)-swing)*(1-Math.exp(-dt*3.4));
      // A post right between you and the lens: lean around it. The base line decides, so it never hunts back and forth.
-     {const y=game.look+swing,turn=game.driving||game.boating||game.skate.airborne?0:clamp(peek(p.x,p.z,-Math.sin(y),Math.cos(y),far*pull),-.42,.42);hidden=turn?hidden+dt:0;const to=hidden>.22?turn:0;lean+=(to-lean)*(snap?1:1-Math.exp(-dt*(to?3.4:1.7)));}
+     {const y=game.look+swing,turn=game.driving||game.skate.airborne?0:clamp(peek(p.x,p.z,-Math.sin(y),Math.cos(y),far*pull),-.42,.42);hidden=turn?hidden+dt:0;const to=hidden>.22?turn:0;lean+=(to-lean)*(snap?1:1-Math.exp(-dt*(to?3.4:1.7)));}
      const yaw=game.look+swing+lean,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
@@ -513,10 +513,10 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    {let n=0;for(const w of walkers){const o=w.npc.root;if(!o.visible||w.dry<.04)continue;const h=(w.npc.style.height??1)*o.scale.x,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),k=w.dry*w.dry*(3-2*w.dry),lx=-.16*h,lz=.32*h;matrix.position.set(o.position.x+c*lx+s*lz,o.position.y+1.20*h,o.position.z-s*lx+c*lz);matrix.rotation.set(-.14+.03*Math.sin(t*2.1+n),o.rotation.y,.05*Math.sin(t*1.3+n*2),'YXZ');matrix.scale.set((.18+.82*k)*h,h,(.18+.82*k)*h);matrix.updateMatrix();shelter.setMatrixAt(n,matrix.matrix);shelter.setColorAt(n,cloth.setHex(canopies[walkers.indexOf(w)*5%7]));n++;}matrix.scale.setScalar(1);shelter.count=n;shelter.visible=n>0;if(n){shelter.instanceMatrix.needsUpdate=true;if(shelter.instanceColor)shelter.instanceColor.needsUpdate=true;}}
    rain.step(dt,camera,p.x,p.z);if(sky.step(t,dt,p.x,p.z,light,dew.cloud,game.look)&&!game.flight)fuss.push({kind:'parrots',force:1});
    // Talk of the town.
-   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);
+   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.scale.set(bw*near,bh*near,1);
     // Keep the whole sentence on the screen, even when the person saying it is at the edge.
     const at=eye.copy(chat.s.position).project(camera).x,half=bw*near/2/(away*Math.tan(camera.fov*pi/360)*camera.aspect);chat.s.center.x=.5+clamp(Math.max(0,at+half-.97)-Math.max(0,-.97-at+half),-half*.8,half*.8)/(2*half);}}
-   else if(!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
+   else if(dt&&!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
     if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout(dew.rain>.4&&Math.random()<.7?'rain':'hello',t,3,dew.rain>.4?'shrug':'wave');
    }
