@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core');const cp=require('child_process');
  await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:500});if(slow>1)await c.send('Emulation.setCPUThrottlingRate',{rate:slow});
  await p.addInitScript(()=>{window.__at={};const m=n=>window.__at[n]??=Math.round(performance.now());for(const e of ['day-shift-built','day-shift-playing','day-shift-ready'])addEventListener(e,()=>m(e));document.addEventListener('click',()=>m('tap'),true);new PerformanceObserver(l=>{for(const e of l.getEntries())(window.__long??=[]).push([Math.round(e.startTime),Math.round(e.duration)]);}).observe({type:'longtask',buffered:true});});
  await c.send('Profiler.start');await p.goto('http://127.0.0.1:'+port+'/games/day-shift/');await p.getByRole('button',{name}).click();
- await p.waitForFunction(()=>window.__at['day-shift-built'],null,{timeout:90000,polling:50});const {profile}=await c.send('Profiler.stop');
+ await p.waitForFunction(()=>window.__at['day-shift-built']||window.__at['day-shift-playing'],null,{timeout:90000,polling:50});const {profile}=await c.send('Profiler.stop');
  const drop=p.getByRole('button',{name:'Drop in'});if(await drop.count())await drop.click().catch(()=>{});
  await p.waitForFunction(()=>window.__at['day-shift-playing'],null,{timeout:30000}).catch(()=>{});
  console.log(await p.evaluate(()=>JSON.stringify({at:window.__at,long:window.__long,marks:performance.getEntriesByType('mark').map(m=>[m.name,Math.round(m.startTime)])})));
