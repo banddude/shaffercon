@@ -10,7 +10,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
   await p.evaluate(o=>{
    const g=__ds.game,w=__ds.world.current,ops=__ds.ops;ops.c.me={...ops.c.me,skin:2,style:'crop',...(o.me||{})};w.style(ops.c.me,o.rank??0);
    const P=o.p,yaw=o.yaw??0;g.stop();g.data.position={x:P[0],z:P[1]};g.data.angle=yaw;g.data.ride=o.ride||'skate';g.data.van={x:P[0]+(o.van?.[0]??0),z:P[1]+(o.van?.[1]??0),angle:o.vanYaw??yaw};g.data.companion=!!o.dog;g.hour=o.hour??16.2;
-   const st=g.skate;if(g.data.ride==='skate'){st.pick(o.trick??0,g.player,0,1.1);g.jump=st.span*(1-(o.air??.5));st.prey=()=>null;if(o.grab){st.grab(o.grab);for(let i=0;i<12;i++)st.step(.001,g.jump,g.player,yaw,5,.1);st.grabK=1;}}
+   const st=g.skate;if(g.data.ride==='skate'){st.pick(o.trick??0,g.player,0,1.1);g.jump=st.span*(1-(o.air??.5));st.prey=()=>null;if(o.grab){st.grab(o.grab);for(let i=0;i<12;i++)st.step(.001,g.jump,g.player,yaw,5,.1);st.grabK=1;st.more=o.more??0;}}
    if(!g.__tick)g.__tick=g.tick;g.tick=()=>{};st.step=()=>false;g.lift=o.lift??0;g.look=Math.PI-yaw;
    const rig=w.rig,film=rig.film;if(!film.__r)film.__r=film.render.bind(film);
    film.render=(scene,camera,look)=>{

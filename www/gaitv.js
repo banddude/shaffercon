@@ -28283,11 +28283,11 @@ void main() {
         const palm = v4.set(end ? 0 : -hx, 0.25, end ? -hz * s : 0).normalize().applyQuaternion(deck), fingers = air2.set(end ? 0 : -hx * 0.62, -1, end ? -hz * s * 0.62 : 0).normalize().applyQuaternion(deck);
         wrist.copy(grip).addScaledVector(fingers, -0.092);
         this.clasp.setFromRotationMatrix(m1.makeBasis(v1.copy(palm).multiplyScalar(-arm.side), v2.copy(fingers).multiplyScalar(-1), v3.crossVectors(v1, v2)));
+        const o = hand ? 10 : 16, loose = sole.set(n[o + 3], n[o + 4], n[o + 5]).multiplyScalar(arm.la + arm.lb).applyQuaternion(turn).applyQuaternion(whole);
         for (let round = 0; round < 5; round++) {
-          const from = this.at(arm.upper, goal), miss = from.distanceTo(wrist) - (arm.la + arm.lb) * 0.985;
+          const from = this.at(arm.upper, goal), to = air2.copy(from).add(loose).lerp(wrist, firm), miss = from.distanceTo(to) - (arm.la + arm.lb) * 0.985;
           if (miss <= 1e-3) break;
-          at3.subVectors(wrist, from).normalize().multiplyScalar(miss * firm);
-          b.hips.position.add(at3);
+          b.hips.position.add(at3.subVectors(to, from).normalize().multiplyScalar(miss));
         }
       }
       b.neck.quaternion.identity();
