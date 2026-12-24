@@ -2,14 +2,14 @@
 const {chromium}=require('playwright-core');const cp=require('child_process');
 const nets={slow3g:{latency:400,down:400},bad:{latency:300,down:1000},ok3g:{latency:150,down:1600},lte:{latency:60,down:12000}};
 (async()=>{
- let url=process.argv[2],srv;const n=nets[process.argv[3]||'slow3g'],which=process.argv[4]||'roam';
- if(!/^http/.test(url)){const port=8360+Math.floor(Math.random()*30);srv=cp.spawn(process.execPath,['server.cjs',''+port,url],{stdio:'ignore'});url='http://127.0.0.1:'+port+'/games/day-shift/';await new Promise(r=>setTimeout(r,500));}
+ let url=process.argv[2],srv,own=false;const n=nets[process.argv[3]||'slow3g'],which=process.argv[4]||'roam';
+ if(!/^http/.test(url)){const port=8360+Math.floor(Math.random()*30);srv=cp.spawn(process.execPath,['server.cjs',''+port,url],{stdio:'ignore',env:{...process.env,NET:n.down+','+n.latency}});own=true;url='http://127.0.0.1:'+port+'/games/day-shift/';await new Promise(r=>setTimeout(r,500));}
  const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
  setTimeout(()=>{console.log('TIMEOUT');process.exit(1);},+(process.env.MAX||170)*1000);
  const ctx=await b.newContext({viewport:{width:390,height:700},deviceScaleFactor:2,hasTouch:true,isMobile:true});
  for(let round=1;round<=+(process.env.ROUNDS||1);round++){
-  const p=await ctx.newPage(),c=await ctx.newCDPSession(p);await c.send('Network.enable');await c.send('Network.emulateNetworkConditions',{offline:false,latency:n.latency,downloadThroughput:n.down*125,uploadThroughput:n.down*60});if(process.env.CPU)await c.send('Emulation.setCPUThrottlingRate',{rate:+process.env.CPU});
-  let bytes=0,count=0;c.on('Network.loadingFinished',e=>{bytes+=e.encodedDataLength;count++;});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const p=await ctx.newPage(),c=await ctx.newCDPSession(p);await c.send('Network.enable');if(!own)await c.send('Network.emulateNetworkConditions',{offline:false,latency:n.latency,downloadThroughput:n.down*125,uploadThroughput:n.down*60});if(process.env.CPU)await c.send('Emulation.setCPUThrottlingRate',{rate:+process.env.CPU});
+  let bytes=0,count=0;c.on('Network.loadingFinished',e=>{bytes+=e.encodedDataLength;count++;});const errs=[];p.on('pageerror',e=>errs.push(e.message));if(process.env.TALK)p.on('console',m=>console.log('  console',m.type(),m.text().slice(0,300)));
   await p.addInitScript(which=>{
    const at=window.__at={},m=(k)=>{if(at[k]===undefined)at[k]=Math.round(performance.now());};let tapped=false;
    addEventListener('day-shift-playing',()=>m('city'));addEventListener('day-shift-built',()=>m('built'));
