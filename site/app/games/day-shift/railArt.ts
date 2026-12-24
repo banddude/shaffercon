@@ -41,7 +41,7 @@ export function railArt(scene:T.Scene){
   if(rail.kind==='curb'){
    // The curb itself is part of the street. Some corners get a worn red no-parking zone.
    const tip=Math.min(1.7,length*.21);
-   if(Math.round(a.x*3+a.z*7)%3===0)for(const x of [tip/2,length-tip/2])box(0xa8433a,x,-.048,0,tip,.104,width+.012);
+   if(Math.round(a.x*3+a.z*7)%3===0)for(const x of [tip/2,length-tip/2])box(0x8c3f37,x,-.048,0,tip,.104,width+.012);
    continue;
   }
   if(rail.kind==='bridge'){
