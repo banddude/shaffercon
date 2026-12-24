@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core');const cp=require('child_process'),fs=require('fs');
 (async()=>{
  const [W,H,SEED,SECS]=[390,780,1,60].map((d,i)=>+(process.argv[2+i]||d)),late=process.argv[6]==='save',port=19000+SEED*7+W%50,srv=cp.spawn(process.execPath,['server.cjs',''+port],{stdio:'ignore'});await new Promise(r=>setTimeout(r,500));
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+ const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...(process.env.FAST?['--disable-frame-rate-limit','--disable-gpu-vsync']:[]),'--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:W<900||H<500,isMobile:W<900||H<500}),p=await ctx.newPage(),url='http://127.0.0.1:'+port+'/';
  const errs=new Map(),note=m=>{errs.set(m,(errs.get(m)||0)+1);};p.on('pageerror',e=>note('PAGE '+e.message+' '+(e.stack||'').split('\n').slice(1,4).map(s=>s.trim().replace(/http:\S+\//,'')).join(' < ')));p.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))note('CONSOLE '+m.text().slice(0,300));});
  let s=SEED*7919+13;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;},pick=a=>a[Math.floor(rnd()*a.length)];

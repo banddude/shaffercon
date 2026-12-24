@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core');const path=require('path'),fs=requir
  const OUT=process.env.OUT||'out',PORT=process.env.PORT||'8300';fs.mkdirSync(OUT,{recursive:true});
  const srv=cp.spawn(process.execPath,['server.cjs',PORT],{stdio:'ignore'});
  const W=+(process.argv[3]||390),H=+(process.argv[4]||780),dpr=+(process.env.DPR||2);
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+ const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...(process.env.FAST?['--disable-frame-rate-limit','--disable-gpu-vsync']:[]),'--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
  const done=async c=>{try{await b.close();}catch{}srv.kill();process.exit(c);};
  setTimeout(()=>{console.log('TIMEOUT');done(1);},+(process.env.MAX||150)*1000);
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:dpr,hasTouch:W<900,isMobile:W<900});const p=await ctx.newPage();

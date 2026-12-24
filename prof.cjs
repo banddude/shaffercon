@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core');const cp=require('child_process');
 (async()=>{
  const root=process.argv[2]||'wwwprof',slow=+(process.argv[3]||1),name=process.argv[4]||'Free roam',port=8350;const srv=cp.spawn(process.execPath,['server.cjs',''+port,root],{stdio:'ignore'});await new Promise(r=>setTimeout(r,400));
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
+ const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...(process.env.FAST?['--disable-frame-rate-limit','--disable-gpu-vsync']:[]),'--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
  setTimeout(()=>{console.log('TIMEOUT');process.exit(1);},100000);
  const ctx=await b.newContext({viewport:{width:390,height:700},deviceScaleFactor:2,hasTouch:true,isMobile:true}),p=await ctx.newPage(),c=await ctx.newCDPSession(p);
  await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:500});if(slow>1)await c.send('Emulation.setCPUThrottlingRate',{rate:slow});
