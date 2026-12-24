@@ -1,7 +1,7 @@
 // Every call on the board. A job is a place, a person, things to notice and
 // hands-on steps. The stage and the bench read this. Nothing here draws.
 export type Line=[who:string,text:string,act?:string,mood?:string];
-export type StepKind='lockout'|'probe'|'box'|'pull'|'strip'|'device'|'tuck'|'splice'|'breaker'|'energize'|'gfci'|'threeway'|'loadcalc'|'mount'|'hammer'|'clamp'|'spacing'|'demand';
+export type StepKind='lockout'|'probe'|'box'|'pull'|'strip'|'device'|'tuck'|'fish'|'attic'|'splice'|'breaker'|'energize'|'gfci'|'threeway'|'loadcalc'|'mount'|'hammer'|'clamp'|'spacing'|'demand';
 export type Device='gfci'|'dryer'|'ev'|'switch';
 export type Step={kind:StepKind;spot:string;say:string;device?:Device;amps?:number;poles?:1|2;wire?:14|12|10|8;volts?:number;circuit?:string;what?:string;n?:number};
 /** `again` is what you see when the same thing turns up in somebody else's house. */
@@ -58,6 +58,7 @@ export const jobs:Job[]=[
    {id:'photo',name:'Harold’s portrait',text:'He’s holding a roll of tape. It’s not pink. You’re relieved.',again:'It’s Harold. Here too. Nobody in this house can explain it.',bad:false}],
   steps:[{kind:'lockout',spot:'panel',say:'Lock out the hall light',circuit:'HALL LT'},
    {kind:'probe',spot:'down',say:'Prove the switch box is dead',volts:0},
+   {kind:'fish',spot:'down',say:'Fish a new cable down the wall'},
    {kind:'threeway',spot:'down',say:'Sort out the travelers and the commons'},
    {kind:'energize',spot:'panel',say:'Turn the hall back on',circuit:'HALL LT'}],
   done:[['nana','Up. Down. Up. Down. Oh, it does what it’s told now.','cheer','happy'],['nana','So it wasn’t Harold.','sad','sad'],['nana','...Then who’s been eating my cookies?','think','smug']],
@@ -90,6 +91,7 @@ export const jobs:Job[]=[
    {id:'ring',name:'Ring light',text:'It makes everyone look rested. Even you.',bad:false}],
   steps:[{kind:'spacing',spot:'counter',say:'Lay out the counter receptacles'},
    {kind:'lockout',spot:'panel',say:'Lock out the kitchen',circuit:'KITCHEN'},
+   {kind:'attic',spot:'counter',say:'Cross the attic to the kitchen',n:8},
    {kind:'pull',spot:'counter',say:'Pull two 12 gauge circuits',wire:12,n:4},
    {kind:'strip',spot:'counter',say:'Strip the wires',wire:12},
    {kind:'device',spot:'sink',say:'Wire a GFCI by the sink',device:'gfci'},
@@ -108,6 +110,7 @@ export const jobs:Job[]=[
    {id:'salsa',name:'The red salsa',text:'You try it. You can see through time.',bad:false},
    {id:'sign',name:'Hand-lettered menu',text:'“We reserve the right to call your mother.”',bad:false}],
   steps:[{kind:'lockout',spot:'panel',say:'Lock out the dining room lights',circuit:'LIGHTS'},
+   {kind:'attic',spot:'light',say:'Cross the attic to the ceiling box',n:9},
    {kind:'probe',spot:'light',say:'Prove the ceiling box is dead',volts:0},
    {kind:'splice',spot:'light',say:'Join the new fixture wires',n:3},
    {kind:'mount',spot:'light',say:'Hang the fixture level',what:'light'},
@@ -170,6 +173,7 @@ export const jobs:Job[]=[
    {id:'trophy',name:'Trophy',text:'“World’s Okayest Electrician.” It’s taped together.',bad:false}],
   steps:[{kind:'lockout',spot:'panel',say:'Shut off the whole house',circuit:'MAIN'},
    {kind:'splice',spot:'ball',say:'Replace the ball of tape with real splices',n:3},
+   {kind:'fish',spot:'lamp',say:'Fish a real cable down to the outlet'},
    {kind:'strip',spot:'lamp',say:'Strip fresh wire',wire:14},
    {kind:'device',spot:'lamp',say:'Wire the outlet the right way around',device:'gfci'},
    {kind:'tuck',spot:'lamp',say:'Fold it all back into the box'},

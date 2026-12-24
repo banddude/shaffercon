@@ -24,6 +24,7 @@ button.goal{padding:.5rem .55rem .5rem .8rem}
 .actions svg{flex:none;width:23px}
 .pop{position:absolute;transform:translate(-50%,-50%);background:var(--background);font-weight:800;font-size:1.02rem;line-height:1.22;text-align:center;border-radius:1rem;padding:.6rem .95rem;width:max-content;max-width:min(76%,21rem);box-shadow:0 6px 24px color-mix(in srgb,var(--text) 38%,transparent);animation:pop .34s cubic-bezier(.2,1.7,.4,1) both}
 .pop[data-good=false]{background:var(--text);color:var(--background)}
+.ops .finds{list-style:none;display:grid;gap:.5rem}.finds li{background:var(--soft);border-radius:.9rem;padding:.6rem .85rem}.finds b{display:block;font-weight:800}.finds span{color:var(--mute)}
 /* It lands like a rubber stamp. */
 .stamp{position:absolute;left:50%;top:31%;display:grid;justify-items:center;gap:.35rem;transform:translate(-50%,-50%) rotate(-7deg);animation:slam 1.5s cubic-bezier(.2,.9,.3,1) both;white-space:nowrap}
 .stamp b{font-size:clamp(3rem,15vw,5.2rem);line-height:.92;letter-spacing:.01em;padding:.12em .28em .16em;border-radius:.22em;border:.07em solid currentColor;background:var(--background);color:var(--primary);box-shadow:0 .1em .4em color-mix(in srgb,var(--text) 34%,transparent)}

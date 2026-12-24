@@ -34,6 +34,8 @@ export class Person{
  private rest:Record<string,T.Vector3>={};
  private legs:Chain[];private arms:Chain[];
  act:Act='none';actAt=0;mood:Mood='calm';
+ /** 0 is standing, 1 is loaded like a spring. */
+ squat=0;
  gaze:T.Vector3|null=null;          // world point to look at
  hand:T.Vector3|null=null;          // root-space point the right hand works on
  private look2={x:0,y:0};private blinkAt=1.4;private blink=0;private dart={x:0,y:0,next:0};
@@ -166,13 +168,13 @@ export class Person{
   const e=this.root.matrixWorld.elements,yaw=Math.atan2(e[8],e[10]),g=this.gait;
   g.update(dt,e[12],e[14],yaw,Math.max(.5,Math.hypot(e[0],e[2])),speed,air>=0,f.carry);
   const m=g.move,r=g.run,h=g.hip,breathe=Math.sin(t*2.1);
-  b.hips.position.set(h.x,h.y+breathe*.0025-.30*f.kneel,h.z);
+  const low=this.squat;b.hips.position.set(h.x,h.y+breathe*.0025-.30*f.kneel-.23*low,h.z-.05*low);
   b.hips.rotation.set(g.lean*.30,h.yaw,h.roll+g.bank*.40,'YXZ');
-  b.spine.rotation.set(g.lean*.42+.30*f.kneel+breathe*.006,g.twist*.42,-h.roll*.9+g.bank*.35);
+  b.spine.rotation.set(g.lean*.42+.30*f.kneel+.42*low+breathe*.006,g.twist*.42,-h.roll*.9+g.bank*.35);
   b.chest.rotation.set(g.lean*.28-breathe*.012,g.twist*.58,-h.roll*.45+g.bank*.25);
   // The head rides level while everything under it works.
   this.lookAt(dt,0);
-  b.head.rotation.x-=g.lean*.78+(h.y-.85)*.5-.10*f.kneel;b.head.rotation.y-=(h.yaw+g.twist)*.86;b.head.rotation.z-=g.bank*.6;
+  b.head.rotation.x-=g.lean*.78+(h.y-.85)*.5-.10*f.kneel+.34*low;b.head.rotation.y-=(h.yaw+g.twist)*.86;b.head.rotation.z-=g.bank*.6;
   this.legs.forEach((leg,i)=>{
    const s=leg.side,q=g.reach(i,yaw),goal=new T.Vector3(q.x,q.y,q.z);let roll=q.roll,turn=q.yaw;
    if(f.air>.01){
@@ -189,6 +191,7 @@ export class Person{
    this.arm(i,swing+.03*breathe*(1-m)-.10*r,.075+.05*r+.012*breathe+Math.abs(g.bank)*.5,.16+lerp(.14,1.36,r)*m+Math.max(0,swing)*.30,.0,.06);
    if(f.air>.02)this.arm(i,.35,.62+.30*Math.sin(pi*clamp(air,0,1)),.55,0,0,f.air*.85);
    if(f.carry>.01)this.armTo(i,a.side*.155,1.075+(h.y-.85),.33,f.carry,.9);
+   if(low>.01)this.arm(i,-.95,.22,.30,0,0,low);
   });
   if(this.act!=='kneel'&&this.act!=='carry'&&this.act!=='none')this.gesture(t,dt);
   else this.shown='none';

@@ -44,6 +44,7 @@ import type {Bench} from './bench/bench';
 import type {Me} from './crew/looks';
 import s from './city.module.css';
 import {feel,touch as felt} from './feel';
+import {loot} from './company/loot';
 import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
@@ -487,7 +488,7 @@ export default function DayShift(){
  const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  // Everything there is to finish, for the phone.
- const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
+ const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
  const close=<button type="button" className={s.close} aria-label="Close" onClick={()=>show(ops.mode==='city'?'play':'site')}><X/></button>;
  const kind=job&&tasks[job.id].type;
  const ActivityPanel=job?.stash.activity&&activities[job.stash.activity];

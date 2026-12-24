@@ -2,6 +2,7 @@
 // DOM, so the whole climb from apprentice to contractor can be tested.
 import {jobs,jobOf,titleFor,twists,twistOf,regulars,spots,type Job,type Step} from './jobs';
 import {exam,page,pages,type Quiz} from './book';
+import {loot as lost,lootOf} from './loot';
 import {favors,favorOf} from './favors';
 
 export const ranks=[
@@ -35,10 +36,10 @@ export type Review={day:number;who:string;text:string;stars:number};
 export type Stop={id:string;at:number;done:boolean};
 export type Me={skin:number;hair:number;style:'crop'|'quiff'|'curls'|'bun'|'long'|'none';face:'none'|'beard'|'tash'|'specs'|'shades';outfit:string};
 export type Company={v:2;seed:number;day:number;hours:number;rank:number;cash:number;stars:number;rated:number;count:number;known:string[];best:Record<string,number>;calls:Call[];worked:boolean;trained:number;
- active:Run|null;reviews:Review[];crew:HelperId[];sent:string;upgrades:string[];outfits:string[];me:Me;seen:string[];quiz:Quiz|null;quizDay:number;owed:number;perfect:number;street:Stop[];helped:string[];popDay:number;ledger:{day:number;text:string;cash:number}[]};
+ active:Run|null;reviews:Review[];crew:HelperId[];sent:string;upgrades:string[];outfits:string[];me:Me;seen:string[];quiz:Quiz|null;quizDay:number;owed:number;perfect:number;street:Stop[];helped:string[];loot:string[];popDay:number;ledger:{day:number;text:string;cash:number}[]};
 
 export const fresh=(seed=Math.floor(Math.random()*1e9)):Company=>({v:2,seed,day:1,hours:0,rank:0,cash:0,stars:4,rated:0,count:0,known:['card'],best:{},calls:[{job:'garage',twist:'none',client:'jo',at:-1,story:true}],
- worked:false,trained:0,active:null,reviews:[],crew:[],sent:'',upgrades:[],outfits:['work'],me:{skin:2,hair:1,style:'crop',face:'none',outfit:'work'},seen:[],quiz:null,quizDay:0,owed:0,perfect:0,street:[],helped:[],popDay:0,ledger:[]});
+ worked:false,trained:0,active:null,reviews:[],crew:[],sent:'',upgrades:[],outfits:['work'],me:{skin:2,hair:1,style:'crop',face:'none',outfit:'work'},seen:[],quiz:null,quizDay:0,owed:0,perfect:0,street:[],helped:[],loot:[],popDay:0,ledger:[]});
 function dice(c:Company,salt:number){let s=(c.seed^Math.imul(c.day*31+salt,2654435761))>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 export const has=(c:Company,id:string)=>c.upgrades.includes(id);
 export const firstTime=(c:Company,id:string)=>!(id in c.best);
@@ -135,11 +136,13 @@ export function spare(c:Company):HelperId|null{
  return c.crew.find(id=>id!==a.call.client&&!a.lent?.includes(id))??null;
 }
 export const lend=(c:Company,id:HelperId):Company=>spare(c)?finish(step(c,{lent:[...(c.active!.lent??[]),id]}),{score:helpers[id].skill,faults:[]}):c;
-const teaches:Partial<Record<Step['kind'],string>>={lockout:'lockout',probe:'test',pull:'stud',strip:'six',breaker:'size',gfci:'gfci',threeway:'threeway',loadcalc:'load',hammer:'ground',clamp:'study',demand:'study',spacing:'kitchen',mount:'torque'};
+const teaches:Partial<Record<Step['kind'],string>>={lockout:'lockout',probe:'test',pull:'stud',fish:'block',attic:'joist',strip:'six',breaker:'size',gfci:'gfci',threeway:'threeway',loadcalc:'load',hammer:'ground',clamp:'study',demand:'study',spacing:'kitchen',mount:'torque'};
 const spotless=(m:Mark)=>m.score>.94&&!m.faults.length;
+/** Something to find in the next wall. Nothing turns up twice. */
+export const nextLoot=(c:Company)=>{const left=lost.filter(x=>!c.loot.includes(x.id));return left.length?left[Math.floor(Math.random()*left.length)].id:undefined;};
 /** Perfect steps in a row, counting back from the last one. */
 export const streak=(marks:readonly Mark[])=>{let n=0;for(let i=marks.length-1;i>=0&&spotless(marks[i]);i--)n++;return n;};
-export function finish(c:Company,mark:{score:number;faults:string[]}):Company{
+export function finish(c:Company,mark:{score:number;faults:string[];loot?:string}):Company{
  const a=c.active,s=stepNow(c);if(!a||!s)return c;
  let faults=mark.faults,score=Math.max(0,Math.min(1,mark.score)),caught=a.caught;
  // Tala catches the first real mistake before the inspector does.
@@ -148,6 +151,7 @@ export function finish(c:Company,mark:{score:number;faults:string[]}):Company{
  const done:Mark={kind:s.kind,score,faults},redo=a.back!==undefined;
  let n=step(c,redo?{step:a.back,back:undefined,caught,marks:a.marks.map((m,i)=>i===a.step?done:m)}:{step:a.step+1,caught,marks:[...a.marks,done]});
  if(!redo){const k=streak(n.active!.marks);if(k>1)n=step(n,{extra:Math.min(400,(a.extra??0)+Math.min(25,5*(k-1)))});}
+ if(mark.loot&&lootOf(mark.loot)&&!n.loot.includes(mark.loot))n={...n,loot:[...n.loot,mark.loot]};
  n=learn(n,teaches[s.kind]);
  if(s.kind==='device')n=learn(learn(n,'colors'),s.device==='gfci'?'line':'two40');
  if(s.kind==='breaker')n=learn(n,'torque');
@@ -171,7 +175,7 @@ export const faultText:Record<string,string>={
 export type Check={text:string;ok:boolean};
 export function inspection(c:Company):Check[]{
  const a=c.active;if(!a)return [];
- const names:Partial<Record<Step['kind'],string>>={lockout:'Circuit locked out and tested',box:'Box is flush, level and solid',pull:'Cable run and protected',strip:'Clean conductors, 6 inches free',device:'Terminals right and tight',tuck:'Wires folded, nothing pinched',splice:'Splices in a covered box',breaker:'Breaker matches the wire',
+ const names:Partial<Record<Step['kind'],string>>={lockout:'Circuit locked out and tested',box:'Box is flush, level and solid',pull:'Cable run and protected',strip:'Clean conductors, 6 inches free',device:'Terminals right and tight',tuck:'Wires folded, nothing pinched',fish:'New cable fished and secured',attic:'Attic run neat, ceiling intact',splice:'Splices in a covered box',breaker:'Breaker matches the wire',
   gfci:'GFCI trips and resets',threeway:'Both switches do their job',mount:'Mounted level and secure',hammer:'Ground rods all the way down',clamp:'Sensors on every phase',spacing:'Receptacles every 4 feet of counter',demand:'Peak demand worked out',loadcalc:'Load calculation on file',probe:'Voltage checks out'};
  return a.marks.filter(m=>m.kind!=='energize').map(m=>({ok:!m.faults.length,text:m.faults.length?faultText[m.faults[0]]??'Needs a second look.':names[m.kind]??m.kind})).slice(-7);
 }
@@ -278,7 +282,7 @@ export function load(raw:string|null):Company|null{
   const s=JSON.parse(raw||'null') as Company|null;if(!s||s.v!==2)return null;
   const f=fresh(1),num=['seed','day','hours','rank','cash','stars','rated','count','trained','quizDay','popDay','owed','perfect'] as const;
   const c={...f,...s};for(const k of num)if(!Number.isFinite(c[k]))c[k]=f[k];
-  for(const k of ['known','reviews','crew','upgrades','outfits','seen','calls','ledger','street','helped'] as const)if(!Array.isArray(c[k]))(c as unknown as Record<string,unknown>)[k]=f[k];
+  for(const k of ['known','reviews','crew','upgrades','outfits','seen','calls','ledger','street','helped','loot'] as const)if(!Array.isArray(c[k]))(c as unknown as Record<string,unknown>)[k]=f[k];
   c.rank=Math.max(0,Math.min(4,Math.floor(c.rank)));c.day=Math.max(1,Math.floor(c.day));
   const ok=(x:Call)=>!!x&&jobs.some(j=>j.id===x.job)&&twists.some(t=>t.id===x.twist)&&x.at<spots.length;
   c.calls=c.calls.filter(ok);c.known=c.known.filter(id=>pages.some(p=>p.id===id));c.crew=c.crew.filter(id=>id in helpers);
@@ -286,10 +290,10 @@ export function load(raw:string|null):Company|null{
   if(typeof c.me!=='object'||!c.me)c.me=f.me;
   const a=c.active;
   // A step added to a job after this save was made counts as done, so nobody has to land a breaker twice.
-  if(a&&ok(a.call)&&Array.isArray(a.marks)){const list=jobOf(a.call.job).steps;for(let i=0;i<a.marks.length&&i<list.length;i++)if(list[i].kind==='tuck'&&a.marks[i]?.kind!=='tuck'){a.marks=[...a.marks.slice(0,i),{kind:'tuck',score:1,faults:[]},...a.marks.slice(i)];a.step++;if(a.back!==undefined)a.back++;}}
+  if(a&&ok(a.call)&&Array.isArray(a.marks)){const list=jobOf(a.call.job).steps;for(let i=0;i<a.marks.length&&i<list.length;i++)if(['tuck','fish','attic'].includes(list[i].kind)&&a.marks[i]?.kind!==list[i].kind){a.marks=[...a.marks.slice(0,i),{kind:list[i].kind,score:1,faults:[]},...a.marks.slice(i)];a.step++;if(a.back!==undefined)a.back++;}}
   if(a&&(!ok(a.call)||!Array.isArray(a.found)||!Array.isArray(a.marks)||!Number.isInteger(a.step)||a.step<0||a.step>jobOf(a.call.job).steps.length))c.active=null;
   if(c.quiz&&(!Array.isArray(c.quiz.ids)||!c.quiz.ids.every(id=>!!page(id))))c.quiz=null;
-  c.helped=c.helped.filter(id=>!!favorOf(id));c.street=c.street.filter(s=>!!s&&!!favorOf(s.id)&&Number.isFinite(s.at));if(!c.street.length&&c.count)c.street=street(c);
+  c.helped=c.helped.filter(id=>!!favorOf(id));c.loot=c.loot.filter(id=>!!lootOf(id));c.street=c.street.filter(s=>!!s&&!!favorOf(s.id)&&Number.isFinite(s.at));if(!c.street.length&&c.count)c.street=street(c);
   if(!c.calls.length&&!c.active&&!c.worked)c.calls=board(c);
   return c;
  }catch{return null;}

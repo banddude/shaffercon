@@ -6,11 +6,12 @@ import {discard,finish} from '../site/clay';
 import {tool,type Tool} from './parts';
 import type {Step} from '../company/jobs';
 import type {Look} from '../film';
+import type {Look as Look2} from '../crew/body';
 
 export type Pt={x:number;y:number};
-export type Result={score:number;faults:string[];wiring?:'ok'|'reversed'|'load'|'short'|'open';trip?:boolean};
+export type Result={score:number;faults:string[];wiring?:'ok'|'reversed'|'load'|'short'|'open';trip?:boolean;loot?:string};
 export type Sfx='click'|'clunk'|'snap'|'zip'|'pop'|'ratchet'|'drill'|'saw'|'hammer'|'buzz'|'boom'|'hum'|'tick'|'good'|'great'|'bad'|'slide'|'spark'|'coin'|'whoosh'|'thud'|'beep'|'squeak'|'cheer';
-export type Env={laser:boolean;driver:boolean;tala:boolean;dark:boolean;wall:number;wiring:Result['wiring'];glove:number;voice:(who:string,text:string)=>void};
+export type Env={laser:boolean;driver:boolean;tala:boolean;dark:boolean;wall:number;wiring:Result['wiring'];glove:number;look:Look2;loot?:string;voice:(who:string,text:string)=>void};
 export interface Run{
  hint:string;parts:[number,number];over:Result|null;
  button?:{label:string;press:()=>void}|null;
@@ -18,6 +19,8 @@ export interface Run{
  focus?:Pt|null;
  /** The next useful move. Drives the finger hint, Tala's tips and the tests. */
  cue():Cue|null;
+ /** How far a hold has carried you, on the steps where that matters. */
+ gauge?():number;
  down?(p:Pt):void;move?(p:Pt):void;up?(p:Pt):void;tick(dt:number,t:number):void;
 }
 export type Cue={from:Pt;to?:Pt;via?:Pt[];hold?:number;slow?:boolean};
@@ -40,6 +43,8 @@ export class Bench{
  private hx=1.4;private hy=-3;private hz=1.2;private want={x:2.6,y:-4.6,z:1.4,show:false,tilt:0,spin:0};
  /** Loose wires, each with its own mind. */
  ropes:((dt:number)=>void)[]=[];
+ /** What to put away when the step is over. */
+ tidy:(()=>void)[]=[];
  private jobs:{t:number;d:number;f:(k:number)=>void;end?:()=>void}[]=[];
  private bits:{p:T.Vector3;v:T.Vector3;life:number;max:number;size:number;g:number;c:number}[]=[];
  private dust:T.InstancedMesh;private dummy=new T.Object3D();private tint=new T.Color();
@@ -59,7 +64,7 @@ export class Bench{
   this.clear();this.wallMat.color.setHex(e.wall);this.power=e.dark?0:1;this.lit=this.power;this.backdrop(true);this.frame(4.3,6.6);this.zoom=this.zoomed=0;
   this.run=make(this,s,e);
  }
- clear(){for(const c of [...this.root.children])discard(c);this.ropes=[];this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
+ clear(){for(const f of this.tidy.splice(0))f();for(const c of [...this.root.children])discard(c);this.ropes=[];this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
  dispose(){this.clear();discard(this.scene);}
  get look():Look{return {ao:.9,reach:.55,glow:.50+.30*(1-this.lit),warm:.6,rich:.10,edge:.30};}
  backdrop(show:boolean,z=-.06){this.wall.visible=show;this.wall.position.z=z;}

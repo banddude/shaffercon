@@ -83,7 +83,8 @@ export class Stage{
  private free(x:number,z:number,r=.24){
   const s=this.set!;if(Math.abs(x)>s.w/2-r-.06||z<-s.d/2+r+.1||z>s.d/2-.1)return false;
   for(const [a,b,w,d] of s.solids)if(Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r)return false;
-  for(const p of this.cast.values())if(Math.hypot(x-p.x,z-p.z)<.52)return false;
+  // Bumping shoulders stops you. Stepping apart never does.
+  for(const p of this.cast.values()){const d=Math.hypot(x-p.x,z-p.z);if(d<.52&&d<Math.hypot(this.x-p.x,this.z-p.z)+1e-6)return false;}
   return true;
  }
  near(at:{stand:[number,number];look:[number,number,number]},r=1.05){return Math.min(Math.hypot(this.x-at.stand[0],this.z-at.stand[1]),Math.hypot(this.x-at.look[0],this.z-at.look[2]))<r;}
@@ -101,8 +102,10 @@ export class Stage{
   if(hitX)this.vx*=.2;if(hitZ)this.vz*=.2;
   // Never trap someone who starts inside furniture.
   if(want&&this.x===ox&&this.z===oz&&!this.free(this.x,this.z)){this.x+=(0-this.x)*dt*2;this.z+=(1-this.z)*dt*2;}
-  return Math.hypot(this.x-ox,this.z-oz);
+  this.pace=dt>0?Math.hypot(this.x-ox,this.z-oz)/dt:0;return this.pace*dt;
  }
+ /** How fast you are really getting anywhere. */
+ private pace=0;
  // ---------------------------------------------------------------- tap to walk
  private path:[number,number][]=[];private stuck=0;private flag=new T.Mesh(new T.RingGeometry(.15,.21,30).rotateX(-pi/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false,depthWrite:false}));
  get going(){return this.path.length>0;}
@@ -134,7 +137,7 @@ export class Stage{
   while(this.path.length){
    const [x,z]=this.path[0],dx=x-this.x,dz=z-this.z,d=Math.hypot(dx,dz);
    if(d<Math.max(.08,this.speed*dt*1.15)){this.path.shift();if(!this.path.length){this.speed=0;this.stray();return null;}continue;}
-   this.stuck=this.speed<.4?this.stuck+dt:0;if(this.stuck>.9){this.stray();return null;}
+   this.stuck=this.pace<.4?this.stuck+dt:Math.max(0,this.stuck-dt*2);if(this.stuck>.7){this.stray();return null;}
    const ease=this.path.length===1?Math.min(1,.34+d/.55):1;return [dx/d*ease,dz/d*ease];
   }return null;
  }

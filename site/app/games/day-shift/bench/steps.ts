@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {lettering,model,tone,Batch} from '../site/clay';
 import {Rope} from './rope';
+import {attic,fish} from './dark';
 import {near,type Bench,type Cue,type Env,type Make,type Pt,type Result,type Run} from './bench';
 import {breaker,bulb,connector,device,insulation,lock,meter,plugTester,probeTip,screw,stripper,threeWay,throwTo,v,Wire,type Hue,type Pole,type Screw} from './parts';
 import type {Step} from '../company/jobs';
@@ -129,7 +130,7 @@ const probe:Make=(b,s,e)=>{
  const pairs:[string,string,number,string][]=big?[['x','y',240.6,'Hot to hot: 240'],...(has('neutral')?[['x','neutral',120.3,'One hot to neutral: 120'] as [string,string,number,string],['y','neutral',120.3,'Other hot to neutral: 120'] as [string,string,number,string]]:[['x','ground',120.3,'One hot to ground: 120'] as [string,string,number,string],['y','ground',120.3,'Other hot to ground: 120'] as [string,string,number,string]])]
   :[['hot','neutral',0,'Hot to neutral: nothing'],['hot','ground',0,'Hot to ground: nothing'],['neutral','ground',0,'Neutral to ground: nothing']];
  const red=probeTip(tone.red),black=probeTip(tone.black);b.add(red,.55,-3.1,.7);b.add(black,-.55,-3.1,.7);red.scale.setScalar(.8);black.scale.setScalar(.8);
- const wires=[new Wire('red',.045,0),new Wire('black',.045,0)];wires.forEach(w=>b.root.add(w.group));
+ const leads:Rope[]=[],wires=[new Wire('red',.045,0),new Wire('black',.045,0)];wires.forEach(w=>b.root.add(w.group));
  const a=ring(b,.17,blue),z=ring(b,.17,blue);let i=0,drag=false,hold=0;const home={x:0,y:-3.15};let pos={...home};
  const goal=()=>{const q=pairs[i];return q?mid(at(q[0]),at(q[1])):home;};
  const run:Run={hint:'Drag the probes to the marked spots',parts:[0,pairs.length],over:null,focus:{x:0,y:0},cue(){return i<pairs.length?{from:pos,to:goal()}:null;},
@@ -147,7 +148,7 @@ const probe:Make=(b,s,e)=>{
     const wide=q&&drag?Math.min(.55,Math.max(.2,Math.hypot(at(q[0]).x-at(q[1]).x,at(q[0]).y-at(q[1]).y)/2)):.5;red.position.set(pos.x+wide,pos.y,.7);black.position.set(pos.x-wide,pos.y,.7);
    }
    red.rotation.z=.32;black.rotation.z=-.32;red.rotation.x=black.rotation.x=.5;
-   [red,black].forEach((o,n)=>{const top=v(0,1.1*.8,0).applyEuler(o.rotation).add(o.position);wires[n].set([top,top.clone().add(v(n?-.3:.3,.4,.2)),v(n?-.9:.9,1.0,.7),v(n?-.31:.31,1.75,.62)],.01);});
+   [red,black].forEach((o,n)=>{const top=v(0,1.1*.8,0).applyEuler(o.rotation).add(o.position),plug=v(n?-.31:.31,1.75,.62);const r=leads[n]??=new Rope(plug,top,1.12,13);r.step(dt,plug,top,4.75);wires[n].set(r.pts,.01);});
    if(q){a.put(at(q[0]));z.put(at(q[1]));a.beat(t);z.beat(t);}else{a.put(null);z.put(null);}
   }};
  return run;
@@ -637,20 +638,39 @@ const mount:Make=(b,s,e)=>{
  const screwsAt:Pt[]=what==='light'?[{x:-1.5,y:0},{x:1.5,y:0}]:[{x:-W/2+.24,y:H/2-.24},{x:W/2-.24,y:H/2-.24},{x:W/2-.24,y:-H/2+.24},{x:-W/2+.24,y:-H/2+.24}];
  const caps=screwsAt.map(p=>{const m=screw('silver',.11);m.position.set(p.x,p.y,.42);g.add(m);m.visible=false;return m;});b.add(g,0,-.55,.1);
  const vial=new T.Group();vial.add(model(k=>{k.box(tone.coal,0,0,0,2.6,.44,.24,{r:.08});k.box(blue,0,0,0,2.7,.18,.2,{r:.05});k.box(0xcfe3a8,0,0,.12,1.3,.26,.06,{r:.1});for(const x of [-.18,.18])k.box(tone.black,x,0,.155,.025,.26,.01,{r:0});}));const bub=new T.Mesh(new T.SphereGeometry(.11,14,10).scale(1.5,1,.5),new T.MeshBasicMaterial({color:0xf8ffe6}));bub.position.z=.17;vial.add(bub);vial.position.set(0,H/2+.26,.2);g.add(vial);
- let ang=(Math.random()<.5?-1:1)*(e.laser?.02:.13+Math.random()*.06),phase:'level'|'screw'='level',grab=0,a0=0,i=0,score=1,drag=false;const faults:string[]=[],torque=new Torque(b,e.driver),mark=ring(b,.3,blue);
+ // It's heavy, it's awkward and it would like to be on the floor. Lift whichever side is low.
+ const band=e.laser?.095:.070,need=e.driver?.62:.85,shocks=shuffle(['ACHOO!','A bee. An actual bee.','Your phone buzzes. It’s your mom.','Somebody slams a door.','Your nose itches. Of course it does.','“Need any help?” says someone, not helping.']);
+ let ang=(Math.random()<.5?-1:1)*.17,spin=0,grab:Pt|null=null,lift=0,i=0,drive=0,out=0,drops=0,sore=0,next=2.4+Math.random()*1.4,clock=0,tick0=0,done=false,score=1;const faults:string[]=[],mark=ring(b,.3,blue);
  const at=(p:Pt)=>({x:p.x*Math.cos(ang)-p.y*Math.sin(ang),y:p.x*Math.sin(ang)+p.y*Math.cos(ang)-.55});
- const run:Run={hint:'Drag up or down to level it. Center the bubble.',parts:[0,screwsAt.length+1],over:null,focus:{x:0,y:-.2},
-  cue(){if(phase==='level'){const y=-.55-ang*1.4/.30;return {from:{x:1.4,y:-.55},to:{x:1.4,y:clamp(y,-2.6,1.6)},slow:true};}return i<screwsAt.length?{from:at(screwsAt[i]),hold:.70}:null;},
-  down(p){if(phase==='level'){drag=true;grab=p.y;a0=ang;}else if(phase==='screw'&&near(p,at(screwsAt[i]),.6)){b.hold('driver');torque.begin(at(screwsAt[i]));}},
-  move(p){if(phase!=='level'||!drag)return;ang=clamp(a0+(p.y-grab)*.30*(p.x>=0?1:-1)*.72,-.32,.32);b.reach(p.x,p.y,.9);},
-  up(){
-   if(phase==='level'&&drag){drag=false;b.rest();if(Math.abs(ang)<.05){const m=Math.abs(ang);if(m>.028){score-=.1;if(m>.04)faults.push('tilt');}else ang=0;b.sfx('good');b.pop(m<=.028?'Level!':'Close enough? Pell will let you know.',m<=.028);phase='screw';run.parts=[1,screwsAt.length+1];run.hint='Now lock it in. Hold each screw.';}else b.pop('The bubble says no.',false,{x:0,y:H/2});}
-   else{const r=torque.end();if(r)seat(r);}
-  },
-  tick(dt,t){mark.beat(t);g.rotation.z=ang;bub.position.x=clamp(-ang*3.4,-.5,.5);if(phase==='screw'){mark.put(torque.on?null:at(screwsAt[i]));caps[i]&&(caps[i].rotation.z=-torque.k*12);if(torque.tick(dt)==='crushed')seat('crushed');}}};
- function seat(r:'loose'|'good'|'crushed'){
-  const p=at(screwsAt[i]);if(r==='loose'){b.pop('A little more.',false,p);return;}caps[i].visible=true;if(r==='crushed'){score-=.08;b.sfx('snap');b.pop('Stripped it. New anchor.',false,p);}else b.sfx('good');b.burst(p.x,p.y,'dust',5);i++;run.parts=[1+i,screwsAt.length+1];
-  if(i>=screwsAt.length){phase='done' as typeof phase;mark.put(null);b.rest();b.sfx('great');b.pop('Solid as a rock.',true);b.after(.8,()=>{run.over={score:clamp(score,.1,1),faults};});}
+ const bar=new T.Mesh(new T.RingGeometry(.34,.44,40,1,half,.001),glow(blue));bar.renderOrder=21;b.root.add(bar);let shown=-1;
+ const run:Run={hint:'It’s heavy. Drag the low side up and keep the bubble centered.',parts:[0,screwsAt.length],over:null,focus:{x:0,y:-.2},
+  cue(){if(done)return null;const u=clamp(-(ang*7+spin*2.1)/3.4,-.75,.75);return {from:{x:1.3,y:-.75},to:{x:1.3,y:-.75+u}};},
+  down(p){grab=p;lift=0;b.sfx('tick');},
+  move(p){if(grab)lift=clamp((p.y-grab.y)*(grab.x>=0?1:-1),-1.1,1.1);},
+  up(){grab=null;lift=0;},
+  tick(dt,t){
+   clock+=dt;sore=Math.max(0,sore-dt);const left=1-i/screwsAt.length;
+   if(!done)for(let q=Math.ceil(dt/.01),h=dt/q,n=0;n<q;n++){
+    // Top heavy. Every screw takes some of the fight out of it.
+    spin+=(2.3*Math.sin(ang)*(.25+.75*left)+lift*3.6-spin*1.7+(Math.sin(t*2.3)+Math.sin(t*3.7))*.10*left)*h;ang+=spin*h;
+    if(Math.abs(ang)>.30){ang=Math.sign(ang)*.30;if(Math.abs(spin)>.35&&!sore){sore=1.4;drops++;b.sfx('thud');b.sfx('bad');b.shake=.9;b.pop(pick(['Whoa! Whoa. Okay.','That was almost a toe.','It’s heavier on that side. It’s heavier on both sides.']),false,{x:0,y:1.5});}spin*=-.25;}
+   }
+   if(!done&&clock>next&&left>.2&&shocks.length&&i<screwsAt.length){next=clock+3.4+Math.random()*2;spin+=(ang>=0?1:-1)*(.55+.35*Math.random());b.sfx('squeak',.8);b.shake=.6;b.pop(shocks.pop()!,false,{x:0,y:1.75});}
+   const level=Math.abs(ang)<band;
+   if(!done){
+    if(level){
+     drive+=dt/need;tick0-=dt;if(tick0<=0){tick0=.075;b.sfx('ratchet',.85+.5*drive);}const p=at(screwsAt[i]);b.hold('driver');b.reach(p.x,p.y,.35,0,drive*16);caps[i].visible=true;caps[i].rotation.z=-drive*11;caps[i].position.z=.62-.20*Math.min(1,drive);
+     if(drive>=1){drive=0;b.sfx('good');b.burst(p.x,p.y,'dust',6);i++;run.parts=[i,screwsAt.length];if(i<screwsAt.length)b.pop(['One.','Two.','Three.'][i-1],true,p);else finish2();}
+    }else{out+=dt;b.rest();}
+   }
+   g.rotation.z=ang;g.position.y=-.55-.05*left*Math.abs(Math.sin(t*1.4))*(done?0:1);bub.position.x=clamp(-ang*3.4,-.5,.5);(bub.material as T.MeshBasicMaterial).color.setHex(level||done?0xf8ffe6:0xffb0a4);
+   const n=Math.round(drive*40);if(n!==shown){shown=n;bar.geometry.dispose();bar.geometry=new T.RingGeometry(.34,.44,40,1,half-n/40*2*Math.PI,Math.max(.001,n/40*2*Math.PI));}
+   bar.visible=!done&&n>0;if(!done){const p=at(screwsAt[i]);bar.position.set(p.x,p.y,.95);}
+   mark.beat(t);mark.put(done||level?null:{x:ang<0?W*.36:-W*.36,y:-.55+(ang<0?-1:1)*Math.sin(ang)*W*.36},.95);
+  }};
+ function finish2(){
+  done=true;spin=0;const a0=ang;b.rest();b.tween(.25,k=>{ang=a0*(1-k);});score=clamp(1-Math.max(0,out-3.2)*.035-drops*.05,.3,1);if(score<.66)faults.push('tilt');
+  b.sfx('great');b.sfx('clunk');b.shake=.5;b.pop(score>.94?'Level, solid and nobody got hurt.':'Solid as a rock. A slightly tired rock.',true,{x:0,y:1.6});b.after(1.0,()=>{run.over={score,faults};});
  }
  return run;
 };
@@ -722,5 +742,5 @@ const spacing:Make=(b)=>{
  b.add(lettering('12 feet of counter',2.4,.34,{fg:'#1b1d21'}),0,2.3,.1);redraw();return run;
 };
 void Batch;
-export const bench:Partial<Record<Step['kind'],Make>>={lockout,probe,box,pull,strip,device:wiring,tuck,splice,breaker:land,energize,gfci,threeway,mount,hammer,clamp:clamps,spacing};
+export const bench:Partial<Record<Step['kind'],Make>>={lockout,probe,box,pull,strip,device:wiring,tuck,fish,attic,splice,breaker:land,energize,gfci,threeway,mount,hammer,clamp:clamps,spacing};
 export type {Cue,Env};

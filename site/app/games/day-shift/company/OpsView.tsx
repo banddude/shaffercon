@@ -5,6 +5,7 @@ import {Ops,nameOf,type Icon} from './ops';
 import * as L from './logic';
 import {jobOf,titleFor,twistOf} from './jobs';
 import {answers,page,pages} from './book';
+import {lootOf} from './loot';
 import {skins,hairs,styles,outfits} from '../crew/looks';
 import {LoadCalc,Demand} from './Sums';
 import s from './ops.module.css';
@@ -98,7 +99,7 @@ function PhonePanel({ops,progress}:{ops:Ops;progress:Progress}){
   </div>}
   {tab==='crew'&&<div className={s.list}>{c.rank<1&&<p>You can bring a helper once you’re a journey electrician.</p>}{(Object.keys(L.helpers) as L.HelperId[]).filter(h=>h!=='larry'||c.crew.includes('larry')).map(h=>{const x=L.helpers[h],on=c.crew.includes(h);return <div key={h} className={s.now}><b>{x.name}</b><small>{x.line}</small><em>{x.perk}</em>{on?h!=='larry'&&<button onClick={()=>ops.set(L.letGo(c,h))}>Let {x.name} go</button>:<button className={s.primary} disabled={!L.canHire(c,h)} onClick={()=>ops.set(L.hire(c,h))}>{L.canHire(c,h)?'Hire '+x.name:c.rank<1?'Locked':'No free desk'}</button>}</div>;})}{c.rank>=3&&<p className={s.muted}>Payroll goes out every fifth day.</p>}</div>}
   {tab==='book'&&<div className={s.pages}><p className={s.muted}>{c.known.length} of {pages.length} pages. They come back on the exams.</p>{pages.map(q=>c.known.includes(q.id)?<details key={q.id}><summary>{q.title}</summary><p>{q.text}</p></details>:<div key={q.id} className={s.locked}><Lock size={14}/>Learn this on a job</div>)}<p className={s.fine}>A game, simplified. Real electrical work takes a license, a permit and local code.</p></div>}
-  {tab==='fans'&&<div className={s.pages}><p className={s.big}>{Math.round(100*progress.reduce((n,[,a,b])=>n+a/b,0)/progress.length)} percent legend</p>{progress.map(([name,a,b])=><div key={name} className={s.bar}><span>{name}</span><b>{a} of {b}</b><i><em style={{width:100*a/b+'%'}}/></i></div>)}{c.rank>=4&&<button className={s.again} onClick={()=>ops.replay()}><Star size={18}/>Watch the ending again</button>}<h3>Reviews</h3>{c.reviews.length?c.reviews.map((r,i)=><blockquote key={i}><Stars n={r.stars}/><p>{r.text}</p><small>{nameOf(r.who)}, day {r.day}</small></blockquote>):<p>No reviews yet. Go earn one.</p>}</div>}
+  {tab==='fans'&&<div className={s.pages}><p className={s.big}>{Math.round(100*progress.reduce((n,[,a,b])=>n+a/b,0)/progress.length)} percent legend</p>{progress.map(([name,a,b])=><div key={name} className={s.bar}><span>{name}</span><b>{a} of {b}</b><i><em style={{width:100*a/b+'%'}}/></i></div>)}{c.rank>=4&&<button className={s.again} onClick={()=>ops.replay()}><Star size={18}/>Watch the ending again</button>}<h3>Found in walls and attics</h3>{c.loot.length?<ul className={s.finds}>{c.loot.map(id=>lootOf(id)).map(x=>x&&<li key={x.id}><b>{x.name}</b><span>{x.text}</span></li>)}</ul>:<p>Nothing yet. Fish a wall or cross an attic and keep your eyes open.</p>}<h3>Reviews</h3>{c.reviews.length?c.reviews.map((r,i)=><blockquote key={i}><Stars n={r.stars}/><p>{r.text}</p><small>{nameOf(r.who)}, day {r.day}</small></blockquote>):<p>No reviews yet. Go earn one.</p>}</div>}
  </div>;
 }
 function Quote({ops}:{ops:Ops}){
