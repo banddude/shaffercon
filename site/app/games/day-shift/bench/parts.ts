@@ -25,8 +25,6 @@ export class Wire{
  }
 }
 export const v=(x:number,y:number,z=0)=>new T.Vector3(x,y,z);
-/** Droopy path between two ends that both point out of the wall. */
-export const drape=(a:T.Vector3,b:T.Vector3,sag=.5,out=.5)=>[a,a.clone().lerp(b,.25).add(v(0,-sag*.6,out)),a.clone().lerp(b,.68).add(v(0,-sag*.5,out*.9)),b];
 
 export type Screw={x:number;y:number;id:string;mesh:T.Group;hue:'brass'|'silver'|'green'|'dark';turn:number};
 export function screw(hue:Screw['hue'],r=.15){

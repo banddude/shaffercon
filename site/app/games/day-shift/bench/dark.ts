@@ -1,6 +1,6 @@
 // The two jobs nobody else wants: fishing a cable down a dark wall and crossing an attic on the joists.
 import * as T from 'three';
-import {Batch,model,tone} from '../site/clay';
+import {model,tone} from '../site/clay';
 import {Person} from '../crew/body';
 import {lootOf} from '../company/loot';
 import type {Bench,Make,Pt,Run} from './bench';
@@ -184,4 +184,3 @@ export const attic:Make=(b,s,e)=>{
  }
  return run;
 };
-void Batch;
