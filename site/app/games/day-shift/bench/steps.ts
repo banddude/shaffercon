@@ -649,14 +649,15 @@ const mount:Make=(b,s,e)=>{
   move(p){if(grab)lift=clamp((p.y-grab.y)*(grab.x>=0?1:-1),-1.1,1.1);},
   up(){grab=null;lift=0;},
   tick(dt,t){
-   clock+=dt;sore=Math.max(0,sore-dt);const left=1-i/screwsAt.length;
+   // The longer it takes, the more your arms get the hang of it.
+   clock+=dt;sore=Math.max(0,sore-dt);const calm=clamp((clock-16)/22,0,1),left=(1-i/screwsAt.length)*(1-.55*calm);
    if(!done)for(let q=Math.ceil(dt/.01),h=dt/q,n=0;n<q;n++){
     // Top heavy. Every screw takes some of the fight out of it.
     spin+=(2.3*Math.sin(ang)*(.25+.75*left)+lift*3.6-spin*1.7+(Math.sin(t*2.3)+Math.sin(t*3.7))*.10*left)*h;ang+=spin*h;
     if(Math.abs(ang)>.30){ang=Math.sign(ang)*.30;if(Math.abs(spin)>.35&&!sore){sore=1.4;drops++;b.sfx('thud');b.sfx('bad');b.shake=.9;b.pop(pick(['Whoa! Whoa. Okay.','That was almost a toe.','It’s heavier on that side. It’s heavier on both sides.']),false,{x:0,y:1.5});}spin*=-.25;}
    }
    if(!done&&clock>next&&left>.2&&shocks.length&&i<screwsAt.length){next=clock+3.4+Math.random()*2;spin+=(ang>=0?1:-1)*(.55+.35*Math.random());b.sfx('squeak',.8);b.shake=.6;b.pop(shocks.pop()!,false,{x:0,y:1.75});}
-   const level=Math.abs(ang)<band;
+   const level=Math.abs(ang)<band*(1+.8*calm);
    if(!done){
     if(level){
      drive+=dt/need;tick0-=dt;if(tick0<=0){tick0=.075;b.sfx('ratchet',.85+.5*drive);}const p=at(screwsAt[i]);b.hold('driver');b.reach(p.x,p.y,.35,0,drive*16);caps[i].visible=true;caps[i].rotation.z=-drive*11;caps[i].position.z=.62-.20*Math.min(1,drive);

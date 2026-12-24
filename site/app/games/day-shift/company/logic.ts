@@ -20,7 +20,7 @@ export type Upgrade={id:string;name:string;text:string;cost:number;rank:number};
 export const upgrades:Upgrade[]=[
  {id:'meter',name:'Better meter',text:'Problems at a job site show up with a marker',cost:240,rank:0},
  {id:'coffee',name:'Espresso machine',text:'Run faster all day. Jo pretends she didn’t cry.',cost:320,rank:0},
- {id:'laser',name:'Laser level',text:'Boxes and fixtures level themselves almost completely',cost:480,rank:1},
+ {id:'laser',name:'Laser level',text:'Boxes almost level themselves, and heavy fixtures are easier to hold straight',cost:480,rank:1},
  {id:'driver',name:'Torque driver',text:'A wider sweet spot on every screw',cost:560,rank:1},
  {id:'van',name:'Stocked van',text:'Materials cost 10 percent less and are loaded when you arrive',cost:900,rank:1},
  {id:'ramp',name:'Quarter pipe in the shop',text:'Not a business expense. Jo has concerns.',cost:750,rank:1},

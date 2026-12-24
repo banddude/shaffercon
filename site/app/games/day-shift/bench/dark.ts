@@ -99,7 +99,7 @@ export const fish:Make=(b,s,e)=>{
    if(phase==='down'&&!carrying&&near({x:tip.x,y:tip.y-.15},l,.27)){phase='up';b.sfx('click');b.sfx('good');b.shake=.4;b.pop('Fish on!',true,at);run.hint='Pull it up. Gently, or it slips.';run.parts=[2,3];}
    if(phase==='up'){
     const pull=off?Math.hypot(want.x-tip.x,want.y-tip.y):0;
-    if(pull>1.45){phase='down';slips++;score-=.08;off=null;b.sfx('zip',.7);b.pop(pick(['It slipped off. Gently this time.','And it’s gone. Easy on the pull.','You felt that one in your soul.']),false,at);run.hint='Hook the loop again';run.parts=[1,3];}
+    if(pull>1.45+.3*slips){phase='down';slips++;score-=.08;off=null;b.sfx('zip',.7);b.pop(pick(['It slipped off. Gently this time.','And it’s gone. Easy on the pull.','You felt that one in your soul.']),false,at);run.hint='Hook the loop again';run.parts=[1,3];}
     else if(tip.y>TOP-.42){phase='done';run.parts=[3,3];b.rest();b.sfx('great');b.shake=.4;b.burst(0,TOP-.4,'confetti',26);b.pop(slips?'Got it. Tell nobody how long that took.':'First try. Tell everybody.',true,{x:0,y:1.6});b.after(1.25,()=>{run.over={score:clamp(score-Math.min(.1,Math.max(0,scraped-3)*.02),.2,1),faults:[],loot:found};});}
    }
    const held=phase!=='down',end=held?v(tip.x,tip.y-.3,Z):v(l.x,l.y,Z),over=end.y>BLOCK;
@@ -155,7 +155,7 @@ export const attic:Make=(b,s,e)=>{
    if(phase==='air'){T0+=dt;const q=Math.min(1,T0/dur);x=lerp(from,to,q);y=high*4*q*(1-q);air=q;if(q>=1)touch();}
    R.position.set(x,y,0);who.update(t,dt,0,air);
    const aim=phase==='charge'?x+dist(k):null;spot.visible=aim!==null;dots.forEach((m,q)=>{m.visible=aim!==null;if(aim!==null){const u=(q+1)/10,d=aim-x;m.position.set(x+d*u,.05+(.42+.2*d)*4*u*(1-u),0);}});
-   if(aim!==null){const wood=xs.some(q=>Math.abs(q-aim)<wide+.06);spot.position.set(aim,.03,0);(spot.material as T.MeshBasicMaterial).color.setHex(wood?0x5fc3ff:0xffffff);spot.scale.setScalar(wood?1.25:1);}
+   if(aim!==null){const wood=xs.some(q=>Math.abs(q-aim)<wide+(falls>2?.12:.06));spot.position.set(aim,.03,0);(spot.material as T.MeshBasicMaterial).color.setHex(wood?0x5fc3ff:0xffffff);spot.scale.setScalar(wood?1.25:1);}
    look+=((x+.72)-look)*(1-Math.exp(-dt*5));yard.position.set(-look*K,-1.45,0);run.focus={x:(x-look)*K+.5,y:-.3};
    if(gem&&!gem.got){gem.m.position.y=.44+.06*Math.sin(t*2.4);gem.m.rotation.y=t*1.4;}
    // The locals keep an eye on you until you get too close.
@@ -165,7 +165,8 @@ export const attic:Make=(b,s,e)=>{
   }};
  function touch(){
   y=0;let j=0;xs.forEach((q,n)=>{if(Math.abs(q-x)<Math.abs(xs[j]-x))j=n;});const d=Math.abs(xs[j]-x);
-  if(d<wide+.10){
+  // After a few falls the boots get a little smarter.
+  if(d<wide+(falls>2?.17:.10)){
    x=lerp(x,xs[j],.55);b.burst((x-look)*K,-1.3,'wood',6);
    if(j>i){
     i=j;run.parts=[i,N-1];if(d<.085){combo++;b.sfx('good',Math.min(1.6,1+combo*.08));b.pop(combo>2?combo+' dead centers!':'Dead center!',true,{x:(x-look)*K,y:1.0});}else{combo=0;b.sfx('thud',1.2);}

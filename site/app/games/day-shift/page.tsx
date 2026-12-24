@@ -48,6 +48,7 @@ export default function GamePage() {
             <h2 className="sc-heading" id="how-to-play">Your first day</h2>
             <p>You’re the new apprentice at Shaffer’s Silver Lake garage. Jo runs the shop. She has three rules, and two of them are about testing before you touch.</p>
             <p>Every call works like a real one. Meet the customer, look around and find what’s wrong. Then carry in your materials and do the work with your own hands: lock out the breaker, drill the studs, pull cable, strip wire, land each terminal and turn it on. Cross two wires and the breaker trips. Leave a screw loose and Inspector Pell will notice.</p>
+            <p>Some jobs fight back. Fish a cable down a dark wall and see what else is in there. Cross an attic on the joists without putting a boot through the ceiling. Then stuff all those wires back into a box that was bigger at the store. Do every step perfectly and the bonus grows.</p>
             <h3>Climb the ladder</h3>
             <p>Hours on the job count toward your license. Pass the state exam to make journey electrician, then become foreman, write your own estimates and pull your own permits. Pass the C-10 exams and the shop is yours, along with the payroll and the rent.</p>
             <p>Along the way you’ll wire a dryer, size a car charger, save a building from a $180,000 upgrade it didn’t need and find out who keeps leaving all that pink tape.</p>
