@@ -1,4 +1,7 @@
-const pi=Math.PI,base={p:[13.2,-13.2],yaw:pi/2,van:[2.4,-4.0],vanYaw:pi/2-.25,fov:52,trick:0,air:.46,grab:2,more:.25,lift:1.15,hour:16.75,turn:-.95,nod:.05};
+const pi=Math.PI,base={yaw:pi/2,vanYaw:pi/2-.25,fov:52,trick:0,air:.46,grab:3,more:.92,lift:.80,hour:16.75,turn:-1.05,nod:.04};
 module.exports=process.env.TALL?[
- {...base,n:'tall',cam:[-.75,.85,4.9],at:[.05,1.2,-5],fov:73,van:[1.35,-4.6],vanYaw:pi/2-.2,dog:[-1.7,-1.3,.35,.8]},
-]:[2,3,4,5,6,8].map((grab,i)=>({...base,grab,more:[.25,.9,.2,.6,.6,.1][i],n:'c'+i,cam:[-2.4,.85,3.9],at:[-1.35,2.1,0],roll:.05,dog:[-2.0,-1.7,.35,.8]}));
+ {...base,n:'tall',p:[13.08,-12.4],cam:[-.63,.85,4.1],at:[.17,1.2,-5.8],fov:73,van:[1.47,-5.4],vanYaw:pi/2-.2,dog:[-1.58,-2.1,.35,.8]},
+]:[
+ {...base,n:'card',p:[12.8,-12.5],cam:[-2.0,.85,3.2],at:[-.95,2.1,-.7],van:[2.8,-4.7],roll:.05,dog:[-1.6,-2.4,.35,.8]},
+ {...base,n:'wide',p:[12.73,-12.44],cam:[-2.13,.85,3.44],at:[-1.68,2.1,-.76],van:[2.87,-4.76],fov:54,roll:.045,dog:[-1.43,-2.36,.35,.8]},
+];
