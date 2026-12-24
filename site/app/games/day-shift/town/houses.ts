@@ -61,6 +61,8 @@ const start=(l:Site):Plan=>{const r=dice(l.seed*7+l.style+Math.round(l.x*3+l.z*5
 // ---------------------------------------------------------------- houses
 type HousePlan=Plan&{type:number;y:number;front:number;door:number;roof:number;floors:number};
 function housePlan(l:Site):HousePlan{const p=start(l),type=l.style%5,floors=l.h>5.6?2:1;return {...p,type,floors,y:floors*2.55+.25,front:p.D/2-(type===3?.9:1.45),door:(p.r()<.5?-1:1)*(p.W*.5-1.7)*p.r()*.7,roof:slate[Math.floor(p.r()*4)]};}
+/** The front edge of a porch roof, for hanging things on. */
+export function porch(l:Site){const {type,y,D:d,W:w}=housePlan(l);return {x:w/2-.12,y:y-[.16,.10,.20,.04,.24][type],z:d/2+[.40,.46,.10,.32,.46][type]};}
 function house(l:Site,b:Mason){
  const p=housePlan(l),{W:w,D:d,y,front:f,type,door,r}=p,x=w/2,k=l.seed,skin=type===1||type===4?S.siding:S.stucco,col=skin===S.siding?board[Math.floor(r()*board.length)]:p.body,win=type===0||type===2?W.arch:type===3?W.slider:W.sash,cols=(n:number)=>Math.max(1,Math.round(n/2.3));
  b.box(0,0,(f+d/2)/2,w,.16,d/2-f,concrete,{ao:.9});

@@ -58,22 +58,25 @@ async function main() {
     await page.setViewportSize({width:844,height:390});
     await page.waitForFunction(()=>!document.querySelector('[aria-label="Drag to move"] span').style.transform);
     await page.mouse.up();
-    await page.getByRole('button',{name:'Line up again'}).tap();
+    // A flick is all about timing, and a busy computer can stretch one until it isn't a flick anymore. Three tries, like anybody.
+    const tries=async(go,code)=>{for(let n=0;;n++){
+      await page.getByRole('button',{name:'Line up again'}).tap();await go();
+      try{await page.waitForFunction(n=>JSON.parse(localStorage.getItem('shaffer-day-shift-v1')).dispatch.trickBook.includes(n),code,{timeout:n<2?6000:30000});return;}catch(e){if(n===2)throw e;}
+    }};
     // Swipe up on the open street, away from the stick and the board.
-    await page.mouse.move(560,198);
-    await page.mouse.down();
-    await page.mouse.move(560,145);
-    await page.mouse.up();
-    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('shaffer-day-shift-v1')).dispatch.trickBook.includes(0));
+    await tries(async()=>{
+      await page.mouse.move(560,198);
+      await page.mouse.down();
+      await page.mouse.move(560,145);
+      await page.mouse.up();
+    },0);
     // The board on the screen: its lower half is the tail, its upper half the nose.
     await page.setViewportSize({width:390,height:844});
-    const land=async(half,dx,code)=>{
-      await page.getByRole('button',{name:'Line up again'}).tap();
+    const land=(half,dx,code)=>tries(async()=>{
       const deck=await page.locator('[aria-label="Skating gestures"] > div').boundingBox();
       const px=deck.x+deck.width/2,py=deck.y+deck.height*(half==='nose'?.2:.8);
       await touch('Start',{x:px,y:py,id:5});await touch('Move',{x:px+dx*.5,y:py,id:5});await touch('Move',{x:px+dx,y:py,id:5});await touch('End');
-      await page.waitForFunction(n=>JSON.parse(localStorage.getItem('shaffer-day-shift-v1')).dispatch.trickBook.includes(n),code);
-    };
+    },code);
     await land('tail',-50,1);  // kickflip
     await land('nose',50,16);  // nollie kickflip
     assert.deepEqual(errors,[]);

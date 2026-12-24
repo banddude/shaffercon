@@ -16,6 +16,8 @@ import {sky} from './sky';
 import {carBody} from './vehicles';
 import {banks} from '../fishing';
 import {bankSign} from './magnet';
+import {string} from './bulbs';
+import {festive,strands} from '../strings';
 import {DIP,edges,flowers,furniture,markings,ponds,poleTop,riverbed,trunk,yard} from './streetside';
 
 export {setDay,shared,DIP};
@@ -93,12 +95,14 @@ export function streets(scene:T.Scene,r:T.WebGLRenderer){
  // One picture from the sun, then the shadows of the whole town cost next to nothing.
  const phone=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,shade=new Shade(r,Math.min(r.capabilities.maxTextureSize,phone?3072:4096));
  const casters=()=>{plants.all();shade.bake(group);plants.look(1e8,1e8);};group.updateMatrixWorld(true);
+ // In December everybody hangs lights. The other eleven months it’s only the ones on Bev’s side of the family.
+ const party=festive();
  // The small stuff, a block at a time.
  type Cell={sites:Site[];solids:ReturnType<typeof skateSolids>[number][];beds:typeof flowerBeds[number][];poles:number[];slabs:[number,number,number,number,number][];mesh:T.Mesh|null;x:number;z:number};
  const cells=new Map<number,Cell>(),cell=(x:number,z:number)=>{const i=Math.floor((x+HALF_W)/CELL),j=Math.floor((z+HALF_H)/CELL),k=i*64+j;let c=cells.get(k);if(!c)cells.set(k,c={sites:[],solids:[],beds:[],poles:[],slabs:[],mesh:null,x:(i+.5)*CELL-HALF_W,z:(j+.5)*CELL-HALF_H});return c;};
  for(const l of town)cell(l.x,l.z).sites.push(l);for(const s of skateSolids())if(s.kind==='hydrant')cell(s.x,s.z).solids.push(s);for(const f of flowerBeds)if(clear(f.x,f.z,.6))cell(f.x,f.z).beds.push(f);poles.forEach((p,i)=>cell(p.x,p.z).poles.push(i));
  for(const l of streetLines)for(const side of [-1,1])for(let u=.8;u<l.len;u+=1.62){const [x,,z]=at(l,u,side*(l.half+1),0);if(streetDistance(x,z,l.road)<1.05)continue;cell(x,z).slabs.push([x,z,-l.dz,l.dx,side]);}
- const make=(c:Cell)=>{const b=new Mason();for(const l of c.sites){finish(l,b);yard(b,l,(x,z,q)=>clear(x,z,q));}for(const s of c.solids)furniture(b,s);for(const f of c.beds)flowers(b,f.x,f.z,f.pink);for(const i of c.poles)poleTop(b,poles[i],poles,true);
+ const make=(c:Cell)=>{const b=new Mason();for(const l of c.sites){finish(l,b);yard(b,l,(x,z,q)=>clear(x,z,q));if(party&&l.kind==='house'&&l.seed%10<8&&!strands.some(s=>town[s.lot]===l))string(b,l);}for(const s of c.solids)furniture(b,s);for(const f of c.beds)flowers(b,f.x,f.z,f.pink);for(const i of c.poles)poleTop(b,poles[i],poles,true);
   // The joints in the sidewalk. Do not step on them.
   b.at(0,0);for(const [x,z,dx,dz] of c.slabs){const a=.80,w=.011;b.quad([x-dx*a+dz*w,.004,z-dz*a-dx*w],[x-dx*a-dz*w,.004,z-dz*a+dx*w],[x+dx*a-dz*w,.004,z+dz*a+dx*w],[x+dx*a+dz*w,.004,z+dz*a-dx*w],0x6f675c,0,{n:[0,1,0]});}
  if(b.empty)return new T.Mesh();const m=b.mesh(skin,'Close up');m.receiveShadow=true;group.add(m);m.updateMatrixWorld(true);return m;};

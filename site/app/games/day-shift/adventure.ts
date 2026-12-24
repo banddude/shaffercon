@@ -7,6 +7,7 @@ import {peel,tape,tapePay,tapePrize} from './tape';
 import {Lifts,type Paid} from './lifts';
 import {banks,catches,Fishing,nearBank} from './fishing';
 import {byId,places} from './cityMap';
+import {Hunt,nearStrand,spotFor,strands} from './strings';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance,path,visible,type Point,recoverPosition,vanRadius} from './travel';
 import type {Folk} from './company/favors';
@@ -22,7 +23,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];/** What came out of the water. */fish:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
+  goals:string[];/** What came out of the water. */fish:string[];/** Strings of lights that work again. */strings:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -64,11 +65,11 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {strings:Array.isArray(value?.strings)?strands.map(s=>s.id).filter(id=>value!.strings.includes(id)):[],fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 /** What to say when you get there, if the list hasn’t said it already. */
-const here:Record<string,string>={fish:'This is the spot. Tap Magnet fish.',fishall:'This is the spot. Throw it far.',stops:'Here it is.',help:'Tap Help. They’ll be so happy.',swan:'There’s June. Go say hi.',dog:'There’s Kai. Ask about the dog.',photo:'Good spot. Pause, then Camera.'};
+const here:Record<string,string>={strings:'This is the one. Tap Fix the lights.',fish:'This is the spot. Tap Magnet fish.',fishall:'This is the spot. Throw it far.',stops:'Here it is.',help:'Tap Help. They’ll be so happy.',swan:'There’s June. Go say hi.',dog:'There’s Kai. Ask about the dog.',photo:'Good spot. Pause, then Camera.'};
 export class Adventure extends City{
  override feedback:(event:Sound)=>void=()=>{};
  log=read();
@@ -293,19 +294,25 @@ export class Adventure extends City{
   r[t.slot]=id;if(t.slot==='paint'&&id!=='white')this.deed('paint');this.save();return true;
  }
  /** How far along something on the list is. Half of it is written down somewhere else already. */
- far(id:string){const a=this.data,l=this.log;return id==='stops'?a.visited.length:id==='tape'?l.tape.length:id==='rails'?l.spots.length:id==='ramps'?l.air.length:id==='help'?this.helped:id==='swan'?+a.completed.includes('echo'):id==='dog'?+a.found:l.tally[id]??0;}
+ far(id:string){const a=this.data,l=this.log;return id==='stops'?a.visited.length:id==='tape'?l.tape.length:id==='rails'?l.spots.length:id==='ramps'?l.air.length:id==='help'?this.helped:id==='strings'?l.strings.length:id==='swan'?+a.completed.includes('echo'):id==='dog'?+a.found:l.tally[id]??0;}
  private settle(id:string){
    const d=deedOf(id);if(!d||this.log.list.includes(id)||this.far(id)<d.need)return;
    this.log.list.push(id);delete this.log.tally[id];this.data.money+=d.pay;if(this.home)this.home.money=this.data.money;this.earned.push(d);this.save();
  }
  private countAt=0;
- private recount(){if(this.time<this.countAt||this.race||this.jam)return;this.countAt=this.time+.7;for(const id of ['stops','tape','rails','ramps','help','swan','dog'])this.settle(id);}
+ private recount(){if(this.time<this.countAt||this.race||this.jam)return;this.countAt=this.time+.7;for(const id of ['strings','stops','tape','rails','ramps','help','swan','dog'])this.settle(id);}
  /** A magnet, a rope and a lot of water. */
  fishing:Fishing|null=null;/** A thumb is on the rope. */tugging=false;
  get bank(){return this.data.ride!=='foot'||this.boating||this.race||this.jam?null:nearBank(this.player);}
  startFishing(){const b=this.bank;if(!b)return false;this.stop();this.data.position={x:b.x,z:b.z};this.data.angle=b.face;this.stop();this.fishing=new Fishing(b,()=>this.log.fish);return true;}
  /** Into the bucket it goes. Selling scrap to Larry is legal. */
  land(){const c=this.fishing?.catch;if(!c)return;if(!this.log.fish.includes(c.id))this.log.fish.push(c.id);this.data.money+=c.pay;if(this.home)this.home.money=this.data.money;this.deed('fish');if(this.log.fish.length===catches.length)this.deed('fishall');this.save();}
+ /** One string of lights, one dead bulb. */
+ wiring:Hunt|null=null;
+ get strand(){return this.data.ride!=='foot'||this.boating||this.race||this.jam?null:nearStrand(this.player,this.log.strings);}
+ startHunt(){const s=this.strand;if(!s)return false;const p=spotFor(s);this.stop();this.data.position={x:p.x,z:p.z};this.data.angle=Math.atan2(Math.sin(p.face),Math.cos(p.face));this.stop();this.wiring=new Hunt(s,!this.log.strings.length);return true;}
+ /** New bulb in, everything on. */
+ lightUp(){const h=this.wiring;if(!h||h.fixed||!h.found)return false;h.fixed=true;if(!this.log.strings.includes(h.at.id))this.log.strings.push(h.at.id);this.data.money+=h.pay;if(this.home)this.home.money=this.data.money;this.deed('strings');this.save();return true;}
  /** People who think the van is a taxi, and the ones who just got out. */
  lifts=new Lifts();dropped:Paid[]=[];
  /** The line on the road to the drop-off. */
@@ -341,6 +348,7 @@ export class Adventure extends City{
     case 'ramps':return near(ramps.filter(r=>!this.log.air.includes(r.id)).map(foot));
     case 'stops':return near(places.filter(q=>!a.visited.includes(q.id)).map(q=>at(q.id)));
     case 'photo':return near(places.filter(q=>!a.photos.includes(q.id)).map(q=>at(q.id)));
+    case 'strings':return near(strands.filter(s=>!this.log.strings.includes(s.id)).map(s=>({...spotFor(s),name:'A dead string of lights'})));
     case 'swan':return at('echo');case 'dog':return at('station');
     case 'help':return near(this.folk.filter(f=>!f.done).map(f=>({x:f.x+Math.sin(f.yaw)*1.3,z:f.z+Math.cos(f.yaw)*1.3,name:f.favor.name})));
     case 'hydrant':return near(skateSolids().filter(q=>q.kind==='hydrant').map(q=>({x:q.x,z:q.z,name:'A fire hydrant'})));

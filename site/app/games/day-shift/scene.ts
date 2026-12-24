@@ -26,6 +26,8 @@ import {town as buildings} from './infill';
 import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Wild,type Fuss} from './town/wild';
 import {Skids} from './town/skids';
+import {Strings} from './town/bulbs';
+import {bulbs} from './strings';
 import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
@@ -299,6 +301,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   d.bolt+=dt;d.flash=d.bolt<1.1?.34*Math.min(1,d.bolt*16)*Math.exp(-d.bolt*5)*(1+.5*Math.sin(d.bolt*34)*Math.exp(-d.bolt*6)):0;if(d.boom>0){d.boom-=dt;if(d.boom<=0)fuss.push({kind:'thunder',force:.55+Math.random()*.45});}
   shared.uRain.value=d.rain;shared.uWet.value=d.wet;shared.uFlash.value=d.flash;kicked.soaked=d.wet>.45;
  }
+ // Ten porches that used to be brighter. A fixed one comes back a bulb at a time.
+ const strung=new Strings(buildings);scene.add(strung.group);let litAt=-99,wired=false;const close2={at:new T.Vector3(),to:new T.Vector3(),on:false};
  // Magnets, ropes and other people's toasters.
  let tackle:Tackle|undefined;const cast={at:new T.Vector3(),to:new T.Vector3(),front:false,on:false};
  function equip(m:typeof import('./town/tackle')){if(tackle)return;tackle=new m.Tackle();scene.add(tackle.group);live(tackle.group);}
@@ -383,6 +387,11 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
       target.set(b.x+sx*out*.62,eye.y-ahead*Math.tan((b.low<-1?.39:.35)-(b.low<-1?.09:-.05)*tall),b.z+sz*out*.62);}
      const k=cut?1:1-Math.exp(-dt*3.2);cast.at.lerp(eye,k);cast.to.lerp(target,k);cast.front=front;cast.on=true;
      camera.position.copy(cast.at);camera.lookAt(cast.to);const fov=front?44:54;if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
+   }else if(game.wiring){
+     // Across the lawn, looking up at the porch. The board covers the bottom half, so the lights get the top.
+     const h=game.wiring,b=game.player,l=buildings[h.at.lot],sx=Math.sin(l.turn),sz=Math.cos(l.turn),tall=clamp(1.15-camera.aspect,0,.65),want=(h.fixed?4.3:2.6)+tall*1.6,d=Math.min(want,backup(b.x,b.z,sx,sz,want,1.6,2.1)),off=camera.aspect>1?h.fixed?2.3:1.35:.35;
+     eye.set(b.x+sx*d+sz*off*.5,1.75+(h.fixed?.35:0),b.z+sz*d-sx*off*.5);target.set(l.x+sx*l.d/2+sz*(camera.aspect>1?off:0),1.75-tall*.35+(h.fixed?.1:0),l.z+sz*l.d/2-sx*(camera.aspect>1?off:0));
+     const k=close2.on?1-Math.exp(-dt*3):1;close2.at.lerp(eye,k);close2.to.lerp(target,k);close2.on=true;camera.position.copy(close2.at);camera.lookAt(close2.to);if(Math.abs(camera.fov-52)>.05){camera.fov=52;camera.updateProjectionMatrix();}
    }else if(intro){
      camera.position.set(shop.x+4.1,2.62,shop.z+11.65);camera.lookAt(shop.x-.07,1.37,shop.z+5.5);
    }else{
@@ -435,7 +444,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
-   if(!game.fishing)cast.on=false;if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
+   if(!game.wiring)close2.on=false;if(!game.fishing)cast.on=false;if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
    const hub=shot?.van?a.van:p;first=false;lastTitle=intro;town.step(hub.x,hub.z,t);
    for(const plot of plots){
     const {x,z}=plot.position;
@@ -459,7 +468,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
-   else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f||game.wiring){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   if(game.wiring&&!riding){const h=game.wiring;if(h.fixed){if(litAt<0)litAt=t;}else litAt=-99;actor.play(h.fixed?'cheer':'inspect',h.fixed?'wow':'calm');wired=true;}else if(wired){wired=false;litAt=-99;actor.play('none','calm');}
+   {const h=game.wiring,n=h?.fixed?Math.min(bulbs,Math.floor((t-litAt)*22)):0;strung.step(p,game.log.strings,h?.fixed&&n<bulbs?{id:h.at.id,lit:n}:null,t,camera,!!shot||intro||!!race||!!game.jam||!!game.flight||!!game.fishing||!!game.wiring);}
    actor.gaze=selfie&&!down?camera.position:game.fishing&&tackle?cast.front?camera.position:tackle.spot:null;posed=selfie;tackle?.step(game.fishing,actor,t,dt,kicked,game.tugging);
    // Anything loose on the sidewalk finds out who is coming.
    if(!intro&&!game.boating&&!game.flight&&!race){

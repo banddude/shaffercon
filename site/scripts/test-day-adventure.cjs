@@ -521,3 +521,19 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  assert.ok(some>=24,some);const g=new Adventure();g.follow('swan');g.call={x:0,z:0,name:'Somebody called'};g.tick(.1,0,0);assert.equal(g.mark,null,'work comes first');g.follow('swan');g.select('tacos');assert.equal(g.mark,null);assert.equal(g.goal.name,byId.tacos.name);assert.equal(g.follow('mess'),false);
  console.log('PASS: the LA list gives directions to '+some/3+' of its '+deeds.length+' things.');
 }
+// Dead strings of lights: ten porches, sixteen bulbs, and cutting it in half always wins.
+{
+ const {bulbs,festive,Hunt,nearStrand,spotFor,strands}=load('strings'),{town}=load('infill'),{reachable,roomy,distance}=load('travel'),{banks}=load('fishing'),{deedOf}=load('deeds');local.clear();session.clear();
+ assert.equal(new Set(strands.map(s=>s.lot)).size,strands.length);assert.equal(deedOf('strings').need,strands.length);
+ for(const s of strands){const l=town[s.lot],p=spotFor(s);assert.equal(l.kind,'house',s.id);assert.ok(l.h<=5.6,s.id+' is low enough to see');assert.ok(clear(p.x,p.z,.5)&&roomy(p.x,p.z,.5)&&reachable(p),s.id+' has room to stand');assert.equal(nearStrand(p,[]),s);assert.equal(nearStrand(p,[s.id]),null);assert.ok(s.line.length<62,s.line);
+  assert.ok(places.every(q=>distance(door(q.id),p)>5)&&banks().every(b=>distance(b,p)>6),s.id+' has a button to itself');}
+ // Halves: four tests, five at the very worst, wherever the bad bulb is.
+ let worst=0,total=0;for(let k=0;k<bulbs;k++){const h=new Hunt(strands[0],false,()=>(k+.5)/bulbs);assert.equal(h.dead,k);while(!h.found){const i=Math.floor((h.lo+h.hi)/2);const b=h.probe(i);assert.ok(b);assert.equal(h.probe(i),null,'the same bulb twice is not a test');assert.ok(h.say.length<112,h.say);}worst=Math.max(worst,h.tries.length);total+=h.tries.length;assert.ok(h.pay>=22);assert.ok(h.lesson.length<96,h.lesson);}
+ assert.ok(worst<=5&&total/bulbs<4,worst+' '+total/bulbs);const slow=new Hunt(strands[0],false,()=>.9);for(let i=0;!slow.found;i++)slow.probe(i);assert.equal(slow.pay,14);
+ for(let i=0;i<60;i++){const h=new Hunt(strands[0],true,()=>i/60);assert.ok(h.dead>=4&&h.dead<12,'the first one is somewhere in the middle');}
+ const g=new Adventure(),p=spotFor(strands[2]);g.data.ride='foot';g.data.position={x:p.x+.5,z:p.z};assert.equal(g.strand,strands[2]);assert.ok(g.startHunt());assert.equal(g.lightUp(),false,'no bulb, no lights');g.wiring.probe(g.wiring.dead);const cash=g.data.money;assert.ok(g.lightUp());assert.equal(g.data.money,cash+30);assert.equal(g.lightUp(),false,'it only pays once');
+ const again=new Adventure();assert.ok(again.load());assert.deepEqual(again.log.strings,[strands[2].id]);assert.equal(again.strand,null);
+ for(const s of strands){const q=spotFor(s);g.data.position={x:q.x,z:q.z};if(!g.startHunt())continue;g.wiring.probe(g.wiring.dead);g.lightUp();}assert.equal(g.log.strings.length,strands.length);assert.ok(g.log.list.includes('strings'));assert.equal(g.where('strings'),null);
+ assert.ok(festive(new Date(2026,11,24))&&festive(new Date(2027,0,2))&&!festive(new Date(2027,0,12))&&!festive(new Date(2026,6,4)));
+ console.log('PASS: '+strands.length+' dead strings of lights, found in '+(total/bulbs).toFixed(1)+' tests on average and never more than '+worst+'.');
+}

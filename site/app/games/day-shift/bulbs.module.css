@@ -1,0 +1,26 @@
+/* One string of lights and a tester. */
+.sheet{position:absolute;left:var(--left);right:var(--right);bottom:var(--bottom);margin:0 auto;max-width:30rem;padding:1.05rem 1.05rem 1.1rem;border-radius:1.6rem;background:var(--paper);color:var(--ink);box-shadow:0 12px 44px color-mix(in srgb,var(--ink) 42%,transparent);animation:up .3s cubic-bezier(.2,1.3,.4,1) both}
+.x{position:absolute;right:.8rem;top:.8rem;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
+.say{margin:0;padding-right:3.4rem;min-height:4.1em;font-size:1.04rem;font-weight:680;line-height:1.36;color:var(--ink)}
+.board{position:relative;margin:.35rem 0 .2rem}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.board>svg path{fill:none;stroke:var(--ink);stroke-width:3.5px}
+.plug{position:absolute;left:-.35rem;translate:0 -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper)}
+.bulb{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:0;border:0;background:none;color:var(--ink)}
+.bulb svg{width:auto;height:66%;max-height:62px;overflow:visible}.bulb rect{fill:var(--ink)}.bulb path{fill:var(--paper);stroke:var(--ink);stroke-width:3px}
+.bulb span{font-size:.86rem;font-weight:780;font-variant-numeric:tabular-nums;line-height:1}
+.bulb[data-known=hot] path{fill:color-mix(in srgb,var(--primary) 26%,var(--paper))}.bulb[data-known=cold] path{fill:color-mix(in srgb,var(--ink) 22%,var(--paper))}
+.bulb[data-known=hot] span,.bulb[data-known=cold] span{opacity:.5}
+.bulb[data-beep=hot] path{fill:var(--primary)}.bulb[data-beep=cold] path{fill:color-mix(in srgb,var(--ink) 60%,var(--paper))}
+.bulb[data-beep=dead] path{fill:var(--ink)}.bulb[data-beep=dead] svg{animation:wiggle .5s ease-in-out infinite alternate}.bulb[data-beep=dead] span{opacity:1;color:var(--primary)}
+.count{margin:.2rem 0 0;text-align:center;font-size:.95rem;font-weight:720;color:var(--mute);min-height:1.4em}
+.main{display:block;width:100%;min-height:58px;margin-top:.5rem;border:0;border-radius:1.1rem;background:var(--primary);color:var(--paper);font-weight:820;font-size:1.12rem}
+.card small{display:block;padding-right:3.4rem;font-size:.9rem;font-weight:770;color:var(--primary)}
+.card h2{margin:.15rem 0 .35rem;font-size:clamp(2rem,9vmin,2.6rem);line-height:1;letter-spacing:-.02em;color:var(--ink)}.card h2 em{font-style:normal;color:var(--primary);white-space:nowrap}
+.card p{margin:0;font-size:1.06rem;font-weight:570;line-height:1.4;color:var(--ink)}
+.card .tip{display:flex;gap:.5rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.65rem .8rem;border-radius:1rem;background:var(--soft);font-weight:670;font-size:.98rem}.card .tip svg{flex:none;margin-top:.12rem;color:var(--primary)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes wiggle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media(max-height:540px) and (orientation:landscape){
+ .sheet{max-width:36rem;padding:.7rem .9rem .75rem}.sheet[data-fixed=true]{margin-right:0;max-width:min(25rem,48%)}.say{min-height:2.8em;font-size:.98rem}.count{display:none}.main{min-height:50px;margin-top:.3rem}
+}
+@media(prefers-reduced-motion:reduce){.sheet,.bulb svg{animation:none!important}}
