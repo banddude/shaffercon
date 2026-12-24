@@ -26170,6 +26170,8 @@ void main() {
       this.act = "none";
       this.actAt = 0;
       this.mood = "calm";
+      /** 0 is standing, 1 is loaded like a spring. */
+      this.squat = 0;
       this.gaze = null;
       // world point to look at
       this.hand = null;
@@ -26386,12 +26388,13 @@ void main() {
       const e = this.root.matrixWorld.elements, yaw = Math.atan2(e[8], e[10]), g = this.gait;
       g.update(dt, e[12], e[14], yaw, Math.max(0.5, Math.hypot(e[0], e[2])), speed, air >= 0, f.carry);
       const m = g.move, r = g.run, h = g.hip, breathe = Math.sin(t * 2.1);
-      b.hips.position.set(h.x, h.y + breathe * 25e-4 - 0.3 * f.kneel, h.z);
+      const low = this.squat;
+      b.hips.position.set(h.x, h.y + breathe * 25e-4 - 0.3 * f.kneel - 0.23 * low, h.z - 0.05 * low);
       b.hips.rotation.set(g.lean * 0.3, h.yaw, h.roll + g.bank * 0.4, "YXZ");
-      b.spine.rotation.set(g.lean * 0.42 + 0.3 * f.kneel + breathe * 6e-3, g.twist * 0.42, -h.roll * 0.9 + g.bank * 0.35);
+      b.spine.rotation.set(g.lean * 0.42 + 0.3 * f.kneel + 0.42 * low + breathe * 6e-3, g.twist * 0.42, -h.roll * 0.9 + g.bank * 0.35);
       b.chest.rotation.set(g.lean * 0.28 - breathe * 0.012, g.twist * 0.58, -h.roll * 0.45 + g.bank * 0.25);
       this.lookAt(dt, 0);
-      b.head.rotation.x -= g.lean * 0.78 + (h.y - 0.85) * 0.5 - 0.1 * f.kneel;
+      b.head.rotation.x -= g.lean * 0.78 + (h.y - 0.85) * 0.5 - 0.1 * f.kneel + 0.34 * low;
       b.head.rotation.y -= (h.yaw + g.twist) * 0.86;
       b.head.rotation.z -= g.bank * 0.6;
       this.legs.forEach((leg, i) => {
@@ -26417,6 +26420,7 @@ void main() {
         this.arm(i, swing + 0.03 * breathe * (1 - m) - 0.1 * r, 0.075 + 0.05 * r + 0.012 * breathe + Math.abs(g.bank) * 0.5, 0.16 + lerp3(0.14, 1.36, r) * m + Math.max(0, swing) * 0.3, 0, 0.06);
         if (f.air > 0.02) this.arm(i, 0.35, 0.62 + 0.3 * Math.sin(pi2 * clamp3(air, 0, 1)), 0.55, 0, 0, f.air * 0.85);
         if (f.carry > 0.01) this.armTo(i, a.side * 0.155, 1.075 + (h.y - 0.85), 0.33, f.carry, 0.9);
+        if (low > 0.01) this.arm(i, -0.95, 0.22, 0.3, 0, 0, low);
       });
       if (this.act !== "kneel" && this.act !== "carry" && this.act !== "none") this.gesture(t, dt);
       else this.shown = "none";
