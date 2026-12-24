@@ -117,6 +117,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const highlights=railArt(scene);rampArt(scene);
  const lights=nightLights(scene),circuit=raceArt(scene);let dusk=false;
  const plots=scene.children.filter(o=>o.userData.place);
+ scene.environment=air;scene.environmentIntensity=.30;
  // The people come last. While they are on their way, the graphics driver gets to know the streets.
  {const {x,z}=game.player;town.step(x,z,0);camera.position.set(x,3,z+6);camera.lookAt(x,1,z);camera.updateMatrixWorld();void film.warm(scene,camera);}
  try{await people;}catch(e){r.dispose();throw e;}
@@ -669,7 +670,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    return {x:target.x,z:target.z};
  }
  // The rooms and the workbench come in their own file. The city never waits for them.
- let stage:Stage|undefined,bench:Bench|undefined;scene.environment=air;scene.environmentIntensity=.30;
+ let stage:Stage|undefined,bench:Bench|undefined;
  function furnish(m:typeof import('./indoors')){
   if(stage)return;stage=api.stage=new m.Stage(who,rank);bench=api.bench=new m.Bench();for(const q of [stage.scene,bench.scene])q.environment=air;
  }

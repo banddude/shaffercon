@@ -123,6 +123,45 @@ export class Film{
  /** Have the graphics driver get every material ready off to the side, so the first frame does not freeze. */
  async warm(scene:T.Scene,camera:T.PerspectiveCamera){
   const r=this.r;try{if(this.ready){this.size();r.setRenderTarget(this.main);}const done=r.compileAsync(scene,camera);r.setRenderTarget(null);await done;}catch{r.setRenderTarget(null);}
+  await this.meet(scene,camera).catch(()=>{});
+ }
+ /** Every kind of thing that has been drawn once already. */
+ private met=new Set<string>();private over=false;
+ /** Compiling is only half of it. The chip finishes the job the first time it really draws something, and that can take half a second, right in the middle of a kickflip.
+  * So one of everything gets drawn here, where nobody can see it. If that takes too long the door opens anyway, and the rest goes by one at a time. */
+ private async meet(scene:T.Scene,camera:T.PerspectiveCamera,patience=700){
+  type Drawn=T.Mesh&Partial<{isMesh:boolean;isPoints:boolean;isLine:boolean;isSprite:boolean;isInstancedMesh:boolean;isSkinnedMesh:boolean;instanceColor:unknown;count:number}>;
+  const r=this.r,own=9,fresh=new Map<string,{o:Drawn;n:number}>();
+  scene.traverse(q=>{
+   if((q as T.Light).isLight)q.layers.enable(own);
+   const o=q as Drawn,g=o.geometry;if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!g||!o.material)return;
+   const shape=(o.isInstancedMesh?o.instanceColor?'ic':'i':o.isSkinnedMesh?'s':o.isSprite?'p':'')+(o.castShadow?'h':'')+Object.entries(g.attributes).map(([k,a])=>k+a.itemSize+a.array.BYTES_PER_ELEMENT+a.normalized).join();
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){
+    const made=(r.properties.get(m) as {programs?:Map<string,{id:number}>}).programs,key=(made?[...made.values()].map(x=>x.id).join('.'):m.type)+'|'+m.blending+m.transparent+m.side+'|'+shape;if(this.met.has(key))continue;
+    const n=g.attributes.position?.count??0,had=fresh.get(key);if(!had||n<had.n)fresh.set(key,{o,n});
+   }
+  });
+  const list=[...fresh],eye=camera.clone(),began=performance.now();eye.layers.set(own);
+  await new Promise<void>(open=>{
+   const next=()=>{
+    const late=performance.now()-began>patience;if(late)open();
+    if(!list.length||this.over||late&&!this.ready){open();return;}
+    const undo:(()=>void)[]=[];
+    for(const [key,{o}] of list.splice(0,late?1:6)){
+     this.met.add(key);const culled=o.frustumCulled;o.frustumCulled=false;o.layers.enable(own);undo.push(()=>{o.frustumCulled=culled;o.layers.disable(own);});
+     // Dust, sparks and rain wait at zero. One of each is enough.
+     const g=o.geometry as T.InstancedBufferGeometry;if(o.isInstancedMesh&&!o.count){o.count=1;undo.push(()=>{o.count=0;});}else if(g.isInstancedBufferGeometry&&!g.instanceCount){g.instanceCount=1;undo.push(()=>{g.instanceCount=0;});}
+     for(const m of Array.isArray(o.material)?o.material:[o.material])if(!m.visible){m.visible=true;undo.push(()=>{m.visible=false;});}
+     for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){const hidden=q;hidden.visible=true;undo.push(()=>{hidden.visible=false;});}
+    }
+    try{r.setRenderTarget(this.ready?this.main:null);r.render(scene,eye);}catch{list.length=0;}
+    r.setRenderTarget(null);for(const f of undo)f();
+    if(late){setTimeout(next,90);return;}
+    // Nobody paints a page you are not looking at, so do not count on being asked to.
+    let gone=false;const once=()=>{if(!gone){gone=true;next();}};requestAnimationFrame(once);setTimeout(once,70);
+   };
+   next();
+  });
  }
  render(scene:T.Scene,camera:T.PerspectiveCamera,look:Look){
   const r=this.r;if(!this.ready){r.setRenderTarget(null);r.render(scene,camera);return;}
@@ -145,7 +184,7 @@ export class Film{
   this.run('final',null,{uInv:inv,uNear:near,uFocus:focus,uAo:look.ao,uGlow:look.glow,uWarm:look.warm,uRich:look.rich,uEdge:look.edge,uAspect:this.w/this.h,uSeed:this.seed=(this.seed+1)%61});
  }
  dispose(){
-  this.main.depthTexture?.dispose();for(const t of [this.main,...this.half,...this.soft,...this.glow.flat()])t.dispose();
+  this.over=true;this.main.depthTexture?.dispose();for(const t of [this.main,...this.half,...this.soft,...this.glow.flat()])t.dispose();
   for(const {q,m} of Object.values(this.quads)){q.dispose();m.dispose();}
  }
 }

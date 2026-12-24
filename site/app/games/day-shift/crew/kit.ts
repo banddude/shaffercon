@@ -23,7 +23,10 @@ async function fetchPart(i:number){
  for(let n=0;;n++)try{const r=await fetch(address(i));if(!r.ok)throw new Error('Crew models: '+r.status);return new Uint8Array(await r.arrayBuffer());}
  catch(e){if(n>=4)throw e;await new Promise(d=>setTimeout(d,600*2**n));}
 }
-const add=async(i:number)=>{stores[i]=unpackKit([await fetchPart(i)]);};
+let rest:Promise<Uint8Array>|null=null;
+/** Download the rest of the wardrobe. Hanging it up takes a moment, so that waits until somebody needs it. */
+export const orderKit=()=>rest??=fetchPart(1).catch(e=>{rest=null;throw e;});
+const add=async(i:number)=>{stores[i]=unpackKit([await (i?orderKit():fetchPart(i))]);if(i)rest=null;};
 /** Enough people to start. The rest of the wardrobe follows on its own. */
 export const loadKit=()=>first??=add(0).catch(e=>{first=null;throw e;});
 export const wholeKit=()=>all??=loadKit().then(()=>add(1)).catch(e=>{all=null;throw e;});

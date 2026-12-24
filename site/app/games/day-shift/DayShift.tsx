@@ -47,7 +47,7 @@ import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
-import {loadKit,wholeKit} from './crew/kit';
+import {loadKit,orderKit,wholeKit} from './crew/kit';
 import type {Pack} from './play/files';
 import {Ops} from './company/ops';
 import {earn,ranks} from './company/logic';
@@ -188,7 +188,7 @@ export default function DayShift({auto}:{auto?:string}){
  function unwrap(){if(!game.unwrap())return;audio.tool('squeak',.8);window.setTimeout(()=>audio.tool('coin'),200);feel(2);update();}
  function pet(){if(!game.pet())return;audio.tool('squeak',1.32);window.setTimeout(()=>audio.tool('squeak',1.05),260);feel(1);update();}
  /** Stop and help somebody on the sidewalk. */
- function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
+ function lend(){const f=helpable();if(!f)return;if(!world.current?.bench){game.note('Coming. Finding my tools');void furnish().then(ok=>{if(ok&&phase.current==='play')lend();}).catch(()=>{});return;}ops.help(f);show('street');}
  const helpable=()=>game.driving||game.boating||game.jam||plain.current?undefined:game.folk.find(f=>!f.done&&distance(f,game.player)<2.7);
  /** The rooms load after the city. Usually they are here long before you reach a door. */
  async function furnish(){
@@ -335,7 +335,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0};let losses=0,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0};let losses=0,curtainUp=false,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -350,12 +350,12 @@ export default function DayShift({auto}:{auto?:string}){
     if(disposed||slow)return;
     // Without 3D there are no rooms to walk into, only the city and its games.
     slow=true;plain.current=true;game.call=null;world.current?.close();world.current=null;
-    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));});
+    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);curtainUp=true;world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));});
    }
    /** Phones take the graphics away when they are short on memory, usually while you are off answering a text. Build it all again and carry on. */
    function lost(e:Event){
     e.preventDefault();if(disposed||slow)return;if(++losses>3){useFlat();return;}
-    const room=ops.mode!=='city';try{world.current?.close();}catch{}world.current=null;setReady(false);
+    const room=ops.mode!=='city';try{world.current?.close();}catch{}world.current=null;curtainUp=false;setReady(false);
     if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera||phase.current==='fish'||phase.current==='bulbs')show('play');
     const again=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',again,{once:true});else void setup();};
     window.setTimeout(again,300);
@@ -377,8 +377,13 @@ export default function DayShift({auto}:{auto?:string}){
      const gone=()=>disposed||slow||world.current!==built;await Promise.all([inside?furnish():null,world.current.warm?.()]);if(gone())return;window.clearTimeout(timer);
      // Somebody may still be skating on the loading screen. Wait for them at the door.
      const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(gone())return;}
-     world.current.draw(0,.01,false);
-     if(opening.current)begin();opening.current=false;if(!inside)window.setTimeout(()=>void furnish().catch(()=>{}),900);
+     curtainUp=true;world.current.draw(0,.01,false);
+     if(opening.current)begin();opening.current=false;
+     // The rooms download right away. Building them takes a moment you would feel on a board, so that waits until you stand still or get close to somebody who needs you.
+     if(!inside){let tries=0;const calm=()=>{const w=world.current;if(gone()||w!==built||w.stage)return;
+       if(!tries++)void Promise.all([(window as Window&{__dayShift?:Pack}).__dayShift?.rooms?.(),import('./indoors'),orderKit()]).catch(()=>{});
+       const p=game.player,soon=game.idle>.45||distance(ops.call,p)<24||game.folk.some(f=>!f.done&&distance(f,p)<15);
+       if(tries>1&&soon&&!game.skate.airborne)void furnish().catch(()=>{});else window.setTimeout(calm,450);};window.setTimeout(calm,700);}
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
     }catch(e){console.error('Day Shift could not start in 3D',e);useFlat();}
@@ -388,7 +393,8 @@ export default function DayShift({auto}:{auto?:string}){
     if(disposed)return;
     id=requestAnimationFrame(draw);
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
-    if(!world.current||document.hidden)return;
+    // Nothing moves until you can see it.
+    if(!world.current||!curtainUp||document.hidden)return;
     const mode=phase.current;
     pad.read(frame.current,!['play','jam','rush','site','fish'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play',game.data.ride==='skate'&&(mode==='play'||mode==='jam'));
     if(game.stale&&mode!=='old'){show('old');return;}
@@ -519,7 +525,7 @@ export default function DayShift({auto}:{auto?:string}){
     if(m==='jam'&&back){e.preventDefault();act('break');return;}
     if((m==='play'||m==='jam')&&game.data.ride==='skate'){
      if(k==='KeyY'){e.preventDefault();if(!e.repeat)game.pushBoard();return;}
-     if(k==='KeyC'||k==='KeyQ'||k==='Comma'||k==='Period'||(k==='KeyE'&&(game.jam||!game.nearest))){
+     if(k==='KeyC'||k==='KeyQ'||k==='Comma'||k==='Period'||(k==='KeyE'&&(game.jam||game.speed>.8||game.skate.airborne||game.skate.balancing||!game.nearest&&!helpable()&&distance(ops.call,game.player)>=3.4))){
        e.preventDefault();if(e.repeat)return;
        if(k==='KeyC')game.changeStance();
        else game.skate.direct(k==='KeyQ'||k==='Comma'?1:-1,game.jump);
@@ -613,6 +619,8 @@ export default function DayShift({auto}:{auto?:string}){
  const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,water:flatView?[]:banks(),extras:[...(game.mark?[game.mark]:[]),...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
  const district=near?byId[near].district:streetAt(game.player.x,game.player.z)?.name||places.reduce((u,v)=>distance(u,game.player)<distance(v,game.player)?u:v).district;
  const atDoor=distance(ops.call,game.player)<3.4,friend=helpable();
+ // Nobody stops to chat in the middle of a line.
+ const rolling=ride==='skate'&&(game.speed>2.2||game.skate.airborne||game.skate.balancing);
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
  const done=a.completed.length,playing=screen==='play'&&ready;
  const free=screen==='jam'&&ready;
@@ -672,7 +680,7 @@ export default function DayShift({auto}:{auto?:string}){
     {ride==='skate'&&<SkateMeter game={game} banner={banner}/>}
     <div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>
     {ride==='skate'&&<SkateControls game={game} off={free?undefined:()=>{game.board();update();}} list={()=>act('moves')}/>}
-    {!free&&<div className={s.actions} data-skate={ride==='skate'}>
+    {!free&&!rolling&&<div className={s.actions} data-skate={ride==='skate'}>
      {!game.boating&&!game.driving&&!flatView&&atDoor&&<button className={s.talk} onClick={goIn}><DoorOpen/>{ops.call.job?'Knock':'Go inside'}</button>}
      {!friend&&!atDoor&&!flatView&&!!game.bank&&<button className={s.talk} onClick={()=>void cast()}><Magnet/>Magnet fish</button>}
      {!friend&&!atDoor&&!flatView&&!game.bank&&!!game.strand&&<button className={s.talk} onClick={()=>void lights()}><Lightbulb/>Fix the lights</button>}

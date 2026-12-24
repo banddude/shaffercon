@@ -569,7 +569,7 @@ export class City {
    this.wallImpact=0;
    if(onFoot)this.hike(dt,x,z,norm,guided);else if(van&&!guided)this.drive(dt,x,z);else if(a.ride==='skate'&&!guided&&!this.boating)this.glide(dt,x,z);else this.roll(dt,x,z,norm,guided);
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
-   if(!onFoot&&!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
+   if(!onFoot&&!guided&&(a.ride!=='skate'||this.boating)&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};
    for(const point of places)if(!a.visited.includes(point.id)&&distance(door(point.id),p)<6){
      a.visited.push(point.id);this.changed=true;
