@@ -17,7 +17,7 @@ function cap(b:Mason,row:P[],front:boolean,col:number,kind:number){const c=row.r
 /** Tire, rim and five spokes, facing out from the car. */
 export function wheel(b:Mason,x:number,y:number,z:number,r:number,s:number,steel=false){
  const n=16,w=r*.62,c=(a:number,k:number,o:number):P=>[x+s*o,y+Math.sin(a)*k,z+Math.cos(a)*k],ring=(r0:number,o0:number,r1:number,o1:number,col:number,kind=0)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=(i+1)/n*Math.PI*2;const q:[P,P,P,P]=[c(a,r0,o0),c(d,r0,o0),c(d,r1,o1),c(a,r1,o1)];if(s>0)b.quad(q[0],q[3],q[2],q[1],col,kind);else b.quad(q[0],q[1],q[2],q[3],col,kind);}};
- ring(r,-w/2,r,w/2-.03,rubber);ring(r,w/2-.03,r*.93,w/2,rubber);ring(r*.93,w/2,r*.68,w/2+.005,0x2a2c30);ring(r*.68,w/2+.005,r*.60,w/2-.03,chrome,M.metal);ring(r*.60,w/2-.03,r*.24,w/2-.045,steel?0xb4babf:0x8c9298,M.metal);ring(r*.24,w/2-.045,.0,w/2-.02,chrome,M.metal);
+ ring(r*.04,-w/2,r*.97,-w/2,0x17181a);ring(r*.97,-w/2,r,-w/2+.03,rubber);ring(r,-w/2+.03,r,w/2-.03,rubber);ring(r,w/2-.03,r*.93,w/2,rubber);ring(r*.93,w/2,r*.68,w/2+.005,0x2a2c30);ring(r*.68,w/2+.005,r*.60,w/2-.03,chrome,M.metal);ring(r*.60,w/2-.03,r*.24,w/2-.045,steel?0xb4babf:0x8c9298,M.metal);ring(r*.24,w/2-.045,.0,w/2-.02,chrome,M.metal);
  for(let i=0;i<(steel?8:5);i++){const a=i/(steel?8:5)*Math.PI*2,k=steel?.13:.26,o=w/2-.028;const q:[P,P,P,P]=[c(a-k,r*.56,o),c(a+k,r*.56,o),c(a+k*.6,r*.34,o-.01),c(a-k*.6,r*.34,o-.01)];if(s>0)b.quad(q[0],q[3],q[2],q[1],0x1a1c1f);else b.quad(q[0],q[1],q[2],q[3],0x1a1c1f);}
 }
 /** The dark mouth over each wheel. */
@@ -27,7 +27,7 @@ const face=(b:Mason,s:number,a:P,c:P,d:P,e:P,col:number,kind:number=0,seed=0)=>s
 const badge=(b:Mason,z:number,x:number,y:number,w:number,h:number,col:number,kind:number=0,tilt=0)=>{const f=Math.sign(z);if(f>0)b.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z-tilt],[x-w/2,y+h/2,z-tilt],col,kind);else b.quad([x+w/2,y-h/2,z],[x-w/2,y-h/2,z],[x-w/2,y+h/2,z+tilt],[x+w/2,y+h/2,z+tilt],col,kind);};
 
 export function vanBody(b:Mason){
- const paint=0xe4e6e7,lean=(y:number)=>Math.min(0,1.24-y)*1.02;
+ const paint=0xd3d6d9,lean=(y:number)=>Math.min(0,1.24-y)*1.02;
  // The box: straight sides, rounded shoulders, and a windshield that leans back.
  const box=[{z:-2.15,y0:.42,y1:1.90,w:.95,b:.20},{z:-2.10,y0:.37,y1:1.96,w:.985,b:.21},{z:-1.2,y0:.36,y1:1.98,w:.99,b:.21},{z:0,y0:.36,y1:1.98,w:.99,b:.21}].map(c=>slice({...c,t:c.w*.90}));
  const tip=slice({z:1.50,y0:.36,y1:1.97,w:.985,t:.875,b:.20},lean),mid=slice({z:.80,y0:.36,y1:1.98,w:.99,t:.89,b:.21},y=>lean(y)*.45);
@@ -46,7 +46,7 @@ export function vanBody(b:Mason){
   b.box(s*1.0,1.10,.50,.03,.045,.17,black);b.box(s*1.0,1.10,.24,.03,.17,.045,black);
   // Mirrors like dinner plates.
   b.rod([s*.96,1.32,1.14],[s*1.14,1.36,1.18],.025,black);b.box(s*1.19,1.24,1.18,.14,.31,.09,black);b.quad([s*1.19+.055,1.27,1.133],[s*1.19-.055,1.27,1.133],[s*1.19-.055,1.52,1.133],[s*1.19+.055,1.52,1.133],0x9fb4c0,M.glass);
-  arch(b,s*.996,.37,1.44,.475,s);arch(b,s*.996,.37,-1.30,.475,s);
+  arch(b,s*.996,.37,1.44,.435,s);arch(b,s*.996,.37,-1.30,.435,s);
   // Black bumpers wrap the corners.
   b.box(s*.46,.34,2.10,.94,.32,.20,black);b.box(s*.90,.34,1.98,.16,.32,.32,black);b.box(s*.46,.38,-2.18,.94,.22,.16,black);b.box(s*.90,.38,-2.06,.15,.22,.24,black);
   badge(b,2.163,s*.66,.90,.30,.20,0xfff4dc,M.lamp);badge(b,2.16,s*.70,.755,.30,.07,0xff9a2e,M.lamp);b.box(s*.855,.80,2.045,.06,.30,.17,0xff9a2e,{kind:M.lamp});
@@ -67,7 +67,7 @@ export function van(){
  // The real logo, right where it is on the real van.
  for(const s of sides){const d=logoDecal(1.72,{px:1024,rough:.35});d.position.set(s*.976,1.555,-.72);d.rotation.set(0,s*Math.PI/2,0);d.rotateX(-.075);body.add(d);}
  const wheels:{pivot:T.Group;hub:T.Mesh;front:boolean}[]=[];
- for(const s of sides)for(const z of [1.44,-1.30]){const w=new Mason();wheel(w,0,0,0,.37,s,true);const hub=w.mesh(skin,'wheel'),pivot=new T.Group();hub.matrixAutoUpdate=true;hub.castShadow=true;pivot.position.set(s*.86,.37,z);pivot.add(hub);root.add(pivot);wheels.push({pivot,hub,front:z>0});}
+ for(const s of sides)for(const z of [1.44,-1.30]){const w=new Mason();wheel(w,0,0,0,.37,s,true);const hub=w.mesh(skin,'wheel'),pivot=new T.Group();hub.matrixAutoUpdate=true;hub.castShadow=true;pivot.position.set(s*.895,.37,z);pivot.add(hub);root.add(pivot);wheels.push({pivot,hub,front:z>0});}
  let last=0,spin=0,lean=0,dive=0,was=0,bob=0,sag=0,drop=0;
  return {root,/** The springs take the hit. */bounce(k:number){drop-=k*2.4;},animate(t:number,speed:number,steer:number,yaw=steer*speed*.13,slip=0,air=false){
   const dt=Math.min(.09,Math.max(0,t-last));last=t;spin=(spin+speed*dt/.37)%(Math.PI*2);
@@ -107,7 +107,7 @@ export function carBody(b:Mason,n:number,still=false){
  for(const s of sides){
   const f=L+.004;badge(b,f,s*.52,belt-.36,.26,.10,0xfff4dc,M.lamp,.02);badge(b,-f,s*.54,belt-.26,.26,.12,0xc42a22,M.lamp,.02);b.box(s*.80,belt-.33,L-.19,.03,.09,.20,0xfff4dc,{kind:M.lamp});b.box(s*.81,belt-.22,-L+.17,.03,.10,.18,0xc42a22,{kind:M.lamp});
   b.box(s*.40,.32,L-.02,.72,.13,.10,black);b.box(s*.40,.34,-L+.02,.72,.13,.10,black);if(kind!==4)b.box(s*.90,belt+.02,zf-.30,.15,.11,.09,col,{kind:M.metal});
-  for(const z of [1.14,-1.12]){arch(b,s*(w+.012),R,z,R+.075,s);if(still||true)wheel(b,s*.75,R,z,R,s);}
+  for(const z of [1.14,-1.12]){arch(b,s*(w+.012),R,z,R+.075,s);if(still||true)wheel(b,s*(w-.072),R,z,R,s);}
   for(const z of [.52,-.35])face(b,s,[s*(w+.004),.42,z+.006],[s*(w+.004),.42,z-.006],[s*(w-.03),belt-.10,z-.006],[s*(w-.03),belt-.10,z+.006],0x16181b);for(const z of [.12,-.75])b.box(s*(w-.01),belt-.20,z,.03,.03,.14,chrome,{kind:M.metal});
  }
  badge(b,L+.006,0,belt-.37,.62,.12,black);badge(b,-L-.006,0,belt-.34,.32,.13,0xf4f1e8);

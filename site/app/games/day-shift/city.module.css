@@ -15,8 +15,14 @@
 .frame :is(button,a):disabled{cursor:default}
 .cover,.world,.world canvas,.shade,.loading{display:block;position:absolute;inset:0;width:100%;height:100%}
 .world canvas,.world{touch-action:none}
-/* Title */
-.cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 62%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 58%,transparent),transparent 34%),url('/games/covers/day-shift.webp?v=3') center/cover;display:flex;align-items:flex-end}
+/* Title. The picture arrives over a tiny copy of itself, so the page is never a black box. */
+.frame{--art:url('/games/covers/day-shift-wide.webp?v=4');--dot:url('data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZgCdEf/gPi8E+0p6O+SFQAD81dFW/fAp4p7QE03HTGYTEDgAU1ARV5Tmnw/dHd2YOSAipceqk+HrWX0ocE35fWxzpII+c8nDvj70xVl9V4NAlrPMoFnmISK+gPDmyGgAAA==')}
+@supports(background-image:image-set(url('a') type('image/avif'))){.frame{--art:image-set(url('/games/covers/day-shift-wide.avif?v=4') type('image/avif'),url('/games/covers/day-shift-wide.webp?v=4') type('image/webp'))}}
+@media(max-width:700px){
+ .frame{--art:url('/games/covers/day-shift-tall.webp?v=4');--dot:url('data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoMABMAPu1iqU2ppaOiMAgBMB2JQAAGFIt20pQWe5QAAPaHIcY+K6H3Km6JgJTWref/I5ymvhcJkee8hVjsZN0bIt1983YMP3JRAPvUgn/1qOREldlWKAAA')}
+ @supports(background-image:image-set(url('a') type('image/avif'))){.frame{--art:image-set(url('/games/covers/day-shift-tall.avif?v=4') type('image/avif'),url('/games/covers/day-shift-tall.webp?v=4') type('image/webp'))}}
+}
+.cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 62%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 58%,transparent),transparent 34%),var(--art) center/cover,var(--dot) center/cover;display:flex;align-items:flex-end}
 .back{position:absolute;top:var(--top);left:var(--left);display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.4rem .9rem;border-radius:1rem;border:0;font-weight:750;font-size:.92rem;color:var(--paper);background:var(--glass);text-decoration:none}
 .cover .saves{left:auto;right:var(--right)}
 .headline{width:min(100%,46rem);padding:0 clamp(1.2rem,5vw,4.5rem) clamp(1.6rem,5vw,3.6rem)}
@@ -32,7 +38,7 @@
 .headline .row :is(a,button){background:color-mix(in srgb,var(--paper) 18%,transparent);color:var(--paper);backdrop-filter:blur(6px)}
 .headline .row .primary{background:var(--primary);color:var(--paper);min-height:60px;padding:.7rem 1.9rem;font-size:1.2rem}
 .headline .row [data-roam]{background:var(--paper);color:var(--ink);min-height:60px;padding:.7rem 1.5rem;font-size:1.12rem}
-.loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),url('/games/covers/day-shift.webp?v=3') center/cover,var(--ink);font-weight:750;font-size:1.15rem}
+.loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),var(--art) center/cover,var(--dot) center/cover,var(--ink);font-weight:750;font-size:1.15rem}
 .loading svg{width:84px;height:90px;animation:zap .9s ease-in-out infinite alternate;will-change:transform}
 .bar{width:min(13rem,46vw);height:7px;margin-top:.35rem;border-radius:9px;background:color-mix(in srgb,var(--paper) 24%,transparent);overflow:hidden}
 .bar b{display:block;height:100%;border-radius:9px;background:var(--primary);transform-origin:left;transition:transform .35s ease-out}
@@ -112,8 +118,8 @@
 @media(max-width:700px){
  .frame{--top:max(10px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
  .frame[data-open=false]{height:clamp(36rem,86svh,52rem)}
- .cover{background:linear-gradient(0deg,var(--ink) 32%,color-mix(in srgb,var(--ink) 80%,transparent) 48%,transparent 68%),url('/games/covers/day-shift-tall.webp?v=1') center top/cover}
- .loading{background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),url('/games/covers/day-shift-tall.webp?v=1') center top/cover,var(--ink)}
+ .cover{background:linear-gradient(0deg,var(--ink) 32%,color-mix(in srgb,var(--ink) 80%,transparent) 48%,transparent 68%),var(--art) center top/cover,var(--dot) center top/cover}
+ .loading{background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),var(--art) center top/cover,var(--dot) center top/cover,var(--ink)}
  .headline h1{font-size:clamp(3.6rem,19vw,6rem)}
  .headline .row .primary{flex:1 1 100%}
  .headline .row [data-roam]{flex:1 1 100%}.headline .row :is(a,button):not(.primary):not([data-roam]){flex:1;min-height:46px}

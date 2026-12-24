@@ -21,7 +21,7 @@ export default function Arcade(){
         <p><Gamepad2 size={25}/> Seven free games · Touch or keyboard</p>
       </div>
       <Link className={s.banner} href="/games/day-shift/" prefetch={false}>
-        <img alt="An electrician jumps a skateboard over the Shaffer van in Los Angeles" width={1600} height={900} src={withBasePath('/games/covers/day-shift.webp?v=3')} fetchPriority="high" />
+        <img alt="An electrician jumps a skateboard over the Shaffer van in Los Angeles" width={1600} height={900} src={withBasePath('/games/covers/day-shift.webp?v=4')} fetchPriority="high" />
         <div><span>Featured · 3D adventure</span><h2 className="sc-display">Day Shift LA</h2>
           <p>Start as an apprentice, wire homes by hand, pass inspections and earn your own license. Then skate across Los Angeles on the way home.</p>
           <strong><Play size={16} fill="currentColor"/> <DayShiftLabel/></strong>
