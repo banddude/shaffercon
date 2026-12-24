@@ -15,7 +15,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
  const swipe=async(dx,dy,ms=60)=>{await down(2,bx,tail);for(let i=1;i<=3;i++){await wait(ms/3);await move(2,bx+dx*i/3,tail+dy*i/3);}};
  await S(()=>{window.__ear={on:false,peak:0,sum:0,n:0};const b=new Float32Array(2048);setInterval(()=>{if(!__ear.on)return;for(const a of __taps){a.getFloatTimeDomainData(b);for(const v of b){__ear.peak=Math.max(__ear.peak,Math.abs(v));__ear.sum+=v*v;__ear.n++;}}},30);});
  const hear=async(name,f)=>{await S(()=>Object.assign(__ear,{on:true,peak:0,sum:0,n:0}));await f();const r=await S(()=>{__ear.on=false;return {taps:__taps.length,peak:+(20*Math.log10(__ear.peak||1e-9)).toFixed(1),rms:+(10*Math.log10(__ear.sum/(__ear.n||1)||1e-12)).toFixed(1)};});console.log(name.padEnd(12),'peak',r.peak,'dB  average',r.rms,'dB  taps',r.taps);};
- await S(()=>{__ds.game.hour=11;});const flat=async v=>{await place(-14,24,Math.PI/2,v);};
+ console.log('music off',await S(()=>{let n=0;for(const v of Object.values(__ds.audio))if(v&&v.track&&v.channels){v.track.disconnect();n++;}return n;}));await S(()=>{__ds.game.hour=11;});const flat=async v=>{await place(-14,24,Math.PI/2,v);};
  await place(-14,24,Math.PI/2,0);await wait(1500);await hear('street',()=>wait(1500));
  await flat(0);await hear('push',async()=>{await down(3,px,py);await wait(60);await up(3);await wait(800);});
  await flat(3);await hear('roll slow',()=>wait(900));await flat(6);await hear('roll fast',()=>wait(900));
