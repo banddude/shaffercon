@@ -26467,12 +26467,12 @@ void main() {
         this.rest.side *= -1;
         this.rest.next = this.clock + 3.2 + Math.random() * 4.5;
       }
-      const idle = 1 - m, B = beats[1], go = this.walking ? m : 0, h = this.hip, brake = clamp2(-push2 * 34e-4, 0, 0.075) * m;
+      const idle2 = 1 - m, B = beats[1], go = this.walking ? m : 0, h = this.hip, brake = clamp2(-push2 * 34e-4, 0, 0.075) * m;
       h.y = max(0.6, min(lerp2(STAND, HIP + top, go) - 0.018 * heavy - brake + s.dip.to(0, dt), limit + 4e-3));
-      h.x = this.wave(at.px, B) * LEN * go + s.x.to(idle * this.rest.side * 0.034, dt);
+      h.x = this.wave(at.px, B) * LEN * go + s.x.to(idle2 * this.rest.side * 0.034, dt);
       h.z = this.wave(at.pz, B) * LEN * go + s.z.to(clamp2(push2 * 36e-4, -0.055, 0.05), dt);
       h.yaw = this.wave(at.pyaw, B) * go;
-      h.roll = this.wave(at.proll, B) * go + s.roll.to(idle * this.rest.side * 0.045, dt);
+      h.roll = this.wave(at.proll, B) * go + s.roll.to(idle2 * this.rest.side * 0.045, dt);
       const t = this.chest;
       t.yaw = this.wave(at.tyaw, B) * go;
       t.roll = this.wave(at.troll, B) * go;
@@ -27411,6 +27411,7 @@ void main() {
   var across = make([0.07, 0.63, 0], [0.05, 0.16, 0, 0.9, 0.12], [-0.3, 0], [0.3, 0, 0.54, 0.28, 0.24, 0.86], [0.25, -0.02, -0.55, 0.25, 0.2, -0.88], [, , 0.25, 0.12], [, , -0.25, -0.05]);
   var skid = make([0.1, 0.64, -0.01], [0.2, 0.48, 0.02, 1.2, 0.06], [-0.26, 0.02], [0.34, -0.02, 0.5, 0.3, 0.18, 0.84], [0.18, -0.2, -0.55, 0.28, -0.1, -0.9], [, , 0.24, 0.15], [, , -0.24, 0]);
   var drag = make([-0.01, 0.71, 0], [0.95, 1, -0.05, 1.35, 0.12], [-0.1, 0.05], [0.3, -0.45, 0.35, 0.18, -0.62, 0.62], [-0.1, -0.52, -0.32, -0.3, -0.7, -0.34], [0.04, , 0.17, 0.62], [-0.21, -0.024, -0.14, 1.35], [-0.7, 0, 0.7, -0.4, 0, 0.9]);
+  var idle = make([-0.05, 0.775, 0.02], [1, 1.12, -0.03, 1.4, 0.02], [-0.05, 0.02], [0.24, -0.58, 0.1, 0.12, -0.9, 0.22], [-0.16, -0.6, -0.04, -0.24, -0.86, 0.16], [0.04, , 0.17, 0.62], [-0.235, -0.024, -0.09, 1.25], [-0.7, 0, 0.7, -0.45, 0, 0.88]);
   var free = [0, 0, 0, 0, 0, 0];
   var held = [
     [cruise, cruise],
@@ -27530,6 +27531,8 @@ void main() {
       /** How far the pushing shoe has come. */
       this.gone = 0;
       this.after = 9;
+      this.parked = 0;
+      this.waited = 0;
       this.dip = 0;
     }
     reset() {
@@ -27603,7 +27606,11 @@ void main() {
         this.off = NaN;
         this.gone = 0;
       }
-      this.shoe += ((p.stroke > 0.05 && p.stroke < 0.94 || p.brake > 0.1 ? 1 : 0) - this.shoe) * (1 - Math.exp(-dt * 20));
+      this.shoe += ((p.stroke > 0.05 && p.stroke < 0.94 || p.brake > 0.1 || this.parked > 0.35 ? 1 : 0) - this.shoe) * (1 - Math.exp(-dt * 20));
+      this.waited = flying || p.locked || p.manual || p.crouch > 0.02 || p.stroke > 0 || p.brake > 0.05 || p.turning > 0.05 || speed > 0.12 ? 0 : this.waited + dt;
+      this.parked += ((this.waited > 0.55 ? 1 : 0) - this.parked) * (1 - Math.exp(-dt * (this.waited ? 6 : 14)));
+      if (this.parked > 2e-3 && !flying) blendAll(w, idle, smooth(this.parked));
+      if (p.turning > 0.01) blendAll(w, wheelie2, 0.6 * p.turning);
       blendAll(w, drag, p.brake);
       if (p.manual) blendAll(w, p.manual > 0 ? wheelie2 : nose, 1);
       if (p.locked || p.falling > 0 && !flying) {
@@ -28272,7 +28279,6 @@ void main() {
           if (miss <= 1e-3) break;
           at3.subVectors(wrist, from).normalize().multiplyScalar(miss * firm);
           b.hips.position.add(at3);
-          window.fold?.(round, at3.x, at3.y, at3.z, b.hips.position.y - top);
         }
       }
       b.neck.quaternion.identity();
