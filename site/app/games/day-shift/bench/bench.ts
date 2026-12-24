@@ -56,7 +56,11 @@ export class Bench{
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;g.fillStyle='#f4f4f4';g.fillRect(0,0,256,256);
   for(let i=0;i<2600;i++){g.fillStyle=`rgba(${i%2?255:150},${i%2?255:150},${i%2?255:150},${i%2?.09:.035})`;g.beginPath();g.arc(Math.random()*256,Math.random()*256,1+Math.random()*3.4,0,7);g.fill();}
   const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(4,4);tex.colorSpace=T.SRGBColorSpace;
-  this.wallMat=new T.MeshStandardMaterial({color:0xe9e3d7,map:tex,roughness:.92});this.wall=new T.Mesh(new T.PlaneGeometry(30,30),this.wallMat);this.wall.position.z=-.06;this.wall.receiveShadow=true;this.scene.add(this.wall);
+  this.wallMat=new T.MeshStandardMaterial({color:0xe9e3d7,map:tex,roughness:.92});
+  // A saw takes a real piece out of the wall, so you can see what is in there.
+  this.wallMat.onBeforeCompile=sh=>{sh.uniforms.uHole=this.hole;sh.vertexShader='varying vec2 vAt;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAt=position.xy;');
+   sh.fragmentShader='varying vec2 vAt;uniform vec4 uHole;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nvec2 cut=abs(vAt-uHole.xy);if(cut.x<uHole.z&&cut.y<uHole.w)discard;');};
+  this.wall=new T.Mesh(new T.PlaneGeometry(30,30),this.wallMat);this.wall.position.z=-.06;this.wall.receiveShadow=true;this.scene.add(this.wall);
   for(const n of ['grip','pinch','point']){const m=prop('close_'+n,{glove});m.scale.setScalar(8.2);m.visible=false;this.grip[n]=m;this.hand.add(m);}
   this.dust=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({toneMapped:false}),90);this.dust.frustumCulled=false;this.dust.count=0;this.scene.add(this.dust);
  }
@@ -64,7 +68,10 @@ export class Bench{
   this.clear();this.wallMat.color.setHex(e.wall);this.power=e.dark?0:1;this.lit=this.power;this.backdrop(true);this.frame(4.3,6.6);this.zoom=this.zoomed=0;
   this.run=make(this,s,e);
  }
- clear(){for(const f of this.tidy.splice(0))f();for(const c of [...this.root.children])discard(c);this.ropes=[];this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
+ /** Middle and half size of the opening in the wall. */
+ private hole={value:new T.Vector4()};
+ cut(x:number,y:number,w:number,h:number){this.hole.value.set(x,y,w/2,h/2);}
+ clear(){this.cut(0,0,0,0);for(const f of this.tidy.splice(0))f();for(const c of [...this.root.children])discard(c);this.ropes=[];this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
  dispose(){this.clear();discard(this.scene);}
  get look():Look{return {ao:.9,reach:.55,glow:.50+.30*(1-this.lit),warm:.6,rich:.10,edge:.30};}
  backdrop(show:boolean,z=-.06){this.wall.visible=show;this.wall.position.z=z;}
@@ -133,6 +140,13 @@ export class Bench{
  private view={w:0,h:0,px:0,x:0,y:0};
  at(nx:number,ny:number):Pt{const v=this.view;return {x:((nx+1)/2*v.w-v.x)/v.px,y:(v.y-(1-ny)/2*v.h)/v.px};}
  screen(p:Pt){const v=this.view;return {x:(v.x+p.x*v.px)/v.w,y:(v.y-p.y*v.px)/v.h};}
+ /** Where words about a spot can go without covering it, the finger or the next thing to touch. */
+ aside(p:Pt){
+  const v=this.view,i=this.inset,s=this.screen(p),next=this.run?.over?null:this.run?.cue(),keep=[p,...(this.pointer.down?[this.pointer]:[]),...(next?[next.from]:[])].map(q=>this.screen(q).y);
+  const top=(i.top+30)/v.h,low=1-(i.bottom+30)/v.h,gap=Math.max(78,v.px*.8)/v.h;let y=s.y,best=-9;
+  for(let k=0;k<=48;k++){const at=top+(low-top)*k/48,score=Math.min(gap,...keep.map(q=>Math.abs(q-at)))*12-Math.abs(at-s.y);if(score>best){best=score;y=at;}}
+  return {x:s.x,y};
+ }
  press(p:Pt){this.pointer={...p,down:true};this.run?.down?.(p);}
  drag(p:Pt){this.pointer.x=p.x;this.pointer.y=p.y;this.run?.move?.(p);}
  release(p:Pt){this.pointer={...p,down:false};this.run?.up?.(p);}

@@ -89,7 +89,7 @@ export class Ops{
 
  // ---------------------------------------------------------------- opening doors
  private makers!:typeof Makers;
- ready(stage:Stage,bench:Bench,makers:typeof Makers){this.stage=stage;this.bench=bench;this.makers=makers;bench.sfx=(s,r)=>this.sfx(s,r);bench.pop=(t,g=true,at)=>{const p=bench.screen(at??{x:0,y:1.7});this.pop(t,g,p.x,p.y);};}
+ ready(stage:Stage,bench:Bench,makers:typeof Makers){this.stage=stage;this.bench=bench;this.makers=makers;bench.sfx=(s,r)=>this.sfx(s,r);bench.pop=(t,g=true,at)=>{const p=bench.aside(at??{x:0,y:1.7});this.pop(t,g,p.x,p.y);};}
  private begin(mode:Mode){if(mode==='city')this.guests.clear();this.wipe=1;this.sfx('whoosh');this.mode=mode;this.pops=[];this.actions=[];}
  private dress(fixed:boolean){const q=this.where==='job'?this.c.active?.call:null;return {upgrades:this.c.upgrades,rank:this.c.rank,fixed,look:q&&!q.story?1+q.at%3:0,who:q?nameOf(q.client):undefined};}
  start(){
@@ -129,7 +129,7 @@ export class Ops{
  /** Tap: finish the sentence first, then move on. */
  next(){if(this.card){const f=this.cardDone;this.card=null;this.cardDone=null;if(this.stage)this.stage.shot=null;f?.();this.refresh();this.change();return;}
   if(!this.talk)return;if(this.talk.shown<this.talk.line[1].length){this.talk.shown=999;this.change();return;}this.sfx('tick');this.advance();}
- pop(text:string,good=true,x=.5,y=.36){this.pops=[{id:++this.n,text,good,x:Math.min(.74,Math.max(.26,x)),y:Math.min(.7,Math.max(.2,y)),until:performance.now()+Math.max(1900,text.length*62)}];this.change();}
+ pop(text:string,good=true,x=.5,y=.36){this.pops=[{id:++this.n,text,good,x:Math.min(.74,Math.max(.26,x)),y:Math.min(.86,Math.max(.13,y)),until:performance.now()+Math.max(1900,text.length*62)}];this.change();}
  note(t:string){this.toast=t;this.toastAt=performance.now()+3400;this.change();}
 
  // ---------------------------------------------------------------- what to do next

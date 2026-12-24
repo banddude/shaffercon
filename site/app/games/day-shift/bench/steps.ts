@@ -168,7 +168,13 @@ const box:Make=(b,s,e)=>{
  const per=2*(W+H),point=(d:number):Pt=>{d=((d%per)+per)%per;const x=frame.position.x,y=frame.position.y;
   if(d<W)return {x:x-W/2+d,y:y+H/2};d-=W;if(d<H)return {x:x+W/2,y:y+H/2-d};d-=H;if(d<W)return {x:x+W/2-d,y:y-H/2};d-=W;return {x:x-W/2,y:y-H/2+d};};
  const trail=new T.InstancedMesh(new T.PlaneGeometry(.17,.17),new T.MeshBasicMaterial({color:0x2b2622}),90),o=new T.Object3D();trail.count=0;trail.frustumCulled=false;b.root.add(trail);
- const inside=new T.Group();inside.add(model(k=>{k.box(0x2c2520,0,0,-.55,W,H,.05,{r:0});k.box(tone.pink,-.1,0,-.42,W*.95,H*.98,.2,{r:.1});}));inside.visible=false;b.root.add(inside);
+ // What the saw leaves: a hole with drywall edges, insulation at the back and shade under the top edge.
+ const inside=new T.Group();inside.add(model(k=>{k.box(0x2c2520,0,0,-1.02,W+.5,H+.5,.05,{r:0});k.box(tone.pink,0,0,-.86,W+.4,H+.4,.24,{r:.12});for(let i=0;i<13;i++)k.ball(i%2?0xf4a9c1:tone.pink,((i*7)%5-2)*.33,1.15-i*.19,-.755,.30,{sx:1.9,sy:.62,sz:.2});
+  for(const x of [-1,1])k.box(0xd9d2c4,x*(W/2+.03),0,-.22,.06,H+.12,.30,{r:0});for(const y of [-1,1])k.box(y>0?0xb9b1a2:0xf1ebdf,0,y*(H/2+.03),-.22,W+.12,.06,.30,{r:0});
+  // Fresh gypsum shows white where the paper tore.
+  for(let i=0;i<34;i++){const d=i/34*2*(W+H),q=d<W?[d-W/2,H/2]:d<W+H?[W/2,H/2-(d-W)]:d<2*W+H?[W/2-(d-W-H),-H/2]:[-W/2,-H/2+(d-2*W-H)],n=.05+.05*((i*37%11)/11);k.box(0xfbf8f1,clamp(q[0],-W/2,W/2),clamp(q[1],-H/2+(Math.abs(q[0])>W/2-.01?.12:0),H/2-(Math.abs(q[0])>W/2-.01?.12:0)),-.055,Math.abs(q[0])<W/2-.01?.26:n,Math.abs(q[0])<W/2-.01?n:.26,.014,{r:0});}}));
+ for(const [w,h,x,y,o] of [[W,H,0,0,.14],[W,.66,0,H/2-.33,.30],[.30,H,-W/2+.15,0,.22],[W,.24,0,H/2-.12,.34]]){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0x1a1310,transparent:true,opacity:o,depthWrite:false}));m.position.set(x,y,-.36);inside.add(m);}
+ inside.visible=false;b.root.add(inside);
  const old=new T.Group();old.add(model(k=>{k.box(0x4d86c2,0,0,-.32,W-.05,H-.05,.62,{r:.08});k.box(0x24486f,0,0,-.02,W-.28,H-.28,.1,{r:.05});for(const y of [1,-1]){k.box(0x4d86c2,0,y*(H/2+.10),.0,.5,.2,.06,{r:.04});k.rod(tone.silver,0,y*(H/2-.12),.03,.07,.08,{rx:half,f:'metal'});}}));b.add(old,1.45,-2.65,.9);old.visible=false;old.scale.setScalar(.7);
  const torque=new Torque(b,e.driver),mark=ring(b,.3,blue);
  const run:Run={hint:'Slide the box outline off the stud. The light turns white when it’s clear.',parts:[0,4],over:null,focus:{x:0,y:.2},
@@ -207,7 +213,7 @@ const box:Make=(b,s,e)=>{
   }};
  function opened(){
   drag=false;b.rest();b.hold('none');const f=frame.position;run.parts=[2,4];phase='set';score-=clamp(mess*.35,0,.4);if(mess>.55)faults.push('ragged');
-  frame.visible=false;trail.visible=false;inside.position.set(f.x,f.y,.03);inside.visible=true;b.sfx('pop');b.burst(f.x,f.y,'dust',18);
+  frame.visible=trail.visible=false;inside.position.set(f.x,f.y,0);inside.visible=true;b.cut(f.x,f.y,W,H);b.sfx('pop');b.burst(f.x,f.y,'dust',18);
   const chunk=b.add(model(k=>k.box(0xf3eee2,0,0,0,W,H,.1,{r:.02})),f.x,f.y,.1);b.tween(.7,k=>{chunk.position.y=f.y-k*k*6;chunk.position.z=.1+k*1.4;chunk.rotation.x=k*2;});
   b.pop(mess<.2?'Clean cut!':mess<.55?'Good. The cover plate forgives a lot.':'A raccoon could have done that.',mess<.55,{x:0,y:2.4});old.visible=true;run.hint='Push the new box in';
  }
