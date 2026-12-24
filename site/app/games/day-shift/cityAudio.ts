@@ -347,6 +347,14 @@ export class CityAudio {
 
   /** Two notes and a point of view. */
   horn(pitch=1,wait=0,loud=.2){const m=this.bus();if(m)m.hit(this.ctx!.currentTime+.004+wait,'horn',pitch,loud,.42);}
+  /** What the company van says when somebody is in the way. */
+  tune(id:string){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.004;
+    if(id==='haircut')for(const [at,s,l] of [[0,0,.20],[.25,-5,.11],[.375,-5,.11],[.50,-3,.20],[.75,-5,.20],[1.25,-1,.20],[1.50,0,.30]])m.hit(t+at,'horn',ratio(s),.17,l);
+    else if(id==='goose')for(const [at,r,v] of [[0,1.62,.15],[.16,1.45,.13],[.46,1.70,.16],[.60,1.50,.12]]){m.hit(t+at,'horn',r,v,.12,'fx',-7);m.hit(t+at+.012,'voice',1.9,v*.7,.09,'fx',-5);}
+    else if(id==='train')for(const [at,l] of [[0,.42],[.55,.80]])for(const s of [-12,-9,-5])m.hit(t+at,'horn',ratio(s),.10,l);
+    else this.horn();
+  }
   /** The van met something, or came back down. */
   crash(k:number,down=false){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.003,p=.92+.16*Math.random();
@@ -397,7 +405,7 @@ export class CityAudio {
     // The street itself. Traffic going by, birds in the morning, crickets at night.
     if(roam){
       const near=game.passing,late=dark||game.hour>19||game.hour<5.6;
-      const soak=game.rain;m.drive(now,soak>.03?'rain':null,.96,(van?.050:.074)*soak,4);
+      const soak=game.rain;m.drive(now,soak>.03?'rain':null,.96,(van?.058:.086)*soak,4);
       m.drive(now,'air',.9,late?.030:.040,2);
       m.drive(now,near.far<26&&!van?'motor':null,.62+.055*near.v,.052/(1+near.far*near.far/26)*Math.min(1,.35+near.v*.12),3);
       if(now>=this.birdAt&&soak<.3){

@@ -1,9 +1,10 @@
 // The Shaffer van, and everybody else on the road. Bodies are lofted from a side view, so the
 // sun rolls over them the way it does over real sheet metal.
 import * as T from 'three';
-import {logoDecal} from '../decal';
+import {inks,logoDecal} from '../decal';
+import {trimOf,trims} from '../vanshop';
 import {art} from './art';
-import {townSkin} from './look';
+import {shared,townSkin} from './look';
 import {dice,M,Mason,type P} from './mason';
 
 const black=0x1b1d20,rubber=0x202225,chrome=0xc9ced2,glassy=0x23303a,sides=[-1,1] as const;
@@ -26,8 +27,8 @@ const face=(b:Mason,s:number,a:P,c:P,d:P,e:P,col:number,kind:number=0,seed=0)=>s
 /** Lamps, plates and lettering lie flat on a nose or a tail. */
 const badge=(b:Mason,z:number,x:number,y:number,w:number,h:number,col:number,kind:number=0,tilt=0)=>{const f=Math.sign(z);if(f>0)b.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z-tilt],[x-w/2,y+h/2,z-tilt],col,kind);else b.quad([x+w/2,y-h/2,z],[x-w/2,y-h/2,z],[x-w/2,y+h/2,z+tilt],[x+w/2,y+h/2,z+tilt],col,kind);};
 
-export function vanBody(b:Mason){
- const paint=0xd3d6d9,lean=(y:number)=>Math.min(0,1.24-y)*1.02;
+export function vanBody(b:Mason,paint=0xd3d6d9){
+ const lean=(y:number)=>Math.min(0,1.24-y)*1.02;
  // The box: straight sides, rounded shoulders, and a windshield that leans back.
  const box=[{z:-2.15,y0:.42,y1:1.90,w:.95,b:.20},{z:-2.10,y0:.37,y1:1.96,w:.985,b:.21},{z:-1.2,y0:.36,y1:1.98,w:.99,b:.21},{z:0,y0:.36,y1:1.98,w:.99,b:.21}].map(c=>slice({...c,t:c.w*.90}));
  const tip=slice({z:1.50,y0:.36,y1:1.97,w:.985,t:.875,b:.20},lean),mid=slice({z:.80,y0:.36,y1:1.98,w:.99,t:.89,b:.21},y=>lean(y)*.45);
@@ -57,19 +58,74 @@ export function vanBody(b:Mason){
  for(let i=0;i<4;i++)badge(b,2.158,0,.80+i*.062,.92,.028,0x6b7075,M.metal);badge(b,2.17,0,.90,.20,.075,0xd8b24a,M.metal);badge(b,2.206,0,.50,.34,.15,0xf4f1e8);
  badge(b,-2.163,0,1.12,.014,1.42,0x8d9296);badge(b,-2.166,0,.72,.36,.17,0xf4f1e8);badge(b,-2.155,0,1.87,.34,.05,0xc42a22,M.lamp);
  {const p=art.van,z=-2.167,y=.90;b.quad([.56,y,z],[-.56,y,z],[-.56,y+.135,z],[.56,y+.135,z],0xffffff,M.art,{u:[p[0],p[1],p[2],p[1],p[2],p[3],p[0],p[3]],ao:.1});}
- // Two bars and a stick of conduit. It is a work van.
+ // Two bars, for whatever has to go up there.
  for(const z of [-1.5,-.3]){b.box(0,2.09,z,1.62,.05,.09,0x4a4f55);for(const s of sides)b.box(s*.74,1.97,z,.08,.13,.09,0x4a4f55);}
- for(const [x,c] of [[.30,0xd6dade],[.42,0xd6dade],[.36,0xe8ebee]] as const)b.rod([x,c===0xe8ebee?2.27:2.19,-1.9],[x,c===0xe8ebee?2.27:2.19,.55],.052,c,{kind:M.metal,n:7});
- for(const x of [-.62,-.24])b.box(x,2.14,-.62,.05,.09,2.5,0xe58a2c);for(let i=0;i<9;i++)b.box(-.43,2.16,-1.72+i*.275,.36,.05,.05,0xd9dde0,{kind:M.metal});
 }
+/** What rides on the rack. */
+function load(kind:string){
+ const g=new T.Group(),b=new Mason();b.at(0,0);
+ if(kind==='surf'){
+  // Nose up front, three fins at the back, and a stripe that has never seen salt.
+  const row=(z:number,w:number,y:number,t:number):P[]=>[[w,y,z],[w*.72,y+t,z],[0,y+t*1.25,z],[-w*.72,y+t,z],[-w,y,z],[-w*.6,y-t*.7,z],[0,y-t,z],[w*.6,y-t*.7,z]];
+  const rows=[[-2.05,.05,2.24,.02],[-1.85,.24,2.21,.045],[-1.2,.36,2.19,.055],[-.2,.40,2.19,.055],[.7,.34,2.22,.05],[1.2,.18,2.27,.035],[1.42,.04,2.31,.015]].map(([z,w,y,t])=>row(z,w,y,t));
+  b.sheet(rows,0xf0ead8,0);for(let i=1;i<rows.length;i++){const [z0,y0]=[rows[i-1][2][2],rows[i-1][2][1]+.006],[z1,y1]=[rows[i][2][2],rows[i][2][1]+.006];b.quad([.075,y0,z0],[-.075,y0,z0],[-.075,y1,z1],[.075,y1,z1],0x2b7fbd,0,{n:[0,1,0]});}
+  for(const x of [-.16,0,.16])b.box(x,2.06-(x?0:.03),-1.62,.02,.18,.18,0x23262b);for(const z of [-1.3,.1])b.box(0,2.25,z,.84,.02,.05,0x23262b);
+ }else if(kind==='ladder'){
+  for(const [x,c] of [[.30,0xd6dade],[.42,0xd6dade],[.36,0xe8ebee]] as const)b.rod([x,c===0xe8ebee?2.27:2.19,-1.9],[x,c===0xe8ebee?2.27:2.19,.55],.052,c,{kind:M.metal,n:7});
+  for(const x of [-.62,-.24])b.box(x,2.14,-.62,.05,.09,2.5,0xe58a2c);for(let i=0;i<9;i++)b.box(-.43,2.16,-1.72+i*.275,.36,.05,.05,0xd9dde0,{kind:M.metal});
+ }else b.box(0,2.13,-.62,1.0,.05,1.0,0x4a4f55,{kind:M.metal});
+ if(!b.empty){const m=b.mesh(townSkin(),'Roof');m.matrixAutoUpdate=true;m.castShadow=true;g.add(m);}
+ let live:((t:number)=>void)|null=null;
+ if(kind==='bulb'){
+  // Screw base, glass and a filament you can see from Pasadena.
+  const metal=new T.MeshStandardMaterial({color:0xb9bfc5,metalness:.9,roughness:.32}),base=new T.Mesh(new T.CylinderGeometry(.235,.20,.44,20),metal);base.position.set(0,2.38,-.62);g.add(base);for(let i=0;i<4;i++){const r=new T.Mesh(new T.TorusGeometry(.235,.026,8,24),metal);r.rotation.x=Math.PI/2;r.position.set(0,2.24+i*.095,-.62);g.add(r);}
+  const pts=[[.205,0],[.23,.10],[.34,.30],[.50,.55],[.575,.82],[.52,1.08],[.35,1.27],[.14,1.36],[0,1.375]].map(([x,y])=>new T.Vector2(x,y)),glass=new T.Mesh(new T.LatheGeometry(pts,28),new T.MeshStandardMaterial({color:0xfff0c9,emissive:0xffc45c,emissiveIntensity:.5,roughness:.12,transparent:true,opacity:.86})),halo=new T.Sprite(new T.SpriteMaterial({map:soft(),color:0xffc66b,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));
+  glass.position.set(0,2.60,-.62);halo.position.set(0,3.35,-.62);halo.scale.setScalar(4.2);g.add(glass,halo);live=t=>{const dark=1-shared.uDay.value,hum=.96+.04*Math.sin(t*61);(glass.material as T.MeshStandardMaterial).emissiveIntensity=(.45+2.3*dark)*hum;halo.material.opacity=.62*dark*hum;};
+ }
+ if(kind==='disco'){
+  // A few hundred little mirrors, each one pointing somewhere slightly different.
+  const tiles=mirrors(),ball=new T.Mesh(new T.SphereGeometry(.56,28,18),new T.MeshStandardMaterial({color:0xffffff,map:tiles,emissive:0xffffff,emissiveMap:tiles,emissiveIntensity:.25,metalness:.35,roughness:.22})),stem=new T.Mesh(new T.CylinderGeometry(.05,.09,.36,12),new T.MeshStandardMaterial({color:0x6d747b,metalness:.8,roughness:.4}));stem.position.set(0,2.32,-.62);ball.position.set(0,2.98,-.62);ball.castShadow=true;g.add(stem,ball);
+  const glints=Array.from({length:7},(_,i)=>{const p=new T.Sprite(new T.SpriteMaterial({map:star(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:0}));p.renderOrder=4;p.position.set(Math.sin(i*2.4)*.50*Math.cos((i%4-1.5)*.42),2.98+Math.sin((i%4-1.5)*.42)*.56,-.62+Math.cos(i*2.4)*.50*Math.cos((i%4-1.5)*.42));g.add(p);return p;});
+  // Spots of light thrown across the street after dark.
+  const n=26,spots=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:soft(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:0}),n),o=new T.Object3D(),hues=[0xff5fa2,0x59c7ff,0xffd166,0x8dff9a,0xb98cff];spots.frustumCulled=false;spots.renderOrder=3;for(let i=0;i<n;i++)spots.setColorAt(i,new T.Color(hues[i%5]));g.add(spots);
+  live=t=>{ball.rotation.y=t*.9;const dark=1-shared.uDay.value,m=spots.material as T.MeshBasicMaterial;(ball.material as T.MeshStandardMaterial).emissiveIntensity=.22+.75*dark;glints.forEach((p,i)=>{const k=Math.max(0,Math.sin(t*(2.1+i*.37)+i*1.9))**9;p.material.opacity=k*(.75+.25*dark);p.scale.setScalar(.25+k*(.55+.35*dark));p.material.rotation=i+t*.3;});m.opacity=.55*dark;spots.visible=dark>.12;if(!spots.visible)return;for(let i=0;i<n;i++){const a=t*.9+i*2.399,r=2.2+((i*37)%23)/23*4.6;o.position.set(Math.sin(a)*r,.05,-.62+Math.cos(a)*r);o.rotation.y=a;o.scale.set(.34+.05*r,1,.30+.13*r);o.updateMatrix();spots.setMatrixAt(i,o.matrix);}spots.instanceMatrix.needsUpdate=true;};
+ }
+ return {g,live};
+}
+let glowDot:T.CanvasTexture|null=null,starDot:T.CanvasTexture|null=null,mirrorMap:T.CanvasTexture|null=null;
+/** Rows of little mirrors with grout between them. */
+function mirrors(){
+ if(mirrorMap)return mirrorMap;const c=document.createElement('canvas');c.width=512;c.height=256;const k=c.getContext('2d')!,r=dice(77);k.fillStyle='#3b4147';k.fillRect(0,0,512,256);
+ for(let y=0;y<16;y++){const n=Math.max(6,Math.round(34*Math.sin((y+.5)/16*Math.PI))),w=512/n;for(let x=0;x<n;x++){const v=r(),l=v<.18?94+r()*4:v<.5?70+r()*16:40+r()*26;k.fillStyle=`hsl(${200+r()*50} ${14+r()*26}% ${l}%)`;k.fillRect(x*w+1.4,y*16+1.4,w-2.8,13.2);}}
+ mirrorMap=new T.CanvasTexture(c);mirrorMap.colorSpace=T.SRGBColorSpace;mirrorMap.wrapS=T.RepeatWrapping;mirrorMap.anisotropy=4;return mirrorMap;
+}
+/** Four points and a hot middle. */
+function star(){
+ if(starDot)return starDot;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d')!;k.translate(32,32);
+ for(let i=0;i<2;i++){k.rotate(Math.PI/2);const g=k.createLinearGradient(-32,0,32,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=g;k.beginPath();k.moveTo(-32,0);k.lineTo(0,-3);k.lineTo(32,0);k.lineTo(0,3);k.fill();}
+ const q=k.createRadialGradient(0,0,0,0,0,12);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=q;k.fillRect(-32,-32,64,64);return starDot=new T.CanvasTexture(c);
+}
+function soft(){if(glowDot)return glowDot;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d')!,r=k.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.35,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=r;k.fillRect(0,0,64,64);return glowDot=new T.CanvasTexture(c);}
 export function van(){
- const root=new T.Group(),body=new T.Group(),skin=townSkin(),b=new Mason();root.add(body);vanBody(b);const shell=b.mesh(skin,'Shaffer van');shell.matrixAutoUpdate=true;shell.castShadow=true;body.add(shell);
- // The real logo, right where it is on the real van.
- for(const s of sides){const d=logoDecal(1.72,{px:1024,rough:.35});d.position.set(s*.976,1.555,-.72);d.rotation.set(0,s*Math.PI/2,0);d.rotateX(-.075);body.add(d);}
+ const root=new T.Group(),body=new T.Group(),skin=townSkin();root.add(body);let shell:T.Mesh|null=null,signs:T.Mesh[]=[],top:ReturnType<typeof load>|null=null,worn='';
+ /** New paint, or something new on the roof. */
+ function dress(paint:string,roof:string){
+  const want=paint+'/'+roof;if(want===worn)return false;const [was,had]=worn.split('/');worn=want;
+  if(paint!==was){
+   const t=trimOf(paint)??trims[0],b=new Mason();vanBody(b,t.color);shell?.removeFromParent();shell?.geometry.dispose();shell=b.mesh(skin,'Shaffer van');shell.matrixAutoUpdate=true;shell.castShadow=shell.receiveShadow=true;body.add(shell);
+   // The real logo, right where it is on the real van.
+   for(const d of signs){d.removeFromParent();d.geometry.dispose();(d.material as T.Material).dispose();}
+   signs=sides.map(s=>{const d=logoDecal(1.72,{px:1024,rough:.35,ink:t.dark?inks.white:inks.light});d.position.set(s*.976,1.555,-.72);d.rotation.set(0,s*Math.PI/2,0);d.rotateX(-.075);body.add(d);return d;});
+  }
+  if(roof!==had){top?.g.removeFromParent();top?.g.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});top=load(roof);body.add(top.g);}
+  return true;
+ }
+ dress('white','ladder');
  const wheels:{pivot:T.Group;hub:T.Mesh;front:boolean}[]=[];
  for(const s of sides)for(const z of [1.44,-1.30]){const w=new Mason();wheel(w,0,0,0,.37,s,true);const hub=w.mesh(skin,'wheel'),pivot=new T.Group();hub.matrixAutoUpdate=true;hub.castShadow=true;pivot.position.set(s*.895,.37,z);pivot.add(hub);root.add(pivot);wheels.push({pivot,hub,front:z>0});}
  let last=0,spin=0,lean=0,dive=0,was=0,bob=0,sag=0,drop=0;
- return {root,/** The springs take the hit. */bounce(k:number){drop-=k*2.4;},animate(t:number,speed:number,steer:number,yaw=steer*speed*.13,slip=0,air=false){
+ return {root,dress,/** The springs take the hit. */bounce(k:number){drop-=k*2.4;},animate(t:number,speed:number,steer:number,yaw=steer*speed*.13,slip=0,air=false){
+  top?.live?.(t);
   const dt=Math.min(.09,Math.max(0,t-last));last=t;spin=(spin+speed*dt/.37)%(Math.PI*2);
   for(const w of wheels){if(w.front)w.pivot.rotation.y=steer*.45;w.hub.rotation.x=spin;}
   // Weight moves the way it does with a thousand pounds of copper in the back.

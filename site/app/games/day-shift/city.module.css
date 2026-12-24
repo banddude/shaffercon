@@ -106,10 +106,7 @@
 .menu button svg{flex:none;color:var(--primary);width:22px;height:22px}
 .menu button[data-main]{grid-column:1/-1;background:var(--primary);color:var(--paper);justify-content:center;font-size:1.08rem;font-weight:800}
 .menu button[data-main] svg{color:inherit}
-.panel .gear{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.5rem;padding:.8rem .95rem;border:1.5px solid var(--line);border-radius:1.05rem;background:var(--paper);color:var(--ink);text-align:left;font-weight:780;font-size:1.02rem}
-.panel .gear:disabled{opacity:.55}
-.gear small{display:block;font-weight:550;font-size:.9rem;color:var(--mute);margin-top:.15rem}
-.gear svg{color:var(--primary);flex:none}
+.shade[data-panel=kit]{background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 50%,transparent),transparent 62%)}
 .progress{display:flex;gap:4px;margin:.7rem 0;max-width:22rem}
 .progress i{height:8px;flex:1;border-radius:5px;background:color-mix(in srgb,currentColor 18%,transparent)}
 .progress i[data-done=true]{background:var(--primary)}

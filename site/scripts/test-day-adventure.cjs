@@ -442,3 +442,17 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  for(let i=0;i<360&&!van.log.air.length;i++)van.tick(1/60,s,c);assert.deepEqual(van.log.air,[r.id]);assert.ok(van.log.list.includes('ramp'));
  console.log('PASS: '+deeds.length+' things on the LA list, counted, paid once and saved.');
 }
+// The van shop: pay once, keep it forever, and no gold until the whole list is done.
+{
+ const {trims,readRig,stock}=load('vanshop'),{deeds}=load('deeds');local.clear();session.clear();
+ assert.equal(new Set(trims.map(t=>t.id)).size,trims.length);for(const t of trims)assert.ok(t.name&&t.line&&t.cost>=0&&(t.slot!=='paint'||Number.isInteger(t.color)),t.id);
+ for(const slot of ['paint','roof','horn'])assert.ok(trims.some(t=>t.slot===slot&&t.id===stock[slot]&&!t.cost),slot+' starts with something free');
+ const g=new Adventure();g.data.money=300;assert.equal(g.fit('midnight'),false,'costs more than you have');assert.equal(g.log.rig.paint,'white');assert.equal(g.data.money,300);
+ assert.equal(g.fit('blue'),true);assert.equal(g.log.rig.paint,'blue');assert.ok(g.log.list.includes('paint'));const left=g.data.money;assert.equal(left,300-250+deeds.find(d=>d.id==='paint').pay);
+ assert.equal(g.fit('white'),true);assert.equal(g.fit('blue'),true);assert.equal(g.data.money,left,'pays once');assert.equal(g.fit('gold'),false);assert.equal(g.fit('rocket'),false);
+ const again=new Adventure();assert.ok(again.load());assert.deepEqual(again.log.rig,{paint:'blue',roof:'ladder',horn:'two',own:['blue']});
+ again.log.list=deeds.map(d=>d.id);assert.equal(again.fit('gold'),true);const third=new Adventure();assert.ok(third.load());assert.equal(third.log.rig.paint,'gold');
+ // Saves from before the shop, and saves somebody has been at.
+ for(const bad of [undefined,null,7,'x',[],{paint:'disco',roof:'purple',horn:9,own:'all'},{paint:'midnight',own:['nope']}])assert.deepEqual(readRig(bad),{...stock,own:[]});
+ console.log('PASS: the van shop charges once, saves, and keeps the gold paint for last.');
+}

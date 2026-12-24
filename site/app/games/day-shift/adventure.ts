@@ -10,6 +10,7 @@ import type {Folk} from './company/favors';
 import {dropIn,rails,skateLines} from './rails';
 import {City,decode,key,activities,gigs,isActivity,type Profile,type Activity,type Stash} from './cityGame';
 import {courses,medal,Rally,type RaceSave} from './rally';
+import {readRig,trimOf,type VanRig} from './vanshop';
 
 type RaceRecord={best:number;stars:number;bolts:number};
 type Jam={x:number;z:number;angle:number;left:number;points:number;landed:number[];practice:boolean;moves:number[];spots:string[];mode:number;mark:number;ride:RideCheckpoint|null;switched:boolean;cam:boolean;best:number;started:boolean};
@@ -18,7 +19,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;
+  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -60,7 +61,7 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {rig:readRig(value?.rig),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -279,6 +280,12 @@ export class Adventure extends City{
  override deed(id:string,by=1,most=false){
    const t=this.log.tally;if(!deedOf(id)||this.race||this.jam||this.log.list.includes(id))return;
    t[id]=most?Math.max(t[id]??0,by):(t[id]??0)+by;this.settle(id);
+ }
+ /** Paint it, put something on the roof or change the horn. Buys it first if it has to. Says no with false. */
+ fit(id:string){
+  const t=trimOf(id),r=this.log.rig;if(!t||t.prize==='list'&&this.log.list.length<deeds.length)return false;
+  if(t.cost&&!r.own.includes(id)){if(this.data.money<t.cost)return false;this.data.money-=t.cost;if(this.home)this.home.money=this.data.money;r.own.push(id);}
+  r[t.slot]=id;if(t.slot==='paint'&&id!=='white')this.deed('paint');this.save();return true;
  }
  /** How far along something on the list is. Half of it is written down somewhere else already. */
  far(id:string){const a=this.data,l=this.log;return id==='stops'?a.visited.length:id==='tape'?l.tape.length:id==='rails'?l.spots.length:id==='ramps'?l.air.length:id==='help'?this.helped:id==='swan'?+a.completed.includes('echo'):id==='dog'?+a.found:l.tally[id]??0;}

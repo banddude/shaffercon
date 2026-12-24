@@ -34,6 +34,8 @@ export function lean(src){
  src=src.replace(/^((?:var|const) ([\w$]+) = )("(?:[^"\\]|\\.)*");$/gm,(all,head,id,text)=>{const k=keys.get(id);if(!k)return all;return head+JSON.stringify(drop.test(k)?'void main(){}':glsl(JSON.parse(text)))+';';});
  src=cut(src,'WebXRManager',`class WebXRManager extends EventDispatcher{constructor(){super();this.enabled=false;this.isPresenting=false;this.cameraAutoUpdate=false;}
  setAnimationLoop(){}dispose(){}hasDepthSensing(){return false;}getDepthSensingMesh(){return null;}getEnvironmentBlendMode(){return undefined;}getSession(){return null;}getCamera(){return null;}updateCamera(){}}`);
+ // Something can be thrown away while its shader is still cooking. The library trips over that and never reports back.
+ const wait='if ( program.isReady() ) {';if(src.split(wait).length!==2)throw new Error('three.js changed how it waits for shaders');src=src.replace(wait,'if ( ! program || program.isReady() ) {');
  return cut(src,'WebXRDepthSensing','class WebXRDepthSensing{}');
 }
 export const leanThree={name:'lean-three',setup(b){b.onLoad({filter:/three[\\/]build[\\/]three\.module\.js$/},a=>({contents:lean(fs.readFileSync(a.path,'utf8')),loader:'js'}));}};

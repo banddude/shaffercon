@@ -13,6 +13,7 @@ import {DeedDone,DeedList,nextDeed} from './DeedList';
 import {deeds,type Deed} from './deeds';
 import type SaveDeskType from './SaveDesk';
 import type PostcardType from './Postcard';
+import type KitType from './Kit';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
 import type {Knock} from './town/clutter';
@@ -33,7 +34,7 @@ import {pages} from './company/book';
 import {upgrades} from './company/logic';
 import {favors} from './company/favors';
 import type {Extra} from './Bonus';
-import {gear,gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
+import {gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
 import {distance,path,type Point,clear} from './travel';
 import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
@@ -53,7 +54,7 @@ import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
 // Everything that is not the city itself arrives after the city does.
-const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Postcard=part<Parameters<typeof PostcardType>[0]>(()=>import('./Postcard')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
+const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Postcard=part<Parameters<typeof PostcardType>[0]>(()=>import('./Postcard')),Kit=part<Parameters<typeof KitType>[0]>(()=>import('./Kit')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
  OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView})),'story'),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
@@ -103,14 +104,14 @@ export default function DayShift({auto}:{auto?:string}){
  const slide=useRef(false),blimp=useRef(false);
  /** Two notes. If anybody else is driving, they answer. */
  function honk(){
-   if(!game.driving||phase.current!=='play')return;audio.horn();feel(1);
+   if(!game.driving||phase.current!=='play')return;audio.tune(game.log.rig.horn);feel(1);
    const cars=Math.min(2,world.current?.honk?.(performance.now()/1000)??0);for(let i=0;i<cars;i++)audio.horn(1.16-i*.34,.46+i*.31,.09);
  }
  function release(){
    pressed.current.clear();slide.current=game.hand=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
-   if(mode!=='camera'&&mode!=='street')game.camera=null;
+   if(mode!=='camera'&&mode!=='street')game.camera=mode==='kit'&&!plain.current&&!game.boating&&!game.race&&!game.jam?{yaw:NaN,range:9,van:true,frame:window.innerWidth>window.innerHeight?{x:.27,y:.5,w:.54,h:1}:{x:.5,y:.21,w:1,h:.42}}:null;
    if(mode!=='finale')game.flight=null;
    if(mode==='phone'){ops.sync();ops.panel='phone';}
    if(mode==='map'){
@@ -295,7 +296,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0};let bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0};let losses=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -311,6 +312,14 @@ export default function DayShift({auto}:{auto?:string}){
     slow=true;plain.current=true;game.call=null;world.current?.close();world.current=null;
     void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));});
    }
+   /** Phones take the graphics away when they are short on memory, usually while you are off answering a text. Build it all again and carry on. */
+   function lost(e:Event){
+    e.preventDefault();if(disposed||slow)return;if(++losses>3){useFlat();return;}
+    const room=ops.mode!=='city';try{world.current?.close();}catch{}world.current=null;setReady(false);
+    if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera)show('play');
+    const again=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',again,{once:true});else void setup();};
+    window.setTimeout(again,300);
+   }
    async function setup(){
     if(typeof WebGL2RenderingContext==='undefined'){useFlat();return;}
     let timer=0;
@@ -322,17 +331,16 @@ export default function DayShift({auto}:{auto?:string}){
      // Let the loading screen paint before the city takes over the main thread.
      await new Promise<void>(done=>requestAnimationFrame(()=>window.setTimeout(done,40)));
      if(disposed||slow)return;const built=await renderCity(canvas,game,people);if(disposed||slow){built.close();return;}
-     world.current=built;timer=window.setTimeout(useFlat,30000);
+     world.current=built;timer=window.setTimeout(useFlat,30000);canvas.addEventListener('webglcontextlost',lost,{once:true});
      // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
      const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
-     await Promise.all([inside?furnish():null,world.current.warm?.()]);if(disposed||slow)return;window.clearTimeout(timer);
+     const gone=()=>disposed||slow||world.current!==built;await Promise.all([inside?furnish():null,world.current.warm?.()]);if(gone())return;window.clearTimeout(timer);
      // Somebody may still be skating on the loading screen. Wait for them at the door.
-     const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(disposed||slow)return;}
+     const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(gone())return;}
      world.current.draw(0,.01,false);
      if(opening.current)begin();opening.current=false;if(!inside)window.setTimeout(()=>void furnish().catch(()=>{}),900);
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
-     canvas.addEventListener('webglcontextlost',useFlat,{once:true});
     }catch(e){console.error('Day Shift could not start in 3D',e);useFlat();}
     finally{window.clearTimeout(timer);}
    }
@@ -384,7 +392,7 @@ export default function DayShift({auto}:{auto?:string}){
      if(now-refresh>(mode==='play'?110:58)){update();refresh=now;game.helped=ops.c.helped.length;}
     }
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
-    const live=['play','rush','jam','win','finish','camera','street','finale'].includes(mode);
+    const live=['play','rush','jam','win','finish','camera','street','finale'].includes(mode)||mode==='kit'&&!!game.camera;
     if(live&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
      try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,live?dt:0,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
@@ -574,7 +582,7 @@ export default function DayShift({auto}:{auto?:string}){
       <button aria-label="Pause" onClick={()=>show('pause')}><Pause size={20} fill="currentColor"/></button>
      </div>
     </div>
-    {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
+    {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear and van shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
     {ride!=='skate'&&!flatView&&!game.boating&&hired()&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
     {won&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
     {ride!=='skate'&&<button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>}
@@ -606,6 +614,7 @@ export default function DayShift({auto}:{auto?:string}){
    {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
    {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
    {screen==='camera'&&game.camera&&<Postcard shot={game.camera} place={near?byId[near].name:district} stamps={a.photos.length+' of 11 stamps'} hint={near?a.photos.includes(near)?'Got this one':'New stop!':'Stand by a landmark'} time={clock} hour={game.hour} raining={game.rain>.4} plain={flatView} posing={ride==='foot'&&!game.boating} still={still} onSnap={snapped} done={play}/>}
+   {screen==='kit'&&<div className={s.shade} data-panel="kit"><Kit game={game} shot={game.camera?.van?game.camera:null} change={()=>{ops.sync();update();}} horn={id=>audio.tune(id)} done={play}/></div>}
    {screen==='map'&&<MapBook {...mapProps} mini={false}/>}
    {screen==='job'&&job&&(ActivityPanel?
     <ActivityPanel seed={job.stash.seed} initial={job.stash.text} onFeedback={feedback} onExit={exitJob} onWin={exitJob}
@@ -626,7 +635,7 @@ export default function DayShift({auto}:{auto?:string}){
        setResult(state.score);game.log.scores[job.id]=Math.max(game.log.scores[job.id]||0,state.score);reward(job.id);
       }else game.save();}}
      onWin={()=>{reward(job.id);exitJob();}} onExit={exitJob}/>)}
-   {['talk','pause','kit','win','deeds'].includes(screen)&&<div className={s.shade} data-panel={screen}>
+   {['talk','pause','win','deeds'].includes(screen)&&<div className={s.shade} data-panel={screen}>
     <section className={s.panel} role="dialog" aria-modal="true" aria-labelledby="conversation">
      {screen==='talk'&&<>
       {close}<div className={s.tag}><MessageCircle size={16}/>{person.who} · {byId[speaker].district}</div>
@@ -648,7 +657,7 @@ export default function DayShift({auto}:{auto?:string}){
        {!game.boating&&<button onClick={()=>show('dispatch')}><Radio/>Side gigs</button>}
        {(ride==='skate'||hasBoard)&&<button onClick={()=>act('moves')}><BookOpen/>Skate list</button>}
        <button onClick={()=>show('deeds')}><ListChecks/>LA list {game.log.list.length}/{deeds.length}</button>
-       <button onClick={()=>show('kit')}><Backpack/>Gear</button>
+       <button onClick={()=>show('kit')}><Backpack/>Gear and van</button>
        <button onClick={pose}><Camera/>Camera</button></>}
        <button aria-pressed={sound} onClick={()=>soundToggle()}>{sound?<Volume2/>:<VolumeX/>}{sound?'Sound on':'Sound off'}</button>
        {a.completed.includes('station')&&<button aria-pressed={a.companion} onClick={()=>{a.companion=!a.companion;game.save();update();}}><PawPrint/>{a.companion?'Leave Pancake home':'Bring Pancake'}</button>}
@@ -660,14 +669,6 @@ export default function DayShift({auto}:{auto?:string}){
       <small>{done} of 11 city stops · {a.visited.length} places visited · {game.saving?'Saved in this browser.':'Storage unavailable. Closing this tab can lose progress.'}</small>
      </>}
      {screen==='deeds'&&<>{close}<DeedList game={game} done={play}/></>}
-     {screen==='kit'&&<>
-      {close}<div className={s.tag}>Your cash · ${a.money}</div>
-      <h2 id="conversation" className="sc-display">Gear shop</h2>
-      {gear.map(g=><button className={s.gear} key={g.id} disabled={a.owned.includes(g.id)||a.money<g.cost} onClick={()=>{game.buy(g.id);update();}}>
-       <span>{g.name}<small>{g.detail}</small></span>{a.owned.includes(g.id)?<Check/>:'$'+g.cost}
-      </button>)}
-      <div className={s.row}><button autoFocus className={s.primary} onClick={play}>Back to LA <ArrowRight size={17}/></button></div>
-     </>}
      {screen==='win'&&<>
       <div className={s.tag}><Zap size={18} fill="currentColor"/>{done}/11 jobs · ${a.money}</div>
       <h2 id="conversation" className="sc-display">{done===11?'LA lights up!':'Job complete'}</h2>

@@ -12,7 +12,7 @@ import {readBoard} from '../night-shift/puzzleSave';
 import {makeGrid} from '../night-shift/gridLogic';
 
 /** A framed shot. With `at` it is a conversation, without it a postcard: how high the lens is, what you are doing with your arms, what time the sun thinks it is, and which part of the screen is the picture. */
-export type Shot={yaw:number;range:number;at?:Point;tilt?:number;hour?:number;rain?:boolean;pose?:[Act,Mood];frame?:{x:number;y:number;w:number;h:number}};
+export type Shot={yaw:number;range:number;at?:Point;tilt?:number;hour?:number;rain?:boolean;/** Pointed at the van instead of at you, and what it is trying on. */van?:boolean;wear?:{paint:string;roof:string};pose?:[Act,Mood];frame?:{x:number;y:number;w:number;h:number}};
 type Mission={who:string;title:string;pitch:string;verb:string;type:'hunt'|'delivery'|'dog'|'buoys'|JobKind|number;pay:number};
 export const tasks:Record<string,Mission>={
  shop:{who:'Jo',title:'First call',pitch:'The crew is ready, but half the garage is dark. Route power to the block and I’ll put you on the dispatch board.',verb:'Fix the outage',type:0,pay:45},

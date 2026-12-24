@@ -58,6 +58,7 @@ export default function GamePage() {
             <h3>Off the clock</h3>
             <p>Press Free roam on the first screen and the whole city is yours, no job required. Walk it, skate it or take the van. The traffic is real, and it has opinions. A day takes about eighteen minutes, so stick around for the sunset, the city lights and, once in a while, actual rain.</p>
             <p>If you want something dumb to do, the LA list has {deeds.length} ideas. Take the van off a ramp. Pop a fire hydrant. Wait for a walk signal, like nobody in Los Angeles ever has. Each one pays. When you find a good spot, open the camera, strike a pose, pick your light and send somebody a postcard.</p>
+            <p>All that money has to go somewhere. Tap it to visit the van shop: new paint, a new horn, and a disco ball for the roof if that is the kind of contractor you are.</p>
             <p>Somebody under a blue exclamation point needs a hand: a coffee cart with no power, a busker with a dead amp, a shed with very big plans. You can also rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />

@@ -36,7 +36,7 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
-import {backup,block,peek,post} from './footing';
+import {backup,block,measure,peek,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,sightline,type Point,type Spot} from './travel';
 
@@ -86,6 +86,7 @@ function badge(done:boolean){
 
 /** How bright the camera is set outdoors. */
 const outside=.72;
+const vanGap={d:9,nx:0,nz:1};
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
  const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
@@ -108,7 +109,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
  const pivotCorrection=new T.Vector3();
  let who=me(),rank=0,boarding=false;
- const actor=new Person(dress(who)),truck=van(),deck=makeDeck(),dog=puppy(),boat=swan();
+ const actor=new Person(dress(who)),truck=van(),deck=makeDeck(),dog=puppy(),boat=swan();truck.dress(game.log.rig.paint,game.log.rig.roof);
  scene.add(actor.root,truck.root,deck,dog.root,boat);
  const badgeMat=[badge(false),badge(true)];
  const shade=new T.MeshBasicMaterial({color:paint.edge,opacity:.16,transparent:true,depthWrite:false});
@@ -152,9 +153,11 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     const w=late[i],o=w.npc.root,d=q.on?distance(q,p):99;o.visible=q.on&&d<58;if(!o.visible)return;
     if(w.busy&&t>w.busy){w.busy=0;w.npc.play('none','calm');}
     // Two out of three people own an umbrella. The third one runs his car wash.
+    // Point a camera at people and they can't help it.
+    if(game.camera&&!game.camera.at&&!game.camera.van&&!w.busy&&d<9){w.busy=t+2.6;w.npc.play((['wave','cheer','thumbs','dance'] as const)[i%4],'happy');}
     const shut=dew.rain<.22||i%3===2;w.dry=clamp(w.dry+(shut?-1:1)*dt*2.6,0,1);if(!w.busy)w.npc.play(w.dry>.05?'thumbs':'none');
     const k=(t-w.hop)/.52,up=k>=0&&k<1?.62*Math.sin(pi*k):0,run=t-w.hop<2.4;w.out+=((run?1.05:0)-w.out)*(1-Math.exp(-dt*(run?8:1.6)));
-    o.position.set(q.x-Math.cos(q.yaw)*w.out,up,q.z+Math.sin(q.yaw)*w.out);o.rotation.y=w.busy&&d<9?Math.atan2(p.x-q.x,p.z-q.z):q.yaw;o.scale.setScalar(.3+.7*q.shown);
+    o.position.set(q.x-Math.cos(q.yaw)*w.out,up,q.z+Math.sin(q.yaw)*w.out);o.rotation.y=w.busy&&d<9?game.camera&&!game.camera.at?Math.atan2(camera.position.x-q.x,camera.position.z-q.z):Math.atan2(p.x-q.x,p.z-q.z):q.yaw;o.scale.setScalar(.3+.7*q.shown);
     if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t)){shout('van',t,9);game.deed('scram');}
     if(d<9&&!(up&&game.driving))game.bumps.push(post(o.position.x,o.position.z,.24,1.7));w.npc.update(t,dt,q.v);
    });
@@ -306,6 +309,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      if(shot.at){
       const tall=clamp(1.15-camera.aspect,0,.6);camera.position.set(shot.at.x+Math.sin(shot.yaw)*(shot.range+tall*.9),1.62,shot.at.z+Math.cos(shot.yaw)*(shot.range+tall*.9));camera.lookAt(shot.at.x,1.16-tall*.55,shot.at.z);
       if(Math.abs(camera.fov-44)>.05){camera.fov=44;camera.updateProjectionMatrix();}
+     }else if(shot.van){
+      // Out on the lot. Find the side with the most room, then drift back and forth across it.
+      const v=a.van,tilt=.13,f=shot.frame??{x:.5,y:.5,w:1,h:1},roof=shot.wear?.roof??game.log.rig.roof,tall=roof==='bulb'?4.1:roof==='disco'?3.6:2.6,far=Math.max(5.9/(.768*camera.aspect*f.w),(tall+.7)/(.768*f.h),6.4);
+      if(Number.isNaN(shot.yaw)){let best=-9;for(let i=0;i<24;i++){const y=i*pi/12,room=Math.min(...[-.3,0,.3].map(o=>backup(v.x,v.z,Math.sin(y+o),Math.cos(y+o),far,1.4,2.8))),score=room/far*2.4+.7*Math.cos(y-v.angle-.75);if(score>best){best=score;shot.yaw=y;}}}
+      const y=shot.yaw+.42*Math.sin(t*.42),room=backup(v.x,v.z,Math.sin(y),Math.cos(y),far*Math.cos(tilt),1.4,1.2+far*Math.sin(tilt)),mid=tall*.46;
+      camera.position.set(v.x+Math.sin(y)*room,mid+room*Math.tan(tilt),v.z+Math.cos(y)*room);camera.lookAt(v.x,mid,v.z);if(Math.abs(camera.fov-42)>.05){camera.fov=42;camera.updateProjectionMatrix();}
+      if(shot.frame){const ox=(.5-f.x)*W,oy=(.5-f.y)*H,q=camera.view;if(!q?.enabled||q.offsetX!==ox||q.offsetY!==oy||q.width!==W||q.height!==H)camera.setViewOffset(W,H,ox,oy,W,H);}
      }else{
       // Your own camera. It goes all the way around you, low or high, and stays out of the walls.
       const tilt=shot.tilt??.12,sy=Math.sin(shot.yaw),sz=Math.cos(shot.yaw),flat=Math.cos(tilt)*shot.range,rise=Math.sin(tilt)*shot.range,up=(game.driving?truck.root:actor.root).position.y+(game.driving?1.2:game.boating?.95:skating?.72:1.02)+shot.range*.035;
@@ -340,7 +350,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      eye.set(p.x,groundLift,p.z);
      focus.lerp(eye,snap?1:1-Math.exp(-(game.driving?14:18)*dt));
      const fast=clamp(game.speed/18,0,1),tilt=skating?0:game.tilt,arm=(chase.d+fast*(game.driving?2.2:1.1))*(1-wide*.12)*(skating?1:game.zoom),lofty=(chase.h-chase.y)*(skating?1:game.zoom),angle=Math.atan2(lofty,arm)+tilt,reach=Math.hypot(arm,lofty),far=Math.max(.8,Math.cos(angle)*reach),rise=Math.max(.35-chase.y,Math.sin(angle)*reach);
-     const open=(yaw:number)=>sightline(p,Math.sin(yaw),-Math.cos(yaw),far,rise);
+     // Your own van counts as a wall when you are standing next to it.
+     const wall=!game.driving&&Math.hypot(p.x-a.van.x,p.z-a.van.z)<far+3.2?block(a.van.x,a.van.z,2.0,4.5,a.van.angle):null;
+     const open=(yaw:number)=>{
+      const sx=Math.sin(yaw),cz=-Math.cos(yaw),room=sightline(p,sx,cz,far,rise);
+      if(wall)for(let d=.4;d<=room&&1.18+rise*d/far<2.25;d+=.2)if(measure(wall,p.x-sx*d,p.z-cz*d,vanGap).d<.28)return Math.max(.7,d-.35);
+      return room;
+     };
      // Backed up against a building, look along the wall instead of into it.
      if(game.swung>1.9&&open(game.look)<far*.62){
       let best=0;
@@ -364,14 +380,14 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
    if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
-   first=false;lastTitle=intro;town.step(p.x,p.z,t);
+   const hub=shot?.van?a.van:p;first=false;lastTitle=intro;town.step(hub.x,hub.z,t);
    for(const plot of plots){
     const {x,z}=plot.position;
     if(shot||race){
       // A close-up should never put the lens inside the neighbor’s building.
-      const dx=camera.position.x-p.x,dz=camera.position.z-p.z;
-      const k=clamp(((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz),0,1);
-      plot.visible=Math.abs(x-p.x-dx*k)>6.04||Math.abs(z-p.z-dz*k)>4.55;
+      const dx=camera.position.x-hub.x,dz=camera.position.z-hub.z;
+      const k=clamp(((x-hub.x)*dx+(z-hub.z)*dz)/(dx*dx+dz*dz),0,1);
+      plot.visible=Math.abs(x-hub.x-dx*k)>6.04||Math.abs(z-hub.z-dz*k)>4.55;
     }else plot.visible=true;
    }
    const style=game.skate?.pose(game.jump);
@@ -379,10 +395,10 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    const riding=skating&&!!style&&!intro,down=riding&&game.skate.bailed,hx=Math.sin(a.angle),hz=Math.cos(a.angle),off=riding?style.shift??0:0,lifted=riding?game.lift:0;
    actor.root.visible=!game.driving||intro;
    // Hold still for the camera, and turn to face it when it wanders off.
-   const selfie=!!shot&&!shot.at&&!intro;if(selfie){const off=Math.atan2(Math.sin(shot.yaw-stance),Math.cos(shot.yaw-stance));if(!posed)stance=shot.yaw;else{if(Math.abs(off)>1.15)facing=true;if(facing){stance+=off*(1-Math.exp(-dt*6));if(Math.abs(off)<.06)facing=false;}}}
+   const selfie=!!shot&&!shot.at&&!shot.van&&!intro;if(selfie){const off=Math.atan2(Math.sin(shot.yaw-stance),Math.cos(shot.yaw-stance));if(!posed)stance=shot.yaw;else{if(Math.abs(off)>1.15)facing=true;if(facing){stance+=off*(1-Math.exp(-dt*6));if(Math.abs(off)<.06)facing=false;}}}
    const lock=riding?game.skate.lock:null,sink=intro||game.boating?0:lock?lock.rail.kind==='curb'?-DIP:0:step(p.x,p.z);
    actor.root.position.set(intro?shop.x+1.22:p.x-hz*off,intro?0:(down?0:jump)+lifted+sink+(game.boating?.58:0),intro?shop.z+7.3:p.z+hx*off);
-   actor.root.rotation.set(riding&&!down?-game.slope:0,intro?.32:selfie&&!game.boating&&!riding?stance:a.angle,0);
+   actor.root.rotation.set(riding&&!down?-game.slope:0,intro?.32:selfie&&!game.boating&&!riding?stance:a.angle,0);if(truck.dress(shot?.wear?.paint??game.log.rig.paint,shot?.wear?.roof??game.log.rig.roof))live(truck.root);
    if(skating!==boarding){boarding=skating;actor.restyle(dress(who,rank,skating));}
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
@@ -513,16 +529,16 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    {let n=0;for(const w of walkers){const o=w.npc.root;if(!o.visible||w.dry<.04)continue;const h=(w.npc.style.height??1)*o.scale.x,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),k=w.dry*w.dry*(3-2*w.dry),lx=-.16*h,lz=.32*h;matrix.position.set(o.position.x+c*lx+s*lz,o.position.y+1.20*h,o.position.z-s*lx+c*lz);matrix.rotation.set(-.14+.03*Math.sin(t*2.1+n),o.rotation.y,.05*Math.sin(t*1.3+n*2),'YXZ');matrix.scale.set((.18+.82*k)*h,h,(.18+.82*k)*h);matrix.updateMatrix();shelter.setMatrixAt(n,matrix.matrix);shelter.setColorAt(n,cloth.setHex(canopies[walkers.indexOf(w)*5%7]));n++;}matrix.scale.setScalar(1);shelter.count=n;shelter.visible=n>0;if(n){shelter.instanceMatrix.needsUpdate=true;if(shelter.instanceColor)shelter.instanceColor.needsUpdate=true;}}
    rain.step(dt,camera,p.x,p.z);if(sky.step(t,dt,p.x,p.z,light,dew.cloud,game.look)&&!game.flight)fuss.push({kind:'parrots',force:1});
    // Talk of the town.
-   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.scale.set(bw*near,bh*near,1);
-    // Keep the whole sentence on the screen, even when the person saying it is at the edge.
-    const at=eye.copy(chat.s.position).project(camera).x,half=bw*near/2/(away*Math.tan(camera.fov*pi/360)*camera.aspect);chat.s.center.x=.5+clamp(Math.max(0,at+half-.97)-Math.max(0,-.97-at+half),-half*.8,half*.8)/(2*half);}}
+   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);const away=camera.position.distanceTo(chat.s.position),tall=camera.aspect<.9,near=clamp(away/(tall?8.4:7.2),.16,2.6)*k;chat.s.visible=away>1.7;chat.s.scale.set(bw*near,bh*near,1);
+    // Keep the whole sentence on the screen, even when the person saying it is at the edge, and out from under the buttons.
+    const at=eye.copy(chat.s.position).project(camera).x,up=eye.y,high=away*Math.tan(camera.fov*pi/360),half=bw*near/2/(high*camera.aspect),right=tall&&up+bh*near/high>.56?.52:.97;chat.s.center.x=.5+clamp(Math.max(0,at+half-right)-Math.max(0,-.97-at+half),-half*.94,half*.94)/(2*half);}}
    else if(dt&&!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
     if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout(dew.rain>.4&&Math.random()<.7?'rain':'hello',t,3,dew.rain>.4?'shrug':'wave');
    }
    // Live shadows fall the same way as the painted ones. The fill rides with the lens.
-   sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position.set(p.x,0,p.z));
-   fill.position.copy(camera.position);fill.target.position.set(p.x,1,p.z);
+   sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position.set(hub.x,0,hub.z));
+   fill.position.copy(camera.position);fill.target.position.set(hub.x,1,hub.z);
    // A talk on the sidewalk gets a real lens. Everything else stays sharp, because you are going there.
    const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):selfie&&shot.range<7&&!game.driving?camera.position.distanceTo(eye.set(p.x,1.2,p.z)):0;
    lens={...street,glow:late?1.25:.6,focus:close?shot?.at?[close+1.4,close+12,.9]:[close+2.6,close+30,clamp((7-shot!.range)/3,0,1)*.62]:undefined};film.render(scene,camera,lens);
