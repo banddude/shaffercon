@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core');const cp=require('child_process');
  await p.addInitScript(()=>{window.__at={};for(const e of ['day-shift-here','day-shift-built','day-shift-playing','day-shift-ready'])addEventListener(e,()=>window.__at[e]=Math.round(performance.now()));});
  const play=async()=>{await p.getByRole('button',{name:'Free roam'}).click();await p.waitForFunction(()=>window.__at['day-shift-playing']||[...document.querySelectorAll('button')].some(b=>b.textContent==='Drop in'&&(b.click(),true))&&0,null,{timeout:60000,polling:100});};
  await p.goto(url);await play();console.log('first',await p.evaluate(()=>JSON.stringify({...window.__at,tight:!!document.querySelector('style[data-day-shift]')})));
- await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&r.active;},null,{timeout:60000,polling:400});
+ for(let i=0;i<150;i++){if(await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.active;}))break;await p.waitForTimeout(400);}
  console.log('kept',await p.evaluate(async()=>{const o={};for(const k of await caches.keys())o[k]=(await (await caches.open(k)).keys()).length;return JSON.stringify(o);}),'asked by worker',asked.filter(x=>x.endsWith('(sw)')).length,JSON.stringify(asked.filter(x=>x.endsWith('(sw)')).slice(0,30)));
  // once more so the page itself is in the copy, then pull the plug
  await p.reload();await p.waitForTimeout(1500);srv.kill();await new Promise(r=>setTimeout(r,400));asked=[];
