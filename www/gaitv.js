@@ -8363,14 +8363,14 @@
         object.geometry = serialize(meta.geometries, this.geometry);
         const parameters = this.geometry.parameters;
         if (parameters !== void 0 && parameters.shapes !== void 0) {
-          const shapes = parameters.shapes;
-          if (Array.isArray(shapes)) {
-            for (let i = 0, l = shapes.length; i < l; i++) {
-              const shape = shapes[i];
+          const shapes2 = parameters.shapes;
+          if (Array.isArray(shapes2)) {
+            for (let i = 0, l = shapes2.length; i < l; i++) {
+              const shape = shapes2[i];
               serialize(meta.shapes, shape);
             }
           } else {
-            serialize(meta.shapes, shapes);
+            serialize(meta.shapes, shapes2);
           }
         }
       }
@@ -8411,7 +8411,7 @@
         const materials = extractFromCache(meta.materials);
         const textures = extractFromCache(meta.textures);
         const images = extractFromCache(meta.images);
-        const shapes = extractFromCache(meta.shapes);
+        const shapes2 = extractFromCache(meta.shapes);
         const skeletons = extractFromCache(meta.skeletons);
         const animations = extractFromCache(meta.animations);
         const nodes = extractFromCache(meta.nodes);
@@ -8419,7 +8419,7 @@
         if (materials.length > 0) output.materials = materials;
         if (textures.length > 0) output.textures = textures;
         if (images.length > 0) output.images = images;
-        if (shapes.length > 0) output.shapes = shapes;
+        if (shapes2.length > 0) output.shapes = shapes2;
         if (skeletons.length > 0) output.skeletons = skeletons;
         if (animations.length > 0) output.animations = animations;
         if (nodes.length > 0) output.nodes = nodes;
@@ -12502,18 +12502,18 @@
      * @param {XRReferenceSpace} referenceSpace - The reference space.
      * @return {WebXRController} A reference to this instance.
      */
-    update(inputSource, frame, referenceSpace) {
+    update(inputSource, frame2, referenceSpace) {
       let inputPose = null;
       let gripPose = null;
       let handPose = null;
       const targetRay = this._targetRay;
       const grip = this._grip;
       const hand = this._hand;
-      if (inputSource && frame.session.visibilityState !== "visible-blurred") {
+      if (inputSource && frame2.session.visibilityState !== "visible-blurred") {
         if (hand && inputSource.hand) {
           handPose = true;
           for (const inputjoint of inputSource.hand.values()) {
-            const jointPose = frame.getJointPose(inputjoint, referenceSpace);
+            const jointPose = frame2.getJointPose(inputjoint, referenceSpace);
             const joint2 = this._getHandJoint(hand, inputjoint);
             if (jointPose !== null) {
               joint2.matrix.fromArray(jointPose.transform.matrix);
@@ -12545,7 +12545,7 @@
           }
         } else {
           if (grip !== null && inputSource.gripSpace) {
-            gripPose = frame.getPose(inputSource.gripSpace, referenceSpace);
+            gripPose = frame2.getPose(inputSource.gripSpace, referenceSpace);
             if (gripPose !== null) {
               grip.matrix.fromArray(gripPose.transform.matrix);
               grip.matrix.decompose(grip.position, grip.rotation, grip.scale);
@@ -12566,7 +12566,7 @@
           }
         }
         if (targetRay !== null) {
-          inputPose = frame.getPose(inputSource.targetRaySpace, referenceSpace);
+          inputPose = frame2.getPose(inputSource.targetRaySpace, referenceSpace);
           if (inputPose === null && gripPose !== null) {
             inputPose = gripPose;
           }
@@ -13483,6 +13483,26 @@
      */
     clone() {
       return new this.constructor().copy(this);
+    }
+  };
+  var CanvasTexture = class extends Texture {
+    /**
+     * Constructs a new texture.
+     *
+     * @param {HTMLCanvasElement} [canvas] - The HTML canvas element.
+     * @param {number} [mapping=Texture.DEFAULT_MAPPING] - The texture mapping.
+     * @param {number} [wrapS=ClampToEdgeWrapping] - The wrapS value.
+     * @param {number} [wrapT=ClampToEdgeWrapping] - The wrapT value.
+     * @param {number} [magFilter=LinearFilter] - The mag filter value.
+     * @param {number} [minFilter=LinearMipmapLinearFilter] - The min filter value.
+     * @param {number} [format=RGBAFormat] - The texture format.
+     * @param {number} [type=UnsignedByteType] - The texture type.
+     * @param {number} [anisotropy=Texture.DEFAULT_ANISOTROPY] - The anisotropy value.
+     */
+    constructor(canvas, mapping, wrapS, wrapT, magFilter, minFilter, format, type, anisotropy) {
+      super(canvas, mapping, wrapS, wrapT, magFilter, minFilter, format, type, anisotropy);
+      this.isCanvasTexture = true;
+      this.needsUpdate = true;
     }
   };
   var DepthTexture = class extends Texture {
@@ -15617,8 +15637,8 @@
     let isAnimating = false;
     let animationLoop = null;
     let requestId = null;
-    function onAnimationFrame(time, frame) {
-      animationLoop(time, frame);
+    function onAnimationFrame(time, frame2) {
+      animationLoop(time, frame2);
       requestId = context.requestAnimationFrame(onAnimationFrame);
     }
     return {
@@ -18322,30 +18342,30 @@
   function WebGLObjects(gl, geometries, attributes, info) {
     let updateMap = /* @__PURE__ */ new WeakMap();
     function update(object) {
-      const frame = info.render.frame;
+      const frame2 = info.render.frame;
       const geometry = object.geometry;
       const buffergeometry = geometries.get(object, geometry);
-      if (updateMap.get(buffergeometry) !== frame) {
+      if (updateMap.get(buffergeometry) !== frame2) {
         geometries.update(buffergeometry);
-        updateMap.set(buffergeometry, frame);
+        updateMap.set(buffergeometry, frame2);
       }
       if (object.isInstancedMesh) {
         if (object.hasEventListener("dispose", onInstancedMeshDispose) === false) {
           object.addEventListener("dispose", onInstancedMeshDispose);
         }
-        if (updateMap.get(object) !== frame) {
+        if (updateMap.get(object) !== frame2) {
           attributes.update(object.instanceMatrix, gl.ARRAY_BUFFER);
           if (object.instanceColor !== null) {
             attributes.update(object.instanceColor, gl.ARRAY_BUFFER);
           }
-          updateMap.set(object, frame);
+          updateMap.set(object, frame2);
         }
       }
       if (object.isSkinnedMesh) {
         const skeleton = object.skeleton;
-        if (updateMap.get(skeleton) !== frame) {
+        if (updateMap.get(skeleton) !== frame2) {
           skeleton.update();
-          updateMap.set(skeleton, frame);
+          updateMap.set(skeleton, frame2);
         }
       }
       return buffergeometry;
@@ -22931,9 +22951,9 @@
       return renderTarget.samples > 0 && extensions.has("WEBGL_multisampled_render_to_texture") === true && renderTargetProperties.__useRenderToTexture !== false;
     }
     function updateVideoTexture(texture) {
-      const frame = info.render.frame;
-      if (_videoTextures.get(texture) !== frame) {
-        _videoTextures.set(texture, frame);
+      const frame2 = info.render.frame;
+      if (_videoTextures.get(texture) !== frame2) {
+        _videoTextures.set(texture, frame2);
         texture.update();
       }
     }
@@ -23581,9 +23601,9 @@ void main() {
         return cameraAccessTextures[xrCamera];
       };
       let onAnimationFrameCallback = null;
-      function onAnimationFrame(time, frame) {
-        pose = frame.getViewerPose(customReferenceSpace || referenceSpace);
-        xrFrame = frame;
+      function onAnimationFrame(time, frame2) {
+        pose = frame2.getViewerPose(customReferenceSpace || referenceSpace);
+        xrFrame = frame2;
         if (pose !== null) {
           const views = pose.views;
           if (glBaseLayer !== null) {
@@ -23663,12 +23683,12 @@ void main() {
           const inputSource = controllerInputSources[i];
           const controller = controllers[i];
           if (inputSource !== null && controller !== void 0) {
-            controller.update(inputSource, frame, customReferenceSpace || referenceSpace);
+            controller.update(inputSource, frame2, customReferenceSpace || referenceSpace);
           }
         }
-        if (onAnimationFrameCallback) onAnimationFrameCallback(time, frame);
-        if (frame.detectedPlanes) {
-          scope.dispatchEvent({ type: "planesdetected", data: frame });
+        if (onAnimationFrameCallback) onAnimationFrameCallback(time, frame2);
+        if (frame2.detectedPlanes) {
+          scope.dispatchEvent({ type: "planesdetected", data: frame2 });
         }
         xrFrame = null;
       }
@@ -24011,10 +24031,10 @@ void main() {
       }
       const webglProgram = program.program;
       state.updateUBOMapping(uniformsGroup, webglProgram);
-      const frame = info.render.frame;
-      if (updateList[uniformsGroup.id] !== frame) {
+      const frame2 = info.render.frame;
+      if (updateList[uniformsGroup.id] !== frame2) {
         updateBufferData(uniformsGroup);
-        updateList[uniformsGroup.id] = frame;
+        updateList[uniformsGroup.id] = frame2;
       }
     }
     function createBuffer(uniformsGroup) {
@@ -25717,47 +25737,274 @@ void main() {
     }
   };
 
+  // ../shaffercon/site/app/games/day-shift/crew/unpack.ts
+  var Reader = class {
+    constructor(b) {
+      this.b = b;
+      this.at = 5;
+      this.range = 4294967295;
+      this.code = 0;
+      this.m = /* @__PURE__ */ new Map();
+      for (let i = 1; i < 5; i++) this.code = (this.code << 8 | b[i]) >>> 0;
+    }
+    bank(k) {
+      let a = this.m.get(k);
+      if (!a) {
+        a = new Uint16Array(4096).fill(2048);
+        this.m.set(k, a);
+      }
+      return a;
+    }
+    bit(k, i) {
+      const a = this.bank(k), p = a[i], q = a[i + 2048], cut = (this.range >>> 12) * (p + q >>> 1);
+      let v;
+      if (this.code < cut) {
+        this.range = cut;
+        a[i] = p + (4096 - p >> 4);
+        a[i + 2048] = q + (4096 - q >> 7);
+        v = 0;
+      } else {
+        this.code = this.code - cut >>> 0;
+        this.range = this.range - cut >>> 0;
+        a[i] = p - (p >> 4);
+        a[i + 2048] = q - (q >> 7);
+        v = 1;
+      }
+      while (this.range < 16777216) {
+        this.range = this.range << 8 >>> 0;
+        this.code = (this.code << 8 | (this.b[this.at++] ?? 0)) >>> 0;
+      }
+      return v;
+    }
+    tree(k, n) {
+      let m = 1;
+      for (let i = 0; i < n; i++) m = m << 1 | this.bit(k, m);
+      return m - (1 << n);
+    }
+    /** Small numbers are cheap, either sign. */
+    num(k) {
+      if (!this.bit(k, 0)) return 0;
+      const s = this.bit(k, 1);
+      let n = 0;
+      while (n < 18 && this.bit(k, 2 + n)) n++;
+      let v = 1;
+      for (let i = n - 1; i >= 0; i--) v = v << 1 | this.bit(k, i >= n - 2 ? 24 + n * 4 + (i === n - 1 ? 0 : 2) + (i === n - 1 ? 0 : v & 1) : 200);
+      return s ? -v : v;
+    }
+  };
+  var oct = (x, y, z, n) => {
+    const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+    let u = x / l, v = y / l;
+    if (z < 0) {
+      const a = (1 - Math.abs(v)) * (u < 0 ? -1 : 1), b = (1 - Math.abs(u)) * (v < 0 ? -1 : 1);
+      u = a;
+      v = b;
+    }
+    return [Math.round((u * 0.5 + 0.5) * n), Math.round((v * 0.5 + 0.5) * n)];
+  };
+  var OCT = 62;
+  function guess(pos, index) {
+    const n = new Float64Array(pos.length);
+    for (let i = 0; i < index.length; i += 3) {
+      const a = index[i] * 3, b = index[i + 1] * 3, c = index[i + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      for (const k of [a, b, c]) {
+        n[k] += x;
+        n[k + 1] += y;
+        n[k + 2] += z;
+      }
+    }
+    return n;
+  }
+  function unpackKit(files2) {
+    const raw = files2.map((f) => {
+      const v = new DataView(f.buffer, f.byteOffset, f.byteLength), n = v.getUint32(0, true);
+      return { head: JSON.parse(new TextDecoder().decode(f.subarray(4, 4 + n))), body: f.subarray(4 + n) };
+    });
+    const bones = raw[0].head.bones, slots = raw[0].head.slots, names = bones.map((b) => b[0]), flip = names.map((n) => {
+      const t = n.replace(/[LR]$/, (c) => c === "L" ? "R" : "L"), i = names.indexOf(t);
+      return i < 0 ? names.indexOf(n) : i;
+    });
+    const P = [], N = [], S = [], B = [], W = [], H = [], I = [], parts = {};
+    for (const { head, body } of raw) {
+      const r = new Reader(body);
+      for (const [name, slot, step, lods] of head.parts) {
+        const l = [];
+        for (const tris of lods) {
+          if (!tris) {
+            l.push(l[0]);
+            continue;
+          }
+          const va = P.length / 3, ia = I.length, pos = [], idx = [], sh = [], ht = [], bo = [], we = [];
+          let last = [0, 0, 0];
+          const fresh = (u, v, o) => {
+            const i = pos.length / 3, g2 = [0, 1, 2].map((k) => u < 0 ? last[k] : v < 0 ? pos[u * 3 + k] : o < 0 ? pos[u * 3 + k] + pos[v * 3 + k] >> 1 : pos[u * 3 + k] + pos[v * 3 + k] - pos[o * 3 + k]), c = u < 0 ? 0 : v < 0 ? 1 : o < 0 ? 2 : 3;
+            for (let k = 0; k < 3; k++) pos.push(g2[k] + r.num(10 + c * 3 + k));
+            sh.push((u < 0 ? 28 : v < 0 ? sh[u] : sh[u] + sh[v] + 1 >> 1) + r.num(30));
+            const hh = u < 0 ? 0 : v < 0 ? ht[u] : ht[u] + ht[v] + 1 >> 1;
+            ht.push(hh + r.num(31 + Math.min(1, hh)));
+            let b = u < 0 ? [] : bo[u], w = [];
+            if (r.bit(33, u < 0 ? 0 : v >= 0 && bo[u].join() === bo[v].join() ? 1 : 2)) {
+              if (v >= 0 && r.bit(33, 3)) b = bo[v];
+              else {
+                b = [];
+                const n = 1 + r.tree(34, 2);
+                for (let k = 0; k < n; k++) b.push(r.tree(35, 5));
+              }
+            }
+            if (b.length > 1) {
+              const from2 = (q) => q >= 0 && bo[q].join() === b.join() ? we[q] : null, x = from2(u), y = from2(v);
+              let left = 15;
+              for (let k = 0; k < b.length - 1; k++) {
+                const p = x && y ? x[k] + y[k] + 1 >> 1 : x ? x[k] : y ? y[k] : left >> 1, q = p + r.num(36 + k);
+                w.push(q);
+                left -= q;
+              }
+              w.push(left);
+            } else w = [15];
+            bo.push(b);
+            we.push(w);
+            return i;
+          };
+          const bead = [], to = [], from = [], across = [], gone = [], make = (v, o) => {
+            bead.push(v);
+            across.push(o);
+            to.push(0);
+            from.push(0);
+            gone.push(0);
+            return bead.length - 1;
+          }, tie = (a, b) => {
+            to[a] = b;
+            from[b] = a;
+          };
+          let done = 0;
+          while (done < tris) {
+            const a = r.bit(1, 0) ? fresh(-1, -1, -1) : r.tree(2, 11), b = r.bit(1, 1) ? fresh(a, -1, -1) : r.tree(2, 11), c = r.bit(1, 2) ? fresh(a, b, -1) : r.tree(2, 11);
+            const A = make(a, c), B2 = make(b, a), C = make(c, b), gates = [C, B2, A];
+            tie(A, B2);
+            tie(B2, C);
+            tie(C, A);
+            idx.push(a, b, c);
+            done++;
+            let was = 0;
+            while (gates.length && done < tris) {
+              const i = gates.pop();
+              if (gone[i]) continue;
+              const j = to[i], u = bead[i], v = bead[j], k = r.tree(3 + was, 3);
+              was = k;
+              if (k === 4) {
+                gone[i] = 1;
+                continue;
+              }
+              let w;
+              if (k === 0 || k === 5) {
+                w = k ? r.tree(9, 11) : fresh(u, v, across[i]);
+                const m = make(w, u);
+                tie(i, m);
+                tie(m, j);
+                across[i] = v;
+                gates.push(m, i);
+              } else if (k === 1) {
+                const q = to[j];
+                w = bead[q];
+                tie(i, q);
+                across[i] = v;
+                gone[j] = 1;
+                if (to[q] === i) gone[i] = gone[q] = 1;
+                else gates.push(i);
+              } else if (k === 2) {
+                const q = from[i];
+                w = bead[q];
+                tie(q, j);
+                across[q] = u;
+                gone[i] = 1;
+                if (to[j] === q) gone[q] = gone[j] = 1;
+                else gates.push(q);
+              } else {
+                let n = r.num(8), q = n > 0 ? i : j;
+                for (; n > 0; n--) q = from[q];
+                for (; n < 0; n++) q = to[q];
+                w = bead[q];
+                const m = make(w, u);
+                tie(from[q], m);
+                tie(m, j);
+                tie(i, q);
+                across[i] = v;
+                gates.push(m, i);
+              }
+              idx.push(v, u, w);
+              done++;
+            }
+            last = [pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2]];
+          }
+          const g = guess(Int32Array.from(pos), idx);
+          for (let i = 0; i < pos.length / 3; i++) {
+            const q = oct(g[i * 3], g[i * 3 + 1], g[i * 3 + 2], OCT), u = (q[0] + r.num(40)) / OCT * 2 - 1, v = (q[1] + r.num(41)) / OCT * 2 - 1;
+            let z = 1 - Math.abs(u) - Math.abs(v), x = u, y = v;
+            if (z < 0) {
+              x = (1 - Math.abs(v)) * (u < 0 ? -1 : 1);
+              y = (1 - Math.abs(u)) * (v < 0 ? -1 : 1);
+            }
+            const m = Math.hypot(x, y, z) || 1;
+            N.push(Math.round(x / m * 127), Math.round(y / m * 127), Math.round(z / m * 127));
+            for (let k = 0; k < 3; k++) P.push(Math.max(-32767, Math.min(32767, pos[i * 3 + k] * step)));
+            S.push(Math.min(255, Math.max(0, Math.round(sh[i] * 255 / 31))));
+            H.push(ht[i] * 17);
+            for (let k = 0; k < 4; k++) {
+              B.push(bo[i][k] ?? 0);
+              W.push(k < bo[i].length ? we[i][k] * 17 : 0);
+            }
+          }
+          for (const i of idx) I.push(i);
+          l.push([va, pos.length / 3, ia, idx.length]);
+        }
+        parts[name] = { s: slot, l };
+        if (/R$/.test(name) && head.mirror.includes(name)) {
+          const copy = l.map(([va, vc, ia, ic], n) => {
+            if (n && l[n] === l[0]) return null;
+            const v22 = P.length / 3, i2 = I.length;
+            for (let i = va; i < va + vc; i++) {
+              P.push(-P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+              N.push(-N[i * 3], N[i * 3 + 1], N[i * 3 + 2]);
+              S.push(S[i]);
+              H.push(H[i]);
+              for (let k = 0; k < 4; k++) {
+                B.push(flip[B[i * 4 + k]]);
+                W.push(W[i * 4 + k]);
+              }
+            }
+            for (let i = 0; i < ic; i += 3) I.push(I[ia + i], I[ia + i + 2], I[ia + i + 1]);
+            return [v22, vc, i2, ic];
+          });
+          parts[name.replace(/R$/, "L")] = { s: slot, l: copy.map((c) => c ?? copy[0]) };
+        }
+      }
+    }
+    return { head: { bones, slots, count: [P.length / 3, I.length], at: [], parts }, pos: Int16Array.from(P), nrm: Int8Array.from(N), shade: Uint8Array.from(S), bone: Uint8Array.from(B), weight: Uint8Array.from(W), heat: Uint8Array.from(H), index: Uint16Array.from(I) };
+  }
+
   // ../shaffercon/site/app/games/day-shift/crew/kit.ts
   var ready = null;
   var pending = null;
-  var crewUrl = "/games/day-shift/crew.bin?v=1";
-  function unpack(raw) {
-    const view = new DataView(raw), size = view.getUint32(4, true);
-    const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 8, size)));
-    const [verts, index] = head.count, base2 = 8 + size, at = head.at.map((n) => base2 + n);
-    const mix = new Uint8Array(raw, at[1], verts * 4), nrm = new Int8Array(verts * 3), shade = new Uint8Array(verts);
-    for (let i = 0; i < verts; i++) {
-      for (let k = 0; k < 3; k++) nrm[i * 3 + k] = mix[i * 4 + k] << 24 >> 24;
-      shade[i] = mix[i * 4 + 3];
+  var files = ["/games/day-shift/crew-1.bin?v=3", "/games/day-shift/crew-2.bin?v=3"];
+  async function fetchPart(url, i) {
+    const inline = globalThis.__crewData;
+    if (inline) {
+      const text = atob(inline[i]), b = new Uint8Array(text.length);
+      for (let k = 0; k < text.length; k++) b[k] = text.charCodeAt(k);
+      return b;
     }
-    return {
-      head,
-      nrm,
-      shade,
-      pos: new Int16Array(raw, at[0], verts * 3),
-      bone: new Uint8Array(raw, at[2], verts * 4),
-      weight: new Uint8Array(raw, at[3], verts * 4),
-      heat: new Uint8Array(raw, at[4], verts),
-      index: new Uint16Array(raw, at[5], index)
-    };
+    for (let n = 0; ; n++) try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("Crew models: " + r.status);
+      return new Uint8Array(await r.arrayBuffer());
+    } catch (e) {
+      if (n >= 4) throw e;
+      await new Promise((d) => setTimeout(d, 600 * 2 ** n));
+    }
   }
   function loadKit() {
-    return pending ?? (pending = (async () => {
-      const inline = globalThis.__crewData;
-      if (inline) {
-        const text = atob(inline), bytes = new Uint8Array(text.length);
-        for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
-        return ready = unpack(bytes.buffer);
-      }
-      if (typeof DecompressionStream !== "undefined") try {
-        const packed = await fetch(crewUrl.replace(".bin", ".pack"));
-        if (packed.ok && packed.body) return ready = unpack(await new Response(packed.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
-      } catch {
-      }
-      const reply = await fetch(crewUrl);
-      if (!reply.ok) throw new Error("Crew models: " + reply.status);
-      return ready = unpack(await reply.arrayBuffer());
-    })().catch((e) => {
+    return pending ?? (pending = Promise.all(files.map(fetchPart)).then((list) => ready = unpackKit(list)).catch((e) => {
       pending = null;
       throw e;
     }));
@@ -26132,6 +26379,162 @@ void main() {
     }
   };
 
+  // ../shaffercon/site/app/games/day-shift/brand.ts
+  var outline = {
+    mark: {
+      blue: "M123.2 324.3C114.7 320.7 110 312.3 102.1 307.7L96 313C85.1 308.6 89.2 307.3 85.8 301.4L80.7 296.1C69.2 283.7 70 279.8 70.8 264.1L63 255.9C63.2 253.4 63.5 250.8 62.7 248.4L53.5 233.6C42.7 214.4 36.6 192.7 35.7 170.6C33.8 119.5 64 68.8 109.5 45.5C128.2 35.9 148.7 31.2 169.6 30.7C188.7 30.2 207.6 33.5 225.2 41.2C252.1 52.9 276.4 74.2 290.8 99.8C319.1 150.4 312.2 216.3 270.8 257.5C258.7 269.6 248.2 277.9 231.2 282.2C215 286.4 198 284 184.9 273C174 263.9 162.9 241.9 165.8 227.7L178.6 227.7C181.8 238 181.7 246.9 188.7 256.1C195.5 265.1 205.5 269.9 216.7 269.7C233.7 269.4 248.7 259.9 260.3 248.3C306.5 202.1 303 125.2 257.5 79.9C235.1 57.6 204.6 45.3 173.1 45.3C160.6 45.3 148.3 46.3 136.3 49.9C78 67.4 43.1 125.1 51.7 184.8C54.2 202.1 61.9 224.1 73.4 237.5C75.5 238 77.8 237.9 79.9 238.5C83.9 239.7 85.8 244 89.8 245.2C97 247.4 101.4 241.7 113.7 249.5L125.4 260C132.2 264.7 134.6 261.1 137.7 271L132.7 277.3C137.7 285.2 145.8 289.7 149.4 298.5L143.4 304.4C135 300.3 130.1 291.4 121.9 287.4L112.2 297.3C117.6 305.6 126.6 309.4 128.9 319.4ZM237.7 167.6L233 159.6C227.5 154.1 218.3 155.4 213.1 160.5L208.1 167.3L131.8 167.3L126.5 159.4C121.8 154.4 111.9 152.8 106.6 157.8C103.9 160.4 102.8 164.3 101.4 167.6L88.5 166.9L87 163.3C85 158.3 86 152.8 84.9 147.6L75.6 147L75.8 133.4L89.6 133.2C91.8 130.3 93.2 126.8 95.2 123.6C101.5 113.2 109.1 103.8 118.7 96.4C124.1 92.3 130.3 88.9 136.9 87.1C147.2 84.2 189.8 84.2 200.6 86.4C208.1 88 215.6 91.8 221.6 96.6C230.6 103.6 238.1 112.7 243.8 122.5C245.9 126.2 247.7 130 250.2 133.3L263.5 133.4L263.8 147L254.3 147.5C252.3 155.7 254.4 158.2 250.8 166.9ZM233.2 129.4L233.3 126.5C231.6 117.8 211.7 100.9 203.2 98.1L194.4 96.4L144.9 96.4L134.4 99.2C126.3 102.6 119.4 109 113.9 115.6C110.2 120 106.2 123.6 107 129.5C109 131.4 110.5 132.2 113.3 132.6L226.4 132.6C229.4 132.3 231.1 131.4 233.2 129.4Z",
+      dark: "M233.7 226.8L232.9 214.8L226.1 212.6L113.2 212.6L106.9 214.7L105.4 227.6L102 229C96.4 231 90.7 230.8 86.4 226.5L85.4 223L85.5 181.5L87.4 177.7C90.4 175.7 92.4 175.5 96 175.4C98.5 175.4 101.4 175 103.8 176.1C106.3 177.3 107.4 179.9 109.5 181.5C114.2 185.4 121.8 185.8 126.3 181.4C128 179.7 129.2 177.4 130.5 175.4L208.3 175.4L212.7 182.4C217.3 187.1 224.7 186.9 229.6 183L236.4 175.2L251.5 175.7L253 179.1L254.4 183.1L254.5 222.4C254.1 224.3 253.4 225.7 252.5 227.5C246.1 231.6 239.8 230.6 233.7 226.8Z"
+    },
+    word: {
+      blue: "M383.5 197.5L383.5 179.6C389.3 177.1 394.5 174.8 394.9 167.6L394.5 161.6C389.4 146.8 349.4 153.5 345.4 119.5C344.6 112.6 346.2 104.8 349.8 98.8C355.7 88.7 366.8 82.9 378.3 82.8L378.3 100.5L376.4 102.1L372.5 103.8C367.5 107.2 367.7 113.2 369.6 118.2C383.4 132.6 406.3 127.2 416.6 150.4C418.7 154.9 419.6 160 419.1 165C418.6 171.3 416.8 177.7 413 182.8C407.1 190.8 396 197.5 386 197.9L383.5 197.5ZM397.6 115.1C393.3 106 392.1 105.4 383.5 100.7L383.5 83.4C387.3 82.5 389.9 83.1 393.6 84.3C406.1 88.5 412.8 94.9 416.5 107.8ZM445.5 196.5L445.5 83.9L469.3 83.9L469.3 196.5ZM497.9 196.5L497.9 83.9L521.5 83.9L521.5 196.5ZM543.7 196.5L577.4 83.9L592.2 83.9L565.1 196.5ZM609.5 196.5L603.8 173.3L576.4 173.3L580.6 154.7L598.6 154.7C598.7 145.8 590.1 121.7 590.1 116.3L595.5 94.1C595.9 92.5 597 85.1 598 84.3L601.3 83.7L633.5 196.5ZM656.5 196.5L656.5 83.9L680.1 83.9L680.1 196.5ZM685 102.5L685 83.9L722.5 83.9L722.5 102.5ZM744.5 196.5L744.5 83.9L768.3 83.9L768.3 196.5ZM773.5 102.5L773.5 83.9L811 83.9L811 102.5ZM832.7 196.5L832.7 83.9L856.5 83.9L856.5 196.5ZM861.7 102.5L861.7 83.9L900.5 83.9L900.5 102.5ZM926.5 196.5L926.5 83.9L950.1 83.9L950.1 196.5ZM979 196.5L964.1 152L955.5 152L955.5 135C960.5 134.3 966.1 135.2 970.7 132.4C978.9 127.5 979.6 108.8 971.4 103.6C967 100.8 962.6 102 957.8 101.3L955.5 100.6L955.5 84.3C977.6 81.9 996.2 87.7 999.6 112.2C1000.7 120.1 999.8 128.6 996.1 135.7C993.3 141 988.1 143.7 984.2 147.8L1004.5 196.5ZM474.5 150.1L474.5 129.9L492.5 129.9L492.5 150.1ZM891 148.3L861.7 148.3L861.7 129.9L891 129.9ZM713 152L685 152L685 133.1L713 132.9ZM801.1 152L773.5 152L773.5 133L801.1 133ZM378.3 198.2C360 197.4 344.7 186.9 341.2 168.1L360.6 162.6C366.7 172.6 365.5 176.3 378.3 179.5ZM861.7 196.5L861.7 177.5L900.5 177.5L900.5 196.5Z",
+      dark: "M447.2 229.8L438.5 230.3C435.6 224.2 437.6 219.7 428.6 220.1L425.3 223.6C423.3 227.2 423.2 242.1 424.2 246.2C424.8 248.6 426.1 250.1 427.6 251.8C431.8 253.1 435.5 252.3 436.9 247.5L437.2 245L438.6 242.9L447.4 243.2L447.4 246C446.1 260.7 426.8 267.2 417.3 255.7C413.4 250.9 412.1 243.7 412 237.7C411.4 205.6 438.8 204.9 445.8 220.5C447.2 223.5 447 226.6 447.2 229.8ZM483.5 260.8C461.5 266.5 457.5 242.5 460.9 226.8C461.4 224.7 461.5 222.5 462.4 220.5C464.4 216.1 468.7 212 473.5 211.1C491.7 207.7 497 225.5 495.3 239.8C494.7 244.2 494.7 248.5 492.7 252.6C490.9 256.2 487.4 259.8 483.5 260.8ZM555.8 247.8L564.5 245.4C568.2 251.5 572.7 256.1 578.9 249.4L578.7 245.2C575.3 238.5 559.5 242.3 558 227.7L558.2 221.1C561.3 209.7 579.7 207.2 586.6 216.2C588 218.1 588.3 220.3 588.8 222.4L580.7 225.7L577.9 221.5C575.7 219.6 571.5 219.1 569.3 221.3L568.1 223.5L568.9 226.3C573 232.6 587.3 230.2 589.9 242.3C593.9 260.7 567.5 268.2 558.5 254.7C557 252.6 556.6 250.2 555.8 247.8ZM772.5 229.8L763.5 230.3C762.2 226.5 761.5 223.2 758.6 220L753.7 219.9C752.2 221.3 751.1 222.3 750.2 224.2C748 228.9 747.7 247 751.5 250.8C752.9 252.2 754.7 252.3 756.5 252.7C761.7 250 761.3 247.9 763.4 242.9L772.7 243.2C772.3 247.6 771.5 252.1 768.6 255.8C762.8 263 749.7 263.3 743.3 256.7C739.7 253 738.6 247.8 737.9 243C735.9 229.1 738.6 210.8 756.4 211C760.6 211.1 764.7 212.2 767.8 215.4C771.5 219.3 772.1 224.9 772.5 229.8ZM874.5 260.6C871.7 261.5 868.4 261.4 865.5 261C861.5 260.5 857.9 259 855.3 255.7C847.4 245.6 848.2 214.6 863.6 211.2C880.8 207.4 886 221.9 886 235.8C886 244.9 884.8 257.4 874.5 260.6ZM543 260.9L533.3 260.9L518.2 225.1L518.2 260.9L510 260.9L510 211.8L522.1 211.8L534.7 242.6L534.8 211.7L543 211.8ZM621 260.9L610 260.9L610 221L600.1 221L600.1 211.8L631 211.8L631 221L621 221ZM665.6 260.9C664.6 258.3 659.8 242.1 658.5 241.4L653.9 241.3L653.9 260.9L643 260.8L643 212C648.3 211.6 660.9 210.8 665.8 212.1C674.4 214.5 677.5 226.3 673.8 233.7C672.6 236.2 670.5 237.9 668.6 239.9L677.4 260.9ZM689.9 211.7L699.6 211.7C701 223 697.3 241.2 702.5 250.9C705.6 252.3 707 252.8 710.4 251.9L712.9 249.4C715.9 244 713 219.9 714.6 211.7L722.5 211.8C723.5 218.2 723 225.2 723 231.8C723 238.3 724 246.1 721.8 252.2C717.3 264.7 693.1 265.1 690.2 251.1C688.8 244.1 689.6 220 689.9 211.7ZM792.1 260.9L792.1 221L782.7 221L782.8 211.8L813 211.8L813 221L803 221L803 260.9ZM825 260.9L825 211.7L836 211.8L836 260.9ZM923.9 260.9L909 225.4L909 260.9L900.8 260.9L900.8 211.7L912.7 211.8L925 241.6L925 211.7L933.9 211.8L933.9 260.9ZM480.7 220.1C478.6 219.6 476.4 218.9 474.4 220.5C469.8 224 469.9 245.9 473.1 250.4C474.1 251.7 475.1 252.1 476.5 252.9C478.5 252.7 479.9 252.9 481.5 251.3C484.9 247.8 484.8 231.4 484 226.6C483.6 223.9 482.4 222.1 480.7 220.1ZM661.6 219.8L653.7 219.7L653.7 233.4L661.8 233.1C665.7 228.1 665.9 224.6 661.6 219.8ZM867.4 219.7C865.4 220.8 864 221.3 863 223.6C861 228.2 860.9 246.7 864.1 250.7C865.1 252 866.2 252.2 867.7 252.8C869.7 252.4 871.1 252.4 872.6 250.7C876.3 246.3 876.4 222.4 870.4 219.9L867.4 219.7Z"
+    }
+  };
+  var frame = { full: [30, 24, 980, 304], mark: [30, 24, 284, 304], word: [336, 78, 674, 190] };
+  var inks = { light: { blue: "#2b7fbd", dark: "#000000" }, night: { blue: "#2b7fbd", dark: "#ffffff", car: "#a9a9a9" }, white: { blue: "#ffffff", dark: "#ffffff" } };
+  function drawLogo(g, x, y, w, h, part = "full", ink = inks.light) {
+    const [a, b, c, d] = frame[part], k = Math.min(w / c, h / d);
+    g.save();
+    g.translate(x + (w - c * k) / 2 - a * k, y + (h - d * k) / 2 - b * k);
+    g.scale(k, k);
+    const fill = (p, col) => {
+      g.fillStyle = col;
+      g.fill(new Path2D(p), "evenodd");
+    };
+    if (part !== "word") {
+      fill(outline.mark.blue, ink.blue);
+      fill(outline.mark.dark, ink.car ?? ink.dark);
+    }
+    if (part !== "mark") {
+      fill(outline.word.blue, ink.blue);
+      fill(outline.word.dark, ink.dark);
+    }
+    g.restore();
+  }
+
+  // ../shaffercon/site/app/games/day-shift/decal.ts
+  var made = /* @__PURE__ */ new Map();
+  function logoTexture(part = "full", ink = inks.light, px = 512, bg) {
+    const id = [part, ink.blue, ink.dark, ink.car, px, bg].join(), old = made.get(id);
+    if (old) return old;
+    const [, , w, h] = frame[part], c = document.createElement("canvas"), pad = bg ? 0.06 : 0.01;
+    c.width = px;
+    c.height = Math.round(px * (h / w * (1 - 2 * pad) + 2 * pad));
+    const g = c.getContext("2d");
+    if (bg) {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    drawLogo(g, c.width * pad, c.width * pad, c.width * (1 - 2 * pad), c.height - c.width * 2 * pad, part, ink);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    t.userData.ratio = c.height / c.width;
+    made.set(id, t);
+    return t;
+  }
+
+  // ../shaffercon/site/app/games/day-shift/crew/patch.ts
+  var shapes = /* @__PURE__ */ new Map();
+  var skins = /* @__PURE__ */ new Map();
+  function lay(s, key) {
+    const old = shapes.get(key);
+    if (old !== void 0) return old;
+    const k = kit(), nx = 10, ny = 6, z = new Float32Array((nx + 1) * (ny + 1)).fill(-9), ax = (i) => s.x + (i / nx - 0.5) * s.w, ay = (j) => s.y + (j / ny - 0.5) * s.h;
+    for (const name of s.parts) {
+      const p = k.head.parts[name];
+      if (!p) continue;
+      const [va, , ia, ic] = p.l[0], v = (i) => {
+        const a = (va + k.index[ia + i]) * 3;
+        return [k.pos[a] / 16e3, k.pos[a + 1] / 16e3, k.pos[a + 2] / 16e3 * s.dir];
+      };
+      for (let t = 0; t < ic; t += 3) {
+        const a = v(t), b = v(t + 1), c = v(t + 2);
+        if (Math.max(a[2], b[2], c[2]) < 0) continue;
+        const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]), y0 = Math.min(a[1], b[1], c[1]), y1 = Math.max(a[1], b[1], c[1]);
+        if (x1 < ax(0) || x0 > ax(nx) || y1 < ay(0) || y0 > ay(ny)) continue;
+        const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+        if (Math.abs(d) < 1e-10) continue;
+        for (let j = 0; j <= ny; j++) {
+          const y = ay(j);
+          if (y < y0 || y > y1) continue;
+          for (let i = 0; i <= nx; i++) {
+            const x = ax(i);
+            if (x < x0 || x > x1) continue;
+            const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d, w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d;
+            if (u < -1e-3 || w < -1e-3 || u + w > 1.001) continue;
+            const h = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w, n = i + j * (nx + 1);
+            if (h > z[n]) z[n] = h;
+          }
+        }
+      }
+    }
+    if (z.filter((h) => h > -5).length < z.length * 0.6) {
+      shapes.set(key, null);
+      return null;
+    }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < z.length; i++) if (z[i] < -5) {
+      const c = i % (nx + 1);
+      z[i] = Math.max(c ? z[i - 1] : -9, c < nx ? z[i + 1] : -9, z[i - nx - 1] ?? -9, z[i + nx + 1] ?? -9);
+    }
+    const pos = [], uv = [], idx = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      let sum = 0, n = 0;
+      for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) {
+        const a = i + q, b = j + r;
+        if (a >= 0 && b >= 0 && a <= nx && b <= ny) {
+          sum += z[a + b * (nx + 1)];
+          n++;
+        }
+      }
+      pos.push(ax(i), ay(j), (Math.max(sum / n, z[i + j * (nx + 1)]) + 45e-4) * s.dir);
+      uv.push(s.dir > 0 ? i / nx : 1 - i / nx, j / ny);
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = i + j * (nx + 1), b = a + nx + 1;
+      if (s.dir > 0) idx.push(a, a + 1, b + 1, a, b + 1, b);
+      else idx.push(a, b + 1, a + 1, a, b, b + 1);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    shapes.set(key, g);
+    return g;
+  }
+  var print = (s) => {
+    const id = [s.part, s.ink.blue, s.ink.dark, s.bg].join(), old = skins.get(id);
+    if (old) return old;
+    const m = new MeshStandardMaterial({ map: logoTexture(s.part, s.ink, s.px, s.bg), transparent: !s.bg, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    m.name = "shared";
+    skins.set(id, m);
+    return m;
+  };
+  var cloth = ["vest", "shirt", "stripe", "belly"];
+  function patches(parts, rest) {
+    const vest = parts.includes("vest"), out = [], on = cloth.filter((p) => parts.includes(p)), list = [];
+    list.push({ parts: on, x: 0, y: 1.265, w: 0.235, h: 0.082, dir: -1, bone: "chest", part: "full", ink: inks.light, bg: vest ? "#ffffff" : void 0, px: 512 });
+    list.push({ parts: on, x: 0.078, y: 1.29, w: 0.062, h: 0.066, dir: 1, bone: "chest", part: "mark", ink: inks.light, bg: vest ? "#ffffff" : void 0, px: 128 });
+    if (parts.includes("hat_hard")) list.push({ parts: ["hat_hard"], x: 0, y: 0, w: 0.072, h: 0.077, dir: 1, bone: "head", part: "mark", ink: inks.light, bg: "#ffffff", px: 128 });
+    for (const s of list) {
+      const key = [s.bone, s.dir, s.part, s.x, ...s.parts].join();
+      if (s.bone === "head") {
+        const p = kit().head.parts.hat_hard.l[0], k = kit();
+        let top = -9;
+        for (let i = 0; i < p[1]; i++) top = Math.max(top, k.pos[(p[0] + i) * 3 + 1] / 16e3);
+        s.y = top - 0.052;
+      }
+      const g = lay(s, key);
+      if (!g) continue;
+      const m = new Mesh(g, print(s)), r = rest[s.bone];
+      m.position.set(-r.x, -r.y, -r.z);
+      m.receiveShadow = true;
+      out.push({ bone: s.bone, mesh: m });
+    }
+    return out;
+  }
+
   // ../shaffercon/site/app/games/day-shift/crew/body.ts
   var pi2 = Math.PI;
   var half = pi2 / 2;
@@ -26188,6 +26591,7 @@ void main() {
       this.shown = "none";
       this.seed = Math.random() * 20;
       this.cell = null;
+      this.prints = [];
       const list = [];
       for (const [name, parent, at] of kit().head.bones) {
         const b = new Bone();
@@ -26216,6 +26620,7 @@ void main() {
       this.mesh.boundingSphere = new Sphere(new Vector3(0, 0.95, 0), 1.5);
       this.mesh.geometry.boundingSphere = this.mesh.boundingSphere;
       this.root.scale.setScalar(style.height ?? 1);
+      this.badge();
       const chain = (u, l, e, side) => {
         const a = this.rest[l].clone().sub(this.rest[u]), b = this.rest[e].clone().sub(this.rest[l]);
         return { upper: this.bone[u], lower: this.bone[l], end: this.bone[e], a, b, la: a.length(), lb: b.length(), side };
@@ -26229,12 +26634,22 @@ void main() {
         return chain("arm" + n, "fore" + n, "hand" + n, s);
       });
     }
+    badge() {
+      for (const m of this.prints) m.removeFromParent();
+      this.prints = [];
+      if (!this.style.crew) return;
+      for (const { bone, mesh } of patches(this.style.parts, this.rest)) {
+        this.bone[bone].add(mesh);
+        this.prints.push(mesh);
+      }
+    }
     restyle(style) {
       this.style = style;
       this.mesh.geometry.dispose();
       this.mesh.geometry = assemble(style.parts, style.colors, style.far);
       this.mesh.geometry.boundingSphere = this.mesh.boundingSphere;
       this.root.scale.setScalar(style.height ?? 1);
+      this.badge();
     }
     dispose() {
       if (this.cell) {
@@ -26654,7 +27069,7 @@ void main() {
   // ../shaffercon/site/app/games/day-shift/crew/looks.ts
   var both = (...n) => n.flatMap((x) => [x + "L", x + "R"]);
   var faceParts = ["head", ...both("eye", "iris", "pupil", "glint", "lid", "brow"), "mouth", "teeth", "tongue", "smile"];
-  var skins = [15910817, 14723192, 13206871, 11037249, 8210989, 5648674];
+  var skins2 = [15910817, 14723192, 13206871, 11037249, 8210989, 5648674];
   var hairs = [1840660, 3810585, 7029029, 10839599, 14264654, 9276296, 12075820, 2850749];
   var me = () => ({ skin: 2, hair: 1, style: "crop", face: "none", outfit: "work" });
   var work = ["shirt", "collar", ...both("sleeve", "cuff", "bare"), "vest", "stripe", "patch", "pants", "kneepads", "belt", "buckle", "pouches", "pouch_trim", "handles", "handles2", ...both("glove", "boot", "sole")];
@@ -26710,11 +27125,11 @@ void main() {
   var rankHats = [16761372, 2850749, 16119543, 2303531, 16762414];
   function dress(m, rank = 0, board = false) {
     const o = outfitOf(m.outfit), hat = board && !o.skate ? ["hat_beanie"] : o.hat ?? [];
-    const colors = { ...o.colors, skin: skins[m.skin] ?? skins[2], hair: hairs[m.hair] ?? hairs[1] };
+    const colors = { ...o.colors, skin: skins2[m.skin] ?? skins2[2], hair: hairs[m.hair] ?? hairs[1] };
     if (hat.includes("hat_hard") && (o.id === "work" || o.id === "denim")) colors.hat = rankHats[rank] ?? rankHats[0];
     if (board && !o.skate) colors.hat = 2850749;
     const hair = m.style === "none" ? [] : hat.length && (m.style === "quiff" || m.style === "curls") ? ["hair_crop"] : ["hair_" + m.style];
-    return { parts: [...faceParts, ...hair, ...m.face === "none" ? [] : [m.face], ...hat, ...o.parts], colors };
+    return { parts: [...faceParts, ...hair, ...m.face === "none" ? [] : [m.face], ...hat, ...o.parts], colors, crew: !["skate", "aloha", "pink"].includes(o.id) };
   }
   var base = ["shirt", "collar", ...both("short", "barearm", "hand", "shoe", "shoesole"), "pants"];
   var cast = {
