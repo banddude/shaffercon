@@ -324,9 +324,14 @@ export class City {
  }
  spin=false;
  stop(){this.legs.stop();this.wheel.place(this.player.x,this.player.z,this.data.angle);this.hand=false;this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
+ /** How high the boots are right now. */
+ get hop(){return this.jump>0?1.27*this.leap*Math.sin(Math.PI*this.jump/.62):0;}
+ private leap=1;
+ /** Standing on a broken hydrant. Up you go. */
+ spring(){this.leap=2.5;this.jump=.62;this.feedback('dash');}
  jumpNow(){
   if(this.driving||this.boating||this.jump)return;
-  this.jump=.62;this.feedback('dash');
+  this.leap=1;this.jump=.62;this.feedback('dash');
  }
  mission(id:string):Mission{
   const stash=this.data.mini[id];
@@ -465,7 +470,7 @@ export class City {
      }
    }
  }
- private readonly solid:Solid=(x,z,o)=>footing(x,z,o,this.jump>0?1.27*Math.sin(Math.PI*this.jump/.62):0,this.bumps);
+ private readonly solid:Solid=(x,z,o)=>footing(x,z,o,this.hop,this.bumps);
  private readonly parked=block(0,0,2.06,4.6,0,2.4);
  /** On foot. Push the stick a little to stroll and all the way to run. */
  private around={x:0,z:0,side:-1};
@@ -522,7 +527,7 @@ export class City {
  tick(dt:number,x:number,z:number){
    const a=this.data;
    dt=clamp(dt,0,.1);this.time+=dt;this.hour=(this.hour+dt/45)%24;if(this.hour<.25)this.deed('midnight');a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
-   this.jump=Math.max(0,this.jump-dt);
+   this.jump=Math.max(0,this.jump-dt/(this.data.ride==='foot'?Math.sqrt(this.leap):1));
    if(Math.hypot(x,z)>.1)this.route=[];
    else x=z=0;
    const van=this.driving;

@@ -39,6 +39,7 @@ export const barks={
  red:['That was RED!','Red means stop, Shaffer!','There’s a camera on that light!','I saw that. The whole block saw that.'],
  honk:['I HEARD you!','It’s a sidewalk. I live here.','Honk if you love permits!','Do it again. DO IT AGAIN.','My baby was asleep. My baby is a parrot.'],
  mess:['That was a perfectly good trash can.','I JUST set those up!','My flamingo! HAROLD!','The city is going to hear about this.','Do you feel better now?','That box had my name on it. Literally.','Who’s going to pick that up? You? No?'],
+ spout:['That’s a plumber’s problem!','Free car wash!','We’re in a DROUGHT!','My shoes. My SHOES.','Finally, a water feature!'],
  combo:['WHAT.','That was SICK!','Somebody film this!','Free taco if you do it again!']};
 export const phoneTips=['Test before you touch.','Black to brass. White to silver. Green to green.','The breaker protects the wire. You protect the people.','Six inches of free wire. Always.','If it’s warm, it’s wrong.','Label it so a stranger can read it.','Measure twice. Then ask Tala.'];
 

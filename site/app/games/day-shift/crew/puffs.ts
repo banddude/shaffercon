@@ -5,10 +5,10 @@ import type {Landing} from './gait';
 
 export type Ground='stone'|'wood'|'tile'|'grass';
 type Ink=readonly [number,number,number];
-const tone:Record<Ground,Ink>={stone:[.86,.78,.66],wood:[.80,.68,.52],tile:[.92,.92,.90],grass:[.60,.66,.36]},rubber:Ink=[.90,.90,.92];
+const tone:Record<Ground,Ink>={stone:[.86,.78,.66],wood:[.80,.68,.52],tile:[.92,.92,.90],grass:[.60,.66,.36]},rubber:Ink=[.90,.90,.92],WATER:Ink=[.80,.93,1.04];
 type Light={uSun:{value:T.Vector3};uSunC:{value:T.Vector3};uSkyC:{value:T.Vector3}};
 const indoors:Light={uSun:{value:new T.Vector3(.4,.8,.45)},uSunC:{value:new T.Vector3(1.5,1.4,1.25)},uSkyC:{value:new T.Vector3(.5,.51,.54)}};
-type Puff={x:number;y:number;z:number;vx:number;vy:number;vz:number;age:number;life:number;size:number;ink:Ink;a:number;seed:number};
+type Puff={x:number;y:number;z:number;vx:number;vy:number;vz:number;age:number;life:number;size:number;ink:Ink;a:number;seed:number;/** How hard it falls. Smoke doesn't. */fall?:number};
 export class Puffs{
  readonly mesh:T.Mesh;private list:Puff[]=[];private pos:T.InstancedBufferAttribute;private ink:T.InstancedBufferAttribute;private seed:T.InstancedBufferAttribute;private g=new T.InstancedBufferGeometry();
  constructor(private max=40,light:Light=indoors){
@@ -44,12 +44,16 @@ void main(){float r=length(vP),a=atan(vP.y,vP.x),lump=.10*sin(a*3.+vS)+.07*sin(a
  smoke(x:number,z:number,vx:number,vz:number,k:number){
   this.add({x:x+(Math.random()-.5)*.24,y:.16,z:z+(Math.random()-.5)*.24,vx:vx*.24+(Math.random()-.5)*.9,vy:.55+Math.random()*.8,vz:vz*.24+(Math.random()-.5)*.9,life:.8+Math.random()*.8*k,size:.42+.62*k*Math.random(),ink:rubber,a:.30+.18*k});
  }
+ /** A hydrant with its hat off. */
+ water(x:number,y:number,z:number,k:number){
+  const a=Math.random()*6.3,core=Math.random()<.55,out=core?Math.random()*.35:.5+Math.random()*1.3;this.add({x:x+Math.cos(a)*.05,y,z:z+Math.sin(a)*.05,vx:Math.cos(a)*out,vy:(core?11.4+Math.random()*1.8:8.6+Math.random()*2.6)*Math.sqrt(k),vz:Math.sin(a)*out,life:(core?1.45:1.3)+Math.random()*.35,size:core?.24+Math.random()*.12:.15+Math.random()*.22,ink:WATER,a:core?.85:.6,fall:13.5});
+ }
  tick(dt:number){
   let i=0;const p4=this.pos.array as Float32Array,i4=this.ink.array as Float32Array,s1=this.seed.array as Float32Array;
   this.list=this.list.filter(p=>(p.age+=dt)<p.life);
   for(const p of this.list){
-   const drag=Math.exp(-dt*3.6),k=p.age/p.life;p.vx*=drag;p.vz*=drag;p.vy*=Math.exp(-dt*2.2);p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
-   const size=p.size*(.35+1.05*Math.pow(k,.45));p4.set([p.x,Math.max(p.y,size*.55),p.z,size],i*4);i4.set([p.ink[0],p.ink[1],p.ink[2],p.a*Math.min(1,k*9)*(1-k)*(1-k*.35)],i*4);s1[i]=p.seed;i++;
+   const k=p.age/p.life;if(p.fall)p.vy-=p.fall*dt;else{const drag=Math.exp(-dt*3.6);p.vx*=drag;p.vz*=drag;p.vy*=Math.exp(-dt*2.2);}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+   const size=p.fall?p.size*(.42+.95*k):p.size*(.35+1.05*Math.pow(k,.45));p4.set([p.x,Math.max(p.y,size*.55),p.z,size],i*4);i4.set([p.ink[0],p.ink[1],p.ink[2],p.a*(p.fall?Math.min(1,k*14)*(1-k*k*k):Math.min(1,k*9)*(1-k)*(1-k*.35))],i*4);s1[i]=p.seed;i++;
   }
   this.g.instanceCount=i;this.mesh.visible=i>0;if(i)for(const a of [this.pos,this.ink,this.seed])a.needsUpdate=true;
  }

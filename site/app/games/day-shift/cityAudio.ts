@@ -514,6 +514,14 @@ export class CityAudio {
     else if(kind==='gnome'){m.hit(t,'deck',.9*r,.26*v,.12);m.hit(t+.03,'glaze',1.2*r,.14*v,.2);}
     else{m.hit(t,'deck',1.35*r,.24*v,.09);m.hit(t+.05,'step',1.5*r,.12*v,.1);}
   }
+  /** Pigeons leaving in a hurry, and a hydrant with its hat off. */
+  fuss(kind:'flock'|'spout'|'spray'|'lights'|'chop',force:number){
+    const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002;
+    if(kind==='flock')for(let i=0;i<11;i++)m.hit(t+i*.047+Math.random()*.02,'whoosh',2.3+Math.random()*.9,(.13-.009*i)*force,.075);
+    else if(kind==='spout'){m.hit(t,'clank',.7,.34,.6);m.hit(t+.02,'kick',.8,.3,.25);m.hit(t+.06,'splash',.7,.34,.5);}
+    else if(kind==='chop'){m.hit(t,'kick',.62,.17*force,.1);m.hit(t+.03,'whoosh',.55,.05*force,.09);}
+    else if(kind==='spray')m.hit(t,'splash',.86+.22*Math.random(),.085*force,.42);
+  }
   private spoke=0;
   babble(who:string){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.003;if(t-this.spoke<.055)return;this.spoke=t;

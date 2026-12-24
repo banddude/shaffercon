@@ -95,7 +95,7 @@ export function railArt(scene:T.Scene){
   // approaches. The narrow first strip sits flush across the park apron.
   const start=bank?-5.85:-8.3,end=length+(first?7.6:7.8);
   const side=first?.73:1.39;
-  box(0xc8b7b4,(start+end)/2,floor-.06,0,end-start,.12,2*side);
+  box(0xc8b7b4,(start+end)/2,floor-.0578,0,end-start,.12,2*side);
   for(let x=start+2.6;x<end-.2;x+=2.6)stripe(0xaf9e9c,x,0,.034,2*side);
   for(const s of [-1,1]){
    const z=s*(side-.08);

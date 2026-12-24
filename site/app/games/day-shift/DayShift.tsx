@@ -15,6 +15,8 @@ import type SaveDeskType from './SaveDesk';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
 import type {Knock} from './town/clutter';
+import type {Fuss} from './town/wild';
+import {footing} from './footing';
 import {Loading} from './play/Loading';
 import Logo from './Logo';
 import {useStick} from './useStick';
@@ -31,7 +33,7 @@ import {upgrades} from './company/logic';
 import {favors} from './company/favors';
 import type {Extra} from './Bonus';
 import {gear,gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
-import {distance,path,type Point} from './travel';
+import {distance,path,type Point,clear} from './travel';
 import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
@@ -62,7 +64,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -79,7 +81,7 @@ export default function DayShift({auto}:{auto?:string}){
  const hired=()=>ops.c.seen.includes('me'),pinned=()=>plain.current||roam.current&&!hired()?null:ops.call;
  const [,update]=useReducer((n:number)=>n+1,0);
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
- if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
+ if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={clear,footing,game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
  const pressed=useRef(new Set<string>()),[pad]=useState(()=>new Pad());
  const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
@@ -391,7 +393,7 @@ export default function DayShift({auto}:{auto?:string}){
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
       if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }

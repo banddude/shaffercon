@@ -8,6 +8,8 @@ export const deeds:Deed[]=[
  {id:'stops',title:'Visit all 11 landmarks',how:'They’re on the map',line:'You live here now.',pay:100,need:11},
  {id:'scram',title:'Make 3 people jump',how:'Drive near them. Just near.',line:'They’re faster than they look.',pay:30,need:3},
  {id:'kick',title:'Kick a ball really far',how:'Run through it. Don’t stop.',line:'GOOOOAL.',pay:20,need:1},
+ {id:'hydrant',title:'Pop a fire hydrant',how:'In the van. Hit one like you mean it.',line:'That’s a plumber’s problem.',pay:35,need:1},
+ {id:'pigeons',title:'Break up 4 pigeon meetings',how:'Run at them. They know what they did.',line:'They’ll reschedule.',pay:20,need:4},
  {id:'red',title:'Get caught at a red light',how:'Run one in the van. Somebody has to see it.',line:'There’s a camera on that light.',pay:20,need:1},
  {id:'tape',title:'Peel 5 bits of pink tape',how:'Lamp posts. Larry was here.',line:'He’s going to wonder.',pay:30,need:5},
  {id:'jam',title:'Get honked at 5 times',how:'Stand in the street and think about your day',line:'Everybody’s a critic.',pay:25,need:5},

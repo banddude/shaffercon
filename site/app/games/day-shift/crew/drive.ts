@@ -11,7 +11,7 @@ export class Drive{
  y=0;private vy=0;private floor=0;
  steer=0;/** Speed along the nose. Negative is backing up. */pace=0;/** How hard the back end is sliding. */slip=0;
  pitch=0;/** How fast it is turning. */get yaw(){return this.spin;}
- /** What it just ran into, 0 to 1. */hit=0;/** Seconds in the air, handed over on landing. */landed=0;private air=0;
+ /** How hard it just ran into something, 0 to 1. */hit=0;/** Which end did it: 1 is the nose. By the time anybody asks, it has bounced. */way=1;/** Seconds in the air, handed over on landing. */landed=0;private air=0;
  private spin=0;private near:Near={d:9,nx:0,nz:1};
  place(x:number,z:number,a:number){this.x=x;this.z=z;this.a=a;this.vx=this.vz=this.y=this.vy=this.floor=this.spin=this.steer=this.pace=this.slip=this.pitch=this.air=0;}
  get flying(){return this.y>this.floor+.03;}
@@ -53,7 +53,7 @@ export class Drive{
   for(const o of [1.28,0,-1.28]){
    const q=bump(this.x+s*o,this.z+c*o,this.near,this.y,on),r=.97;if(q.d>=r)continue;
    const push=r-q.d;this.x+=q.nx*push;this.z+=q.nz*push;const into=this.vx*q.nx+this.vz*q.nz;
-   if(into<0){this.vx-=q.nx*into*1.22;this.vz-=q.nz*into*1.22;this.vx*=.985;this.vz*=.985;this.hit=Math.max(this.hit,Math.min(1,-into/11));this.spin+=(c*q.nx-s*q.nz)*Math.sign(o)*Math.min(4,-into)*.16;}
+   if(into<0){this.vx-=q.nx*into*1.22;this.vz-=q.nz*into*1.22;this.vx*=.985;this.vz*=.985;this.way=f<0?-1:1;this.hit=Math.max(this.hit,Math.min(1,-into/11));this.spin+=(c*q.nx-s*q.nz)*Math.sign(o)*Math.min(4,-into)*.16;}
   }
   this.pace=this.vx*Math.sin(this.a)+this.vz*Math.cos(this.a);
  }

@@ -18,6 +18,7 @@ import {landmarks} from './landmarks';
 import {puppy} from './motion';
 import {van,car} from './town/vehicles';
 import {Clutter,type Knock,type Mover} from './town/clutter';
+import {Wild,type Fuss} from './town/wild';
 import {Skids} from './town/skids';
 import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
@@ -136,7 +137,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    around.length=0;if(!game.driving){const s=Math.sin(a.van.angle),c=Math.cos(a.van.angle);for(const o of [-1.4,0,1.4])around.push({x:a.van.x+s*o,z:a.van.z+c*o,r:1.0});}
    for(const f of game.folk)around.push({x:f.cart.x,z:f.cart.z,r:.95},{x:f.x,z:f.z,r:.3});
    for(let i=0;i<late.length;i++)life.people[i].hold=!!late[i].busy;
-   if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.pace<0?-1:1,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t-bumpAt>1.5){bumpAt=t;game.deed('dent');}if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
+   if(steering&&game.wheel.hit>.2){const q=game.wheel.way;if(wild.ram(p.x+Math.sin(a.angle)*1.3*q,p.z+Math.cos(a.angle)*1.3*q)){game.deed('hydrant');quiet=0;shout('spout',t,18,'point');}}
+   if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.way,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t-bumpAt>1.5){bumpAt=t;game.deed('dent');}if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
    game.rigs.length=0;life.step(dt,t,you,around,start);
    game.passing.far=99;
    life.cars.forEach((c,i)=>{
@@ -157,6 +159,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    // Stand at a signal long enough and it counts.
    const idle=a.ride==='foot'&&game.speed<.1&&!game.route.length&&streetMap().corners.some(c=>c.g.lit&&Math.hypot(c.x-p.x,c.z-p.z)<11);waited=idle?waited+dt:0;if(waited>1)game.deed('patience',waited,true);
  }
+ /** Signs over people shrink away when the camera is about to bump into them. */
+ const clearOf=(o:T.Vector3)=>{const d=Math.hypot(camera.position.x-o.x,camera.position.z-o.z);return d>3.4?1:d<1.9?.001:(d-1.9)/1.5;};
  // People on the street have opinions.
  const walkers=late,honks:{pitch:number;far:number}[]=[];let chat:{s:T.Sprite;who:T.Object3D;at:number}|null=null,quiet=4,ran=0;
  const pickOf=(a:readonly string[])=>a[Math.floor(Math.random()*a.length)];
@@ -187,7 +191,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     const near=d<9||talking,turn=near?Math.atan2(p.x-f.x,p.z-f.z):f.yaw,off=Math.atan2(Math.sin(turn-npc.root.rotation.y),Math.cos(turn-npc.root.rotation.y));npc.root.rotation.y+=off*(1-Math.exp(-dt*6));
     npc.gaze=near?eye.set(p.x,1.6,p.z).clone():null;
     const act=talking&&d<3?f.mood==='cheer'?'cheer':'talk':f.done?d<9?'thumbs':'none':d<15?'wave':'think';npc.play(act,f.done||f.mood==='cheer'?'happy':talking?'talk':'sad');npc.update(t,dt,0);
-    const far=clamp(camera.position.distanceTo(npc.root.position)/10,.86,2.3);mark.scale.set(.74*far,.88*far,1);mark.position.set(f.x,2.12*(npc.style.height??1)+.10*Math.sin(t*3.4+f.x),f.z);
+    const far=clamp(camera.position.distanceTo(npc.root.position)/10,.86,2.3)*clearOf(npc.root.position);mark.scale.set(.74*far,.88*far,1);mark.position.set(f.x,2.12*(npc.style.height??1)+.10*Math.sin(t*3.4+f.x),f.z);
    }
  }
  // One column of light for every address you worked at. Only the credits see them.
@@ -224,12 +228,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const sparks=new T.InstancedMesh(new T.BoxGeometry(.022,.022,.2),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),26);sparks.frustumCulled=false;for(let i=0;i<26;i++)sparks.setColorAt(i,color.setHex([0xfff3c4,0xffd257,0xff9a2e][i%3]));scene.add(sparks);
  // Dust from the wheels.
  // Boots on the street: what they landed on, for the sound, and the dust they kick up.
- const falls:(Landing&{on:Ground})[]=[],kicked=new Puffs(110,shared);scene.add(kicked.mesh);
+ const falls:(Landing&{on:Ground})[]=[],kicked=new Puffs(300,shared);scene.add(kicked.mesh);
  actor.gait.land=l=>{
   if(game.boating||game.driving)return;const lawn=parks.some(q=>((l.x-q.x)/q.rx)**2+((l.z-q.z)/q.rz)**2<1)&&!streetAt(l.x,l.z),on:Ground=lawn?'grass':'stone',a=game.data.angle;
   falls.push({...l,on});if(falls.length>6)falls.shift();kicked.step(l,on,Math.sin(a)*game.speed,Math.cos(a)*game.speed);
  };
  for(const o of [truck.root,dog.root,boat,actor.root,deck])live(o);
+ const wild=new Wild(step,kicked,shared),fuss:Fuss[]=[];let shone=-99;scene.add(wild.group);
  const junk=new Clutter(step),knocks:Knock[]=[],hitter:Mover={x:0,z:0,vx:0,vz:0,air:0,r:.32},went=new T.Vector3();scene.add(junk.group);
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
@@ -323,7 +328,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const yaw=game.look+swing,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
-     const d=far*pull,up=chase.y+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(rise>.4?.9:.2);
+     const d=far*pull,up=chase.y+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9:.2);
      camera.position.set(focus.x-dx*d,focus.y+up,focus.z-dz*d);
      jolt=Math.max(0,jolt-dt*(1.6+2.5*jolt));if(jolt>.01){camera.position.x+=Math.sin(t*71)*jolt*.075;camera.position.y+=Math.cos(t*83)*jolt*.10;}
      const near=1-Math.min(1,Math.abs(swing)/.62)*.8;
@@ -342,7 +347,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     }else plot.visible=true;
    }
    const style=game.skate?.pose(game.jump);
-      const jump=skating&&style?style.height:1.27*Math.sin(pi*game.jump/.62);
+      const jump=skating&&style?style.height:game.hop;
    const riding=skating&&!!style&&!intro,down=riding&&game.skate.bailed,hx=Math.sin(a.angle),hz=Math.cos(a.angle),off=riding?style.shift??0:0,lifted=riding?game.lift:0;
    actor.root.visible=!game.driving||intro;
    const lock=riding?game.skate.lock:null,sink=intro||game.boating?0:lock?lock.rail.kind==='curb'?-DIP:0:step(p.x,p.z);
@@ -357,6 +362,10 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(!intro&&!game.boating&&!game.flight&&!race){
     const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
     junk.step(dt,hitter);for(const k of junk.knocks){knocks.push(k);if(k.first&&k.force>.35&&t>quiet-5)shout('mess',t,12,'shrug');}if(knocks.length>14)knocks.splice(0,knocks.length-14);
+    // Pigeons, plumbing and air support.
+    wild.step(t,dt,{x:p.x,z:p.z,pace:snap?0:game.speed,r:game.driving?2.3:.35,air:game.driving?0:jump+lifted},game.hour);
+    for(const f of wild.fuss.splice(0)){if(f.kind==='flock')game.deed('pigeons');if(f.kind==='lights'){if(t-shone>90){shone=t;game.note('The helicopter lost interest.');}continue;}fuss.push(f);}if(fuss.length>14)fuss.splice(0,fuss.length-14);
+    if(a.ride==='foot'&&!game.jump&&wild.soaked(p.x,p.z))game.spring();
    }
    went.set(p.x,0,p.z);
    feet.position.set(actor.root.position.x,lifted+sink,actor.root.position.z);feet.visible=actor.root.visible&&!game.boating;
@@ -415,7 +424,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     npc.play(d<5&&!stepping&&!game.speed?'talk':d<11&&!stepping?'wave':'none',d<11?'happy':'calm');
     npc.update(t,dt,stepping?3:0);
     mark.visible=!game.jam&&!shot&&d<24;mark.material=badgeMat[+a.completed.includes(id)];
-    mark.scale.setScalar(a.track===id?1.12:.82);
+    mark.scale.setScalar((a.track===id?1.12:.82)*clearOf(npc.root.position));
     mark.position.set(npc.root.position.x,2.75+.095*Math.sin(t*3),pt.z);
    }
    if(game.flight||rays)beacons().forEach((b,i)=>{b.visible=!!game.flight&&i<game.flight.lit;if(!b.visible){b.scale.setScalar(.01);return;}b.scale.addScalar((clamp(camera.position.distanceTo(b.position)/42,1,2.6)*(1+.05*Math.sin(t*2+i))-b.scale.x)*(1-Math.exp(-dt*2.6)));b.children[0].rotation.y=Math.atan2(camera.position.x-b.position.x,camera.position.z-b.position.z);});
@@ -470,7 +479,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    // Nobody gets to stand inside the lens.
    if(!shot)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
    // Talk of the town.
-   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);}}
+   if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);
+    // Keep the whole sentence on the screen, even when the person saying it is at the edge.
+    const at=eye.copy(chat.s.position).project(camera).x,half=bw*near/2/(away*Math.tan(camera.fov*pi/360)*camera.aspect);chat.s.center.x=.5+clamp(Math.max(0,at+half-.97)-Math.max(0,-.97-at+half),-half*.8,half*.8)/(2*half);}}
    else if(!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
     if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout('hello',t,3,'wave');
@@ -526,5 +537,5 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{knocks,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{knocks,fuss,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }
