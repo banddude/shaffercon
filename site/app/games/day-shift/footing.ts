@@ -63,6 +63,14 @@ export function backup(x:number,z:number,dx:number,dz:number,far:number,from:num
   for(const a of grid.get(key(Math.floor(px/CELL),Math.floor(pz/CELL)))??[])if(a.k===0&&a.h>y){measure(a,px,pz,tmp);if(tmp.d<.3)return Math.max(.7,d-.3);}}
  return far;
 }
+/** A lamp post or a trunk standing between you and the lens. Answers with the turn, in radians, that gets it out of the way. */
+export function peek(x:number,z:number,dx:number,dz:number,far:number){
+ if(!ready)survey();let turn=0;
+ for(let d=.9;d<far-.3;d+=CELL*.4){const seen=grid.get(key(Math.floor((x+dx*d)/CELL),Math.floor((z+dz*d)/CELL)));if(!seen)continue;
+  for(const a of seen){if(a.k!==1||a.h<1.5)continue;const px=a.x-x,pz=a.z-z,along=px*dx+pz*dz;if(along<.7||along>far-.15)continue;
+   const off=px*dz-pz*dx,room=a.r+.34;if(Math.abs(off)>=room)continue;const need=(room-Math.abs(off))/along*(off<0?-1:1);if(Math.abs(need)>Math.abs(turn))turn=need;}}
+ return turn;
+}
 const probe:Near={d:9,nx:0,nz:1};
 boots.room=(x,z)=>footing(x,z,probe).d;
 // The same answer for the whole map at once, asked of each thing instead of each square.

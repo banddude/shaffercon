@@ -35,7 +35,7 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
-import {backup,block,post} from './footing';
+import {backup,block,peek,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,sightline,type Point,type Spot} from './travel';
 
@@ -253,7 +253,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0;
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -348,7 +348,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      // Swing out to the side during a grind, toward whichever side has room.
      const onRail=skating&&!!game.skate.lock,out=onRail?(open(game.look+.75)>=open(game.look-.75)?.62:-.62):0;
      swing+=(out*(onRail?Math.min(1,game.skate.railTime*1.6):0)-swing)*(1-Math.exp(-dt*3.4));
-     const yaw=game.look+swing,dx=Math.sin(yaw),dz=-Math.cos(yaw);
+     // A post right between you and the lens: lean around it. The base line decides, so it never hunts back and forth.
+     {const y=game.look+swing,turn=game.driving||game.boating||game.skate.airborne?0:clamp(peek(p.x,p.z,-Math.sin(y),Math.cos(y),far*pull),-.42,.42);hidden=turn?hidden+dt:0;const to=hidden>.22?turn:0;lean+=(to-lean)*(snap?1:1-Math.exp(-dt*(to?3.4:1.7)));}
+     const yaw=game.look+swing+lean,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
      const d=far*pull,up=chase.y+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9:.2);
