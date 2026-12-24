@@ -27624,6 +27624,15 @@ void main() {
       }
       const sk = Math.abs(p.skid);
       if (sk > 0) blendAll(w, skid, smooth(sk));
+      if (p.proud > 0.01) {
+        const f = [-0.1, 0.38, -0.3, 0.02, 0.92, -0.16, 0.3, -0.5, 0.1, 0.24, -0.62, 0.44], k = p.proud * (p.stroke ? 0.6 : 1);
+        for (let i = 0; i < 6; i++) {
+          w[16 + i] += (f[i] + (i === 4 ? 0.05 * Math.sin(t * 15) : 0) - w[16 + i]) * k;
+          w[10 + i] += (f[6 + i] - w[10 + i]) * k * 0.6;
+        }
+        w[9] -= 0.1 * k;
+        w[4] += 0.12 * k;
+      }
       if (!flying && this.after < 0.5) blendAll(w, landed, 1 - smooth(this.after / 0.42));
       if (flying) {
         const q4 = p.time, l = p.left;
@@ -28321,7 +28330,7 @@ void main() {
           a.end.quaternion.setFromEuler(euler.set(-0.12, 0, -a.side * 0.1));
         }
       });
-      this.mood = p.locked || p.span ? "grit" : this.mood === "zap" ? "calm" : this.mood === "wow" || this.mood === "grit" ? "happy" : this.mood;
+      this.mood = p.proud > 0.2 ? "happy" : p.locked || p.span ? "grit" : this.mood === "zap" ? "calm" : this.mood === "wow" || this.mood === "grit" ? "happy" : this.mood;
       this.face(t, dt);
     }
   };
