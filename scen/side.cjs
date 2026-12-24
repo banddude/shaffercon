@@ -1,0 +1,11 @@
+// a phone held sideways: every main screen with its words, as a player sees them
+const fs=require('fs');
+module.exports=async({p,shot,url,wait})=>{
+ const save=JSON.parse(fs.readFileSync(__dirname+'/save-late.json','utf8'));Object.assign(save,JSON.parse(process.env.SAVE||'{}'));const k=p.keyboard;
+ const open=async(o)=>{Object.assign(save,o);await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(700);await p.evaluate(()=>{__ds.game.hour=15;});};
+ const want=(process.env.ONLY||'foot,skate,jam,room').split(',');
+ if(want.includes('foot')){await open({ride:'foot',position:{x:22,z:-8},angle:0});await shot('d0');await k.down('KeyW');await wait(1500);await shot('d1');await k.up('KeyW');}
+ if(want.includes('skate')){await open({ride:'skate',position:{x:22,z:-8},angle:0});await shot('d2');await k.down('KeyW');await wait(1500);await k.press('KeyJ');await wait(300);await shot('d3');await wait(900);await shot('d4');await k.up('KeyW');}
+ if(want.includes('jam')){await open({ride:'skate',position:{x:22,z:-8},angle:0});await p.evaluate(()=>__ds.show('dispatch'));await wait(400);await p.getByRole('button',{name:/session|jam|Street skate/i}).first().click();await wait(2200);await shot('d5');await k.down('KeyW');await wait(1200);await k.press('KeyJ');await wait(250);await shot('d6');await wait(900);await shot('d7');await k.up('KeyW');}
+ if(want.includes('room')){await p.goto(url);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('shaffer-day-shift-sound','off');});await p.reload();await wait(300);await p.getByRole('button',{name:'Play now'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&__ds.ops.mode==='site',null,{timeout:60000});await wait(900);await shot('d8');let n=0;while(await p.evaluate(()=>!!(__ds.ops.talk||__ds.ops.card||__ds.ops.panel))&&n++<60){if(await p.evaluate(()=>!!__ds.ops.panel)){await p.locator('[role=dialog] button').last().click({timeout:2000}).catch(()=>{});await wait(300);}else{await k.press('Space');await wait(130);}}await wait(500);await shot('d9');}
+};
