@@ -85,6 +85,9 @@ function instruments(ctx:AudioContext){
       *(.67+.22*sin(tau*51*t+sin(tau*7*t))+.12*sin(tau*87*t))),
     slide:()=>render(1.41,t=>(1.25*low+.5*body+.17*(high-body))
       *(.86+.13*sin(tau*16*t)+.11*sin(tau*5*t))),
+    // Four soft wheels going sideways: all scrape, no squeal.
+    scrub:()=>render(1.33,t=>(.44*(high-body)+.62*body+.30*low)
+      *(.80+.15*sin(tau*27*t+sin(tau*6*t))+.10*sin(tau*41*t))),
     // Tools, voices and a drum kit for the workbench and the skate sessions.
     snare:()=>render(.24,(t,n)=>.5*sin(tau*186*t-1.6*exp(-40*t))*exp(-26*t)+.62*(n-low)*exp(-19*t)),
     crash:()=>render(1.5,(t,n)=>(n-body)*(.34*exp(-3.1*t)+.3*exp(-20*t))+.05*sin(tau*5211*t)*exp(-4*t)),
@@ -107,7 +110,7 @@ function instruments(ctx:AudioContext){
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;
-type Loop='motor'|'roll'|'grind'|'slide'|'skid'|'air'|'rain';
+type Loop='motor'|'roll'|'grind'|'slide'|'scrub'|'skid'|'air'|'rain';
 
 // Right-hand stabs, soft keys, lead and drums share a short room. The lead
 // also hits a pair of discrete repeats. The sends have no feedback cycle.
@@ -211,10 +214,10 @@ class BoardAudio {
       m.hit(t+.043,'slide',1.4,.046,.077,'fx',4);
     }
     // A shoe on the road, a flick in the air, a deck coming back to two feet, a hand on the edge.
-    if(shoe>=.29&&!(this.shoe>=.29)&&!air){m.hit(t,'slide',.74*pitch,.05+.02*v,.15,'fx',-3);m.hit(t+.01,'step',1.1*pitch,.05,.09);}
-    if(busy&&!this.busy&&air&&this.air)m.hit(t,'slide',1.5*pitch,.05,.07,'fx',4);
-    if(!busy&&this.busy&&air)m.hit(t,'deck',1.22*pitch,.10,.06);
-    if(held&&!this.held)m.hit(t,'deck',1.5*pitch,.055,.05);
+    if(shoe>=.29&&!(this.shoe>=.29)&&!air){m.hit(t,'slide',.74*pitch,.13+.05*v,.16,'fx',-3);m.hit(t+.01,'step',1.1*pitch,.07,.09);}
+    if(busy&&!this.busy&&air&&this.air)m.hit(t,'slide',1.5*pitch,.12,.08,'fx',4);
+    if(!busy&&this.busy&&air)m.hit(t,'deck',1.22*pitch,.14,.06);
+    if(held&&!this.held)m.hit(t,'deck',1.5*pitch,.12,.05);
     if(air&&this.air&&caught&&!this.caught){
       m.hit(t,'deck',1.18*pitch,.135,.067);
       m.hit(t+.009,'wheel',.92,.114,.082);
@@ -234,20 +237,21 @@ class BoardAudio {
     if(changed||t>=this.nextMix){
       this.nextMix=t+.05;
       if(air||speed<.5)m.drive(t,null);
-      else if(rail>=0)m.drive(t,slide?'slide':'grind',.65+.58*v,(slide?.091:.102)*Math.sqrt(v));
-      else if(skid>.3)m.drive(t,'skid',1.05+.3*v,.05*skid*Math.sqrt(v));
-      else if(brake>.3)m.drive(t,'slide',.5+.3*v,.045*brake);
-      else m.drive(t,'roll',.52+.68*v,(manual?.05:.069)*Math.sqrt(v));
+      else if(rail>=0)m.drive(t,slide?'slide':'grind',slide?.65+.58*v:.62+.52*v,(slide?.34:.33)*Math.sqrt(v));
+      else if(skid>.3)m.drive(t,'scrub',.80+.40*v,.40*skid*Math.sqrt(v));
+      else if(brake>.3)m.drive(t,'slide',.5+.3*v,.17*brake);
+      // You should hear how fast you are going, right under the music.
+      else m.drive(t,'roll',.52+.68*v,(manual?.17:.24)*Math.sqrt(v));
     }
     if(!air&&speed>1.25&&t>=this.nextContact){
       // Rail joints are close together. Pavement seams trigger two small
       // knocks a wheelbase apart unless one truck is lifted in a manual.
       if(rail>=0){
-        m.hit(t,'rail',pitch*(rail===2?1.1:.97),(.024+.037*v)*(slide?.45:1),.095);
-        if(rail===0)m.hit(t+.029,'rail',pitch,.026*v,.073);
+        m.hit(t,'rail',pitch*(rail===2?1.1:.97),(.042+.063*v)*(slide?.45:1),.095);
+        if(rail===0)m.hit(t+.029,'rail',pitch,.044*v,.073);
         this.nextContact=t+1.26/Math.min(speed,13);
       }else{
-        const level=(.021+.046*v)*(.62+.38*Math.random());
+        const level=(.038+.083*v)*(.62+.38*Math.random());
         m.hit(t,'wheel',pitch*1.25,level,.084);
         if(!manual)m.hit(t+Math.min(.1,.39/speed),'wheel',pitch*1.1,level*.85,.091);
         this.nextContact=t+(3.6+Math.random()*2.3)/speed;
