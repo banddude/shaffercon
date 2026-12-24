@@ -4,7 +4,7 @@ import type {Adventure} from './adventure';
 import {flick,trickIndex} from './skate';
 
 /** How far a thumb travels before it means something, and how slow a drag stops being a flick. */
-const far=30,slow=.26,settle=115;
+const far=30,slow=.26,settle=135;
 export class Thumb{
  on=false;nose=false;
  /** Where the thumb came down, or where it last stopped. */
@@ -55,8 +55,8 @@ export class Thumb{
   if(d<far||this.spent)return;
   const dir=flick(dx,dy);
   if(st.airborne){
-   // In the air a flick is a flip and a hold is a grab. Wait a moment to see which one this is.
-   this.dir=dir;this.dirAt=now;this.spent=this.used=true;return;
+   // In the air a flick is a flip and a hold is a grab. Wait a moment to see which one this is, unless it is already slow.
+   this.dir=dir;this.dirAt=d/Math.max(1,now-this.from)<slow?now-settle-1:now;this.spent=this.used=true;return;
   }
   if(d/Math.max(1,now-this.from)<slow&&!st.balancing){
    // A slow drag is weight, not a flick: back for a manual, forward for the nose.

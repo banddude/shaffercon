@@ -3,7 +3,7 @@
 import {useEffect,useState} from 'react';
 import {ArrowRight,Check,ChevronRight,Footprints,ListChecks,RotateCcw} from 'lucide-react';
 import type {Adventure} from './adventure';
-import {lineTime,trickIndex,resolveTrick,grindNames,grinds,grabs,manuals,moveId,moveCount,tricks,perSetup,bookSize,type Direction} from './skate';
+import {lineTime,softly,trickIndex,resolveTrick,grindNames,grinds,grabs,manuals,moveId,moveCount,tricks,perSetup,bookSize,type Direction} from './skate';
 import {deckFor,decks,skateList} from './skateList';
 import {rails,skateLines} from './rails';
 import s from './skating.module.css';
@@ -79,7 +79,7 @@ export function TrickBook({game}:Props){
    {manuals.map((m,i)=><div key={m} data-earned={st.railMoves.includes(4+i)}><b>Drag {i?'forward':'back'}, hold</b><span>{m}<small>{i?'Front wheels only':'Back wheels only'}</small></span></div>)}
    <p>{st.railMoves.length} of {moveCount} ridden this session. {game.log.spots.length} of {skateLines().length} edges in the city. Come in with the rail in front of your toes and it’s frontside. Behind your heels, backside.</p></>}
   {tab===3&&<><p>Get some air. Then swipe and keep your thumb down. Hold it, or drag farther, and it stretches into the second one.</p>
-   {grabs.slice(1).map((g,i)=><div key={g.name}><b><Arrow i={i+1}/></b><span>{g.name}, then {g.more.toLowerCase()}<small>{g.how}</small></span></div>)}<p>Longer grabs score more. Let go and flick, and you can flip out of one. They let go on their own before you land.</p></>}
+   {grabs.slice(1).map((g,i)=><div key={g.name}><b><Arrow i={i+1}/></b><span>{g.name}, then {softly(g.more)}<small>{g.how}</small></span></div>)}<p>Longer grabs score more. Let go and flick, and you can flip out of one. They let go on their own before you land.</p></>}
   <p className={s.record}>Best line {game.data.bestLine.toLocaleString()} · {perSetup*4===bookSize?st.collection.length:0} tricks · {tricks.length} ways off the ground</p>
  </div>;
 }

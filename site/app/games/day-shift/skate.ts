@@ -142,6 +142,8 @@ const turned=(m:Flip,t:number)=>{const k=clamp((t-m.at)/m.dur,0,1);return k-.055
 /** What a flick is called when it comes after the first trick. */
 const extra=['','kickflip','heelflip','shove-it','180','tre flip','varial heelflip','varial kickflip','hardflip'];
 const many=['','','Double ','Triple ','Quadruple ','Quintuple '];
+/** In the middle of a sentence. Japan stays a country. */
+export const softly=(s:string)=>s.startsWith('Japan')?s:s.toLowerCase();
 const big=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 type Held={dir:number;time:number;more:number};
 
@@ -289,7 +291,7 @@ export class StreetSkate{
  get title(){
    const list=this.grabbing&&this.grabFor>.02?[...this.held,{dir:this.grabbing,time:this.grabFor,more:this.more}]:this.held;
    let name=this.flipName(this.basic(this.halves).name);
-   for(const g of list){const n=this.grabName(g);name=name==='Air'||name==='Ollie'?n:name+' '+n.toLowerCase();}
+   for(const g of list){const n=this.grabName(g);name=name==='Air'||name==='Ollie'?n:name+' '+softly(n);}
    const late=this.lates();return name+(late.length?', '+late.join(', '):'');
  }
  /** Two of the same in a row is a double. */
@@ -473,7 +475,7 @@ export class StreetSkate{
    this.release();
    const run=distance(this.start,player),halves=Math.abs(Math.round(this.around/Math.PI)),c=this.basic(halves),cleared=[...this.over],hang=this.span;
    const vy=this.rise-G*(this.span-this.since),grabbed=this.held,flips=this.spins,first=grabbed[0],lates=this.lates();
-   let name=this.flipName(c.name);if(first){const n=this.grabName(first);name=name==='Air'||name==='Ollie'?n:name+' '+n.toLowerCase();}
+   let name=this.flipName(c.name);if(first){const n=this.grabName(first);name=name==='Air'||name==='Ollie'?n:name+' '+softly(n);}
    this.start=null;this.landing=.24;this.thud=clamp(-vy/8,0,1.3);this.skew=this.around-Math.round(this.around/Math.PI)*Math.PI;
    // Whole turns land the way they left. Only odd half turns change stance.
    if(halves%2)this.switched=!this.switched;
@@ -536,7 +538,7 @@ export class StreetSkate{
       this.grabFor+=dt;const pull=clamp(Math.max(this.reach,(this.grabFor-.22)*2.2),0,1);this.more+=(pull-this.more)*(1-Math.exp(-dt*9));
       if(remaining<.19)this.letGo();
      }else this.more*=Math.exp(-dt*12);
-     this.grabK+=((this.grabbing?1:0)-this.grabK)*(1-Math.exp(-dt*(this.grabbing?19:17)));
+     this.grabK+=((this.grabbing?1:0)-this.grabK)*(1-Math.exp(-dt*(this.grabbing?12:15)));
    }else this.grabK=0;
    if(this.start){
      // Lean the whole jump toward the edge, so it lands where you meant to.
