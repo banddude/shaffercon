@@ -173,6 +173,7 @@ export class StreetSkate{
  grabbing=0;private asked=0;private grabFor=0;private grabK=0;private more=0;/** How far the thumb has gone past the grab. */reach=0;private held:Held[]=[];
  private spins:Flip[]=[];private around=0;private whirling=0;private wind=0;private goal=0;private skew=0;
  private chose=false;private over:string[]=[];private slowed=1;
+ /** Turning on the back wheels, nose off the ground. */turning=0;
  skid=0;skidSide=1;/** A shoe on the ground, slowing down. */foot=0;private railHand=0;private exitShift=0;private offShift=0;private launch=false;
  /** How hard the last landing was, 0 to about 1. */
  thud=0;
@@ -197,7 +198,7 @@ export class StreetSkate{
  kick(){
    if(!this.grounded||this.balancing||this.bailed||this.charging)return false;
    if(this.stroke){if(this.stroke>.34)this.again=true;return false;}
-   this.stroke=.001;this.quick=1;return true;
+   this.stroke=.001;this.quick=1.08;return true;
  }
  /** Speed the shoe adds in this moment. */
  thrust(dt:number,speed:number){
@@ -205,7 +206,7 @@ export class StreetSkate{
    const a=this.stroke,b=a+dt/strokeTime*this.quick,on=Math.max(0,Math.min(b,strokeOff)-Math.max(a,strokeDown));
    this.stroke=b;
    // A second push starts before the first one has quite come home.
-   if(this.again&&b>=.80){this.stroke=.10;this.again=false;this.quick=1.12;}else if(b>=1)this.stroke=0;
+   if(this.again&&b>=.80){this.stroke=.10;this.again=false;this.quick=.88;}else if(b>=1)this.stroke=0;
    return on/(strokeOff-strokeDown)*kickOff(speed);
  }
  get pushing(){return this.stroke>0;}
@@ -358,7 +359,7 @@ export class StreetSkate{
    this.lock=null;this.manual=this.queued=this.balance=this.manualRun=this.descent=0;
    this.lean=this.tilt=this.press=0;this.charging=false;this.load=this.stroke=this.aim=0;this.again=false;this.ignore='';this.nearby=null;this.bail=0;this.perfect=false;
    this.names=[];this.over=[];this.spins=[];this.held=[];this.around=this.whirling=this.wind=this.goal=this.skew=0;
-   this.grabbing=this.asked=this.grabFor=this.grabK=this.more=this.reach=this.kept=this.skid=this.foot=this.exitShift=this.offShift=0;this.launch=this.chose=false;this.mode=this.keep?this.mode:0;
+   this.grabbing=this.asked=this.grabFor=this.grabK=this.more=this.reach=this.kept=this.skid=this.foot=this.turning=this.exitShift=this.offShift=0;this.launch=this.chose=false;this.mode=this.keep?this.mode:0;
  }
  keep=false;
  private add(code:number,base:number,name:string,moving=true){
@@ -411,7 +412,7 @@ export class StreetSkate{
    this.start={...p};this.airFrom=from;this.rise=up;this.since=0;this.span=flight(from,up);this.left=this.span;
    this.startStance=this.switched;this.perfect=false;this.landing=0;this.bail=0;this.stroke=0;this.again=false;
    this.over=[];this.held=[];this.spins=[];this.around=this.whirling=this.wind=this.goal=this.skew=0;
-   this.grabbing=this.asked=this.grabFor=this.kept=this.more=this.reach=0;this.skid=this.foot=0;this.launch=false;
+   this.grabbing=this.asked=this.grabFor=this.kept=this.more=this.reach=0;this.skid=this.foot=this.turning=0;this.launch=false;
  }
  /** Leave the lip of a ramp, going up as fast as it sent you. The first flick in the air still picks the trick. */
  ramp(p:Point,height:number,up:number,slope=0){
@@ -592,7 +593,8 @@ export class StreetSkate{
    const skid=this.skid*this.skidSide*Math.PI*.46,soft=on?smooth(t/.20):0;
    const cross=full*contact+this.offAngle*(on?1-soft:0)+this.exitSpin*exit+skid;
    const body=this.around+this.skew+stance*Math.PI*smooth(this.pivot/.28);
-   const height=this.manual?wheelieLift+.03*this.balance*this.manual:this.lock?baseHeight(this.lock.rail.height,kind):on?this.heightAt(remaining):this.dropFrom*(1-(1-drop)**2);
+   const lift=.20*Math.max(this.turning,Math.sin(Math.PI*clamp(this.pivot/.28,0,1)));
+   const height=lift>.001&&!on&&!this.lock&&!this.manual?Math.sin(lift)*truck:this.manual?wheelieLift+.03*this.balance*this.manual:this.lock?baseHeight(this.lock.rail.height,kind):on?this.heightAt(remaining):this.dropFrom*(1-(1-drop)**2);
    const tall=on?this.airFrom+Math.max(0,this.rise)**2/2/G:0,climb=on?this.climb*smooth(left/this.span*1.15):0;
    // A hand on the board tips it, and more so when you stretch it out.
    const g=grabs[this.grabbing||this.kept],m=smooth(this.more),tip=(i:number)=>(g.tilt[i]+(g.far[i]-g.tilt[i])*m)*this.grabK,yaw=lead*tip(2);
@@ -600,13 +602,13 @@ export class StreetSkate{
    const ends=Math.cos(Math.PI*shoves);
    return {height,roll:-flips*lead*2*Math.PI+lead*tip(1)*ends+(this.lock||this.manual?this.balance*.095:0),
     spin:body+shoves*Math.PI+cross+yaw,yaw:Math.PI*Number(this.switched)+body+cross,/** From the nose of the deck to the rider's left foot. */seat:Math.PI*Number(this.switched)-shoves*Math.PI,
-    pitch:(pop+tip(0)+this.manual*-(wheelie+.10*this.balance)+railPitch(kind)*contact+this.exitPitch*exit+this.offPitch*(on?1-soft:0))*ends-climb,
+    pitch:(pop+tip(0)-(on||this.lock||this.manual?0:lift)+this.manual*-(wheelie+.10*this.balance)+railPitch(kind)*contact+this.exitPitch*exit+this.offPitch*(on?1-soft:0))*ends-climb,
     shift:contact?this.shiftOf(kind,full)*contact:on?this.offShift*(1-soft):this.exitShift*exit,
     /** The hand on the board: which grab, how firmly, and how far it is stretched. */
     grab:this.grabK,grip:this.grabbing||this.kept,more:this.more,
     /** Seconds since takeoff and until landing, how high it goes, and how hard you are coming down. */
     span:on?this.span:0,time:t,left,air,tall,climb,fall:on?Math.max(0,G*(t-this.since)-this.rise):0,launched:this.launch,
-    loose,doing,flips,shoves,lead,crouch:this.load,landing:this.landing/.24,thud:this.thud,stroke:this.stroke,brake:this.foot,skid:this.skid*this.skidSide,
+    loose,doing,flips,shoves,lead,crouch:this.load,landing:this.landing/.24,thud:this.thud,stroke:this.stroke,brake:this.foot,skid:this.skid*this.skidSide,turning:lift/.20,
     manual:this.manual,balance:this.balance,locked:!!this.lock,sliding:!!slide,kind,nollie,falling:drop};
  }
 }

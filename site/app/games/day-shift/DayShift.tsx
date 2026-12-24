@@ -463,8 +463,7 @@ export default function DayShift({auto}:{auto?:string}){
    }
    /** The right stick is a thumb on the board, and so is the space bar. */
    function feelBoard(now:number){
-    const x=pad.rx*62,y=pad.ry*62,far=Math.hypot(pad.rx,pad.ry);
-    if(!rightStick.on&&far>.12)rightStick.press(0,0,now);if(rightStick.on){rightStick.move(x,y,now);if(far<.05)rightStick.lift(now);}
+    rightStick.push(pad.rx*62,pad.ry*62,now);
     rightStick.tick(now);spaceBar.tick(now);
    }
    /** Sound, camera shake, neighbors and the big words, all from one list. */

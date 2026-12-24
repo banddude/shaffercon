@@ -297,20 +297,21 @@ export class Adventure extends City{
    if(st.bailed){v*=Math.exp(-dt*4.5);if(v<.12)v=0;st.skid=st.foot=0;}
    else if(!air){
      const r=rampAt(p);slope=r?r.slope*Math.cos(h-r.ramp.angle):0;
-     const off=Math.atan2(side,fwd),still=v<1.2&&Math.abs(slope)<.05&&!st.manual,free=!st.manual&&!st.charging;let want=0,go=false;
+     const off=Math.atan2(side,fwd),still=v<1.2&&Math.abs(slope)<.05&&!st.manual,free=!st.manual&&!st.charging;let want=0,go=false,spun=0;
      // Pull back to stop: a shoe on the ground when you are slow, all four wheels sideways when you are not.
      const brake=fwd<-.5&&(v>.9||this.halted&&v>0)&&!point&&!st.manual&&!st.charging,slide=brake&&(v>4.6||st.skid>.2&&v>1.8);
      if(slide){if(st.skid<.05)st.skidSide=side>0?-1:1;st.skid=Math.min(1,st.skid+dt*8);v-=9.2*st.skid*dt;}else st.skid=Math.max(0,st.skid-dt*6);
      st.foot+=((brake&&!slide?1:0)-st.foot)*(1-Math.exp(-dt*12));if(brake){this.halted=true;if(!slide)v-=5.4*dt;v=Math.max(0,v);}
      if((point||still)&&held>.35&&!brake){
        // From a standstill the stick says where to go. Still holding the brake is not going anywhere.
-       if(!(this.halted&&fwd<-.3)){const quick=Math.min(5.6,3.4+9/Math.max(1,v*v))*dt;h-=clamp(off,-quick,quick);want=clamp(off*1.5,-1,1)*.55;go=free&&held>.5&&Math.abs(off)<.75;}
+       if(!(this.halted&&fwd<-.3)){const quick=Math.min(5.6,3.4+9/Math.max(1,v*v))*dt;h-=clamp(off,-quick,quick);spun=v<1.6?clamp(Math.abs(off)*2.2,0,1):0;want=clamp(off*1.5,-1,1)*.55;go=free&&held>.5&&Math.abs(off)<.75;}
      }else{
        // Rolling, it is your weight. The faster you go the wider you turn, because you can only lean so far.
        want=held>.1&&!brake?clamp(side*1.12,-1,1):0;go=free&&fwd>.62&&Math.abs(side)<.8;
        const rate=Math.min(2.8,13/Math.max(1,v),v/1.1)*(st.manual?.6:1);
        h-=(this.carve+(brake?clamp(side,-1,1)*.5:0))*rate*dt;v-=Math.abs(this.carve)*rate*v*.028*dt;
      }
+     st.turning+=(spun-st.turning)*(1-Math.exp(-dt*(spun>st.turning?20:12)));
      this.carve+=(want-this.carve)*(1-Math.exp(-dt*(Math.abs(want)>Math.abs(this.carve)?8:12)));
      // Holding the stick forward keeps him pushing up to a good cruise. After that he just rolls.
      if(go&&v<7.4||this.pushing&&v<8.8)st.kick();

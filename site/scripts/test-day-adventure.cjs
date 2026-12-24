@@ -498,8 +498,14 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  fresh();th.press(0,0,now);drag(0,44,420);wait(400);th.lift(now);st.toggleManual(1);wait(30);assert.equal(st.manual,1);th.press(0,0,now);drag(-46,0,60);assert.ok(st.airborne&&st.trick===1);th.lift(now);down();assert.ok(st.names.includes('Kickflip')&&st.streak>=2);
  // One more flick right before the wheels touch pops the moment they do.
  fresh();th.press(0,0,now);th.lift(now);while(g.jump>.12)wait(16);th.press(0,0,now);drag(-46,0,40);th.lift(now);down();wait(50);assert.ok(st.airborne&&st.trick===1,'remembered');down();
- // A controller: down and hold crouches, up pops.
- const right=new Thumb(g,true);fresh();right.press(0,0,now);for(let i=1;i<=4;i++){now+=12;right.move(0,i*15,now);right.tick(now);}for(let i=0;i<30;i++){now+=16;right.tick(now);g.tick(dt,0,0);}assert.ok(st.charging,'stick down is a crouch');for(let i=1;i<=6;i++){now+=10;right.move(0,60-i*20,now);}assert.ok(st.airborne&&st.span>tap+.2);right.lift(now);
+ // A controller. The right stick is the board: down and hold crouches, and any other way pops, through the middle or straight across.
+ const right=new Thumb(g,true),go=(x,y,ms)=>{for(let t=0;t<ms;t+=1000/60){now+=1000/60;right.push(x*62,y*62,now);right.tick(now);g.tick(dt,0,0);}},reset=()=>{right.cancel();fresh();go(0,0,60);};
+ for(const [path,trick] of [[[[0,1,400],[0,0,17],[0,-1,60]],0],[[[0,1,400],[-1,0,60]],1],[[[0,1,400],[.05,.02,34],[1,0,60]],2],[[[0,1,400],[-.7,-.7,60]],7]]){
+  reset();for(const q of path)go(...q);assert.ok(st.airborne&&st.trick===trick&&st.span>tap+.2,'crouch, then '+JSON.stringify(path)+' '+st.trick+' '+st.span);go(0,0,50);down();assert.equal(st.names.length,1);}
+ reset();go(0,1,400);assert.ok(st.charging);go(0,0,300);assert.ok(!st.charging&&!st.airborne,'changed his mind');
+ reset();go(-1,0,60);assert.ok(st.airborne&&st.trick===1);go(0,0,300);go(1,0,60);go(0,0,40);down();assert.deepEqual(st.names,['Kickflip'].concat(st.names.slice(1)));
+ reset();go(0,1,60);go(0,0,40);assert.ok(st.airborne&&st.trick===3,'a quick flick down is a shove-it');down();
+ reset();go(0,1,400);go(0,-1,50);go(0,0,60);go(1,0,260);assert.equal(st.grabbing,2);go(0,0,40);assert.ok(!st.grabbing);go(-1,0,50);go(0,0,40);down();assert.ok(/^Indy/.test(st.names[0])||/^Ollie/.test(st.names[0]));
 }
 console.log('PASS: one push rolls, one gravity, brakes, carving, late tricks, doubles, flips to grabs, and every gesture a thumb can make.');
 // The contracting career travels inside the same save as the city.

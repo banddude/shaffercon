@@ -40,6 +40,8 @@ const across=make([.07,.63,.0],[.05,.16,0,.9,.12],[-.30,0],[.30,.0,.54,.28,.24,.
 const skid=make([.10,.64,-.01],[.20,.48,.02,1.2,.06],[-.26,.02],[.34,-.02,.50,.30,.18,.84],[.18,-.20,-.55,.28,-.10,-.90],[,,.24,.15],[,,-.24,.0]);
 /** One foot on the ground, slowing down. */
 const drag=make([-.01,.71,.0],[.95,1.0,-.05,1.35,.12],[-.10,.05],[.30,-.45,.35,.18,-.62,.62],[-.10,-.52,-.32,-.30,-.70,-.34],[.04,,.17,.62],[-.21,-.024,-.14,1.35],[-.70,0,.70,-.4,0,.9]);
+/** Going nowhere: the back foot takes a break on the road. */
+const idle=make([-.05,.775,.02],[1.0,1.12,-.03,1.40,.02],[-.05,.02],[.24,-.58,.10,.12,-.90,.22],[-.16,-.60,-.04,-.24,-.86,.16],[.04,,.17,.62],[-.235,-.024,-.09,1.25],[-.70,0,.70,-.45,0,.88]);
 /** The grabs, short and stretched, in the order of skate.ts: hips, turns, back, and what the free arm is doing. */
 const free=[0,0,0,0,0,0];
 const held:[Pose,Pose][]=[
@@ -97,7 +99,7 @@ export class Skater{
  private readonly knees=new Spring(0,9.5,.62);private readonly sway=new Spring(0,11,.7);private readonly back=new Spring(0,9,.75);
  private was=0;private turning=0;private aloft=false;private fell=0;private look=1;private fresh=true;
  private plant=NaN;private off=0;private offAt=0;private shoe=0;/** How far the pushing shoe has come. */private gone=0;
- private after=9;
+ private after=9;private parked=0;private waited=0;
  reset(){this.fresh=true;}
  /** Swap ends: the right foot leads, so everything front is back and every opening turns the other way. */
  private mirror(a:Pose,out:Pose){
@@ -129,7 +131,10 @@ export class Skater{
    }else{if(Number.isNaN(this.off))this.off=0;this.tmp[30]=Math.max(-.62,from+this.off*(1-smooth((s-this.offAt)/.20)));}
    blendAll(w,this.tmp,k);shoe*=k;
   }else{this.plant=NaN;this.off=NaN;this.gone=0;}
-  this.shoe+=((p.stroke>.05&&p.stroke<.94||p.brake>.1?1:0)-this.shoe)*(1-Math.exp(-dt*20));
+  this.shoe+=((p.stroke>.05&&p.stroke<.94||p.brake>.1||this.parked>.35?1:0)-this.shoe)*(1-Math.exp(-dt*20));
+  // Standing around, and turning on the back wheels.
+  this.waited=flying||p.locked||p.manual||p.crouch>.02||p.stroke>0||p.brake>.05||p.turning>.05||speed>.12?0:this.waited+dt;this.parked+=((this.waited>.55?1:0)-this.parked)*(1-Math.exp(-dt*(this.waited?6:14)));
+  if(this.parked>.002&&!flying)blendAll(w,idle,smooth(this.parked));if(p.turning>.01)blendAll(w,wheelie,.6*p.turning);
   blendAll(w,drag,p.brake);
   if(p.manual)blendAll(w,p.manual>0?wheelie:nose,1);
   if(p.locked||p.falling>0&&!flying){blendAll(w,p.sliding?across:rail,p.locked?1:smooth(p.falling*1.5));const g=clamp(p.pitch/.3,-1,1);w[2]+=.10*g;w[7]+=.10*g;if(Math.abs(g)>.3){w[1]-=.02;}}

@@ -13,7 +13,7 @@ export type Banner={id:number;title:string;sub?:string};
 
 /** Teaches one thing at a time, by doing it. */
 const lessons:{text:string;done:(g:Adventure)=>boolean}[]=[
- {text:'Tap Push. One push, then let it roll.',done:g=>g.speed>2.6},
+ {text:'Tap Push. One push, then let it roll.',done:g=>g.speed>2.1},
  {text:'Hold the board to crouch. Let go to ollie.',done:g=>g.log.goals.includes('ollie')},
  {text:'Flick the tail left for a kickflip',done:g=>g.skate.feat.flip},
  {text:'Hold the stick sideways in the air to spin',done:g=>g.log.goals.includes('turn')},
