@@ -161,7 +161,9 @@ export class Stage{
   // Lights: warm bulbs with power, one headlamp without it.
   // A headlamp pointed at a face from a yard away is rude, so it dims for a chat.
   const chat=this.shot?.kind==='talk'||this.shot?.kind==='hero'?1-L:0,out=!!s.out;this.key.position.set(out?-6:-3.6,out?9:8.5,out?5:7.4);this.key.intensity=out?2.35:.12+1.48*L;this.sky.intensity=out?.95:.16+.40*L+.50*chat;this.fill.position.set(5,4,6);this.fill.intensity=out?.35:.06+.22*L;this.scene.environmentIntensity=out?.42:.05+.36*L;
-  this.bulbs.forEach((b,i)=>{b.intensity=out||!s.lamps[i]?0:7*L;});
+  // A bulb right next to what you are looking at would wash it out, so it dims for the close-up.
+  const q=this.shot?.kind==='spot'?s.spots[this.shot.id]?.look:null;
+  this.bulbs.forEach((b,i)=>{const near=q?clamp((Math.hypot(b.position.x-q[0],b.position.y-q[1],b.position.z-q[2])-.45)/1.5,.12,1):1,to=out||!s.lamps[i]?0:7*L*near;b.intensity+=(to-b.intensity)*(this.snap||!q&&b.intensity<to*.2?1:1-Math.exp(-dt*9));});
   const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:36*(1-L)-32*chat;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
   // Markers.
