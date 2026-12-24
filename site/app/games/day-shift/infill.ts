@@ -19,7 +19,10 @@ const G=2,W=HALF_W*2*G+1,H=HALF_H*2*G+1,taken=new Uint16Array(W*H);
 const ix=(x:number)=>Math.round((x+HALF_W)*G),iz=(z:number)=>Math.round((z+HALF_H)*G);
 function each(x0:number,x1:number,z0:number,z1:number,f:(k:number,x:number,z:number)=>void){for(let j=Math.max(0,iz(z0));j<=Math.min(H-1,iz(z1));j++)for(let i=Math.max(0,ix(x0));i<=Math.min(W-1,ix(x1));i++)f(j*W+i,i/G-HALF_W,j/G-HALF_H);}
 const set=(k:number,v:number)=>{const q=taken[k];if(q===1)return;taken[k]=v===1?1:v===2?(q||2):q>2&&q!==v?1:v;};
-function strip(a:readonly number[],b:readonly number[],r:number,v=1){each(Math.min(a[0],b[0])-r,Math.max(a[0],b[0])+r,Math.min(a[1],b[1])-r,Math.max(a[1],b[1])+r,(k,x,z)=>{if(segment(x,z,[a[0],a[1]],[b[0],b[1]])<r)set(k,v);});}
+function strip(a:readonly number[],b:readonly number[],r:number,v=1){
+ const ax=a[0],az=a[1],dx=b[0]-ax,dz=b[1]-az,n=dx*dx+dz*dz||1,q=r*r,near=q*(1-1e-12),far=q*(1+1e-12);
+ each(Math.min(ax,b[0])-r,Math.max(ax,b[0])+r,Math.min(az,b[1])-r,Math.max(az,b[1])+r,(k,x,z)=>{const t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/n)),u=x-ax-t*dx,w=z-az-t*dz,d=u*u+w*w;if(d<near||d<=far&&Math.hypot(u,w)<r)set(k,v);});
+}
 function rect(q:Rect,e:number,f:(k:number)=>void){const c=Math.cos(q.turn),n=Math.sin(q.turn),a=q.w/2+e,b=q.d/2+e,rx=Math.abs(c)*a+Math.abs(n)*b,rz=Math.abs(n)*a+Math.abs(c)*b;each(q.x-rx,q.x+rx,q.z-rz,q.z+rz,(k,x,z)=>{const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*n)<=a&&Math.abs(dx*n+dz*c)<=b)f(k);});}
 for(const road of roads)for(let i=1;i<road.points.length;i++){strip(road.points[i-1],road.points[i],road.width/2+2.7);strip(road.points[i-1],road.points[i],road.width/2+4.4,2);}
 for(let i=1;i<river.length;i++)strip(river[i-1],river[i],6.4);
@@ -31,8 +34,9 @@ for(const l of skateLines())if(l.kind!=='curb')strip([l.a.x,l.a.z],[l.b.x,l.b.z]
 for(const p of skateSolids())strip([p.x,p.z],[p.x,p.z],p.kind==='tree'?2.1:1.5);
 each(-HALF_W,HALF_W,-HALF_H,HALF_H,(k,x,z)=>{if(Math.abs(x)>HALF_W-3||Math.abs(z)>HALF_H-4)taken[k]=1;});
 
-const corners=(r:Rect)=>{const c=Math.cos(r.turn),q=Math.sin(r.turn),a=r.w/2-.3,b=r.d/2-.3;return [[0,0],[-a,-b],[a,-b],[a,b],[-a,b],[a,0],[-a,0],[0,b],[0,-b]].map(([u,v])=>[r.x+u*c+v*q,r.z-u*q+v*c]);};
 const busyAt=(x:number,z:number,mine=0)=>{if(Math.abs(x)>HALF_W-3||Math.abs(z)>HALF_H-4)return true;const v=taken[iz(z)*W+ix(x)];return !!v&&v!==2&&v!==mine;};
+/** Is the middle, or any corner or edge of this lot, already somebody's? */
+const corners=[0,0,-1,-1,1,-1,1,1,-1,1,1,0,-1,0,0,1,0,-1],blocked=(r:Rect,mine:number)=>{const c=Math.cos(r.turn),q=Math.sin(r.turn),a=r.w/2-.3,b=r.d/2-.3;for(let i=0;i<18;i+=2){const u=corners[i]*a,v=corners[i+1]*b;if(busyAt(r.x+u*c+v*q,r.z-u*q+v*c,mine))return true;}return false;};
 const main=/Hollywood|Sunset|Santa Monica|Wilshire|Vermont|Western|Beverly|Third|Melrose|Figueroa|Broadway|Main|Chavez|First|Alameda|Vine|Glendale/;
 const downtown=(x:number,z:number)=>x>34&&x<128&&z>88,hall=byId.downtown;
 /** The side of a lot that looks at the closest street. */
@@ -65,7 +69,7 @@ for(const pass of [0,1])for(const lane of streetLines){
    const k=pass?.72:1,w=(kind==='house'?6.4+roll()*2.4:kind==='flats'?7+roll()*2.6:kind==='shop'?5.8+roll()*3.4:8+roll()*2.6)*k,d=(kind==='house'?6+roll()*1.8:7+roll()*2.2)*k,base=kind==='house'?2.8:1.05,joined=kind==='shop'&&row>0&&row<3;
    let hit:Rect|null=null;
    if(u+w<lane.len+2)for(const b of joined?[back]:[0,1,2,3.2]){
-    const [x,,z]=at(lane,u+w/2,side*(lane.half+1.85+base+b+d/2),0),q={x,z,w,d,turn};if(corners(q).some(([a,c])=>busyAt(a,c,joined?mine:0)))continue;let ok=true;rect(q,-.2,c=>{const v=taken[c];if(v&&v!==2&&!(joined&&v===mine))ok=false;});if(ok){hit=q;back=b;break;}
+    const [x,,z]=at(lane,u+w/2,side*(lane.half+1.85+base+b+d/2),0),q={x,z,w,d,turn};if(blocked(q,joined?mine:0))continue;let ok=true;rect(q,-.2,c=>{const v=taken[c];if(v&&v!==2&&!(joined&&v===mine))ok=false;});if(ok){hit=q;back=b;break;}
    }
    if(hit){
     if(!joined)mine=id++;const {x,z}=hit,near=Math.max(0,1-Math.hypot(x-hall.x,z-hall.z)/70);rect(hit,1.45,c=>set(c,mine));

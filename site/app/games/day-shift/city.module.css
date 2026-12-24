@@ -15,12 +15,14 @@
 .frame :is(button,a):disabled{cursor:default}
 .cover,.world,.world canvas,.shade,.loading{display:block;position:absolute;inset:0;width:100%;height:100%}
 .world canvas,.world{touch-action:none}
-/* Title. The picture arrives over a tiny copy of itself, so the page is never a black box. */
-.frame{--art:url('/games/covers/day-shift-wide.webp?v=4');--dot:url('data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAAsAPu1iqU2ppaOiMAgBMB2JZgCdEf/gPi8E+0p6O+SFQAD81dFW/fAp4p7QE03HTGYTEDgAU1ARV5Tmnw/dHd2YOSAipceqk+HrWX0ocE35fWxzpII+c8nDvj70xVl9V4NAlrPMoFnmISK+gPDmyGgAAA==')}
-@supports(background-image:image-set(url('a') type('image/avif'))){.frame{--art:image-set(url('/games/covers/day-shift-wide.avif?v=4') type('image/avif'),url('/games/covers/day-shift-wide.webp?v=4') type('image/webp'))}}
+/* Title. A tiny copy of the picture travels inside the page. The real one comes when the line can spare it. */
+.frame{--art:linear-gradient(transparent,transparent);--dot:url('data:image/webp;base64,UklGRigFAABXRUJQVlA4IBwFAABwGACdASp4AEQAPwlqq1ArpaSisZgPGXAhCWwAwJ5AWn6vl3oQNvjzvWnANos2qvRQVHC+xo/3q2Bs3F4sHls9/fza1me7YI8uYJ7I7+IMbF2K/9ciE/BkZe/zhC/0lCjt6FePVRG4Pi39KIDBifT2u6ksd3jQpJvvimdKDlBLlGJ5hyPoZDgtXRRpMRoL2jvbKEoDHDugGmBH57bX4ncEJ1Ry+IyaW8YUsDjroLIX7AOdM8rwXzTDFgaOgHtg5g23DF7kh/EwFh2oawAAgahEKkeTIJzrhX8X2x6w9RL9yohV9/QqO6sDCwjHfH5f+tFc/MSmVEztLfLMXFrb2v9IFr4hvMVmTjs9DieBsGamc0zwcVpnefmiv0/1UdVajEMxYSgDJ1yXjQpACgJCjNftFuouxcCbZJBuPwZiliI5kPfF3btqd8dHOy6doNTBFZbwomn4f9lFej7SlIUnG0iWePRfF9cU9GjCeJHA98AOSWSZ5HV+wQDLhWffmd9bcSgE0j5crSxeZmKqng8hBkvgULuSMCICcFVguNpmua9d+PNBQaeIgbysbpujBgx7o+Ihem+lwIUO5Q+TTtzwDyiYXuLwOUFi168+Ro5hktEnJhqyCFBQ709583LSEpJueOUnJ07kTMvjIcHdhj2n7D+J6Gdw/+piKp3JtBIwWuHLAhpFF+H3kGsU/NrwfMJabYNn39+xtRRRctoWkz0OuEkh0t2KV6LDxx/t3RBKfto+SfTkViRJFedz4MWfKEeQjHYeEDKRh9TFpCgsKOrHmcOqKLmd2yEqB+0AWHkd0xgjjBahWc11yN6gRWf75Bzm8bdbCxnEVQg8LiSUeyP8AR9g0HM1weV1ii2LMXJ65vli0TzXscXblum+YE/Yt/6K3tDUc5VnAGVghiOoG4W0PCyhqPJSrFp78YfHI3tIxmBmL8sQcMvLM2covYYweS5LjwHCUNo2flRNWoQNWymtHFNMO220UBz4DRB4SraGgtXIZ3hE7GX6hThqefXxepoaHaWMQlr5Fpy4HjkVTa9jAe6BxzQG3XY9uZdJ4jh843nYM/x4btbxR5WQPCM59lTTN7JHx9K+x8ucLTDDJs5A35IcxL++k0zG6vS1MpBmaaVverDUYzp0FlpioRYvKyxSP+5/18Ud/P5eZpKa2R/bbIHFP6wlakYWr/N4i21jOXnrSyYcobVNamHmKjF9cy1M0jshapLpjCPTwYwgy8F/bGPlHhtWb2/dHZ83e7hDm8psG49neDC+B3EOfle+ARgwkoBxzZEm/4jGrB9vd6vUJ7xVB4+/fTItX8itKsYw41XOvbHCeBeo9FHr0qP8aneXuYsB8TP/gh4lCEWIiYvJIcwSsYOuWhUsTqTjweRC/yrdjp3BmnIpXljgDu5XjEiKyzivOiFjqpfDvCELIzyI/GPgn8e5Xoy/6iK9nAHXaLRqwB/Qq5934754dSrSLkAyyIeFfjK636ChSyBIxHcvGuK4ArAvYzY4LJ4qUjLAcs9+1To3yHObY7+HjQEJ5CjbxUErlLEgBPOZ5h5RbSPNDGs12B4ZIFhcxaPMcgtz8SBcUCVenUu+41xWnmWJdD625cSYrfLMwoaOg6eHdXGP7uLYQ05A0MTCFwHURKjBz/Dwg6uc3sODWt9GjB7uA/rofNVP3AcMs6OUdyen+WQe2M8hy0QYqg/hS9ZsqBB9W3hJANzXs5WOpuQnJGjufI1chHD5DHZ8VZBDYVgngAA=')}
+[data-art] .frame{--art:url('/games/covers/day-shift-wide.webp?v=4')}
+@supports(background-image:image-set(url('a') type('image/avif'))){[data-art] .frame{--art:image-set(url('/games/covers/day-shift-wide.avif?v=4') type('image/avif'),url('/games/covers/day-shift-wide.webp?v=4') type('image/webp'))}}
 @media(max-width:700px){
- .frame{--art:url('/games/covers/day-shift-tall.webp?v=4');--dot:url('data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoMABMAPu1iqU2ppaOiMAgBMB2JQAAGFIt20pQWe5QAAPaHIcY+K6H3Km6JgJTWref/I5ymvhcJkee8hVjsZN0bIt1983YMP3JRAPvUgn/1qOREldlWKAAA')}
- @supports(background-image:image-set(url('a') type('image/avif'))){.frame{--art:image-set(url('/games/covers/day-shift-tall.avif?v=4') type('image/avif'),url('/games/covers/day-shift-tall.webp?v=4') type('image/webp'))}}
+ .frame{--dot:url('data:image/webp;base64,UklGRpQDAABXRUJQVlA4IIgDAAAwEgCdASpIAHMAPxF+tlMsKKUoKNXbkYAiCWQAzeGzygbfbnizxdvvcS50es18L14r0wFo0mf2Q1USwpCa23JYxl/lyi8XiMxZXe4THf25HSbX8HPc5qK9IIx4YM4k5Mrw2m/pSG3y0k/5hPcn7trGDIO2eGeBcqmxRaMKnFO9BYUX+9JOPwU43x8wUCOZxxMDv989C1UO2QggAOZd0nypNOA08Pv4P9uv9S1ujsRdFXsw7Z389P7oxi7Pc1HhTTXm80iXSxXhcJ9j9tcpHiPLSmB7cPoYUrENIZVenEa0VnsVtfiVMRoMbbyHFWLDEJw5P1PyCLgUDVJvM40CSPkLb2Nih5s2uR99y+fREYPmBdSW9rnfMMUhq/9pLhy4Ba7LGy1/Zn+mgpPPgPvCCHWDG6d0O7Y2jhJEV6KUbYPi8LHhAQXtxQWOjhinamQKxF0mxSfSApKfMmuRvt1GMKAsJIoIQNJtvgMgArV368VglTsACbFM68ZxWitKiIlsJs0Rc7nylSRtrNEDymTtriug6MK6evvZ2yj8i5o7zQ3hahRahuUwxllG3iWwblLN8nGNVyNZHz/TXdzQvj4IMH/EDuyTGmxkvuJuLFs0MyCQtS/XgTstRP/rOD74siaXf1PTe6r42v842BvvE+HB5NlJEhJOf70e2Ut92OZckJCnD9BIarxbCj718RpRxOc25spEGc6r/wCLj40bkKq816BgNmnmrOnnko0g8bLgZHIk02OOk8bhEjy88UpMd17GYRy7Nc3Yg8ZiGwqIv9uZywQG976iuBlVeUalyvcjC5TNupi0k+6x/aTbns6EGapytYFuUL2KNXmkXQzA9805gRYiUtI7+9uKmg3gkz7IQedD5Qh5kXBCpkBhpYkXGCQgRW6RWO9OXF6spRG/2ewiVOfytk1Curq4CDHv4n/d0SODTkvEbepuL0tpTMTHj2mX0lbmBS9Rghdjl6rF0d3NIUuhj2f2YGLyWWVKXE1XTvsnJ4RSWwqdUrg1omYUwgAoP7Nc47VRUJIjfidFTxmB4sKlfLvea2CLTRw0QwBN4UoM5X85GauRuyNJtZYhH+guAU2yO9W+ouZfvY/rXVw2YwOhC3IF4+pmn+HcYjp2eb8CzC9e5OlIj2pPUzL5h2KovNITu36xJhkIa81LNOcOQkv5mAzZkszHp/nIL2Cg/kc9ldhssKCcgAAA')}
+ [data-art] .frame{--art:url('/games/covers/day-shift-tall.webp?v=4')}
+ @supports(background-image:image-set(url('a') type('image/avif'))){[data-art] .frame{--art:image-set(url('/games/covers/day-shift-tall.avif?v=4') type('image/avif'),url('/games/covers/day-shift-tall.webp?v=4') type('image/webp'))}}
 }
 .cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 62%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 58%,transparent),transparent 34%),var(--art) center/cover,var(--dot) center/cover;display:flex;align-items:flex-end}
 .back{position:absolute;top:var(--top);left:var(--left);display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.4rem .9rem;border-radius:1rem;border:0;font-weight:750;font-size:.92rem;color:var(--paper);background:var(--glass);text-decoration:none}
@@ -29,7 +31,8 @@
 .logo{display:inline-block;padding:.55rem .8rem .5rem;border-radius:1rem;background:var(--paper);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 30%,transparent)}
 .logo svg{display:block;width:min(12.5rem,42vw);height:auto}
 .tag{display:flex;align-items:center;gap:.4rem;font-size:.95rem;font-weight:750;color:inherit}
-.headline h1{font-size:clamp(3.9rem,11vw,8.4rem);line-height:.84;letter-spacing:-.045em;margin:.5rem 0 .8rem;color:var(--paper)}
+/* The nine letters of the name come with the page too. */
+.headline h1{font-family:'Day Shift','Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:clamp(3.9rem,11vw,8.4rem);line-height:.84;letter-spacing:-.045em;margin:.5rem 0 .8rem;color:var(--paper)}
 .headline em{font-style:normal;color:color-mix(in srgb,var(--primary) 74%,var(--paper))}
 .headline p{font-size:clamp(1.05rem,1.6vw,1.35rem);font-weight:600;line-height:1.4;margin:.5rem 0;max-width:26em}
 .headline small{display:block;margin-top:.9rem;font-size:.86rem;opacity:.84}
@@ -73,6 +76,17 @@
 .actions .talk{flex-direction:row;width:auto;height:auto;min-height:62px;border-radius:1.2rem;padding:.7rem 1.25rem;gap:.6rem;font-size:1.06rem;font-weight:800;background:var(--primary);box-shadow:0 5px 18px color-mix(in srgb,var(--ink) 36%,transparent)}
 .actions[data-skate=true]{right:auto;left:var(--left);bottom:calc(var(--bottom) + 150px);align-items:flex-start}
 .toast{position:absolute;top:calc(var(--top) + 72px);left:calc(var(--left) + clamp(84px,23vw,132px) + .6rem);right:calc(var(--right) + 62px);margin:0 auto;width:fit-content;max-width:24rem;padding:.65rem .95rem;border-radius:1rem;background:var(--paper);color:var(--ink);font-size:.98rem;font-weight:720;line-height:1.3;pointer-events:none;box-shadow:0 5px 20px color-mix(in srgb,var(--ink) 30%,transparent);animation:toast .28s cubic-bezier(.2,1.5,.4,1) both}
+/* Something on the LA list just happened. */
+.deed{position:absolute;z-index:3;left:50%;top:calc(var(--top) + 26%);translate:-50% 0;width:min(calc(100% - 2rem),25rem);display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;border-radius:1.25rem;background:var(--paper);color:var(--ink);pointer-events:none;box-shadow:0 10px 34px color-mix(in srgb,var(--ink) 40%,transparent);animation:deed 3.6s cubic-bezier(.2,1.4,.4,1) both}
+.deed>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--primary);color:var(--paper)}
+.deed span{flex:1;min-width:0;line-height:1.25}.deed small{display:block;font-size:.74rem;font-weight:760;color:var(--primary)}.deed b{display:block;font-weight:800;font-size:1.04rem}.deed em{font-style:normal;font-size:.9rem;color:var(--mute)}
+.deed>strong{font-size:1.2rem;font-weight:840;font-variant-numeric:tabular-nums}
+@keyframes deed{0%{opacity:0;transform:translateY(22px) scale(.92)}9%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+.deeds{list-style:none;margin:.9rem 0 .2rem;padding:0}
+.deeds li{display:flex;align-items:center;gap:.75rem;padding:.62rem 0;border-bottom:1px solid var(--line);line-height:1.3}
+.deeds i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line)}
+.deeds span{flex:1;min-width:0}.deeds b{display:block;font-weight:760;font-size:1rem}.deeds small{display:block;font-size:.88rem;color:var(--mute)}.deeds em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.deeds [data-done=true] i{background:var(--primary);border-color:var(--primary);color:var(--paper)}.deeds [data-done=true] b{font-weight:680}.deeds [data-done=true] em{color:var(--mute)}
 @keyframes toast{from{opacity:0;transform:translateY(-16px)}}
 /* Sheets */
 .shade{background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 62%,transparent),color-mix(in srgb,var(--ink) 34%,transparent));display:flex;flex-direction:column;overflow:auto;justify-content:flex-start;padding:var(--top) var(--right) var(--bottom) var(--left);touch-action:pan-y;overscroll-behavior:contain}
@@ -118,7 +132,7 @@
 @media(max-width:700px){
  .frame{--top:max(10px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right))}
  .frame[data-open=false]{height:clamp(36rem,86svh,52rem)}
- .cover{background:linear-gradient(0deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 78%,transparent) 42%,transparent 60%),var(--art) center top/cover,var(--dot) center top/cover}
+ .cover{background:linear-gradient(0deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 80%,transparent) 47%,transparent 72%),var(--art) center top/cover,var(--dot) center top/cover}
  .loading{background:linear-gradient(color-mix(in srgb,var(--ink) 58%,transparent),color-mix(in srgb,var(--ink) 58%,transparent)),var(--art) center top/cover,var(--dot) center top/cover,var(--ink)}
  /* The logo is already on the van and the shop up there. Give the picture the room. */
  .headline .logo{display:none}
@@ -142,4 +156,4 @@
 @media(hover:hover) and (pointer:fine){.stick{visibility:hidden;pointer-events:none}}
 @media(any-pointer:coarse){.stick{visibility:visible;pointer-events:auto}}
 @media(max-width:360px){.goal>svg{display:none}.actions button{width:60px;height:60px}}
-@media(prefers-reduced-motion:reduce){.panel,.toast,.loading svg,.finale>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.panel,.toast,.loading svg,.finale>div{animation:none}.deed{animation-name:none}}

@@ -19,7 +19,7 @@ import {puppy} from './motion';
 import {van,car} from './town/vehicles';
 import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Skids} from './town/skids';
-import {ranRed,StreetLife,type Corner,type You} from './town/streetlife';
+import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
 import {tape} from './tape';
@@ -84,7 +84,7 @@ function badge(done:boolean){
 /** How bright the camera is set outdoors. */
 const outside=.72;
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
-export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
+export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
  const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
@@ -99,6 +99,9 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const highlights=railArt(scene);rampArt(scene);
  const lights=nightLights(scene),circuit=raceArt(scene);let dusk=false;
  const plots=scene.children.filter(o=>o.userData.place);
+ // The people come last. While they are on their way, the graphics driver gets to know the streets.
+ {const {x,z}=game.player;town.step(x,z,0);camera.position.set(x,3,z+6);camera.lookAt(x,1,z);camera.updateMatrixWorld();void film.warm(scene,camera);}
+ try{await people;}catch(e){r.dispose();throw e;}
  const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
  const pivotCorrection=new T.Vector3();
  let who=me(),rank=0,boarding=false;
@@ -124,7 +127,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number}[]=life.people.map((_,i)=>{const npc=new Extra(stranger(i*3+1));shadow(npc.root,.47,.32);npc.root.visible=false;scene.add(npc.root);return {npc,busy:0,hop:-9,out:0};});
  const scram=(w:{npc:Extra;busy:number;hop:number},t:number)=>{if(t-w.hop<3.2)return false;w.hop=t;w.npc.play('cheer','wow');w.busy=t+2.6;return true;};
  const headed=(o:T.Vector3,ahead:number,wide:number)=>{const a=game.data.angle,p=game.player,s=Math.sin(a),c=Math.cos(a),dx=o.x-p.x,dz=o.z-p.z,u=(dx*s+dz*c)*(game.wheel.pace<0?-1:1);return u>-1&&u<ahead&&Math.abs(dx*c-dz*s)<wide;};
- const you:You={x:0,z:0,vx:0,vz:0,r:.4,van:false},lit:{c:Corner|null}={c:null},around:Spot[]=[];let quietStreet=true;
+ const you:You={x:0,z:0,vx:0,vz:0,r:.4,van:false},lit:{c:Corner|null}={c:null},around:Spot[]=[];let quietStreet=true,bumpAt=-9,waited=0;
  function townsfolk(t:number,dt:number,hide:boolean,fresh:boolean){
    const p=game.player;
    if(hide){game.rigs.length=0;game.passing.far=99;if(!quietStreet){quietStreet=true;life.clear();for(const o of autos)o.visible=false;for(const w of late)w.npc.root.visible=false;}return;}
@@ -133,7 +136,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    around.length=0;if(!game.driving){const s=Math.sin(a.van.angle),c=Math.cos(a.van.angle);for(const o of [-1.4,0,1.4])around.push({x:a.van.x+s*o,z:a.van.z+c*o,r:1.0});}
    for(const f of game.folk)around.push({x:f.cart.x,z:f.cart.z,r:.95},{x:f.x,z:f.z,r:.3});
    for(let i=0;i<late.length;i++)life.people[i].hold=!!late[i].busy;
-   if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.pace<0?-1:1,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
+   if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.pace<0?-1:1,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t-bumpAt>1.5){bumpAt=t;game.deed('dent');}if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
    game.rigs.length=0;life.step(dt,t,you,around,start);
    game.passing.far=99;
    life.cars.forEach((c,i)=>{
@@ -146,11 +149,13 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     if(w.busy&&t>w.busy){w.busy=0;w.npc.play('none','calm');}
     const k=(t-w.hop)/.52,up=k>=0&&k<1?.62*Math.sin(pi*k):0,run=t-w.hop<2.4;w.out+=((run?1.05:0)-w.out)*(1-Math.exp(-dt*(run?8:1.6)));
     o.position.set(q.x-Math.cos(q.yaw)*w.out,up,q.z+Math.sin(q.yaw)*w.out);o.rotation.y=w.busy&&d<9?Math.atan2(p.x-q.x,p.z-q.z):q.yaw;o.scale.setScalar(.3+.7*q.shown);
-    if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t))shout('van',t,9);
+    if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t)){shout('van',t,9);game.deed('scram');}
     if(d<9&&!(up&&game.driving))game.bumps.push(post(o.position.x,o.position.z,.24,1.7));w.npc.update(t,dt,q.v);
    });
-   for(const c of life.honks.splice(0)){const d=distance(c,p);honks.push({pitch:c.pitch,far:d});if(d<13&&c.sore<2.5&&t>quiet-6){hush();const s=bubble(pickOf(barks.jam));scene.add(s);chat={s,who:autos[c.id],at:t};quiet=t+6;}}
-   if(steering&&game.speed>4&&ranRed(t,p.x,p.z,you.vx,you.vz,lit))shout('red',t,24,'point');
+   for(const c of life.honks.splice(0)){const d=distance(c,p);honks.push({pitch:c.pitch,far:d});if(c.sore<2.5&&d<20)game.deed('jam');if(d<13&&c.sore<2.5&&t>quiet-6){hush();const s=bubble(pickOf(barks.jam));scene.add(s);chat={s,who:autos[c.id],at:t};quiet=t+6;}}
+   if(steering&&game.speed>4&&ranRed(t,p.x,p.z,you.vx,you.vz,lit)&&shout('red',t,24,'point'))game.deed('red');
+   // Stand at a signal long enough and it counts.
+   const idle=a.ride==='foot'&&game.speed<.1&&!game.route.length&&streetMap().corners.some(c=>c.g.lit&&Math.hypot(c.x-p.x,c.z-p.z)<11);waited=idle?waited+dt:0;if(waited>1)game.deed('patience',waited,true);
  }
  // People on the street have opinions.
  const walkers=late,honks:{pitch:number;far:number}[]=[];let chat:{s:T.Sprite;who:T.Object3D;at:number}|null=null,quiet=4,ran=0;
@@ -186,7 +191,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    }
  }
  // One column of light for every address you worked at. Only the credits see them.
- const beacons=lamps().map(beam);beacons.forEach(b=>scene.add(b));
+ let rays:ReturnType<typeof beam>[]|null=null;const beacons=()=>rays??=lamps().map(p=>{const b=beam(p);scene.add(b);return b;});
  /** The credits camera: where it looks, how far out, how high and which way around. */
  const fly={x:0,z:0,r:9,h:4,a:0,on:false};
  // A big pin floats over today's address, visible from down the block.
@@ -267,7 +272,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
      camera.lookAt(center.x+Math.sin(dir)*6.65,.53,center.z+Math.cos(dir)*6.65);
    }else if(game.flight){
      // The last night. Off the street, past every address, then the whole city.
-     const f=game.flight,goal=beacons[f.at]?.position,ease=(n:number)=>1-Math.exp(-dt*n);
+     const f=game.flight,goal=beacons()[f.at]?.position,ease=(n:number)=>1-Math.exp(-dt*n);
      if(!f.t){hush();Object.assign(fly,{x:p.x,z:p.z,r:8,h:3.4,a:pi-a.angle});}f.t+=dt;
      const tx=goal?goal.x:52,tz=goal?goal.z:58,gap=Math.hypot(tx-fly.x,tz-fly.z);
      fly.x+=(tx-fly.x)*ease(goal?1.3:.8);fly.z+=(tz-fly.z)*ease(goal?1.3:.8);fly.r+=((goal?27:100)+gap*.2-fly.r)*ease(1.3);fly.h+=((goal?13:46)+gap*.32-fly.h)*ease(1.3);
@@ -413,7 +418,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
     mark.scale.setScalar(a.track===id?1.12:.82);
     mark.position.set(npc.root.position.x,2.75+.095*Math.sin(t*3),pt.z);
    }
-   beacons.forEach((b,i)=>{b.visible=!!game.flight&&i<game.flight.lit;if(!b.visible){b.scale.setScalar(.01);return;}b.scale.addScalar((clamp(camera.position.distanceTo(b.position)/42,1,2.6)*(1+.05*Math.sin(t*2+i))-b.scale.x)*(1-Math.exp(-dt*2.6)));b.children[0].rotation.y=Math.atan2(camera.position.x-b.position.x,camera.position.z-b.position.z);});
+   if(game.flight||rays)beacons().forEach((b,i)=>{b.visible=!!game.flight&&i<game.flight.lit;if(!b.visible){b.scale.setScalar(.01);return;}b.scale.addScalar((clamp(camera.position.distanceTo(b.position)/42,1,2.6)*(1+.05*Math.sin(t*2+i))-b.scale.x)*(1-Math.exp(-dt*2.6)));b.children[0].rotation.y=Math.atan2(camera.position.x-b.position.x,camera.position.z-b.position.z);});
    neighbors(t,dt,!!game.flight||intro||!!race||!!game.jam||game.boating);
    townsfolk(t,dt,intro||!!race||!!game.jam||game.boating,first||snap);
    const goal=game.goal,extras=game.objectives,call=game.call;

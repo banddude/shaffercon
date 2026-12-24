@@ -46,7 +46,8 @@ for (const file of documents(out)) {
     if (prop==='og:image' || prop==='twitter:image') photo(tag.match(/\bcontent="([^"]+)"/i)[1],file);
     if (tag.startsWith('<img')) {
       const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
-      if (src) photo(src,file);
+      // The game page draws the header logo from the same outline as its title screen. A drawing, not a photo.
+      if (src && !(src.startsWith('data:image/svg+xml,') && file.endsWith('/games/day-shift/index.html') && /alt="Shaffer Construction"/.test(tag))) photo(src,file);
     }
     const poster=tag.match(/\bposter=["']([^"']+)["']/i)?.[1];
     if(poster) photo(poster,file);

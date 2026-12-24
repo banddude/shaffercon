@@ -13,7 +13,9 @@ export const block=(x:number,z:number,w:number,d:number,turn=0,h=9):Shape=>({k:0
 export const post=(x:number,z:number,r:number,h=9):Shape=>({k:1,x,z,r,h});
 const beam=(ax:number,az:number,bx:number,bz:number,r:number,h:number):Shape=>{const l=Math.hypot(bx-ax,bz-az)||1;return {k:2,x:ax,z:az,u:(bx-ax)/l,v:(bz-az)/l,l,r,h};};
 const CELL=8,grid=new Map<number,Shape[]>(),key=(i:number,j:number)=>(i+64)+(j+64)*256;
+const all:Shape[]=[];
 function add(a:Shape){
+ all.push(a);
  const e=1.8,q=a.k===0?Math.hypot(a.w,a.d):a.k===1?a.r:0,x0=a.k===2?Math.min(a.x,a.x+a.u*a.l)-a.r:a.x-q,x1=a.k===2?Math.max(a.x,a.x+a.u*a.l)+a.r:a.x+q,z0=a.k===2?Math.min(a.z,a.z+a.v*a.l)-a.r:a.z-q,z1=a.k===2?Math.max(a.z,a.z+a.v*a.l)+a.r:a.z+q;
  for(let i=Math.floor((x0-e)/CELL);i<=Math.floor((x1+e)/CELL);i++)for(let j=Math.floor((z0-e)/CELL);j<=Math.floor((z1+e)/CELL);j++){const n=key(i,j),l=grid.get(n);if(l)l.push(a);else grid.set(n,[a]);}
 }
@@ -56,3 +58,18 @@ export function footing(x:number,z:number,o:Near,over=0,extra:readonly Shape[]=[
 }
 const probe:Near={d:9,nx:0,nz:1};
 boots.room=(x,z)=>footing(x,z,probe).d;
+// The same answer for the whole map at once, asked of each thing instead of each square.
+boots.tight=(r,at,size)=>{
+ if(!ready)survey();const out=new Uint8Array(size);
+ const look=(x0:number,x1:number,z0:number,z1:number,close:(x:number,z:number)=>boolean)=>{
+  for(let z=Math.max(-HALF_H,Math.ceil(z0-r));z<=Math.min(HALF_H,z1+r);z++)for(let x=Math.max(-HALF_W,Math.ceil(x0-r));x<=Math.min(HALF_W,x1+r);x++){const i=at(x,z);if(!out[i]&&close(x,z))out[i]=1;}
+ };
+ for(const a of all){
+  const q=a.k===0?Math.hypot(a.w,a.d):a.k===1?a.r:0,bx=a.k===2?a.x+a.u*a.l:a.x,bz=a.k===2?a.z+a.v*a.l:a.z,e=a.k===2?a.r:q;
+  look(Math.min(a.x,bx)-e,Math.max(a.x,bx)+e,Math.min(a.z,bz)-e,Math.max(a.z,bz)+e,(x,z)=>measure(a,x,z,tmp).d<r);
+ }
+ for(const l of lakes)look(l.x-l.rx*1.6,l.x+l.rx*1.6,l.z-l.rz*1.6,l.z+l.rz*1.6,(x,z)=>{const u=(x-l.x)/l.rx,v=(z-l.z)/l.rz,k=Math.hypot(u,v);return k<=1.6&&(k-1)*k/(Math.hypot(u/l.rx,v/l.rz)||1)<r;});
+ for(let i=1;i<river.length;i++){const a=river[i-1],b=river[i];look(Math.min(a[0],b[0])-BANK,Math.max(a[0],b[0])+BANK,Math.min(a[1],b[1])-BANK,Math.max(a[1],b[1])+BANK,(x,z)=>segment(x,z,a,b)-BANK<r&&!onDeck(x,z));}
+ look(-HALF_W,HALF_W,-HALF_H,HALF_H,(x,z)=>HALF_W-1-Math.abs(x)<r||HALF_H-2-Math.abs(z)<r);
+ return out;
+};

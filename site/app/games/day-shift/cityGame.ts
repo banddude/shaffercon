@@ -391,6 +391,9 @@ export class City {
  private lined=false;private off='';
  /** Four wheels left the ground at a ramp and came back down. */
  protected leaped(ramp:string,seconds:number){void ramp;void seconds;}
+ /** Something on the LA list happened. `most` keeps the best try instead of adding them up. */
+ deed(id:string,by=1,most=false){void id;void by;void most;}
+ private slid=0;private clean=0;
  /** You have the wheel. */
  private drive(dt:number,x:number,z:number){
   const a=this.data,p=this.player,w=this.wheel;if(Math.hypot(w.x-p.x,w.z-p.z)>.05||Math.abs(Math.atan2(Math.sin(w.a-a.angle),Math.cos(w.a-a.angle)))>.05)w.place(p.x,p.z,a.angle);
@@ -399,6 +402,8 @@ export class City {
   this.seen.length=0;for(const q of this.bumps)if(q!==this.parked)this.seen.push(q);
   w.step(dt,x,z,this.hand,a.owned.includes('turbo')?23:16.7,this.bump,(u,v)=>{const r=rampAt({x:u,z:v});return r&&Math.sin(w.a)*Math.sin(r.ramp.angle)+Math.cos(w.a)*Math.cos(r.ramp.angle)>.5?{height:r.height,slope:r.slope}:null;});
   p.x=w.x;p.z=w.z;a.angle=w.a;this.speed=Math.abs(w.pace);this.steer=w.steer;
+  this.slid=w.slip>.4&&!w.flying&&this.speed>3?this.slid+dt:0;if(this.slid>=2)this.deed('slide',2,true);
+  this.clean=w.hit>.14?0:this.clean+this.speed*dt;if(this.clean>=100)this.deed('clean',this.clean,true);
   const r=w.flying?null:rampAt(p);if(r)this.off=r.ramp.id;else if(w.landed){if(this.off&&w.landed>.45)this.leaped(this.off,w.landed);this.off='';}else if(!w.flying)this.off='';
  }
  /** Wheels, blades and swans. */
@@ -516,7 +521,7 @@ export class City {
  }
  tick(dt:number,x:number,z:number){
    const a=this.data;
-   dt=clamp(dt,0,.1);this.time+=dt;this.hour=(this.hour+dt/45)%24;a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
+   dt=clamp(dt,0,.1);this.time+=dt;this.hour=(this.hour+dt/45)%24;if(this.hour<.25)this.deed('midnight');a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
    this.jump=Math.max(0,this.jump-dt);
    if(Math.hypot(x,z)>.1)this.route=[];
    else x=z=0;

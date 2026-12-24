@@ -2,6 +2,7 @@ import type {Sound} from '../night-shift/game';
 import {StreetSkate,airtime,approach,bookSize,grinds,moveCount,tricks,type RideCheckpoint} from './skate';
 import {rampAt,ramps} from './ramps';
 import type {Rig} from './skateCollision';
+import {deedOf,deeds,type Deed} from './deeds';
 import {peel,tape,tapePay,tapePrize} from './tape';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance} from './travel';
@@ -17,7 +18,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];
+  goals:string[];coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -58,7 +59,8 @@ function read(raw?:string|null):Log{
  const goals=Array.isArray(value?.goals)?skateList.map(g=>g.id).filter(id=>value!.goals.includes(id)):[];
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
- return {tape:stuck,air,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
+ return {tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -267,11 +269,25 @@ export class Adventure extends City{
  }
  /** Taking a work van off a skate ramp pays once per ramp. Nobody knows who is paying. */
  protected override leaped(id:string,seconds:number){
-   const r=ramps.find(q=>q.id===id)!,air=seconds.toFixed(1)+' seconds of air';
+   this.deed('ramp');const r=ramps.find(q=>q.id===id)!,air=seconds.toFixed(1)+' seconds of air';
    if(this.log.air.includes(id)){this.note(seconds>.9?air+'. The copper is fine.':air);return;}
    this.log.air.push(id);const n=this.log.air.length,all=n===ramps.length,pay=all?250:40;this.data.money+=pay;if(this.home)this.home.money=this.data.money;this.save();this.feedback('perfect');
    this.note(all?'All '+n+' ramps, in a van. +$'+pay+'. The insurance company is crying.':r.name+', in a van! '+n+' of '+ramps.length+' · +$'+pay);this.hold=4.2;
  }
+ /** Finished since the screen last looked. */
+ earned:Deed[]=[];/** Neighbors helped so far. The company keeps that count. */helped=0;
+ override deed(id:string,by=1,most=false){
+   const t=this.log.tally;if(!deedOf(id)||this.race||this.jam||this.log.list.includes(id))return;
+   t[id]=most?Math.max(t[id]??0,by):(t[id]??0)+by;this.settle(id);
+ }
+ /** How far along something on the list is. Half of it is written down somewhere else already. */
+ far(id:string){const a=this.data,l=this.log;return id==='stops'?a.visited.length:id==='tape'?l.tape.length:id==='rails'?l.spots.length:id==='ramps'?l.air.length:id==='help'?this.helped:id==='swan'?+a.completed.includes('echo'):id==='dog'?+a.found:l.tally[id]??0;}
+ private settle(id:string){
+   const d=deedOf(id);if(!d||this.log.list.includes(id)||this.far(id)<d.need)return;
+   this.log.list.push(id);delete this.log.tally[id];this.data.money+=d.pay;if(this.home)this.home.money=this.data.money;this.earned.push(d);this.save();
+ }
+ private countAt=0;
+ private recount(){if(this.time<this.countAt||this.race||this.jam)return;this.countAt=this.time+.7;for(const id of ['stops','tape','rails','ramps','help','swan','dog'])this.settle(id);}
  /** Pink tape peeled since the screen last looked. */
  peeled=0;
  private hunt(){
@@ -279,7 +295,7 @@ export class Adventure extends City{
    this.log.tape.push(i);this.peeled++;this.data.money+=tapePay+(this.log.tape.length===tape.length?tapePrize:0);if(this.home)this.home.money=this.data.money;this.save();
  }
  override tick(dt:number,x:number,z:number){
-   this.hunt();
+   this.hunt();this.recount();
    if(this.data.ride!=='skate'){super.tick(dt,x,z);this.yieldTo();return;}
    dt=clamp(dt,0,.1);
    const st=this.skate,jam=this.jam,from={...this.player},l=st.lock,h=this.data.angle;
@@ -336,7 +352,7 @@ export class Adventure extends City{
    const earned=st.score>(jam?.points??this.lastSkate);
    this.lastSkate=st.score;
    if(earned){
-    this.feedback(st.perfect?'perfect':'chip');
+    this.feedback(st.perfect?'perfect':'chip');if(st.feat.over.some(o=>o==='car'||o==='taxi'||o==='bus'))this.deed('hop');
     this.data.bestLine=Math.max(this.data.bestLine,st.best);
     if(this.home)this.home.bestLine=this.data.bestLine;
     this.log.spots=spots([...this.log.spots,...st.spots]);

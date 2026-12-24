@@ -2,13 +2,15 @@
 
 import {useEffect,useReducer,useRef,useState,type CSSProperties,type PointerEvent} from 'react';
 import Link from 'next/link';
-import {Anchor,ArrowRight,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
+import {Anchor,ArrowRight,ListChecks,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
 import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
 import {ramps} from './ramps';
 import {Pad} from './pad';
+import {DeedDone,DeedList,nextDeed} from './DeedList';
+import {deeds,type Deed} from './deeds';
 import type SaveDeskType from './SaveDesk';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
@@ -35,6 +37,7 @@ import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
 import {loadKit,wholeKit} from './crew/kit';
+import type {Pack} from './play/files';
 import {Ops} from './company/ops';
 import {earn,ranks} from './company/logic';
 import type {Stage} from './site/stage';
@@ -48,7 +51,7 @@ import type {Ground} from './crew/puffs';
 
 // Everything that is not the city itself arrives after the city does.
 const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
- OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView}))),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
+ OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView})),'story'),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
 // puzzle drawings, where they mean cheese, sunshine and hot sauce.
@@ -58,7 +61,7 @@ const palette={
 } as CSSProperties;
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
-type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
+type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
 type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];knocks?:Knock[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
@@ -91,6 +94,7 @@ export default function DayShift({auto}:{auto?:string}){
  const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
  const [banner,setBanner]=useState<Banner|null>(null),bannerId=useRef(0);
  const flash=(title:string,sub?:string)=>setBanner({id:++bannerId.current,title,sub});
+ const [won,setWon]=useState<{id:number;d:Deed}|null>(null),wonAt=useRef(0);
  const [preview,setPreview]=useState<Point[]>([]);
  const [result,setResult]=useState<number|null>(null);
  const slide=useRef(false);
@@ -146,7 +150,7 @@ export default function DayShift({auto}:{auto?:string}){
  /** The rooms load after the city. Usually they are here long before you reach a door. */
  async function furnish(){
    const w=world.current;if(!w?.furnish)return false;if(w.stage)return true;
-   const [m]=await Promise.all([import('./indoors'),wholeKit()]);if(world.current!==w)return false;
+   await (window as Window&{__dayShift?:Pack}).__dayShift?.rooms?.();const [m]=await Promise.all([import('./indoors'),wholeKit()]);if(world.current!==w)return false;
    if(!w.stage){w.furnish(m);ops.ready(w.stage!,w.bench!,m.makers);}return true;
  }
  async function goIn(){
@@ -225,7 +229,7 @@ export default function DayShift({auto}:{auto?:string}){
    if(game.route.length){game.stop();return;}
    if(game.tracking==='place'&&game.nearest&&game.nearest===game.data.track&&!game.objectives.length)talk(game.nearest);
    else if(game.tracking==='call'&&game.call&&distance(ops.call,game.player)<3.4&&!game.driving&&!flatView)goIn();
-   else if(game.goal)game.guide();else show('map');
+   else if(game.goal)game.guide();else show('deeds');
    update();
  }
  function after(next:Screen){
@@ -318,11 +322,12 @@ export default function DayShift({auto}:{auto?:string}){
     try{
      const canvas=surface();
      if(!canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})){useFlat();return;}
-     const [{renderCity}]=await Promise.all([import('./scene'),loadKit()]);
+     // The streets go up while the people are still on their way.
+     const people=loadKit();people.catch(()=>{});const {renderCity}=await import('./scene');
      // Let the loading screen paint before the city takes over the main thread.
      await new Promise<void>(done=>requestAnimationFrame(()=>window.setTimeout(done,40)));
-     if(disposed||slow)return;timer=window.setTimeout(useFlat,30000);
-     world.current=renderCity(canvas,game);
+     if(disposed||slow)return;const built=await renderCity(canvas,game,people);if(disposed||slow){built.close();return;}
+     world.current=built;timer=window.setTimeout(useFlat,30000);
      // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
      const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
      await Promise.all([inside?furnish():null,world.current.warm?.()]);if(disposed||slow)return;window.clearTimeout(timer);
@@ -370,6 +375,8 @@ export default function DayShift({auto}:{auto?:string}){
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
        if(game.data.ride==='skate')reactions(now/1000);
        if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}}
+       if(game.earned.length&&now>wonAt.current){const d=game.earned.shift()!;wonAt.current=now+3600;setWon({id:++bannerId.current,d});audio.tool('great');audio.tool('coin');feel(2);ops.sync();}
+       else if(wonAt.current&&now>wonAt.current){wonAt.current=0;setWon(null);}
        if(game.peeled){
         game.peeled=0;const n=game.log.tape.length;audio.tool('zip');audio.tool('coin');ops.sync();
         game.note(texts[n]??'Pink tape. That’s '+n+' of '+tape.length+'.');if(texts[n])game.hold=5;
@@ -379,12 +386,12 @@ export default function DayShift({auto}:{auto?:string}){
      if(now-saveAt>850){game.save();saveAt=now;}
      if(game.win)show('win');
      else if(game.race?.finished||game.jam?.left===0)show('finish');
-     if(now-refresh>(mode==='play'?110:58)){update();refresh=now;}
+     if(now-refresh>(mode==='play'?110:58)){update();refresh=now;game.helped=ops.c.helped.length;}
     }
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.first){spill.n++;spill.at=now;}}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
       if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
@@ -531,7 +538,7 @@ export default function DayShift({auto}:{auto?:string}){
  const feedback=(event:Parameters<typeof audio.play>[0])=>audio.play(event);
  const meter=<div className={s.progress} aria-label={done+' of 11 stops complete'}>{order.map(id=><i key={id} data-done={a.completed.includes(id)}/>)}</div>;
  // Everything there is to finish, for the phone.
- const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Ramps jumped in the van',game.log.air.length,ramps.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
+ const progress:[string,number,number][]=[['Five star jobs',Object.values(ops.c.best).filter(n=>n===5).length,calls.length],['Code book pages',ops.c.known.length,pages.length],['Found in walls',ops.c.loot.length,loot.length],['Milo’s skate list',game.log.goals.length,skateList.length],['Neighbors helped',ops.c.helped.length,favors.length],['City stops',done,order.length],['Pink tape peeled',game.log.tape.length,tape.length],['Ramps jumped in the van',game.log.air.length,ramps.length],['The LA list',game.log.list.length,deeds.length],['Postcard stamps',a.photos.length,places.length],['Shop upgrades',ops.c.upgrades.length,upgrades.length],['Outfits',ops.c.outfits.length,outfits.length]];
  const close=<button type="button" className={s.close} aria-label="Close" onClick={()=>show(ops.mode==='city'?'play':'site')}><X/></button>;
  const kind=job&&tasks[job.id].type;
  const ActivityPanel=job?.stash.activity&&activities[job.stash.activity];
@@ -563,8 +570,8 @@ export default function DayShift({auto}:{auto?:string}){
     <div className={s.hud}>
      <button className={s.goal} onClick={travel}>
       {goal&&<Navigation2 fill="currentColor" style={{transform:'rotate('+nav+'rad)'}}/>}
-      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||'Explore LA'}</span>
-      <b>{game.route.length?'Stop':!goal?'Map':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
+      <span><small>{game.boating?'Swan race · '+a.lapTime.toFixed(1)+'s':!goal&&!hired()?district+' · '+clock(game.hour):'Day '+ops.c.day+' · '+(ops.c.worked&&!ops.c.active&&game.tracking==='call'?'Done for today':goal?Math.round(distance(goal,game.player))+' m':ranks[ops.c.rank].name)}</small>{goal?.name||nextDeed(game)?.title||'Explore LA'}</span>
+      <b>{game.route.length?'Stop':!goal?'List':near&&near===a.track&&game.tracking==='place'&&!game.objectives.length?'Talk':'Go'}</b>
      </button>
      <div className={s.tools}>
       <button aria-label="Pause" onClick={()=>show('pause')}><Pause size={20} fill="currentColor"/></button>
@@ -572,6 +579,7 @@ export default function DayShift({auto}:{auto?:string}){
     </div>
     {ride!=='skate'&&<button className={s.wallet} onClick={()=>show('kit')} aria-label={'Gear shop, $'+a.money+(a.lunchBoost?' · '+Math.ceil(a.lunchBoost)+' seconds of faster running':'')}><span>${a.money.toLocaleString()}{a.lunchBoost>0&&<small>+20% · {Math.ceil(a.lunchBoost)}s</small>}</span></button>}
     {ride!=='skate'&&!flatView&&!game.boating&&hired()&&<button className={s.phone} aria-label="Phone" data-new={!ops.c.active&&!ops.c.worked} onClick={()=>show('phone')}><Phone/></button>}
+    {won&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
     {ride!=='skate'&&<button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>}
     {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
@@ -632,7 +640,7 @@ export default function DayShift({auto}:{auto?:string}){
        setResult(state.score);game.log.scores[job.id]=Math.max(game.log.scores[job.id]||0,state.score);reward(job.id);
       }else game.save();}}
      onWin={()=>{reward(job.id);exitJob();}} onExit={exitJob}/>)}
-   {['talk','pause','kit','win'].includes(screen)&&<div className={s.shade} data-panel={screen}>
+   {['talk','pause','kit','win','deeds'].includes(screen)&&<div className={s.shade} data-panel={screen}>
     <section className={s.panel} role="dialog" aria-modal="true" aria-labelledby="conversation">
      {screen==='talk'&&<>
       {close}<div className={s.tag}><MessageCircle size={16}/>{person.who} · {byId[speaker].district}</div>
@@ -653,6 +661,7 @@ export default function DayShift({auto}:{auto?:string}){
        {!game.boating&&!flatView&&(hired()?<button onClick={()=>show('phone')}><Phone/>Phone</button>:<button onClick={goIn}><DoorOpen/>Start the story</button>)}
        {!game.boating&&<button onClick={()=>show('dispatch')}><Radio/>Side gigs</button>}
        {(ride==='skate'||hasBoard)&&<button onClick={()=>act('moves')}><BookOpen/>Skate list</button>}
+       <button onClick={()=>show('deeds')}><ListChecks/>LA list {game.log.list.length}/{deeds.length}</button>
        <button onClick={()=>show('kit')}><Backpack/>Gear</button>
        <button onClick={()=>{setReceipt('');game.camera={yaw:0,range:6};show('camera');}}><Camera/>Postcards {a.photos.length}/11</button></>}
        <button aria-pressed={sound} onClick={()=>soundToggle()}>{sound?<Volume2/>:<VolumeX/>}{sound?'Sound on':'Sound off'}</button>
@@ -664,6 +673,7 @@ export default function DayShift({auto}:{auto?:string}){
       <p>{ops.mode==='city'?'Drag anywhere on the left to move. Tap a street to walk there. The blue pin is today’s job.':'Tap something to walk over and use it. On the workbench, your finger is your hand.'}</p>
       <small>{done} of 11 city stops · {a.visited.length} places visited · {game.saving?'Saved in this browser.':'Storage unavailable. Closing this tab can lose progress.'}</small>
      </>}
+     {screen==='deeds'&&<>{close}<DeedList game={game} done={play}/></>}
      {screen==='kit'&&<>
       {close}<div className={s.tag}>Your cash · ${a.money}</div>
       <h2 id="conversation" className="sc-display">Gear shop</h2>

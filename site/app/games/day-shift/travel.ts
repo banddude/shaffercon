@@ -59,7 +59,7 @@ export function clear(x:number,z:number,r=.43,kickers=true){
  return !blocks||!blocks.some(b=>within(b,x,z,r));
 }
 /** Room around a pair of boots. footing.ts fills this in, so walking routes go around benches and trunks. */
-export const boots:{room:((x:number,z:number)=>number)|null}={room:null};
+export const boots:{room:((x:number,z:number)=>number)|null;/** Every map square closer than r to something, all at once. */tight:((r:number,at:(x:number,z:number)=>number,size:number)=>Uint8Array)|null}={room:null,tight:null};
 /** Nothing within r: no trunk, pole, bench or bin. */
 export const roomy=(x:number,z:number,r:number)=>!boots.room||boots.room(x,z)>=r;
 const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||roomy(x,z,.36));
@@ -86,16 +86,16 @@ export function nearby(goal:Point,r=.43){
  return {...garageCurb};
 }
 // The routing grid and the manual collision solver must agree on clearance.
-const meshes=new Map<number,Uint8Array>();
+const meshes=new Map<number,Uint8Array>();let snug:Uint8Array|null=null;
 function mesh(drive:boolean,r:number){
  const found=meshes.get(r);if(found)return found;
- const a=new Uint8Array(W*H);
+ const a=new Uint8Array(W*H),full=r>1?null:snug??=boots.tight?.(.36,index,W*H)??null;
  for(let i=0;i<a.length;i++){
-  const p=point(i);
+  if(full?.[i])continue;const p=point(i);
   // A bridge ends at a cell edge, while the bank is continuous. Require a
   // full dry cell at each approach to avoid gaps between legal waypoints.
   if(nearRiver[i]&&!(drive?bridge:surface)[i]&&distanceTo(p.x,p.z,river)<bankWidth+r+Math.SQRT1_2)continue;
-  if(step(p.x,p.z,r))a[i]=surface[i]?1:drive?4:2;
+  if(clear(p.x,p.z,r))a[i]=surface[i]?1:drive?4:2;
  }
  // Isolated courtyards can be wide enough for a vehicle without an
  // exit. Keep the connected component that includes the garage.

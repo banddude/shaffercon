@@ -25,77 +25,82 @@ function instruments(ctx:AudioContext){
     return b;
   }
   const {sin,exp}=Math;
-  return {
+  const make={
     // Pick transient and release of a clean electric guitar. Upper partials
     // damp first and a slight pitch scoop flattens as the string settles.
-    strings:render(1.65,t=>{
+    strings:()=>render(1.65,t=>{
       const p=tau*329.628*t-.44*exp(-49*t);
       return .46*sin(p)*exp(-2.8*t)+.22*sin(2.002*p)*exp(-5*t)
         +(.23*sin(3.002*p)+.095*sin(5.01*p)+.12*body)*exp(-11*t)
         +(.11*sin(7*p)+.24*(body-low))*exp(-60*t);
     }),
-    keys:render(2.2,t=>{
+    keys:()=>render(2.2,t=>{
       const p=tau*293.665*t;
       return (.46*sin(p+.71*exp(-13*t)*sin(2*p))+.27*sin(p*1.0027))*exp(-1.9*t)
         +.165*sin(4.016*p)*exp(-9*t);
     }),
-    bass:render(1,t=>{
+    bass:()=>render(1,t=>{
       const p=tau*73.416*t-.4*exp(-57*t);
       return .58*sin(p)*exp(-2.3*t)+.31*sin(2*p)*exp(-5*t)
         +(.14*sin(3*p)+.09*sin(5*p))*exp(-14*t)+.24*low*exp(-42*t);
     }),
-    kick:render(.39,t=>.92*sin(tau*53*t-9*exp(-34*t))*exp(-12*t)+.32*body*exp(-175*t)),
-    rim:render(.22,t=>.55*sin(tau*196*t-2*exp(-50*t))*exp(-29*t)
+    kick:()=>render(.39,t=>.92*sin(tau*53*t-9*exp(-34*t))*exp(-12*t)+.32*body*exp(-175*t)),
+    rim:()=>render(.22,t=>.55*sin(tau*196*t-2*exp(-50*t))*exp(-29*t)
         +(.23*sin(tau*441*t)+.7*(high-low))*exp(-22*t)),
-    hat:render(.19,(t,n)=>(n-body)*(.48*exp(-34*t)+.22*exp(-125*t))),
-    step:render(.14,t=>.61*sin(tau*113*t-3*exp(-40*t))*exp(-35*t)+1.2*(body-high)*exp(-32*t)),
+    hat:()=>render(.19,(t,n)=>(n-body)*(.48*exp(-34*t)+.22*exp(-125*t))),
+    step:()=>render(.14,t=>.61*sin(tau*113*t-3*exp(-40*t))*exp(-35*t)+1.2*(body-high)*exp(-32*t)),
     // The same boot on a hollow floor, on something glazed and on a lawn.
-    plank:render(.19,t=>.74*sin(tau*88*t-2.6*exp(-46*t))*exp(-27*t)+.34*sin(tau*203*t)*exp(-38*t)+.13*sin(tau*467*t)*exp(-60*t)+.85*(body-high)*exp(-62*t)),
-    glaze:render(.12,t=>.46*sin(tau*141*t-2.4*exp(-60*t))*exp(-48*t)+.95*(high-low)*exp(-96*t)+.17*sin(tau*1730*t)*exp(-74*t)),
-    lawn:render(.2,(t,n)=>(1.0*body+.42*(n-high)+.8*low)*exp(-23*t)*Math.min(1,t*70)),
-    roll:render(1.37,t=>(.55*body+low*1.45+.09*(high-body))
+    plank:()=>render(.19,t=>.74*sin(tau*88*t-2.6*exp(-46*t))*exp(-27*t)+.34*sin(tau*203*t)*exp(-38*t)+.13*sin(tau*467*t)*exp(-60*t)+.85*(body-high)*exp(-62*t)),
+    glaze:()=>render(.12,t=>.46*sin(tau*141*t-2.4*exp(-60*t))*exp(-48*t)+.95*(high-low)*exp(-96*t)+.17*sin(tau*1730*t)*exp(-74*t)),
+    lawn:()=>render(.2,(t,n)=>(1.0*body+.42*(n-high)+.8*low)*exp(-23*t)*Math.min(1,t*70)),
+    roll:()=>render(1.37,t=>(.55*body+low*1.45+.09*(high-body))
       *(.88+.08*sin(tau*19*t)+.06*sin(tau*32*t)+.12*sin(tau*3*t))),
-    splash:render(.51,t=>(body+2.5*low)*exp(-8*t)*Math.min(1,t*22)
+    splash:()=>render(.51,t=>(body+2.5*low)*exp(-8*t)*Math.min(1,t*22)
         +.11*sin(tau*(270*t+220*t*t))*exp(-13*t)),
-    motor:render(1,t=>(.44*sin(tau*48*t)+.2*sin(tau*96*t)+.15*sin(tau*144*t)
+    motor:()=>render(1,t=>(.44*sin(tau*48*t)+.2*sin(tau*96*t)+.15*sin(tau*144*t)
         +.075*sin(tau*288*t))*(.9+.1*sin(tau*8*t))+.36*low),
     // A V8 with opinions, tires that disagree, and the horn off a work van.
-    skid:render(1,t=>(.24*sin(tau*883*t+7*sin(tau*11*t))+.17*sin(tau*1327*t+9*sin(tau*13*t))+.30*(high-body)+.25*body)*(.78+.22*sin(tau*23*t))),
+    skid:()=>render(1,t=>(.24*sin(tau*883*t+7*sin(tau*11*t))+.17*sin(tau*1327*t+9*sin(tau*13*t))+.30*(high-body)+.25*body)*(.78+.22*sin(tau*23*t))),
     // Los Angeles with the sound turned down: a freeway somewhere, always.
-    air:render(2.6,t=>(low*1.5+.10*body)*(.86+.14*sin(tau*t/1.3))),
-    horn:render(.62,t=>{const q=(f:number)=>Math.tanh(3.2*sin(tau*f*t)+.7*sin(tau*2*f*t));return .30*(q(349.2)+q(440))*Math.min(1,t*60);}),
-    bell:render(.85,t=>{
+    air:()=>render(2.6,t=>(low*1.5+.10*body)*(.86+.14*sin(tau*t/1.3))),
+    horn:()=>render(.62,t=>{const q=(f:number)=>Math.tanh(3.2*sin(tau*f*t)+.7*sin(tau*2*f*t));return .30*(q(349.2)+q(440))*Math.min(1,t*60);}),
+    bell:()=>render(.85,t=>{
       const p=tau*587.33*t;
       return .58*sin(p)*exp(-5*t)+.26*sin(2.015*p)*exp(-10*t)+.11*sin(3.5*p)*exp(-17*t);
     }),
-    chirp:render(.23,t=>sin(tau*(1150*t+1700*t*t))*.48*sin(t*pi/.23)**2),
+    chirp:()=>render(.23,t=>sin(tau*(1150*t+1700*t*t))*.48*sin(t*pi/.23)**2),
     // A maple deck rings briefly after the initial tail strike. The softer
     // wheel impacts have a lower resonance and a short loose bearing rattle.
-    deck:render(.17,t=>.72*(high-low)*exp(-123*t)+.39*sin(tau*267*t)*exp(-33*t)
+    deck:()=>render(.17,t=>.72*(high-low)*exp(-123*t)+.39*sin(tau*267*t)*exp(-33*t)
       +.24*sin(tau*637*t)*exp(-52*t)+.18*sin(tau*1411*t)*exp(-88*t)),
-    wheel:render(.13,t=>.52*sin(tau*138*t-2.2*exp(-85*t))*exp(-46*t)
+    wheel:()=>render(.13,t=>.52*sin(tau*138*t-2.2*exp(-85*t))*exp(-46*t)
       +(.72*body+.25*high)*exp(-73*t)+.23*(high-body)*exp(-41*Math.abs(t-.024))),
-    rail:render(.32,t=>.63*(high-low)*exp(-96*t)+.34*sin(tau*493*t)*exp(-15*t)
+    rail:()=>render(.32,t=>.63*(high-low)*exp(-96*t)+.34*sin(tau*493*t)*exp(-15*t)
       +.24*sin(tau*1253*t)*exp(-21*t)+.16*sin(tau*2131*t)*exp(-34*t)),
     // Truck chatter over steel has a much sharper edge than wood sliding.
-    grind:render(1.23,t=>(.54*(high-body)+.45*body+.36*low)
+    grind:()=>render(1.23,t=>(.54*(high-body)+.45*body+.36*low)
       *(.67+.22*sin(tau*51*t+sin(tau*7*t))+.12*sin(tau*87*t))),
-    slide:render(1.41,t=>(1.25*low+.5*body+.17*(high-body))
+    slide:()=>render(1.41,t=>(1.25*low+.5*body+.17*(high-body))
       *(.86+.13*sin(tau*16*t)+.11*sin(tau*5*t))),
     // Tools, voices and a drum kit for the workbench and the skate sessions.
-    snare:render(.24,(t,n)=>.5*sin(tau*186*t-1.6*exp(-40*t))*exp(-26*t)+.62*(n-low)*exp(-19*t)),
-    crash:render(1.5,(t,n)=>(n-body)*(.34*exp(-3.1*t)+.3*exp(-20*t))+.05*sin(tau*5211*t)*exp(-4*t)),
-    drill:render(.55,t=>(.30*sin(tau*(118*t+70*t*t))+.22*sin(tau*(354*t+210*t*t))+.34*(body-low)*(.6+.4*sin(tau*41*t)))*Math.min(1,t*14)*Math.min(1,(.55-t)*9)),
-    saw:render(.2,(t,n)=>(.7*(n-high)+.5*(high-body))*Math.sin(Math.PI*t/.2)**1.4),
-    buzz:render(.42,t=>{const x=sin(tau*60*t);return .5*Math.sign(x)*Math.abs(x)**.3*(.75+.25*sin(tau*120*t))*exp(-2.6*t)+.2*(high-body)*exp(-6*t);}),
-    boom:render(1.1,t=>.95*sin(tau*46*t-14*exp(-13*t))*exp(-4.2*t)+(1.5*low+.7*body)*exp(-6.5*t)+.5*(high-body)*exp(-26*t)),
-    whoosh:render(.42,t=>(body-low)*1.5*Math.sin(Math.PI*Math.min(1,t/.42))**2),
-    squeak:render(.19,t=>.4*sin(tau*(820*t+1500*t*t))*Math.sin(Math.PI*t/.19)),
-    clank:render(.6,t=>.34*sin(tau*1187*t)*exp(-9*t)+.27*sin(tau*2741*t)*exp(-13*t)+.2*sin(tau*4313*t)*exp(-21*t)+.7*(high-low)*exp(-120*t)),
-    crowd:render(1.7,t=>(.9*(body-low)+.35*low)*(.6+.4*sin(tau*(5*t+sin(tau*2.3*t))))*Math.min(1,t*7)*exp(-1.6*t)+.06*sin(tau*(610*t+90*sin(tau*1.9*t)))*exp(-2*t)),
-    marimba:render(.7,t=>.62*sin(tau*293.665*t)*exp(-7*t)+.2*sin(tau*1174.7*t)*exp(-22*t)+.1*sin(tau*2937*t)*exp(-46*t)),
-    voice:render(.105,t=>{const p=tau*196*t,e=Math.sin(Math.PI*t/.105)**.7;return e*(.42*sin(p)+.34*sin(2*p)+.30*sin(3*p)*(.6+.4*sin(tau*9*t))+.15*sin(5*p)+.10*sin(7*p));})
+    snare:()=>render(.24,(t,n)=>.5*sin(tau*186*t-1.6*exp(-40*t))*exp(-26*t)+.62*(n-low)*exp(-19*t)),
+    crash:()=>render(1.5,(t,n)=>(n-body)*(.34*exp(-3.1*t)+.3*exp(-20*t))+.05*sin(tau*5211*t)*exp(-4*t)),
+    drill:()=>render(.55,t=>(.30*sin(tau*(118*t+70*t*t))+.22*sin(tau*(354*t+210*t*t))+.34*(body-low)*(.6+.4*sin(tau*41*t)))*Math.min(1,t*14)*Math.min(1,(.55-t)*9)),
+    saw:()=>render(.2,(t,n)=>(.7*(n-high)+.5*(high-body))*Math.sin(Math.PI*t/.2)**1.4),
+    buzz:()=>render(.42,t=>{const x=sin(tau*60*t);return .5*Math.sign(x)*Math.abs(x)**.3*(.75+.25*sin(tau*120*t))*exp(-2.6*t)+.2*(high-body)*exp(-6*t);}),
+    boom:()=>render(1.1,t=>.95*sin(tau*46*t-14*exp(-13*t))*exp(-4.2*t)+(1.5*low+.7*body)*exp(-6.5*t)+.5*(high-body)*exp(-26*t)),
+    whoosh:()=>render(.42,t=>(body-low)*1.5*Math.sin(Math.PI*Math.min(1,t/.42))**2),
+    squeak:()=>render(.19,t=>.4*sin(tau*(820*t+1500*t*t))*Math.sin(Math.PI*t/.19)),
+    clank:()=>render(.6,t=>.34*sin(tau*1187*t)*exp(-9*t)+.27*sin(tau*2741*t)*exp(-13*t)+.2*sin(tau*4313*t)*exp(-21*t)+.7*(high-low)*exp(-120*t)),
+    crowd:()=>render(1.7,t=>(.9*(body-low)+.35*low)*(.6+.4*sin(tau*(5*t+sin(tau*2.3*t))))*Math.min(1,t*7)*exp(-1.6*t)+.06*sin(tau*(610*t+90*sin(tau*1.9*t)))*exp(-2*t)),
+    marimba:()=>render(.7,t=>.62*sin(tau*293.665*t)*exp(-7*t)+.2*sin(tau*1174.7*t)*exp(-22*t)+.1*sin(tau*2937*t)*exp(-46*t)),
+    voice:()=>render(.105,t=>{const p=tau*196*t,e=Math.sin(Math.PI*t/.105)**.7;return e*(.42*sin(p)+.34*sin(2*p)+.30*sin(3*p)*(.6+.4*sin(tau*9*t))+.15*sin(5*p)+.10*sin(7*p));})
   };
+  // Each one is made the first time it's heard. The rest get made a moment later, one at a time.
+  const bank={} as {[K in keyof typeof make]:AudioBuffer},names=Object.keys(make) as (keyof typeof make)[];
+  for(const k of names)Object.defineProperty(bank,k,{configurable:true,get(){const value=make[k]();Object.defineProperty(bank,k,{value});return value;}});
+  const next=()=>{const k=names.shift();if(!k||ctx.state==='closed')return;void bank[k];setTimeout(next,90);};setTimeout(next,3200);
+  return bank;
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;

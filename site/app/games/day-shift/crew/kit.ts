@@ -12,12 +12,13 @@ export type Colors=Partial<Record<Slot,number>>;
 /** One store per downloaded file. The first has everyone you meet right away. */
 const stores:Kit[]=[];let first:Promise<void>|null=null,all:Promise<void>|null=null;
 /** Where the models live. A packed copy of the game can carry them inline. */
-type Listed={now:{f:string}[];story:{f:string}[]};
+type Listed={now:{f:string}[];story:{f:string}[];take?:(f:string)=>Promise<Uint8Array>};
 /** The page lists the exact address it already started downloading. Asking for any other one would fetch it twice. */
 const address=(i:number)=>{const n='crew-'+(i+1),k=(globalThis as {__dayShift?:Listed}).__dayShift;return (k&&[...k.now,...k.story].find(x=>x.f.includes('/'+n))?.f)??'/games/day-shift/'+n+'.bin';};
 async function fetchPart(i:number){
  const inline=(globalThis as {__crewData?:string[]}).__crewData;
  if(inline){const text=atob(inline[i]),b=new Uint8Array(text.length);for(let k=0;k<text.length;k++)b[k]=text.charCodeAt(k);return b;}
+ const take=(globalThis as {__dayShift?:Listed}).__dayShift?.take;if(take)return take(address(i));
  // A dropped connection is not the end of the world. Try again a few times.
  for(let n=0;;n++)try{const r=await fetch(address(i));if(!r.ok)throw new Error('Crew models: '+r.status);return new Uint8Array(await r.arrayBuffer());}
  catch(e){if(n>=4)throw e;await new Promise(d=>setTimeout(d,600*2**n));}

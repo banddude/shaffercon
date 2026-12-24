@@ -427,3 +427,18 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  local.clear();const none=new Adventure();none.load();assert.equal(none.company,null);
  console.log('PASS: the career saves with the city and respects other tabs.');
 }
+// The LA list: every line can be finished, pays once and stays finished.
+{
+ const {deeds}=load('deeds');local.clear();session.clear();
+ assert.equal(new Set(deeds.map(d=>d.id)).size,deeds.length);for(const d of deeds)assert.ok(d.pay>0&&d.need>0&&d.title.length<27&&d.how&&d.line,d.id);
+ const g=new Adventure(),start=g.data.money;g.deed('mess',14);assert.deepEqual(g.log.list,[]);assert.equal(g.far('mess'),14);
+ g.deed('mess');assert.deepEqual(g.log.list,['mess']);assert.equal(g.data.money,start+30);g.deed('mess',99);assert.equal(g.data.money,start+30,'pays once');
+ g.deed('clean',500,true);g.deed('clean',300,true);assert.equal(g.far('clean'),500);g.deed('nonsense');assert.equal(g.earned.length,1);g.save();
+ const again=new Adventure();assert.ok(again.load());assert.deepEqual(again.log.list,['mess']);assert.equal(again.far('clean'),500);again.deed('mess',50);assert.equal(again.data.money,start+30);
+ // The ones that are counted elsewhere finish on their own.
+ again.log.tape=[0,1,2,3,4];again.helped=3;for(let i=0;i<4;i++)again.tick(.5,0,0);for(const id of ['tape','help'])assert.ok(again.log.list.includes(id),id);
+ // Driving off a ramp counts twice: once for the list, once for the ramp.
+ const {ramps}=load('ramps'),van=new Adventure(),r=ramps[0],s=Math.sin(r.angle),c=Math.cos(r.angle);van.data.ride='van';van.data.position={x:r.x-s*16,z:r.z-c*16};van.data.van={...van.data.position,angle:r.angle};van.data.angle=r.angle;
+ for(let i=0;i<360&&!van.log.air.length;i++)van.tick(1/60,s,c);assert.deepEqual(van.log.air,[r.id]);assert.ok(van.log.list.includes('ramp'));
+ console.log('PASS: '+deeds.length+' things on the LA list, counted, paid once and saved.');
+}

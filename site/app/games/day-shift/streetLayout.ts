@@ -21,20 +21,29 @@ function clearance(x:number,z:number,l:Lane) {
 }
 export const streetLines=roads.flatMap((road,i)=>frame(road.points,road.width,i));
 export const channel=frame(river,7,-1);
+// Which streets could matter in each ten unit square, so nobody measures against the whole map.
+const SQ=10,blocks=new Map<number,Lane[]>(),none:Lane[]=[],square=(x:number,z:number)=>Math.floor(x/SQ)*4096+Math.floor(z/SQ);
+for(const l of streetLines){
+  const e=l.half+3,bx=l.ax+l.dx*l.len,bz=l.az+l.dz*l.len;
+  for(let i=Math.floor((Math.min(l.ax,bx)-e)/SQ);i<=Math.floor((Math.max(l.ax,bx)+e)/SQ);i++)for(let j=Math.floor((Math.min(l.az,bz)-e)/SQ);j<=Math.floor((Math.max(l.az,bz)+e)/SQ);j++){
+    const list=blocks.get(i*4096+j);if(list)list.push(l);else blocks.set(i*4096+j,[l]);
+  }
+}
 // All callers only need to distinguish clearances within three units.
 export const streetDistance=(x:number,z:number,except=-1)=>{
   let d=3;
-  for(const l of streetLines){
+  for(const l of blocks.get(square(x,z))??none){
     if(l.road===except)continue;
-    if(Math.abs(x-l.ax)>l.len+l.half+d||Math.abs(z-l.az)>l.len+l.half+d)continue;
     d=Math.min(d,clearance(x,z,l));
     if(d<0)break;
   }
   return d;
 };
-export const onWater=(x:number,z:number,safe=0)=>
-  lakes.some(l=>Math.hypot((x-l.x)/(l.rx+safe),(z-l.z)/(l.rz+safe))<1)||
-  channel.some(l=>clearance(x,z,l)<safe);
+export const onWater=(x:number,z:number,safe=0)=>{
+  for(const l of lakes){const a=(x-l.x)/(l.rx+safe),b=(z-l.z)/(l.rz+safe);if(a*a+b*b<1)return true;}
+  for(const l of channel){const e=l.len+l.half+safe;if(Math.abs(x-l.ax)<=e&&Math.abs(z-l.az)<=e&&clearance(x,z,l)<safe)return true;}
+  return false;
+};
 
 export type StreetSolid={
   x:number;z:number;radius:number;height:number;
@@ -52,7 +61,13 @@ export function layout(practice:Rail[]){
   const lines=[...practice];
   const solids:StreetSolid[]=[];
   const flowers:{x:number;z:number;pink:boolean}[]=[];
-  const busy:XZ[]=[];
+  // Everything already standing somewhere, by the four unit square it stands in.
+  const taken=new Map<number,XZ[]>(),busy={push(p:XZ){const k=Math.floor(p[0]/4)*4096+Math.floor(p[1]/4),l=taken.get(k);if(l)l.push(p);else taken.set(k,[p]);}};
+  function crowded(x:number,z:number,r:number){
+    const q=(1.74+r)**2,i=Math.floor(x/4),j=Math.floor(z/4);
+    for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const p of taken.get(a*4096+b)??[])if((p[0]-x)**2+(p[1]-z)**2<q)return true;
+    return false;
+  }
   // Keep both approaches clear of palms, benches and street furniture.
   const approaches=practice.map(({a,b})=>{
     const length=Math.hypot(b.x-a.x,b.z-a.z);
@@ -68,7 +83,7 @@ export function layout(practice:Rail[]){
   function free(x:number,z:number,r:number){
     return Math.abs(x)<HALF_W-1 && Math.abs(z)<HALF_H-1 && !onWater(x,z,r) && !reserved(x,z,r) &&
       !lots.some(l=>Math.abs(x-l.x)<l.w*.5+r&&Math.abs(z-l.z)<l.d*.5+r) &&
-      !busy.some(([a,b])=>(a-x)**2+(b-z)**2<(1.74+r)**2);
+      !crowded(x,z,r);
   }
   function tree(x:number,z:number,tall:boolean) {
     const height=tall?5.9+rand()*3.47:3.1+rand()*2.19;

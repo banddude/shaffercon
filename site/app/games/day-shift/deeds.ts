@@ -1,0 +1,27 @@
+// The LA list. Dumb things to do between jobs, or instead of them. Each one pays once.
+export type Deed={id:string;title:string;how:string;line:string;pay:number;/** How many times, or how much. */need:number};
+export const deeds:Deed[]=[
+ {id:'ramp',title:'Take the van off a ramp',how:'Follow the blue arrows. Give it some gas.',line:'Shocks are tax deductible.',pay:40,need:1},
+ {id:'slide',title:'Drift the van',how:'Hold Slide in a fast turn for two seconds',line:'Parallel parking, sort of.',pay:25,need:2},
+ {id:'mess',title:'Knock over 15 things',how:'Cones, cans, boxes. You know.',line:'It was like that when you got here.',pay:30,need:15},
+ {id:'hop',title:'Jump over a moving car',how:'On the board. Load up a big pop.',line:'It was moving. You were flying.',pay:75,need:1},
+ {id:'stops',title:'Visit all 11 landmarks',how:'They’re on the map',line:'You live here now.',pay:100,need:11},
+ {id:'scram',title:'Make 3 people jump',how:'Drive near them. Just near.',line:'They’re faster than they look.',pay:30,need:3},
+ {id:'kick',title:'Kick a ball really far',how:'Run through it. Don’t stop.',line:'GOOOOAL.',pay:20,need:1},
+ {id:'red',title:'Get caught at a red light',how:'Run one in the van. Somebody has to see it.',line:'There’s a camera on that light.',pay:20,need:1},
+ {id:'tape',title:'Peel 5 bits of pink tape',how:'Lamp posts. Larry was here.',line:'He’s going to wonder.',pay:30,need:5},
+ {id:'jam',title:'Get honked at 5 times',how:'Stand in the street and think about your day',line:'Everybody’s a critic.',pay:25,need:5},
+ {id:'rails',title:'Grind 8 different edges',how:'Curbs count',line:'The city is a skatepark with parking.',pay:40,need:8},
+ {id:'dent',title:'Trade paint with 3 cars',how:'Traffic is a contact sport',line:'The phone number is right there on the van.',pay:25,need:3},
+ {id:'swan',title:'Race a swan',how:'Talk to June at Echo Park Lake',line:'Undefeated. The swan, not you.',pay:40,need:1},
+ {id:'midnight',title:'See the city at midnight',how:'A day takes about eighteen minutes',line:'All those lights. Somebody wired every one.',pay:25,need:1},
+ {id:'patience',title:'Wait for the walk signal',how:'Stand at a light and hold still',line:'Nobody has ever done this in Los Angeles.',pay:15,need:14},
+ {id:'help',title:'Help 3 neighbors',how:'Look for the white bubbles on the sidewalk',line:'They told their cousins. All of them.',pay:50,need:3},
+ {id:'flamingo',title:'Tip 3 lawn flamingos',how:'Front yards. They had it coming.',line:'Harold had a family.',pay:30,need:3},
+ {id:'dog',title:'Find Pancake',how:'Ask Kai at Union Station',line:'Good dog. Best dog.',pay:40,need:1},
+ {id:'ramps',title:'Jump all 6 ramps',how:'In the van. Shop, Frogtown, Echo Park, Elysian, Griffith, Market',line:'The ladder is still up there. Incredible.',pay:100,need:6},
+ {id:'clean',title:'Drive half a mile clean',how:'Don’t hit anything. You can do it. Probably.',line:'Somebody tell the insurance company.',pay:50,need:800},
+];
+export const deedOf=(id:string)=>deeds.find(d=>d.id===id);
+/** "3 of 15", or nothing when it only takes once. */
+export const share=(d:Deed,have:number)=>d.need===800?Math.floor(Math.min(have,800)/1609*10)/10+' of 0.5 miles':d.need>1&&d.id!=='slide'&&d.id!=='patience'?Math.floor(Math.min(have,d.need))+' of '+d.need:'';

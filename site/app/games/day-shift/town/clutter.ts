@@ -11,7 +11,7 @@ import {townSkin} from './look';
 import {dice,M,Mason} from './mason';
 
 export type Junk='cone'|'can'|'box'|'ball'|'flamingo'|'gnome';
-export type Knock={kind:Junk;force:number;first:boolean};
+export type Knock={kind:Junk;force:number;first:boolean;/** A ball that went a long way. */far?:boolean};
 type Make={h:number;r:number;m:number;bounce:number;build:(b:Mason)=>void};
 const kinds:Record<Junk,Make>={
  cone:{h:.62,r:.17,m:.6,bounce:.38,build:b=>{b.box(0,-.31,0,.40,.04,.40,0x23262b,{skip:''});b.drum(0,-.27,0,.155,.03,.58,10,0xf0682a);b.drum(0,-.10,0,.122,.088,.13,10,0xf4f1e8,{cap:false});b.drum(0,.10,0,.079,.055,.09,10,0xf4f1e8,{cap:false});}},
@@ -21,7 +21,7 @@ const kinds:Record<Junk,Make>={
  flamingo:{h:.92,r:.16,m:.3,bounce:.35,build:b=>{for(const s of [-1,1])b.rod([s*.05,-.46,0],[s*.04,.02,0],.012,0x3a3d41,{n:4});b.blob(0,.12,-.02,.13,.13,.23,0xf0608f,{n:10});b.blob(0,.15,-.24,.05,.06,.10,0xe0447a,{n:7});b.rod([0,.18,.16],[0,.36,.24],.032,0xf0608f);b.rod([0,.36,.24],[0,.44,.17],.03,0xf0608f);b.blob(0,.45,.18,.055,.055,.07,0xf0608f,{n:8});b.rod([0,.44,.24],[0,.38,.29],.018,0x23262b);}},
  gnome:{h:.52,r:.15,m:.7,bounce:.25,build:b=>{b.drum(0,-.26,0,.15,.12,.22,9,0x2f5f8f);b.blob(0,-.02,0,.105,.10,.10,0xe8b48a,{n:9});b.blob(0,-.09,.05,.10,.12,.08,0xf4f1e8,{n:8});b.drum(0,.02,0,.13,.0,.26,9,0xc0352b);b.blob(0,-.01,.10,.025,.025,.025,0xe09070,{n:5});}},
 };
-type Thing={k:Junk;x0:number;z0:number;yaw:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;q:T.Quaternion;w:T.Vector3;live:boolean;still:number;hit:boolean;slot:number};
+type Thing={k:Junk;x0:number;z0:number;yaw:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;q:T.Quaternion;w:T.Vector3;live:boolean;still:number;hit:boolean;gone?:boolean;slot:number};
 export type Mover={x:number;z:number;vx:number;vz:number;air:number;r:number;/** The van is a box. */box?:{angle:number;w:number;d:number}};
 const names=Object.keys(kinds) as Junk[],o:Near={d:9,nx:0,nz:1},up=new T.Vector3(),want=new T.Vector3(),turn=new T.Quaternion(),spin=new T.Quaternion(),m4=new T.Matrix4(),one=new T.Vector3(1,1,1),pos=new T.Vector3(),axis=new T.Vector3();
 
@@ -41,7 +41,7 @@ export class Clutter{
   this.group.userData.all=this.all;
   for(const k of names){const b=new Mason();kinds[k].build(b);const g=b.mesh(townSkin(),k).geometry,m=new T.InstancedMesh(g,townSkin(),48);m.frustumCulled=false;m.castShadow=true;m.count=0;m.name='loose '+k;this.meshes[k]=m;this.shown[k]=[];this.group.add(m);}
  }
- private stand(t:Thing){t.x=t.x0;t.z=t.z0;t.y=kinds[t.k].h/2;t.vx=t.vy=t.vz=0;t.w.set(0,0,0);t.q.setFromAxisAngle(up.set(0,1,0),t.yaw);t.live=false;t.still=0;}
+ private stand(t:Thing){t.x=t.x0;t.z=t.z0;t.y=kinds[t.k].h/2;t.vx=t.vy=t.vz=0;t.w.set(0,0,0);t.q.setFromAxisAngle(up.set(0,1,0),t.yaw);t.live=false;t.still=0;t.gone=false;}
  private place(t:Thing){pos.set(t.x,t.y+this.floor(t.x,t.z),t.z);const m=this.meshes[t.k];m.setMatrixAt(t.slot,m4.compose(pos,t.q,one));m.instanceMatrix.needsUpdate=true;}
  private look(x:number,z:number){
   if(Math.hypot(x-this.lx,z-this.lz)<6)return;this.lx=x;this.lz=z;
@@ -72,6 +72,7 @@ export class Clutter{
    const w=t.w.length();if(w>.001){spin.setFromAxisAngle(axis.copy(t.w).multiplyScalar(1/w),w*dt);t.q.premultiply(spin);}
    const slow=Math.hypot(t.vx,t.vz)<.35&&Math.abs(t.vy)<.3&&t.y<rest+.02;
    if(slow&&k!=='ball'){up.set(0,1,0).applyQuaternion(t.q);if(up.y>.72)want.set(0,1,0);else want.set(up.x,0,up.z).normalize();turn.setFromUnitVectors(up,want);spin.identity().slerp(turn,1-Math.exp(-9*dt));t.q.premultiply(spin);t.w.multiplyScalar(Math.exp(-10*dt));}
+   if(k==='ball'&&!t.gone&&Math.hypot(t.x-t.x0,t.z-t.z0)>13){t.gone=true;this.knocks.push({kind:k,force:.05,first:false,far:true});}
    t.still=slow?t.still+dt:0;if(t.still>.9)t.live=false;this.place(t);
   }
  }

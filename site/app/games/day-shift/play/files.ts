@@ -1,22 +1,33 @@
 // Getting the game across a bad connection. Everything is fetched ahead of time, counted
 // for the progress bar and tried again when the line drops.
+import {run,stash,unpack,type Tight} from './tight';
 export type Item={f:string;b:number};
-export type Pack={boot:string;css:Item;now:Item[];story:Item[];later:Item[];loading:string};
+export type Pack={boot:string;css:Item;now:Item[];story:Item[];later:Item[];loading:string;/** The site's typefaces, held back so they don't race the game. */fonts?:string;/** The same first files in one tight package, for slow lines. */tight?:Tight;/** Styles for the rooms, or for the side gigs, before one of their screens opens. */wear?:(wave:'story'|'later')=>Promise<void>;/** Waits for the rooms' files to be here. */rooms?:()=>Promise<unknown>;/** A character file, once it has arrived. */take?:(f:string)=>Promise<Uint8Array>};
 declare global{interface Window{__dayShift?:Pack}}
 export const pack=()=>typeof window==='undefined'?undefined:window.__dayShift;
-const got=new Map<string,Promise<void>>(),part=new Map<string,number>();
+const got=new Map<string,Promise<void>>(),part=new Map<string,number>(),bins=new Map<string,Uint8Array>();
 export const hears=new Set<(share:number)=>void>();
 let goal:Item[]=[];
 const tell=()=>{const all=goal.reduce((s,x)=>s+x.b,0)||1,have=goal.reduce((s,x)=>s+Math.min(x.b,part.get(x.f)??0),0);for(const h of hears)h(have/all);};
 const pause=(ms:number)=>new Promise<void>(d=>{const t=setTimeout(done,ms);function done(){clearTimeout(t);window.removeEventListener('online',done);d();}window.addEventListener('online',done);});
+/** Is this a slow line? Judged by how long the page itself took to get this far. */
+function judge(){
+ const c=(navigator as {connection?:{saveData?:boolean;effectiveType?:string;downlink?:number}}).connection;
+ if(c&&(c.saveData||c.effectiveType&&c.effectiveType!=='4g'||(c.downlink??9)<1.5))return true;
+ const n=performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming|undefined;if(!n?.responseStart||n.transferSize===0||new URL(n.name).pathname!==location.pathname)return false;
+ const far=n.responseStart-n.requestStart,took=performance.now()-n.responseStart;return took>100&&(took>200||far>110);
+}
+let verdict:boolean|undefined;export const slowLine=()=>verdict??=judge();
 /** Pull one file into the browser's cache. */
 export function grab(x:Item,urgent=true){
+ if(x.f.endsWith('.css'))return sheet(x);
  let p=got.get(x.f);if(p)return p;
  p=(async()=>{for(let n=0;;n++)try{
   const r=await fetch(x.f,{priority:urgent?'high':'low'} as RequestInit);if(!r.ok)throw new Error(x.f+' '+r.status);
-  if(!r.body){await r.arrayBuffer();part.set(x.f,x.b);tell();return;}
+  const bin=x.f.includes('.bin');if(!r.body){const b=await r.arrayBuffer();if(bin)bins.set(x.f,new Uint8Array(b));part.set(x.f,x.b);tell();return;}
   // Sizes in the list are compressed, the bytes here are not. Close enough for a bar.
-  const read=r.body.getReader(),k=/\.(js|css)/.test(x.f)?.31:1;let sum=0;for(;;){const {done,value}=await read.read();if(done)break;sum+=value.length*k;part.set(x.f,Math.min(x.b*.97,sum));tell();}
+  const read=r.body.getReader(),k=/\.(js|css)/.test(x.f)?.31:1,keep:Uint8Array[]=[];let sum=0;for(;;){const {done,value}=await read.read();if(done)break;if(bin)keep.push(value);sum+=value.length*k;part.set(x.f,Math.min(x.b*.97,sum));tell();}
+  if(bin){const b=new Uint8Array(sum);let at=0;for(const v of keep){b.set(v,at);at+=v.length;}bins.set(x.f,b);}
   part.set(x.f,x.b);tell();return;
  }catch(e){if(n>=9)throw e;await pause(Math.min(8000,500*1.8**n));}})();
  p.catch(()=>got.delete(x.f));got.set(x.f,p);return p;
@@ -31,8 +42,23 @@ export function sheet(x:Item):Promise<void>{
  }})();
  p.catch(()=>got.delete(x.f));got.set(x.f,p);return p;
 }
+let tight:Promise<boolean>|null=null;
+/** On a slow line the first files come as one tight package. If that goes wrong, they come the usual way. */
+function boxed(k:Pack){return tight??=!k.tight||!slowLine()?Promise.resolve(false):unpack(k.tight,b=>{part.set(k.tight!.f,b);tell();}).then(()=>true,()=>false);}
 /** Everything the city needs, and the first room too when the story starts indoors. */
-export function first(story=false){const k=pack();if(!k)return Promise.resolve();goal=[k.css,...k.now,...story?k.story:[]];tell();return Promise.all(goal.map(x=>x===k.css?sheet(x):grab(x))).then(()=>{});}
+export async function first(story=false){
+ const k=pack();if(!k)return;const more=story?k.story:[],loose=[k.css,...k.now],big=k.now.filter(x=>x.f.includes('.bin')),small=!!k.tight&&slowLine();
+ goal=small?[k.tight!,...big,...more]:[...loose,...more];tell();
+ // The city can go up before the people arrive, so nobody waits here for the character files.
+ for(const x of [...big,...more])grab(x).catch(()=>{});
+ if(await boxed(k))return;if(small){goal=[...loose,...more];tell();}
+ await Promise.all(loose.filter(x=>!big.includes(x)).map(x=>grab(x)));
+}
+export const rooms=()=>Promise.all((pack()?.story??[]).map(x=>grab(x)));
+export const take=async(f:string)=>{const k=pack()!,x=[...k.now,...k.story].find(q=>q.f===f)??{f,b:0};await grab(x);return bins.get(f)!;};
+/** Start the game, from wherever its files ended up. */
+export const shell=async():Promise<typeof import('./shell')>=>await tight?run(pack()!.tight!.shell) as Promise<typeof import('./shell')>:import('./shell');
+export const wear=(wave:'story'|'later')=>{const x=pack()?.[wave].find(q=>q.f.endsWith('.css'));return x?sheet(x):Promise.resolve();};
 /** The rest of the game, quietly, a couple of files at a time. */
 export async function rest(){
  const k=pack();if(!k)return;const list=[...k.story,...k.later];
@@ -41,5 +67,5 @@ export async function rest(){
 /** After the first visit the game lives on the device. */
 export function keep(){
  if(!pack()||!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')return;
- navigator.serviceWorker.register('/games/day-shift/sw.js',{scope:'/games/day-shift/'}).catch(()=>{});
+ void stash().catch(()=>{}).then(()=>navigator.serviceWorker.register('/games/day-shift/sw.js',{scope:'/games/day-shift/'})).catch(()=>{});
 }
