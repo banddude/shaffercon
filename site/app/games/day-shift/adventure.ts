@@ -307,6 +307,10 @@ export class Adventure extends City{
  startFishing(){const b=this.bank;if(!b)return false;this.stop();this.data.position={x:b.x,z:b.z};this.data.angle=b.face;this.stop();this.fishing=new Fishing(b,()=>this.log.fish);return true;}
  /** Into the bucket it goes. Selling scrap to Larry is legal. */
  land(){const c=this.fishing?.catch;if(!c)return;if(!this.log.fish.includes(c.id))this.log.fish.push(c.id);this.data.money+=c.pay;if(this.home)this.home.money=this.data.money;this.deed('fish');if(this.log.fish.length===catches.length)this.deed('fishall');this.save();}
+ /** Yes, you can pet the dog. */
+ petting=0;/** How long you have been standing around. */idle=0;
+ get petable(){return this.following&&this.data.ride==='foot'&&!this.race&&!this.jam&&!this.jump&&!this.route.length;}
+ pet(){if(!this.petable||this.petting)return false;this.stop();this.petting=2.6;this.deed('pet');return true;}
  /** One string of lights, one dead bulb. */
  wiring:Hunt|null=null;
  get strand(){return this.data.ride!=='foot'||this.boating||this.race||this.jam?null:nearStrand(this.player,this.log.strings);}
@@ -349,7 +353,7 @@ export class Adventure extends City{
     case 'stops':return near(places.filter(q=>!a.visited.includes(q.id)).map(q=>at(q.id)));
     case 'photo':return near(places.filter(q=>!a.photos.includes(q.id)).map(q=>at(q.id)));
     case 'strings':return near(strands.filter(s=>!this.log.strings.includes(s.id)).map(s=>({...spotFor(s),name:'A dead string of lights'})));
-    case 'swan':return at('echo');case 'dog':return at('station');
+    case 'swan':return at('echo');case 'dog':return at('station');case 'pet':return this.following?null:at('station');
     case 'help':return near(this.folk.filter(f=>!f.done).map(f=>({x:f.x+Math.sin(f.yaw)*1.3,z:f.z+Math.cos(f.yaw)*1.3,name:f.favor.name})));
     case 'hydrant':return near(skateSolids().filter(q=>q.kind==='hydrant').map(q=>({x:q.x,z:q.z,name:'A fire hydrant'})));
     case 'fish':case 'fishall':return near(banks().map(b=>({x:b.x,z:b.z,name:b.name})));
@@ -377,7 +381,7 @@ export class Adventure extends City{
    this.log.tape.push(i);this.peeled++;this.data.money+=tapePay+(this.log.tape.length===tape.length?tapePrize:0);if(this.home)this.home.money=this.data.money;this.save();
  }
  override tick(dt:number,x:number,z:number){
-   this.hunt();this.recount();this.cab(clamp(dt,0,.1));
+   this.hunt();this.recount();this.cab(clamp(dt,0,.1));this.idle=this.speed<.05&&!x&&!z?this.idle+dt:0;if(this.petting)this.petting=x||z||!this.petable?0:Math.max(0,this.petting-dt);
    if(this.data.ride!=='skate'){super.tick(dt,x,z);this.yieldTo();return;}
    dt=clamp(dt,0,.1);
    const st=this.skate,jam=this.jam,from={...this.player},l=st.lock,h=this.data.angle;

@@ -30,6 +30,7 @@ export const deeds:Deed[]=[
  {id:'fishall',title:'Fish out all 20 things',how:'Some of it only comes up when you throw far',line:'The water looks taller. It’s empty.',pay:200,need:1},
  {id:'strings',title:'Fix 10 strings of lights',how:'Front porches. Look for the bubble with the bulb.',line:'You can see the block from space now.',pay:150,need:10},
  {id:'dog',title:'Find Pancake',how:'Ask Kai at Union Station',line:'Good dog. Best dog.',pay:40,need:1},
+ {id:'pet',title:'Pet Pancake 10 times',how:'Find her first. Then stand still for a second.',line:'Still the best dog. We checked.',pay:25,need:10},
  {id:'ramps',title:'Jump all 6 ramps',how:'In the van. Shop, Frogtown, Echo Park, Elysian, Griffith, Market',line:'The ladder is still up there. Incredible.',pay:100,need:6},
  {id:'clean',title:'Drive half a mile clean',how:'Don’t hit anything. You can do it. Probably.',line:'Somebody tell the insurance company.',pay:50,need:800},
 ];

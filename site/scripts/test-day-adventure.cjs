@@ -537,3 +537,11 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  assert.ok(festive(new Date(2026,11,24))&&festive(new Date(2027,0,2))&&!festive(new Date(2027,0,12))&&!festive(new Date(2026,6,4)));
  console.log('PASS: '+strands.length+' dead strings of lights, found in '+(total/bulbs).toFixed(1)+' tests on average and never more than '+worst+'.');
 }
+// Yes, you can pet the dog.
+{
+ local.clear();session.clear();const g=new Adventure();g.data.ride='foot';assert.equal(g.petable,false);assert.equal(g.pet(),false);assert.equal(g.where('pet').name,byId.station.name);
+ g.data.completed=['station'];g.data.companion=true;assert.ok(g.petable);assert.equal(g.where('pet'),null);
+ for(let i=0;i<10;i++){assert.ok(g.pet());assert.equal(g.pet(),false,'one hand at a time');for(let k=0;k<40&&g.petting;k++)g.tick(.1,0,0);assert.equal(g.petting,0);}
+ assert.ok(g.log.list.includes('pet'));assert.ok(g.pet(),'you can always pet the dog');g.tick(.1,1,0);assert.equal(g.petting,0,'walking away ends it');g.data.ride='van';assert.equal(g.pet(),false);
+ console.log('PASS: you can pet the dog.');
+}

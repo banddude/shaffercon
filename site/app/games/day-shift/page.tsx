@@ -61,6 +61,7 @@ export default function GamePage() {
             <p>One more thing. People think the van is a taxi. If somebody yells, stop next to them and drive them across town. Some of them want it smooth. Some of them want ramps. Nana Dot wants ramps.</p>
             <p>And there’s a magnet on a rope. Look for the magnet signs at Echo Park Lake, the reservoir and the river. Throw it in, hold to pull and see what Los Angeles dropped. Steel sticks. Copper and gold don’t. That’s the lesson.</p>
             <p>Ten front porches have a dead string of lights. One bad bulb turns off all sixteen. Touch a bulb with the tester and it beeps if power got that far. Start in the middle.</p>
+            <p>Also, you can pet the dog.</p>
             <p>All that money has to go somewhere. Tap it to visit the van shop: new paint, a new horn, and a disco ball for the roof if that is the kind of contractor you are.</p>
             <p>Somebody under a blue exclamation point needs a hand: a coffee cart with no power, a busker with a dead amp, a shed with very big plans. You can also rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
             <div className={s.tip}>

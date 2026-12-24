@@ -509,18 +509,19 @@ export function puppy(){
     paws.push({leg,side:s*d});
   }
   const root=a.finish();
-  function animate(t:number,walking:boolean){
+  /** `joy` is how much petting is going on. */
+  function animate(t:number,walking:boolean,joy=0){
     const stride=walking?Math.sin(t*13):0;
-    body.position.y=.324+.022*stride*stride;
+    body.position.y=.324+.022*stride*stride+.055*joy*Math.abs(Math.sin(t*8.5));body.rotation.y=.24*joy*Math.sin(t*17);
     for(const {leg,side} of paws)leg.rotation.x=side*.68*stride;
     head.rotation.y=Math.sin(t*2.64)*.25;
     head.rotation.z=Math.sin(t*1.64)*.188;
-    head.rotation.x=-.237+.061*Math.sin(t*4.85);
-    tail.rotation.y=.881*Math.sin(t*13);
+    head.rotation.x=-.237+.061*Math.sin(t*4.85)-.26*joy;
+    tail.rotation.y=.881*Math.sin(t*(joy?26:13));
     tail.rotation.x=.193+.044*Math.sin(t*15);
     ears[0].rotation.x=.279*stride;
     ears[1].rotation.z=.116*Math.sin(t*5);
-    eyes.scale.y=Math.min(1,.09+Math.abs((t%3.11)-1.71)*15);
+    eyes.scale.y=joy>.4?.16:Math.min(1,.09+Math.abs((t%3.11)-1.71)*15);
     tongue.scale.y=.924+.228*Math.sin(t*15);
   }
   animate(0,false);

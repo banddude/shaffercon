@@ -90,6 +90,12 @@ function badge(done:boolean){
  return new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,fog:false});
 }
 
+/** Six hearts that drift up and fade, for the only reason there is. */
+function hearts(){
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!;g.fillStyle='#ff4f7a';g.strokeStyle='#ffffff';g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(32,55);g.bezierCurveTo(4,34,8,9,24,10);g.bezierCurveTo(30,11,32,18,32,20);g.bezierCurveTo(32,18,34,11,40,10);g.bezierCurveTo(56,9,60,34,32,55);g.closePath();g.stroke();g.fill();
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;const group=new T.Group(),all=Array.from({length:6},()=>{const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.renderOrder=8;group.add(s);return s;});group.visible=false;
+ return {group,step(t:number,joy:number,x:number,y:number,z:number){group.visible=joy>.02;if(group.visible)all.forEach((s,i)=>{const k=(t*.62+i/6)%1,a=i*2.4;s.position.set(x+Math.cos(a)*(.16+.22*k),y+.25+.85*k,z+Math.sin(a)*(.16+.22*k));s.scale.setScalar((.10+.09*Math.sin(Math.PI*Math.min(1,k*1.6)))*Math.min(1,joy*1.5));s.material.opacity=Math.min(1,k*8)*(1-k**3);});}};
+}
 /** How bright the camera is set outdoors. */
 const outside=.72;
 const vanGap={d:9,nx:0,nz:1},season=festive();
@@ -118,6 +124,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  let who=me(),rank=0,boarding=false;
  const actor=new Person(dress(who)),truck=van(),deck=makeDeck(),dog=puppy(),boat=swan();truck.dress(game.log.rig.paint,game.log.rig.roof);
  scene.add(actor.root,truck.root,deck,dog.root,boat);
+ const love=hearts();scene.add(love.group);let joy=0;
  const badgeMat=[badge(false),badge(true)];
  const shade=new T.MeshBasicMaterial({color:paint.edge,opacity:.16,transparent:true,depthWrite:false});
  const oval=new T.CircleGeometry(1,18).rotateX(-pi/2);
@@ -302,7 +309,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   shared.uRain.value=d.rain;shared.uWet.value=d.wet;shared.uFlash.value=d.flash;kicked.soaked=d.wet>.45;
  }
  // Ten porches that used to be brighter. A fixed one comes back a bulb at a time.
- const strung=new Strings(buildings);scene.add(strung.group);let litAt=-99,wired=false;const close2={at:new T.Vector3(),to:new T.Vector3(),on:false};
+ const strung=new Strings(buildings);scene.add(strung.group);let litAt=-99,wired=false,petter=false;const stroke=new T.Vector3();const close2={at:new T.Vector3(),to:new T.Vector3(),on:false};
  // Magnets, ropes and other people's toasters.
  let tackle:Tackle|undefined;const cast={at:new T.Vector3(),to:new T.Vector3(),front:false,on:false};
  function equip(m:typeof import('./town/tackle')){if(tackle)return;tackle=new m.Tackle();scene.add(tackle.group);live(tackle.group);}
@@ -468,10 +475,11 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
-   else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f||game.wiring){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f||game.wiring||game.petting>0){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
    if(game.wiring&&!riding){const h=game.wiring;if(h.fixed){if(litAt<0)litAt=t;}else litAt=-99;actor.play(h.fixed?'cheer':'inspect',h.fixed?'wow':'calm');wired=true;}else if(wired){wired=false;litAt=-99;actor.play('none','calm');}
    {const h=game.wiring,n=h?.fixed?Math.min(bulbs,Math.floor((t-litAt)*22)):0;strung.step(p,game.log.strings,h?.fixed&&n<bulbs?{id:h.at.id,lit:n}:null,t,camera,!!shot||intro||!!race||!!game.jam||!!game.flight||!!game.fishing||!!game.wiring);}
-   actor.gaze=selfie&&!down?camera.position:game.fishing&&tackle?cast.front?camera.position:tackle.spot:null;posed=selfie;tackle?.step(game.fishing,actor,t,dt,kicked,game.tugging);
+   {const pet=game.petting>0&&!riding&&!selfie;if(pet){actor.play('kneel','happy');actor.hand=stroke.set(-.05+.07*Math.sin(t*7),.70+.035*Math.sin(t*14),.60);petter=true;}else if(petter){petter=false;actor.hand=null;actor.play('none','calm');}}
+   actor.gaze=game.petting>0?eye.set(dog.root.position.x,.5,dog.root.position.z).clone():selfie&&!down?camera.position:game.fishing&&tackle?cast.front?camera.position:tackle.spot:null;posed=selfie;tackle?.step(game.fishing,actor,t,dt,kicked,game.tugging);
    // Anything loose on the sidewalk finds out who is coming.
    if(!intro&&!game.boating&&!game.flight&&!race){
     const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
@@ -510,12 +518,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    }
    dog.root.visible=intro||!!game.dog||game.following;
    if(dog.root.visible){
-    const at=intro?{x:shop.x+.2,z:shop.z+7.94}:shot&&game.following?{x:p.x+1.05,z:p.z+.45}:game.dog||{x:p.x-1.2-Math.sin(a.angle),z:p.z-Math.cos(a.angle)};
+    const petted=game.petting>0&&!intro&&!shot;joy+=((petted?1:0)-joy)*(1-Math.exp(-dt*(petted?9:4)));if(joy<.01)joy=0;
+    const at=petted?{x:p.x+Math.sin(a.angle)*.80,z:p.z+Math.cos(a.angle)*.80}:intro?{x:shop.x+.2,z:shop.z+7.94}:shot&&game.following?{x:p.x+1.05,z:p.z+.45}:game.dog||{x:p.x-1.2-Math.sin(a.angle),z:p.z-Math.cos(a.angle)};
     eye.set(at.x,step(at.x,at.z),at.z);
     dog.root.position.lerp(eye,!game.following||snap||dog.root.position.distanceTo(eye)>8?1:blend);
     dog.root.rotation.y=intro?.57:shot?shot.yaw:Math.atan2(p.x-at.x,p.z-at.z);
-    dog.animate(t,game.following&&game.speed>0);
-   }
+    dog.animate(t,game.following&&game.speed>0||petted&&joy<.5,joy);love.step(t,joy,dog.root.position.x,dog.root.position.y+.55,dog.root.position.z);
+   }else if(joy){joy=0;love.group.visible=false;}
    for(const contact of contacts){
     const {id,p:pt,npc,mark}=contact;
     const d=distance(p,pt);
