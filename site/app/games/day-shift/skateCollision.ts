@@ -128,7 +128,12 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
        resolve(r.a.x+e.dx*u,r.a.z+e.dz*u,half+(t===0?.32:.17),r.kind,t);
      }
    }
-   if(!clear(x,z,.43,false)){x=ox;z=oz;break;}
+   if(!clear(x,z,.40,false)){
+     // Nothing of ours in the way, so the road already said this move is fine. Let it be.
+     if(!hit)return null;
+     // Wedged between a bench and a wall. That is a stop, not a treadmill.
+     x=ox;z=oz;impact=Math.max(impact,.7);break;
+   }
  }
  to.x=x;to.z=z;
  return hit?{hit,impact}:null;

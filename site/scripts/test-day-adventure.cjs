@@ -647,3 +647,27 @@ console.log('PASS: one push rolls, one gravity, brakes, carving, late tricks, do
 }
 console.log('PASS: you can pet the dog.');
 }
+
+// A restless thumb and a stick that wanders, up and down the whole city. Wheels that turn have to take you somewhere.
+{
+  const {Thumb:Restless}=load('thumb');let s=77;const rnd=()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};
+  let longest=0,air=0,far=0;
+  for(const [x,z,fps] of [[-14,24,60],[24.4,-101.5,30],[9,-23,24],[83,113,18]]){
+    const g=new Adventure();g.data.ride='skate';g.data.position={x,z};const th=new Restless(g),dt=1/fps;let now=1000,until=0,rest=0,plan=null,stick={x:0,z:0},spin=0;
+    for(let f=0;f<fps*75;f++){
+      now+=dt*1000;
+      if(now>until){until=now+300+rnd()*2200;stick=rnd()<.35?{x:0,z:0}:{x:(rnd()-.5)*2,z:(rnd()-.6)*2};if(rnd()<.6)g.pushBoard();g.pushing=rnd()<.25;}
+      if(!plan&&now>rest){plan={at:now+(rnd()<.5?rnd()*120:150+rnd()*600),dx:(rnd()-.5)*110,dy:(rnd()-.5)*110,off:now+400+rnd()*1100};th.press(330,700,now);}
+      if(plan&&now>plan.at)th.move(330+plan.dx,700+plan.dy,now);
+      if(plan&&now>plan.off){th.lift(now);plan=null;rest=now+200+rnd()*1500;}
+      const was={...g.player},way=g.skate.lock?stick:g.heading(stick.x,stick.z);g.tick(dt*g.skate.tempo(dt),way.x,way.z);th.tick(now);g.skate.fx.length=0;
+      const gone=Math.hypot(g.player.x-was.x,g.player.z-was.z);far+=gone;
+      assert([g.player.x,g.player.z,g.speed,g.jump,g.data.angle].every(Number.isFinite),'the numbers stay numbers');
+      spin=g.speed>.8&&!g.skate.bailed&&gone<g.speed*dt*.12?spin+dt:0;longest=Math.max(longest,spin);
+      air=g.skate.airborne?air+dt:0;assert(air<3.2,'what goes up comes down');
+    }
+  }
+  assert(longest<.3,'nobody rolls on the spot: '+longest.toFixed(2)+' s at '+far.toFixed(0)+' m');
+  assert(far>250,'and the robot did get around: '+far.toFixed(0)+' m');
+  console.log('PASS: five minutes of restless skating, '+far.toFixed(0)+' m, and the wheels never turned for nothing.');
+}
