@@ -63,7 +63,7 @@ export default function Bonus({game,openDesk,screen,act,startGig}:Props){
     <TrickBook game={game}/>
     <button className={s.primary} onClick={()=>act('resume')}>Back to skating</button></>:
    paused?<><h2 id="bonusHeading" className="sc-display">Time out</h2>
-    <p>{race?'Use the arrows or A and D to switch lanes. Gold bolts fill the battery. Hit Boost or Space when all three light up. Orange cones slow the van.':'Tap the board to ollie. Swipe it to flip. Jump at anything with an edge.'}</p>
+    <p>{race?'Use the arrows or A and D to switch lanes. Gold bolts fill the battery. Hit Boost or Space when all three light up. Orange cones slow the van.':'Push, let it roll, then pop. Hold the board to crouch, flick it to flip, and flick again in the air. Jump at anything with an edge.'}</p>
     <button className={s.primary} autoFocus onClick={()=>act('resume')}><Play size={17}/>Resume</button>
     {jam&&<button onClick={()=>act('moves')}>Trick book</button>}
     <button onClick={openDesk}>Game saves</button>

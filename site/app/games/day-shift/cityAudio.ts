@@ -2,6 +2,7 @@ import type {Ground} from './crew/puffs';
 import type {Sound} from '../night-shift/game';
 import type {City} from './cityGame';
 import type {Sfx} from './bench/bench';
+import {grinds} from './skate';
 
 const ratio=(semitones:number)=>2**(semitones/12);
 const tau=2*Math.PI;
@@ -184,7 +185,7 @@ class Mixer {
   }
 }
 
-type SkateState={lock?:{kind:number}|null;manual?:number;landing:number;perfect:boolean};
+type SkateState={lock?:{kind:number}|null;manual?:number;landing:number;perfect:boolean;skid:number;foot:number;stroke:number;grabbing:number;busy:boolean;thud:number};
 
 // Read transitions every frame so a pop or catch never waits on the slower
 // loop-volume updates. Only the audio clock controls spacing between axles.
@@ -195,10 +196,10 @@ class BoardAudio {
   private rail=-1;
   private manual=0;
   private nextContact=0;
-  private nextMix=0;
+  private nextMix=0;private shoe=0;private held=0;private busy=false;
   update(m:Mixer,t:number,game:City){
     const state=(game as City&{skate?:SkateState}).skate;
-    const rail=state?.lock?.kind??-1,slide=rail===3;
+    const rail=state?.lock?.kind??-1,slide=rail>=0&&grinds[rail].slide,skid=state?.skid??0,brake=state?.foot??0,shoe=state?.stroke??0,held=state?.grabbing??0,busy=!!state?.busy;
     const air=game.jump>0&&rail<0,manual=state?.manual??0;
     const caught=!!state?.perfect,landing=state?.landing??0;
     const speed=game.speed,v=clamp(speed/11);
@@ -209,6 +210,11 @@ class BoardAudio {
       m.hit(t+.014,'wheel',1.23*pitch,.13,.095);
       m.hit(t+.043,'slide',1.4,.046,.077,'fx',4);
     }
+    // A shoe on the road, a flick in the air, a deck coming back to two feet, a hand on the edge.
+    if(shoe>=.29&&!(this.shoe>=.29)&&!air){m.hit(t,'slide',.74*pitch,.05+.02*v,.15,'fx',-3);m.hit(t+.01,'step',1.1*pitch,.05,.09);}
+    if(busy&&!this.busy&&air&&this.air)m.hit(t,'slide',1.5*pitch,.05,.07,'fx',4);
+    if(!busy&&this.busy&&air)m.hit(t,'deck',1.22*pitch,.10,.06);
+    if(held&&!this.held)m.hit(t,'deck',1.5*pitch,.055,.05);
     if(air&&this.air&&caught&&!this.caught){
       m.hit(t,'deck',1.18*pitch,.135,.067);
       m.hit(t+.009,'wheel',.92,.114,.082);
@@ -219,8 +225,8 @@ class BoardAudio {
       this.nextContact=t+.089;
     }else if(!air&&rail<0){
       if(this.air||this.rail>=0||landing>this.landing){
-        m.hit(t,'wheel',.84*pitch,.24,.14);
-        m.hit(t+.006,'deck',.77*pitch,.13,.12);
+        const hard=.75+.6*Math.min(1.2,state?.thud??.5);m.hit(t,'wheel',.84*pitch,.24*hard,.14);
+        m.hit(t+.006,'deck',.77*pitch,.13*hard,.12);
         if(!manual)m.hit(t+(caught?.014:.032),'wheel',pitch,.18,.12);
         this.nextContact=t+.19;
       }else if(!manual&&this.manual)m.hit(t,'wheel',pitch,.112,.1);
@@ -229,6 +235,8 @@ class BoardAudio {
       this.nextMix=t+.05;
       if(air||speed<.5)m.drive(t,null);
       else if(rail>=0)m.drive(t,slide?'slide':'grind',.65+.58*v,(slide?.091:.102)*Math.sqrt(v));
+      else if(skid>.3)m.drive(t,'skid',1.05+.3*v,.05*skid*Math.sqrt(v));
+      else if(brake>.3)m.drive(t,'slide',.5+.3*v,.045*brake);
       else m.drive(t,'roll',.52+.68*v,(manual?.05:.069)*Math.sqrt(v));
     }
     if(!air&&speed>1.25&&t>=this.nextContact){
@@ -245,7 +253,7 @@ class BoardAudio {
         this.nextContact=t+(3.6+Math.random()*2.3)/speed;
       }
     }
-    this.air=air;this.caught=caught;this.landing=landing;this.rail=rail;this.manual=manual;
+    this.air=air;this.caught=caught;this.landing=landing;this.rail=rail;this.manual=manual;this.shoe=shoe;this.held=held;this.busy=busy;
   }
 }
 

@@ -1,6 +1,6 @@
 import type {Sound} from '../night-shift/game';
-import {StreetSkate,airtime,approach,bookSize,grinds,moveCount,tricks,type RideCheckpoint} from './skate';
-import {rampAt,ramps} from './ramps';
+import {StreetSkate,airtime,approach,drag,bookSize,grinds,moveCount,tricks,type RideCheckpoint} from './skate';
+import {rampAt,rampBlocks,ramps,steep} from './ramps';
 import type {Rig} from './skateCollision';
 import {deedOf,deeds,type Deed} from './deeds';
 import {peel,tape,tapePay,tapePrize} from './tape';
@@ -23,7 +23,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];/** What came out of the water. */fish:string[];/** Strings of lights that work again. */strings:string[];/** The last year you opened Jo’s present. */gift:number;/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
+  goals:string[];/** What came out of the water. */fish:string[];/** Strings of lights that work again. */strings:string[];/** The last year you opened Jo’s present. */gift:number;/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;/** Which set of lessons that count belongs to. */school:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -65,7 +65,7 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {gift:Math.floor(amount(value?.gift,9999)),strings:Array.isArray(value?.strings)?strands.map(s=>s.id).filter(id=>value!.strings.includes(id)):[],fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {gift:Math.floor(amount(value?.gift,9999)),strings:Array.isArray(value?.strings)?strands.map(s=>s.id).filter(id=>value!.strings.includes(id)):[],fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:value?.school===2?Math.floor(amount(value?.coach,99)):0,school:2,trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 /** What to say when you get there, if the list hasn’t said it already. */
@@ -223,7 +223,8 @@ export class Adventure extends City{
    if(!r||r.gap<.04)return '';
    return r.offset*(this.skate.switched?-1:1)>0?'FS':'BS';
  }
- resetLine(mark=this.jam?.mark??0){
+ /** Back to the start of a run at a rail. `rolling` gives you the first push for free. */
+ resetLine(mark=this.jam?.mark??0,rolling=false){
    const j=this.jam,r=rails[mark];
    if(!j||!r||j.left<=0)return;
    const {a,b}=r,d=distance(a,b);
@@ -235,13 +236,13 @@ export class Adventure extends City{
    const angle=Math.atan2(b.x-a.x,b.z-a.z);
    const p=nearby({x:a.x+((b.z-a.z)*offset-(b.x-a.x)*9)/d,z:a.z-((b.x-a.x)*offset+(b.z-a.z)*9)/d});
    this.data.position=p;this.data.angle=angle;
-   Object.assign(j,p,{angle});this.save();
+   Object.assign(j,p,{angle});if(rolling)this.speed=4.8;this.save();
  }
+ /** The push button is down. */pushing=false;
+ /** One push. Tap again and he pushes again. */
  pushBoard(){
-   if(this.data.ride!=='skate'||!this.skate.grounded||this.skate.balancing||this.skate.bailed)return;
-   this.route=[];this.coasting=true;
-   this.speed=Math.min(12,Math.max(8.4,this.speed+4.7));
-   this.skate.stride();this.feedback('light');
+   if(this.data.ride!=='skate'||this.skate.bailed)return;
+   this.route=[];if(this.skate.kick())this.feedback('light');
  }
  changeStance(){
    if(this.data.ride==='skate'&&this.skate.changeStance()){
@@ -251,15 +252,86 @@ export class Adventure extends City{
  override stop(){super.stop();this.skate?.clear();}
  /** How far the ground under the board has been raised by a ramp. */
  lift=0;slope=0;private onRamp:ReturnType<typeof rampAt>=null;
- /** power is 0 for a tap and up to 1 for a loaded pop. */
+ /** power is 0 for a tap and up to 1 for a loaded pop. In the air it is one more flick. */
  override jumpNow(trick=0,power=0){
    if(this.data.ride!=='skate'){super.jumpNow();return;}
-   // At a marked run-up the first pop carries the player onto the line.
-   const rollIn=this.atMark,wasCaught=this.skate.caught;
-   if(this.skate.pick(trick,this.player,this.jump,power+(this.lift>.25?.4:0))){
-    if(rollIn)this.speed=12;
-    this.jump=this.skate.span;this.lift=this.slope=0;this.feedback('dash');
-   }else if(!wasCaught&&this.skate.caught)this.feedback('light');
+   const st=this.skate;
+   if(st.airborne){
+     // A pop right as the ramp lets go goes on top of what the ramp gave you.
+     const rest=st.lift(power,this.jump);if(rest){this.jump=rest;this.feedback('dash');}
+     if((trick||!rest)&&st.late(trick,this.jump))this.feedback('light');
+     // Too low for one more. He remembers, and pops the moment the wheels are down.
+     else if(!rest&&this.jump<.24)this.next={trick,power,at:this.time+this.jump+.14};
+     return;
+   }
+   const slope=this.lift>.02?Math.max(0,this.slope):0,up=this.speed*Math.sin(slope);
+   if(st.pick(trick,this.player,0,power,this.lift,up,slope)){
+    this.route=[];this.jump=st.span;this.speed*=Math.cos(slope);this.lift=this.slope=0;this.feedback('dash');
+   }
+ }
+ private next:{trick:number;power:number;at:number}|null=null;
+ // ---------------------------------------------------------------- rolling
+ /** How far over you are leaning. Right is positive. */
+ private carve=0;private halted=false;
+ /** On the flat map there is no behind you, so the stick points where to go. */
+ compass=false;
+ /** A direction picked from a standstill, and the view it was picked in. It holds until the stick asks for something else. */
+ private pointed:{a:number;look:number}|null=null;
+ /** What the stick means on a board. Standing still it points where to go. Rolling, it is your weight: to the side leans, forward pushes, back brakes. */
+ heading(x:number,z:number):Point{
+   if(this.compass)return {x,z};
+   const n=Math.hypot(x,z),a=Math.atan2(x,-z),st=this.skate,turn=(q:number)=>Math.abs(Math.atan2(Math.sin(q),Math.cos(q)));
+   if(n<.25){this.pointed=null;this.halted=false;}
+   else if(this.pointed){
+     // Somewhere else, or forward with the view already behind you: from here on it steers.
+     if(turn(a-this.pointed.a)>.6||turn(a)<.7&&this.speed>1.6&&turn(Math.PI-this.data.angle-this.look)<.35)this.pointed=null;
+   }
+   if(!this.pointed&&n>=.35&&this.speed<1.1&&!this.halted&&!this.jump&&!st.balancing&&!st.bailed)this.pointed={a,look:this.look};
+   const t=this.pointed?this.pointed.look:Math.PI-this.data.angle;return {x:x*Math.cos(t)-z*Math.sin(t),z:x*Math.sin(t)+z*Math.cos(t)};
+ }
+ /** Four wheels, a leg and gravity. Nothing here keeps you moving but what you put in, and very little takes it away. */
+ protected override glide(dt:number,x:number,z:number){
+   const st=this.skate,a=this.data,p=this.player,air=this.jump>0;let v=this.speed,h=a.angle,slope=0;
+   const side=z*Math.sin(h)-x*Math.cos(h),fwd=x*Math.sin(h)+z*Math.cos(h),held=Math.hypot(x,z);
+   const point=this.compass||!!this.pointed;if(held<.2)this.halted=false;
+   if(st.bailed){v*=Math.exp(-dt*4.5);if(v<.12)v=0;st.skid=st.foot=0;}
+   else if(!air){
+     const r=rampAt(p);slope=r?r.slope*Math.cos(h-r.ramp.angle):0;
+     const off=Math.atan2(side,fwd),still=v<1.2&&Math.abs(slope)<.05&&!st.manual,free=!st.manual&&!st.charging;let want=0,go=false;
+     // Pull back to stop: a shoe on the ground when you are slow, all four wheels sideways when you are not.
+     const brake=fwd<-.5&&(v>.9||this.halted&&v>0)&&!point&&!st.manual&&!st.charging,slide=brake&&(v>4.6||st.skid>.2&&v>1.8);
+     if(slide){if(st.skid<.05)st.skidSide=side>0?-1:1;st.skid=Math.min(1,st.skid+dt*8);v-=9.2*st.skid*dt;}else st.skid=Math.max(0,st.skid-dt*6);
+     st.foot+=((brake&&!slide?1:0)-st.foot)*(1-Math.exp(-dt*12));if(brake){this.halted=true;if(!slide)v-=5.4*dt;v=Math.max(0,v);}
+     if((point||still)&&held>.35&&!brake){
+       // From a standstill the stick says where to go. Still holding the brake is not going anywhere.
+       if(!(this.halted&&fwd<-.3)){const quick=Math.min(5.6,3.4+9/Math.max(1,v*v))*dt;h-=clamp(off,-quick,quick);want=clamp(off*1.5,-1,1)*.55;go=free&&held>.5&&Math.abs(off)<.75;}
+     }else{
+       // Rolling, it is your weight. The faster you go the wider you turn, because you can only lean so far.
+       want=held>.1&&!brake?clamp(side*1.12,-1,1):0;go=free&&fwd>.62&&Math.abs(side)<.8;
+       const rate=Math.min(2.8,13/Math.max(1,v),v/1.1)*(st.manual?.6:1);
+       h-=(this.carve+(brake?clamp(side,-1,1)*.5:0))*rate*dt;v-=Math.abs(this.carve)*rate*v*.028*dt;
+     }
+     this.carve+=(want-this.carve)*(1-Math.exp(-dt*(Math.abs(want)>Math.abs(this.carve)?8:12)));
+     // Holding the stick forward keeps him pushing up to a good cruise. After that he just rolls.
+     if(go&&v<7.4||this.pushing&&v<8.8)st.kick();
+     v+=st.thrust(dt,v)-Math.min(v,drag(v)*dt)-9.81*Math.sin(slope)*dt;
+     // Not enough speed for the ramp: back down you go, facing the same way.
+     if(v<0){if(slope>.03){h+=Math.PI;v=-v;st.fakie();this.carve=-this.carve;}else v=0;}
+   }
+   if(air)this.carve*=Math.exp(-dt*5);
+   v=Math.min(v,13.5);a.angle=Math.atan2(Math.sin(h),Math.cos(h));this.steer=-this.carve;
+   const go=v*Math.cos(slope)*dt,fx=p.x,fz=p.z,sx=Math.sin(h),sz=Math.cos(h),high=air?st.heightAt(this.jump):0;
+   const open=(u:number,w:number)=>clear(u,w,.40,false)&&(high>1.1||!rampBlocks(u,w,p));
+   for(let left=go;left>1e-5;){const step=Math.min(.2,left);left-=step;if(open(p.x+sx*step,p.z))p.x+=sx*step;if(open(p.x,p.z+sz*step))p.z+=sz*step;}
+   if(go>1e-5){
+     const gx=p.x-fx,gz=p.z-fz,got=Math.hypot(gx,gz),share=Math.min(1,got/go);
+     if(share<.985){
+       // Along a wall you lose what was going into it and keep the rest.
+       this.wallImpact=v*Math.sqrt(Math.max(0,1-share*share));v*=share<.12?0:share;
+       if(!air&&share>.12){const d=Math.atan2(gx,gz)-a.angle;a.angle+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*14));}
+     }
+   }
+   this.speed=v;
  }
  /** People on the sidewalk who need a hand today. */
  folk:Folk[]=[];
@@ -396,39 +468,40 @@ export class Adventure extends City{
      this.speed=l.pace;this.steer=st.balance;this.route=[];
      st.grind(dt,this.player,x,z);
    }else{
-     const speed=this.speed;
-     if(st.bailed&&st.slump<.7){x=z=0;this.speed*=Math.exp(-dt*5);}
-     else if(this.jump){
-       const prey=st.prey(this.player,h,this.jump,speed);
-       x=z=0;
+     const speed=this.speed,next=this.next;
+     if(next&&(!this.jump||this.time>next.at)){this.next=null;if(!this.jump&&this.time<=next.at&&!st.bailed)this.jumpNow(next.trick,next.power);}
+     if(this.jump){
+       const prey=st.prey(this.player,h,this.jump,speed);st.twist(prey?0:side);
        if(prey){
          // Turn to run along the edge, and hang a touch longer if it is just out of reach.
          const d=Math.atan2(prey.ux,prey.uz)-h;this.data.angle+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*6));
          if(prey.short>.35)this.jump=Math.min(st.span,this.jump+dt*.46);
-       }else st.twist(dt,side,this.jump);
-     }else if(st.manual){st.tilt=clamp(side,-1,1);x=Math.sin(h)*.85;z=Math.cos(h)*.85;this.route=[];}
-     else if(!this.route.length&&fwd<-.5&&(speed>5.2||st.skid>.1&&speed>2.2)){
-       // Pull back at speed and the board comes around sideways.
-       if(st.skid<.05)st.skidSide=side>0?-1:1;
-       st.skid=Math.min(1,st.skid+dt*7);x=z=0;this.coasting=true;this.speed=Math.max(0,speed-dt*15);
-     }else st.skid=Math.max(0,st.skid-dt*5);
+       }
+     }else if(st.manual)st.tilt=clamp(-fwd*st.manual,-1,1);
      const before=this.onRamp;
      super.tick(dt,x,z);
+     if(this.data.ride==='skate'&&this.route.length&&!this.jump&&this.speed>2&&!st.pushing&&(this.pace+=dt)>1.5){this.pace=0;st.kick();}
+     if(st.pushing&&this.route.length)st.thrust(dt,9);
      if(this.data.ride==='skate'&&!this.jump&&!st.bailed){
        const r=this.onRamp=rampAt(this.player);
        if(r){
          this.lift=r.height;this.slope=r.slope*Math.cos(this.data.angle-r.ramp.angle);
          if(st.manual)st.toggleManual(st.manual);
-       }else if(before&&before.k>.55&&Math.cos(this.data.angle-before.ramp.angle)>.5&&this.speed>4){
-         const power=clamp((this.speed-4)/7,0,1)*.9+.25;
-         if(st.ramp(this.player,before.ramp.h,power)){this.jump=st.span;this.speed*=.82;this.route=[];this.feedback('dash');}
+       }else if(before&&before.k>.55&&Math.cos(this.data.angle-before.ramp.angle)>.5&&this.speed>1.2){
+         // The lip points you up, and from there it is all gravity.
+         const lip=steep(before.ramp,1);
+         if(st.ramp(this.player,before.ramp.h,this.speed*Math.sin(lip),lip)){this.jump=st.span;this.speed*=Math.cos(lip);this.route=[];this.feedback('dash');}
          this.lift=this.slope=0;
        }else this.lift=this.slope=0;
-     }else{this.onRamp=null;if(this.jump||this.data.ride!=='skate')this.lift=this.slope=0;}
+     }else{
+       // Coming down on a ramp counts as coming down.
+       if(this.jump&&this.data.ride==='skate'){const r=rampAt(this.player);if(r&&st.heightAt(this.jump)<r.height&&st.heightAt(this.jump)<st.heightAt(Math.min(st.span,this.jump+.03)))this.jump=0;}
+       this.onRamp=null;if(this.jump||this.data.ride!=='skate')this.lift=this.slope=0;
+     }
      if(this.data.ride==='skate'){
        const after=st.move(from,this.player,this.data.angle,this.jump,dt,Math.max(this.speed,speed),this.wallImpact,jam?undefined:[this.data.van,...this.rigs]);
        if(after!==null){
-         this.route=[];this.coasting=false;this.speed=Math.min(this.speed,after);
+         this.route=[];this.speed=Math.min(this.speed,after);
          if(st.bailed){this.jump=0;this.feedback('light');}
        }
      }
@@ -465,7 +538,7 @@ export class Adventure extends City{
    }
    if(earned)this.save();
  }
- private lastSkate=0;
+ private lastSkate=0;private pace=0;
  /** Skate list items finished since the screen last looked. */
  won:typeof skateList=[];
  launch(id:number,resume?:RaceSave){

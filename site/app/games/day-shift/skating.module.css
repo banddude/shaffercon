@@ -9,6 +9,8 @@
 .deck[data-press=nose]{background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--text) 70%,transparent) 62%)}
 .deck[data-press=tail]{background:linear-gradient(0deg,var(--primary),color-mix(in srgb,var(--text) 70%,transparent) 62%)}
 .deck[data-press=nose] b{transform-origin:top}
+.push{position:absolute;right:calc(var(--right) + 100px);bottom:calc(var(--bottom) + 10px);width:70px;height:70px;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:.8rem;line-height:1;color:var(--background);background:color-mix(in srgb,var(--text) 76%,transparent);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.push[data-on=true]{background:var(--primary)}.push[data-off=true]{visibility:hidden}.push:active{transform:scale(.94)}
 .side{position:absolute;right:calc(var(--right) + 18px);bottom:calc(var(--bottom) + 226px);display:flex;flex-direction:column-reverse;gap:9px}
 .side button{width:50px;height:50px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--background);background:color-mix(in srgb,var(--text) 76%,transparent);margin-left:auto}
 .coach{position:absolute;left:50%;top:calc(var(--top) + 66px);transform:translateX(-50%);width:max-content;max-width:min(88%,23rem);background:var(--background);color:var(--text);border-radius:1.1rem;padding:.7rem 1.05rem;font-weight:800;font-size:1.05rem;line-height:1.25;text-align:center;box-shadow:0 6px 22px color-mix(in srgb,var(--text) 32%,transparent);pointer-events:none;animation:drop .32s cubic-bezier(.2,1.5,.4,1) both}
@@ -28,6 +30,8 @@
 .balance{position:absolute;left:50%;top:44%;width:min(52vw,210px);transform:translate(-50%,-50%);pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--text) 60%,transparent))}
 .balance>path{fill:none;stroke:var(--background);stroke-width:9;stroke-linecap:round;opacity:.92}
 .balance>path[data-safe]{stroke:var(--primary);opacity:1}
+/* A manual tips back and forth, so its needle does too. */
+.balance[data-tall=true]{top:50%;left:calc(var(--left) - 6px);width:min(32vw,130px);transform:translate(0,-50%) rotate(-90deg)}
 .balance g{transform-origin:0 0;fill:var(--background);stroke:var(--text);stroke-width:3;stroke-linejoin:round}
 .balance g[data-low=true]{fill:var(--text);stroke:var(--background)}
 .book>div:not(.tabs){display:flex;align-items:center;gap:.8rem;border-bottom:1px solid color-mix(in srgb,var(--text) 14%,var(--background));padding:.55rem 0;font-weight:700}
@@ -43,12 +47,13 @@
 .record{font-size:.85rem}
 @media(max-height:540px) and (orientation:landscape){
  .deck{height:158px;width:60px;right:calc(var(--right) + 8px)}.deck i:nth-of-type(1){top:20px}.deck i:nth-of-type(2){bottom:20px}
+ .push{width:58px;height:58px;right:calc(var(--right) + 82px);bottom:calc(var(--bottom) + 2px);font-size:.72rem}
  .side{bottom:auto;top:var(--top);right:calc(var(--right) + 48px);flex-direction:row-reverse}.side button{width:40px;height:40px}.side svg{width:17px;height:17px}
  /* One thin line at the top. Everything below it is for watching where you are going. */
  .combo{top:var(--top);left:26%;right:26%;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .55rem}.combo strong{font-size:1.12rem;-webkit-text-stroke-width:.8px;white-space:nowrap}
  .combo em{margin:0;padding:.05rem .45rem;font-size:.76rem}.combo p{margin:0;font-size:.95rem;gap:.3rem}.combo p span{padding:0 .35rem;border-radius:.45rem}.combo small{display:none}.combo>i{flex:none;order:9;height:3px;width:7.5rem;margin:.16rem calc(50% - 3.75rem) 0}
  .coach{top:auto;bottom:var(--bottom);max-width:min(40%,20rem);padding:.36rem .75rem;font-size:.84rem;border-radius:.85rem}
  .banner{top:calc(var(--top) + 30px);left:22%;right:22%}.banner strong{font-size:1.5rem;-webkit-text-stroke-width:1px}.banner span{margin-top:.12rem;padding:.16rem .6rem;font-size:.8rem;border-radius:.6rem}
- .balance{top:auto;bottom:-30px;width:124px}
+ .balance{top:auto;bottom:-30px;width:124px}.balance[data-tall=true]{top:46%;bottom:auto;left:25%;width:112px;transform:translate(0,-50%) rotate(-90deg)}
 }
 @media(prefers-reduced-motion:reduce){.combo strong,.banner strong,.combo p span,.coach,.banner span{animation-duration:.01s}}

@@ -28,6 +28,7 @@ import Logo from './Logo';
 import {useStick} from './useStick';
 import {useLook} from './useLook';
 import {SkateSurface} from './SkateSurface';
+import {Thumb} from './thumb';
 import {SkateControls,SkateMeter,coach,type Banner} from './SkateHUD';
 import {flick,tricks,trickIndex,type Fx} from './skate';
 import {decks,skateList} from './skateList';
@@ -91,7 +92,7 @@ export default function DayShift({auto}:{auto?:string}){
  const phase=useRef<Screen>('title'),world=useRef<World|null>(null);
  if(process.env.NODE_ENV!=='production'&&typeof window!=='undefined')(window as unknown as {__ds:unknown}).__ds={clear,footing,game,audio,world,ops,show:(m:Screen)=>show(m),startJob:()=>startJob(),act:(...a:Parameters<typeof act>)=>act(...a)};
  const holder=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
- const pressed=useRef(new Set<string>()),[pad]=useState(()=>new Pad());
+ const pressed=useRef(new Set<string>()),[pad]=useState(()=>new Pad()),[rightStick]=useState(()=>new Thumb(game,true)),[spaceBar]=useState(()=>new Thumb(game));
  const {knob,ring,joy,stick,reset:unstick}=useStick(()=>{game.route=[];game.coasting=false;},(x,y)=>poke(x,y));
  const {look,wheel,reset:unlook}=useLook((x,y)=>poke(x,y),(dx,dy)=>{
   if(phase.current==='site'){if(ops.mode==='site')world.current?.stage?.orbit(dx*.0052,dy*.0042);}
@@ -121,7 +122,7 @@ export default function DayShift({auto}:{auto?:string}){
    if(!on&&!game.driving&&Math.hypot(game.data.van.x-x,game.data.van.z-z)>2.4&&!game.route.length){audio.tune(game.log.rig.horn);feel(2);}
  }
  function release(){
-   pressed.current.clear();slide.current=game.hand=game.tugging=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
+   pressed.current.clear();slide.current=game.hand=game.tugging=false;unstick();unlook();rightStick.cancel();spaceBar.cancel();game.skate.charging=game.pushing=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
    if(mode!=='camera'&&mode!=='street')game.camera=mode==='kit'&&!plain.current&&!game.boating&&!game.race&&!game.jam?{yaw:NaN,range:9,van:true,frame:window.innerWidth>window.innerHeight?{x:.27,y:.5,w:.54,h:1}:{x:.5,y:.21,w:1,h:.42}}:null;
@@ -389,7 +390,7 @@ export default function DayShift({auto}:{auto?:string}){
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
     if(!world.current||document.hidden)return;
     const mode=phase.current;
-    pad.read(frame.current,!['play','jam','rush','site','fish'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play');
+    pad.read(frame.current,!['play','jam','rush','site','fish'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play',game.data.ride==='skate'&&(mode==='play'||mode==='jam'));
     if(game.stale&&mode!=='old'){show('old');return;}
     if(mode==='site'&&world.current.show){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
@@ -421,9 +422,11 @@ export default function DayShift({auto}:{auto?:string}){
        if((pad.rx||pad.ry)&&game.data.ride!=='skate')game.orbit(pad.rx*dt*2.7,pad.ry*dt*1.5);
        const x=joy.current.x+pad.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
        const z=joy.current.z+pad.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-       const theta=slow||game.skate.lock?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');game.hand=game.driving&&(slide.current||!!down('Space','Space'));
-       const pace=game.data.ride==='skate'?game.skate.tempo(dt):1;
-       game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
+       const theta=slow?0:game.viewAngle;game.run=!!down('ShiftLeft','ShiftRight');game.hand=game.driving&&(slide.current||!!down('Space','Space'));
+       const skating=game.data.ride==='skate',pace=skating?game.skate.tempo(dt):1;game.compass=slow;
+       if(skating)feelBoard(now);
+       const way=!skating?{x:x*Math.cos(theta)-z*Math.sin(theta),z:x*Math.sin(theta)+z*Math.cos(theta)}:game.skate.lock?{x,z}:game.heading(x,z);
+       game.tick(dt*pace,way.x,way.z);
        if(game.data.ride==='skate')reactions(now/1000);
        if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}
         // Hang time and long slides get announced. Nobody asked, but still.
@@ -457,6 +460,12 @@ export default function DayShift({auto}:{auto?:string}){
       if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
+   }
+   /** The right stick is a thumb on the board, and so is the space bar. */
+   function feelBoard(now:number){
+    const x=pad.rx*62,y=pad.ry*62,far=Math.hypot(pad.rx,pad.ry);
+    if(!rightStick.on&&far>.12)rightStick.press(0,0,now);if(rightStick.on){rightStick.move(x,y,now);if(far<.05)rightStick.lift(now);}
+    rightStick.tick(now);spaceBar.tick(now);
    }
    /** Sound, camera shake, neighbors and the big words, all from one list. */
    function reactions(t:number){
@@ -518,16 +527,23 @@ export default function DayShift({auto}:{auto?:string}){
        return;
      }
      if(k==='KeyZ'||k==='KeyX'){game.skate.lean=k==='KeyZ'?-1:1;return;}
+     if(k==='KeyG'){
+       // The arrows say which hand goes where. Hold it to stretch it out.
+       e.preventDefault();if(e.repeat)return;const p=pressed.current,x=Number(p.has('KeyD')||p.has('ArrowRight'))-Number(p.has('KeyA')||p.has('ArrowLeft')),y=Number(p.has('KeyS')||p.has('ArrowDown'))-Number(p.has('KeyW')||p.has('ArrowUp')),dir=flick(x*40,y*40)||2;
+       if(!(x||y)||!game.skate.near(game.player,game.data.angle,game.jump,game.speed)||!game.skate.call(dir,game.player,game.data.angle,game.jump,game.speed))game.skate.grab(dir);return;
+     }
      if(['Digit1','Digit2','Digit3','Digit4','KeyF','KeyR','KeyT'].includes(k)){
        e.preventDefault();if(e.repeat)return;
        if(k==='KeyF')game.skate.toggleManual(e.shiftKey?-1:1);
-       else if(k==='KeyR'&&game.jam)game.resetLine();
-       else if(k==='KeyT'&&game.jam?.practice)game.resetLine((game.jam.mark+1)%rails.length);
+       else if(k==='KeyR'&&game.jam)game.resetLine(undefined,true);
+       else if(k==='KeyT'&&game.jam?.practice)game.resetLine((game.jam.mark+1)%rails.length,true);
        else if(k.startsWith('Digit'))game.skate.setMode(Number(k.slice(-1))-1);
        return;
      }
-     const index=k==='Space'?0:tricks.findIndex(t=>'Key'+t.key===k);
-     if(index>=0){e.preventDefault();if(!e.repeat)game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched));return;}
+     // Hold space to crouch, let go to pop. The letters flip, now or late.
+     if(k==='Space'){e.preventDefault();if(!e.repeat)spaceBar.press(0,0,performance.now(),e.shiftKey);return;}
+     const index=tricks.findIndex(t=>'Key'+t.key===k);
+     if(index>=0){e.preventDefault();if(!e.repeat){const now=performance.now(),load=spaceBar.on?spaceBar.load(now):.25;spaceBar.cancel();game.jumpNow(trickIndex(index,e.shiftKey,game.skate.switched),load);}return;}
     }
     if(m==='play'&&k==='KeyG'&&!game.boating){e.preventDefault();if(!e.repeat)show('dispatch');return;}
     if(!['Escape','KeyP','KeyE','KeyV','KeyM','KeyB','KeyH','KeyF','KeyW','KeyA','KeyS','KeyD','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft','ShiftRight'].includes(k))return;
@@ -547,7 +563,7 @@ export default function DayShift({auto}:{auto?:string}){
      else pressed.current.add(k);
     }
    }
-   function up(e:KeyboardEvent){pressed.current.delete(e.code);if(['Space','KeyE','Enter'].includes(e.code))game.tugging=false;if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
+   function up(e:KeyboardEvent){pressed.current.delete(e.code);if(['Space','KeyE','Enter'].includes(e.code))game.tugging=false;if(e.code==='Space')spaceBar.lift(performance.now());if(e.code==='KeyG')game.skate.release();if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
    function persist(){release();game.save();}
    function hide(){if(document.hidden){persist();if(['play','site'].includes(phase.current))show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);

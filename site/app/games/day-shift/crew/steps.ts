@@ -1,4 +1,4 @@
-// Made by scripts/models/steps. How people really walk and run: averages of 254 recorded steps,
+// How people really walk and run: averages of 254 recorded steps,
 // from a slow stroll to a sprint, as a few waves per joint. Lengths are in leg lengths, angles in radians.
 // The recordings come from the Carnegie Mellon Motion Capture Database, mocap.cs.cmu.edu,
 // created with funding from NSF EIA-0196217, and are free to use in products.

@@ -80,7 +80,7 @@ g.session();
 for(let i=0;i<tricks.length;i++){
   // Use the same clear run-up for each input. An uninterrupted zigzag
   // across town goes directly through the side of the Elysian rail.
-  g.resetLine(0);
+  g.resetLine(0,true);
   g.jumpNow(i);
   for(let f=0;f<46;f++){
     if(f===21)g.jumpNow();
@@ -114,7 +114,7 @@ for(const [nose,left,right] of [[false,1,2],[true,11,10]]){
   assert.equal(t.hint,tricks[dir].hint);
   sk.pick(index,{x:0,z:0},0);
   assert.equal(sk.name,t.name);
-  const shot=sk.pose(.60);
+  const shot=sk.pose(sk.span-.12);
   assert.ok(t.flip ? shot.roll*t.flip<0 : !shot.roll);
   assert.ok(shot.pitch*(nose?1:-1)>0);
  }
@@ -124,6 +124,8 @@ assert.equal(trickName(10),'Nollie kickflip');
 // Preserve gesture symmetry, actual rotations and independent progress for all
 // four setups. Codes identify what was landed, regardless of the input route.
 const {resolveTrick,bookSize,airtime}=load('skate');
+/** Ride a jump out the way the game does, a frame at a time. */
+const fly=(st,{v=5,x=500,z=500,until=0,dt=1/60,each}={})=>{const p={x,z};let left=st.span;while(left>until+1e-9){left=Math.max(until,left-dt);p.z+=v*dt;each?.(left,p);st.step(dt,left,p,0,v,v*dt);}return p;};
 const book=[],catalog=new Set();
 for(const [switched,nose,fs,left,right,base] of [
  [false,false,1,1,2,0],[false,true,1,11,10,15],
@@ -132,8 +134,7 @@ for(const [switched,nose,fs,left,right,base] of [
  assert.equal(trickIndex(1,nose,switched),left);
  assert.equal(trickIndex(2,nose,switched),right);
  const id=i=>i+Number(nose)*bank;
- const pos={x:500,z:500},end={x:500,z:505};
- const land=st=>st.step(.03,0,end,0,5,1);
+ const pos={x:500,z:500};
  const expected=['Frontside 180','Nollie FS 180','Switch FS 180','FS Half Cab'][base/15];
  assert.equal(trickName(id(4),switched),expected);
  for(const [slot,[kind,dir]] of [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[0,-1],[3,1],[1,1],[1,-1],[2,1],[2,-1]].entries()){
@@ -146,28 +147,25 @@ for(const [switched,nose,fs,left,right,base] of [
    assert.ok(st.pick(id(kind),pos,0));
    assert.equal(st.armed,0);
    assert.equal(st.changeStance(),false);
-   const pose=st.pose(.12);
+   fly(st,{until:.04});const pose=st.pose(.04);
    const turn=kind===4?fs:kind<3?fs*dir:0;
    const yaw=pose.yaw/Math.PI-Number(switched);
-   assert.ok(Math.abs(yaw-turn)<.00001,move.name);
-   if(turn||kind===3)assert.ok(Math.abs(pose.spin/Math.PI-(turn||fs*(dir||-1)))<.00001,move.name);
-   if(kind===1||kind===2)assert.equal(Math.sign(pose.roll),(kind===1?-1:1)*(switched?-1:1));
-   land(st);
+   assert.ok(Math.abs(yaw-turn)<.03,move.name+' yaw '+yaw);
+   if(turn||kind===3)assert.ok(Math.abs(pose.spin/Math.PI-(turn||fs*(dir||-1)))<.03,move.name);
+   // Flips go around once and stop, wheels down.
+   if(kind===1||kind===2)assert.ok(Math.abs(pose.roll+(kind===1?1:-1)*(switched?-1:1)*2*Math.PI)<1e-9);
+   fly(st,{until:0,z:500+st.span*5-.2});
    assert.equal(st.switched,switched!==!!turn);
    assert.equal(st.last,base+slot);assert.equal(st.name,move.name);
    assert.equal(book.length,base+slot+1);
  }
+ // Half a turn can wait until you are up there.
  for(const d of [1,-1])for(const kind of [0,1,2]){
    const st=new StreetSkate(book,switched);
-   st.pick(id(kind),pos,0);
-   const before=st.pose(.45);
-   st.pick(id(d>0?4:3),pos,.45);
-   assert.equal(st.pose(.45).yaw,before.yaw);
-   assert.equal(st.pose(.45).spin,before.spin);
-   assert.ok(Math.abs(st.pose(.14).spin/Math.PI-fs*d)<.0001);
-   land(st);
+   st.pick(id(kind),pos,0);let asked=false;
+   fly(st,{each:left=>{if(!asked&&left<.45){asked=true;const before=st.pose(left).yaw;st.direct(d,left);assert.ok(Math.abs(st.pose(left).yaw-before)<1e-9,'a spin starts smoothly');}}});
    assert.equal(st.switched,!switched);
-   assert.equal(st.name,trickName(id(kind),switched,d));
+   assert.equal(st.feat.turns,1);
    assert.equal(st.last,resolveTrick(id(kind),switched,d).code);
  }
  assert.equal(book.length,base+15);
@@ -182,6 +180,7 @@ for(const switched of [false,true])for(const sign of [-1,1])for(const side of [-
  const x=83+sign*side*(switched?-.5:.5);
  const end={x,z:sign>0?119:123};
  st.setMode(kind);st.pick(trick,{x,z:end.z-sign*4},0);
+ for(let left=st.span;left>.16;left-=.02)st.step(.02,left,{x:500,z:500},angle,7,.1);
  st.step(.04,.15,end,angle,7,.3);
  st.step(.04,.05,end,angle,7,.3);
  assert.equal(st.lock?.side,side);
@@ -191,7 +190,7 @@ for(const switched of [false,true])for(const sign of [-1,1])for(const side of [-
  assert.equal(copy.railName,st.railName);assert.equal(copy.pose(0).yaw,a.yaw);
  if(kind===3)assert.equal(Math.sign(a.spin),(side===1?-1:1)*(st.switched?-1:1));
  copy.pick(0,end,0);
- assert.equal(copy.pose(airtime).yaw,a.yaw);
+ assert.ok(Math.abs(copy.pose(copy.span).yaw-a.yaw)<1e-9);
 }
 console.log('PASS: 60 unique tricks, all stances, 24 late turns and 96 rail approach cases.');
 const wallet=lab.data.money,had=[...lab.log.goals];
@@ -200,10 +199,16 @@ const game=lab;
 assert.equal(tricks.length,18);
 assert.equal(bank,9);
 assert.deepEqual([[-30,-30],[30,-30]].map(a=>flick(...a)),[7,8]);
+const {approach:line}=load('skateCollision');
+/** Roll at a rail with nobody touching the stick, and pop this far in front of it. */
+const send=(g,i,{trick=0,power=0,from=2.2,dt=1/60,mode=0,ready}={})=>{
+ g.skate.clear();g.resetLine(i,true);ready?.();g.skate.setMode(mode);
+ for(let n=0;n<600&&line(g.player,g.data.angle,rails[i].id)?.along<-from-g.speed*dt*.5;n++)g.tick(dt,0,0);
+ assert.ok(g.speed>3.5,'still rolling');g.jumpNow(trick,power);
+};
+const ride=(g,dt,go=()=>{})=>{for(let n=0;n<400&&g.jump&&!g.skate.lock;n++){go(n);g.tick(dt,0,0);}};
 for(const dt of [1/60,1/30,.07,.1])for(const [i,r] of rails.entries())for(let kind=0;kind<4;kind++){
- game.resetLine(i);game.skate.setMode(kind);
- game.jumpNow(kind===0?1:0);
- for(let step=0;step<100&&game.jump;step++)game.tick(dt,0,0);
+ send(game,i,{trick:kind===0?1:0,mode:kind,dt});ride(game,dt);
  const st=game.skate;
  assert.equal(st.lock?.rail.id,r.id,'missed '+r.name+' at '+dt);
  assert.equal(st.lock.kind,kind);
@@ -214,44 +219,45 @@ for(const dt of [1/60,1/30,.07,.1])for(const [i,r] of rails.entries())for(let ki
    game.save();const again=new Adventure();again.load();again.session(again.log.jam);
    assert.equal(again.skate.lock?.rail.id,r.id);assert.equal(again.skate.lock?.kind,kind);
  }
- for(let step=0;step<500&&st.lock;step++)game.tick(dt,kind?-st.balance*2:0,0);
+ for(let step=0;step<500&&st.lock;step++)game.tick(dt,-st.balance*2,0);
  assert.notEqual(st.label,'Lost balance');assert.ok(st.spots.includes(r.id));
 }
 for(const dt of [.016,.033,.07,.1])for(const switched of [false,true])for(const side of [-1,1])for(const [i,r] of rails.entries()){
- game.resetLine(i);
+ game.skate.clear();game.resetLine(i);
  if(game.skate.switched!==switched)game.changeStance();
  game.skate.direct(side,0);
  game.resetLine(i);
  assert.equal(game.railEntry,side===1?'FS':'BS',r.name+' setup');
- assert.equal(game.skate.armed,0);
- game.skate.setMode(3);game.jumpNow(0);
- for(let n=0;game.jump&&n<100;n++)game.tick(dt,0,0);
+ game.speed=4.8;game.skate.setMode(3);
+ for(let n=0;n<600&&line(game.player,game.data.angle,r.id)?.along<-2.2-game.speed*dt*.5;n++)game.tick(dt,0,0);
+ game.jumpNow(0);ride(game,dt);
  assert.equal(game.skate.lock?.side,side,r.name+' side');
  assert.equal(game.skate.switched,switched);
 }
-game.resetLine(0);game.changeStance();
+game.skate.clear();game.resetLine(0);if(game.skate.switched)game.changeStance();
 assert.equal(game.jam.left,60);
 assert.equal(game.jam.moves.length,4);assert.equal(game.log.spots.length,rails.length);
+// Flip in, flip out, and a manual keeps the line alive.
 for(const side of [1,-1]){
- game.resetLine(0);game.skate.setMode(0);game.jumpNow(1);
- for(let i=0;i<51;i++)game.tick(.02,0,0);
- assert.ok(game.skate.lock);game.jumpNow(2);game.skate.toggleManual(side);
- for(let i=0;i<55;i++)game.tick(.02,0,0);
+ send(game,0,{trick:1});ride(game,.02);
+ assert.ok(game.skate.lock);for(let i=0;i<30;i++)game.tick(.02,-game.skate.balance*2,0);
+ game.jumpNow(2);game.skate.toggleManual(side);
+ for(let i=0;i<70&&!game.skate.manual;i++)game.tick(.02,0,0);
  assert.equal(game.skate.manual,side);
  assert.equal(game.skate.lock,null);
+ for(let i=0;i<20;i++)game.tick(.02,0,0);
  game.skate.toggleManual(side);game.tick(.02,0,0);
  assert.ok(game.skate.streak>=4);
 }
 assert.equal(game.jam.moves.length,6);
-game.resetLine(0);game.jumpNow(1);
-for(let i=0;i<10;i++)game.tick(.02,0,0);
-game.jumpNow(3);
-for(let i=0;i<38;i++)game.tick(.02,0,0);
-assert.ok(game.skate.switched);assert.match(game.skate.name,/Backside flip/);
+// Turn on the way in, then fall off.
+send(game,0,{trick:1,ready:()=>game.skate.direct(-1,0),from:2.6});ride(game,.02);
+assert.ok(game.skate.lock&&game.skate.switched);assert.match(game.skate.name,/Backside flip/);
 game.skate.lean=1;
-for(let i=0;i<37;i++)game.tick(.02,0,0);
-assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);
-game.resetLine(0);
+for(let i=0;i<60&&game.skate.lock;i++)game.tick(.02,0,0);
+assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);assert.ok(game.skate.bailed);
+for(let i=0;i<60;i++)game.tick(.02,0,0);
+game.skate.clear();game.resetLine(0,true);
 assert.equal(game.skate.switched,true);
 game.skate.direct(-1,0);game.jumpNow(bank);
 for(let i=0;i<48;i++)game.tick(.02,0,0);
@@ -380,10 +386,9 @@ local.clear();session.clear();
 const sk8=new Adventure();sk8.session(undefined,true);
 const seen=new Set();
 for(const [i,r] of rails.entries())for(let dir=1;dir<9;dir++)for(const dt of [1/60,.05,.1]){
- sk8.resetLine(i);sk8.jumpNow(0);sk8.tick(dt,0,0);sk8.tick(dt,0,0);
+ send(sk8,i,{dt});sk8.tick(dt,0,0);sk8.tick(dt,0,0);
  let name='';for(let n=0;n<200&&!sk8.skate.lock&&sk8.jump;n++){name=sk8.skate.call(dir,sk8.player,sk8.data.angle,sk8.jump,sk8.speed)||name;if(name&&n>1)sk8.skate.setMode(sk8.skate.mode);sk8.tick(dt,0,0);if(name)break;}
- const kind=sk8.skate.mode;
- for(let n=0;n<200&&!sk8.skate.lock&&sk8.jump;n++)sk8.tick(dt,0,0);
+ const kind=sk8.skate.mode;ride(sk8,dt);
  assert.ok(sk8.skate.lock,r.name+' swipe '+dir);assert.equal(sk8.skate.lock.kind,kind);seen.add(kind);
  const pose=sk8.skate.pose(0);assert.ok(Number.isFinite(pose.height)&&pose.height>r.height-.3&&pose.height<r.height+.6,grinds[kind].name+' height');
  assert.ok(Math.abs(pose.shift)<=.5);
@@ -391,32 +396,112 @@ for(const [i,r] of rails.entries())for(let dir=1;dir<9;dir++)for(const dt of [1/
 for(const k of [1,2,3,4,5,6,7,8,9,10])assert.ok(seen.has(k),grinds[k].name+' has a swipe');
 // A long hold on a ramp jump turns all the way to a 540 and lands clean.
 for(const side of [1,-1])for(const switched of [false,true]){
- const st=new StreetSkate([],switched),p={x:500,z:500};assert.ok(st.ramp(p,1,1.15));
- let left=st.span;for(;left>0;left-=1/60){st.twist(1/60,side,left);const y=st.pose(left);assert.ok(Number.isFinite(y.yaw));p.z+=.12;st.step(1/60,Math.max(0,left-1/60),p,0,7,.12);}
- assert.equal(st.feat.turns,3);assert.equal(st.switched,!switched);assert.match(st.names[0],/540/);
- const flat=new StreetSkate([],switched);flat.pick(0,{x:0,z:0},0);for(let q=flat.span;q>0;q-=1/60)flat.twist(1/60,side,q);
- assert.ok(Math.abs(Math.sin(flat.pose(0).yaw))<1e-6,'a spin always finishes');
+ const st=new StreetSkate([],switched);assert.ok(st.ramp({x:500,z:500},1.05,3.3,.5));const rest=st.lift(1,st.span-.05);assert.ok(rest>1.2,'a pop off the lip');
+ fly(st,{v:7,each:left=>{st.twist(side);assert.ok(Number.isFinite(st.pose(left).yaw));}});
+ assert.ok(st.feat.turns>=3,'turned '+st.feat.turns);assert.equal(st.switched,switched!==(st.feat.turns%2===1));assert.match(st.names[0],/540|720/);
+ for(const stop of [.05,.15,.3,.5,.7]){const flat=new StreetSkate([],switched);flat.pick(0,{x:0,z:0},0);
+  fly(flat,{until:.02,each:left=>flat.twist(flat.span-left<stop?side:0)});const yaw=flat.pose(.02).yaw;assert.ok(Math.abs(Math.sin(yaw))<.10,'a spin always finishes '+stop+' '+Math.sin(yaw));}
 }
-for(let dir=1;dir<9;dir++){
- const st=new StreetSkate(),p={x:500,z:500};st.pick(0,p,0,1);assert.ok(st.grab(dir)===grabs[dir].name);
- for(let q=st.span;q>0;q-=1/60){p.z+=.1;st.step(1/60,Math.max(0,q-1/60),p,0,6,.1);}
- assert.equal(st.feat.grab,grabs[dir].name);assert.ok(st.score>150);
+for(let dir=1;dir<9;dir++)for(const switched of [false,true]){
+ const st=new StreetSkate([],switched);st.pick(0,{x:500,z:500},0,1);const name=st.grab(dir);assert.ok(name);
+ let tight=0,out=0;fly(st,{v:6,each:left=>{const q=st.pose(left);tight=Math.max(tight,q.grab);out=Math.max(out,q.more);}});
+ assert.equal(st.feat.grab,name);assert.ok(st.score>150);assert.ok(tight>.99&&out>.8,'held and stretched '+tight.toFixed(2)+' '+out.toFixed(2)+' '+name);assert.ok(st.feat.more);assert.match(st.names[0].toLowerCase(),new RegExp(grabs.find(g=>g.name===name).more.toLowerCase()));
 }
 for(const r of ramps){
  sk8.skate.clear();sk8.stop();
  const s=Math.sin(r.angle),c=Math.cos(r.angle);
  for(let u=-8;u<13;u+=.5)assert.ok(clear(r.x+s*u,r.z+c*u,.43,false),r.name+' has room');
- sk8.data.position={x:r.x-s*7,z:r.z-c*7};sk8.data.angle=r.angle;
- let peak=0;for(let n=0;n<240&&!(peak&&!sk8.jump);n++){sk8.tick(1/60,s,c);if(sk8.jump)peak=Math.max(peak,sk8.skate.pose(sk8.jump).height);}
- assert.ok(peak>2.1,r.name+' throws you '+peak.toFixed(2));
+ // Roll at it fast and gravity does the rest. Pop at the lip and you go a lot higher. Too slow and you roll back down, facing the same way.
+ const hit=(v,pop)=>{sk8.skate.clear();sk8.stop();sk8.jump=0;sk8.data.position={x:r.x-s*5,z:r.z-c*5};sk8.data.angle=r.angle;sk8.speed=v;let peak=0;
+  for(let n=0;n<240&&!(peak&&!sk8.jump);n++){const up=sk8.jump;sk8.tick(1/60,0,0);if(pop&&!up&&sk8.jump)sk8.jumpNow(0,.8);if(sk8.jump)peak=Math.max(peak,sk8.skate.pose(sk8.jump).height);}return peak;};
+ const plain=hit(7.4),popped=hit(7.4,true);assert.ok(plain>1.3&&plain<2,r.name+' throws you '+plain.toFixed(2));assert.ok(popped>plain+.9,r.name+' popped '+popped.toFixed(2));
+ const was=sk8.skate.switched;assert.equal(hit(3),0,'not fast enough');assert.equal(sk8.skate.switched,!was);assert.ok(Math.cos(sk8.data.angle-r.angle)<-.99,'rolls back down');
  assert.ok(rampBlocks(r.x+s*1.4,r.z+c*1.4,{x:r.x+s*3,z:r.z+c*3}),'no riding in the back');
  assert.ok(!rampBlocks(r.x-s*1.4,r.z-c*1.4,{x:r.x-s*3,z:r.z-c*3}));
  assert.ok(Math.abs(face(r,1)-r.h)<1e-9&&face(r,0)===0);assert.ok(rampAt(r));
 }
 assert.ok(slamTime>.8);assert.equal(decks[0].at,0);assert.ok(skateList.length>=decks.at(-1).at);
 assert.equal(new Set(skateList.map(q=>q.id)).size,skateList.length);
-{const st=new StreetSkate();st.pick(0,{x:0,z:0},0);st.step(1,0,{x:0,z:4},0,6,4);assert.deepEqual(reached([],st,0).map(q=>q.id),['ollie']);assert.deepEqual(reached(['ollie'],st,0),[]);}
+{const st=new StreetSkate();st.pick(0,{x:500,z:500},0);fly(st);assert.deepEqual(reached([],st,0).map(q=>q.id),['ollie']);assert.deepEqual(reached(['ollie'],st,0),[]);}
 console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s, eight grabs, '+ramps.length+' ramps and the skate list.');
+// Rolling. One push and the stick can rest: the board carries its speed, friction takes a little, and nothing else changes it.
+{
+ local.clear();session.clear();
+ const {popSpeed,flight,drag,strokeTime}=load('skate'),{ramps}=load('ramps');
+ const g=new Adventure();g.session(undefined,true);g.skate.clear();g.resetLine(0);assert.equal(g.speed,0);
+ const dt=1/60,run=(n,x=0,z=0)=>{for(let i=0;i<n;i++)g.tick(dt,x,z);};
+ g.pushBoard();run(6);assert.ok(g.speed<.01,'the shoe has not landed yet');run(40);const one=g.speed;assert.ok(one>2.2&&one<3.2,'one push gives '+one.toFixed(2));
+ let was=g.speed;for(let i=0;i<60;i++){g.tick(dt,0,0);assert.ok(g.speed<=was&&g.speed>was-.02,'it just rolls');was=g.speed;}assert.ok(g.speed>one-.4,'a second later it is still going '+g.speed.toFixed(2));
+ assert.ok(!g.skate.pushing);
+ // Holding the stick forward keeps pushing, up to a cruise that does not run away.
+ g.skate.clear();g.resetLine(0);const wide=()=>{const h=g.data.angle;return [Math.sin(h),Math.cos(h)];};g.data.position={x:-110,z:-72};g.data.angle=Math.PI/2;g.speed=0;let top=0;
+ for(let i=0;i<600;i++){g.tick(dt,...wide());top=Math.max(top,g.speed);if(g.player.x>-60){g.data.position={x:-110,z:-72};}}assert.ok(top>7&&top<9.2,'top speed '+top.toFixed(2));
+ // Pull back: you stop, and stay stopped until you ask for something else.
+ g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=7;let n=0;const h0=g.data.angle;while(g.speed>.02&&n<200){const [x,z]=wide();g.tick(dt,-x,-z);n++;}assert.ok(n>30&&n<110,'stops in '+(n/60).toFixed(2));for(let i=0;i<60;i++){const [x,z]=wide();g.tick(dt,-x,-z);}assert.ok(g.speed<.05&&Math.abs(g.data.angle-h0)<.01,'and waits');
+ // Lean and it turns, wider the faster you go.
+ const turned=v=>{g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=v;let sum=0,last=g.data.angle;for(let i=0;i<36;i++){const h=g.data.angle;g.tick(dt,-Math.cos(h)*.9,Math.sin(h)*.9);const d=g.data.angle-last;sum+=Math.atan2(Math.sin(d),Math.cos(d));last=g.data.angle;}return -sum;};
+ const [slow,quick]=[turned(3.5),turned(8.5)];assert.ok(slow>1&&quick>.35&&slow>quick*1.3,'turns '+slow.toFixed(2)+' '+quick.toFixed(2));
+ // From a standstill the stick points, whichever way the camera looks. Turning around to face it is not the brake.
+ {const go=(x,z,secs,follow=true)=>{for(let i=0;i<secs*60;i++){const w=g.heading(x,z);g.tick(dt,w.x,w.z);if(follow){const d=Math.PI-g.data.angle-g.look;g.look+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*4.6*Math.min(1,g.speed/3.4)));}}};
+  const near=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  for(const [x,z,to] of [[0,-1,Math.PI/2],[0,1,-Math.PI/2],[1,0,0],[-1,0,Math.PI]]){g.skate.clear();g.data.position={x:-95,z:-66};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=0;go(0,0,.1);go(x,z,1.5);assert.ok(near(g.data.angle,to)<.08,'points '+[x,z]+' '+g.data.angle.toFixed(2));assert.ok(g.speed>3,'and goes '+g.speed.toFixed(1));}
+  // Let go, and it rolls on. Then left is a lean to the left, for as long as you hold it.
+  g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;go(0,0,.5);const h=g.data.angle,left=()=>Math.atan2(Math.sin(g.data.angle-h),Math.cos(g.data.angle-h));go(-1,0,.4);const one=left();go(-1,0,.4);assert.ok(one>.5&&left()>one+.5,'leaning keeps turning '+one+' '+left());
+  g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;go(0,1,2.5);assert.ok(g.speed<.05,'back is the brake');const facing=g.data.angle;go(0,0,.1);go(0,1,1.4);assert.ok(g.speed>2.5&&near(g.data.angle,facing+Math.PI)<.12,'and after letting go, it is a direction again');}
+ // In the air nothing speeds up or slows down, and the way up and down is one gravity.
+ for(const power of [0,.5,1]){
+  g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=5;g.jumpNow(0,power);const up=popSpeed(power),v=g.speed;assert.ok(Math.abs(g.jump-flight(0,up))<1e-9);
+  let t=0,high=0;while(g.jump>dt){g.tick(dt,0,0);t+=dt;assert.ok(Math.abs(g.speed-v)<1e-9);const y=g.skate.pose(g.jump).height;high=Math.max(high,y);assert.ok(Math.abs(y-(up*t-9.81/2*t*t))<1e-6);}
+  assert.ok(Math.abs(high-up*up/2/9.81)<.01);
+ }
+ assert.ok(drag(8)>drag(3)&&strokeTime<1);
+}
+// Late tricks, doubles, flips into grabs into flips. Each one lands as its own trick in the line.
+{
+ const jump=(plan,power=1,make=st=>st.pick(plan[0],{x:500,z:500},0,power))=>{const st=new StreetSkate();make(st);const todo=plan.slice(1).map(q=>({...q}));fly(st,{v:6,each:left=>{const t=st.span-left;while(todo.length&&t>=todo[0].t){const q=todo.shift();q.got=q.grab?st.grab(q.grab):q.let?(st.release(),'ok'):st.late(q.late,left);q.out?.(q.got,st);}const p=st.pose(left);for(const k of ['height','pitch','roll','yaw','spin'])assert.ok(Number.isFinite(p[k]),k);}});return st;};
+ let st=jump([1,{t:.55,late:2}]);assert.deepEqual(st.names,['Kickflip','Late heelflip']);assert.equal(st.feat.late,1);assert.equal(st.feat.flips,2);assert.equal(st.streak,2);
+ st=jump([1,{t:.2,late:1}]);assert.deepEqual(st.names,['Double kickflip','Late double kickflip'].slice(0,st.names.length));assert.equal(st.feat.flips,2);
+ st=jump([0,{t:.6,late:3}]);assert.deepEqual(st.names,['Ollie','Late shove-it']);
+ st=jump([1,{t:.12,grab:2}]);assert.equal(st.feat.grab,'Indy');assert.match(st.names[0],/^Kickflip indy/);
+ st=jump([0,{t:.12,grab:3},{t:.5,late:1}]);assert.match(st.names.join(),/Tailgrab.*Late kickflip/i);
+ st=jump([0,{t:.12,grab:2},{t:.42,let:1},{t:.46,grab:7}]);assert.ok(st.names.length===2&&/Method/.test(st.names[1]),st.names.join());
+ // No time, no trick. A flick right before the ground does nothing at all.
+ const low=new StreetSkate();low.pick(0,{x:500,z:500},0);let said='x';fly(low,{until:.1});said=low.late(1,.1);assert.equal(said,'');
+ // The board always comes back around to where your feet are.
+ for(const a of [0,1,2,3,5,6,7,8])for(const b of [1,2,3,5,6,7,8])for(const at of [.1,.3,.5,.62]){const st=new StreetSkate();st.pick(a,{x:500,z:500},0,1);let done=false,room=true;fly(st,{until:.02,each:left=>{if(!done&&st.span-left>=at){done=true;room=!!st.late(b,left);}}});const p=st.pose(.02);
+  assert.ok(Math.abs(Math.sin(p.roll/2))<.02,'wheels down '+[a,b,at]);assert.ok(Math.abs(Math.sin(p.spin))<.05,'pointing the right way '+[a,b,at]);assert.ok(room||at>.5);}
+ // Off a ramp the first flick is the trick, not a late one.
+ st=jump([0,{t:.1,late:5}],1,q=>q.ramp({x:500,z:500},1.05,3.6,.5));assert.deepEqual(st.names,['Tre flip']);assert.equal(st.feat.late,0);
+}
+// The thumb: tap, hold, flick, slow drag. In the air a flick is a flip and a hold is a grab.
+{
+ const {Thumb}=load('thumb'),dt=1/60;local.clear();session.clear();
+ const g=new Adventure();g.session(undefined,true);const st=g.skate,th=new Thumb(g);let now=1000;
+ const fresh=(v=6)=>{th.cancel();st.clear();g.jump=0;g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=v;now+=1000;};
+ const wait=ms=>{for(let t=0;t<ms;t+=1000/60){now+=1000/60;th.tick(now);g.tick(dt,0,0);}};
+ const drag=(dx,dy,ms)=>{const n=Math.max(2,Math.round(ms/16)),x=th.x,y=th.y;for(let i=1;i<=n;i++){now+=ms/n;th.move(x+dx*i/n,y+dy*i/n,now);th.tick(now);g.tick(ms/n/1000,0,0);}};
+ const down=()=>{let n=0;while(g.jump&&n++<200)wait(16);};
+ fresh();th.press(0,0,now);assert.ok(st.charging);wait(60);th.lift(now);assert.ok(st.airborne&&!st.charging);const tap=st.span;down();assert.deepEqual(st.names,['Ollie']);
+ fresh();th.press(0,0,now);wait(420);assert.ok(st.charging&&!st.manual,'holding is only ever a crouch');wait(900);assert.ok(st.charging);th.lift(now);assert.ok(st.span>tap+.2);down();
+ fresh();th.press(0,0,now);drag(-46,0,70);assert.equal(st.trick,1,'flick');assert.ok(st.airborne);th.lift(now);down();assert.deepEqual(st.names,['Kickflip']);
+ fresh();th.press(0,0,now);wait(400);drag(46,0,60);assert.equal(st.trick,2);assert.ok(st.span>tap+.2,'crouch, then flick');th.lift(now);wait(420);th.press(0,0,now);drag(0,46,60);th.lift(now);down();assert.deepEqual(st.names,['Heelflip','Late shove-it']);
+ fresh();th.press(0,0,now);wait(400);th.lift(now);wait(90);th.press(0,0,now);drag(46,0,70);assert.ok(!st.grabbing);wait(200);assert.equal(st.grabbing,2,'hold is a grab');drag(40,0,60);wait(80);assert.ok(st.reach>.5);th.lift(now);wait(20);assert.ok(!st.grabbing);down();assert.match(st.names[0],/^Indy/);
+ // Drag back slowly for a manual and forward for the nose. The same thumb keeps it balanced, and letting go sets it down.
+ for(const way of [1,-1]){fresh();th.press(0,0,now);drag(0,way*44,420);wait(50);assert.equal(st.manual,way);assert.ok(!st.charging);const lean=way*(20);now+=16;th.move(0,way*44+lean,now);assert.ok(st.press>0,'more weight on that end');th.move(0,way*44-lean,now);assert.ok(st.press<0);wait(200);th.lift(now);wait(20);assert.equal(st.manual,0);}
+ // Letting go after a flick, a grab or a landing never pops a second time, not even when the last touch report repeats itself.
+ const still=()=>{now+=8;th.move(th.x,th.y,now);};
+ fresh();th.press(0,0,now);drag(-46,0,60);still();th.lift(now);down();wait(200);assert.deepEqual(st.names,['Kickflip']);assert.ok(!st.airborne);
+ fresh();th.press(0,0,now);wait(400);th.lift(now);wait(90);th.press(0,0,now);drag(46,0,70);wait(200);assert.equal(st.grabbing,2);down();wait(120);still();th.lift(now);wait(60);assert.ok(!st.airborne&&st.names.length===1,'one jump, not two '+st.names);
+ // A thumb that stays down can flick again after it lands, with the crouch already in it.
+ fresh();th.press(0,0,now);drag(-46,0,60);still();down();wait(330);assert.ok(st.charging);drag(46,0,60);assert.ok(st.airborne&&st.trick===2&&st.span>tap+.15);still();th.lift(now);down();assert.deepEqual(st.names,['Kickflip','Heelflip']);
+ // Pop out of a manual with a flick.
+ fresh();th.press(0,0,now);drag(0,44,420);wait(400);th.lift(now);st.toggleManual(1);wait(30);assert.equal(st.manual,1);th.press(0,0,now);drag(-46,0,60);assert.ok(st.airborne&&st.trick===1);th.lift(now);down();assert.ok(st.names.includes('Kickflip')&&st.streak>=2);
+ // One more flick right before the wheels touch pops the moment they do.
+ fresh();th.press(0,0,now);th.lift(now);while(g.jump>.12)wait(16);th.press(0,0,now);drag(-46,0,40);th.lift(now);down();wait(50);assert.ok(st.airborne&&st.trick===1,'remembered');down();
+ // A controller: down and hold crouches, up pops.
+ const right=new Thumb(g,true);fresh();right.press(0,0,now);for(let i=1;i<=4;i++){now+=12;right.move(0,i*15,now);right.tick(now);}for(let i=0;i<30;i++){now+=16;right.tick(now);g.tick(dt,0,0);}assert.ok(st.charging,'stick down is a crouch');for(let i=1;i<=6;i++){now+=10;right.move(0,60-i*20,now);}assert.ok(st.airborne&&st.span>tap+.2);right.lift(now);
+}
+console.log('PASS: one push rolls, one gravity, brakes, carving, late tricks, doubles, flips to grabs, and every gesture a thumb can make.');
 // The contracting career travels inside the same save as the city.
 {
  local.clear();session.clear();

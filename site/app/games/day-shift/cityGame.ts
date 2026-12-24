@@ -329,8 +329,11 @@ export class City {
  board(){
   if(this.boating||!this.data.owned.includes('deck'))return;
   if(this.driving){this.toggleRide();if(this.driving)return;}
-  this.data.ride=this.data.ride==='skate'?'foot':'skate';this.stop();this.save();
-  if(this.data.ride==='skate')this.hold=0;
+  // Nobody steps on or off in the air. On the ground you keep the speed you came with.
+  if(this.jump>0)return;const v=this.speed,on=this.data.ride!=='skate',a=this.data.angle;
+  this.data.ride=on?'skate':'foot';this.stop();
+  if(on){this.hold=0;this.speed=Math.min(v,5.4);}else if(v>1.2){const l=this.legs,k=Math.min(v,6.2);l.place(this.player.x,this.player.z,a);l.vx=Math.sin(a)*k;l.vz=Math.cos(a)*k;this.speed=k;}
+  this.save();
  }
  spin=false;
  stop(){this.legs.stop();this.wheel.place(this.player.x,this.player.z,this.data.angle);this.hand=false;this.coasting=false;this.spin=false;this.speed=0;this.steer=0;this.route=[];this.jump=0;}
@@ -421,8 +424,10 @@ export class City {
   this.clean=w.hit>.14?0:this.clean+this.speed*dt;if(this.clean>=100)this.deed('clean',this.clean,true);
   const r=w.flying?null:rampAt(p);if(r)this.off=r.ramp.id;else if(w.landed){if(this.off&&w.landed>.45)this.leaped(this.off,w.landed);this.off='';}else if(!w.flying)this.off='';
  }
+ /** Four little wheels and no motor. The adventure knows how. */
+ protected glide(dt:number,x:number,z:number){this.roll(dt,x,z,Math.hypot(x,z),false);}
  /** Wheels, blades and swans. */
- private roll(dt:number,x:number,z:number,norm:number,guided:boolean){
+ protected roll(dt:number,x:number,z:number,norm:number,guided:boolean){
    const a=this.data,van=this.driving;
    const max=van?(a.owned.includes('turbo')?23:16.7):this.boating?6.8:10.6;
    let move=norm>.0001?(guided?1:Math.min(1,norm))*max:0;
@@ -562,7 +567,7 @@ export class City {
    const onFoot=a.ride==='foot'&&!this.boating;
    const guided=this.route.length>0,p=this.player,fromX=p.x,fromZ=p.z;
    this.wallImpact=0;
-   if(onFoot)this.hike(dt,x,z,norm,guided);else if(van&&!guided)this.drive(dt,x,z);else this.roll(dt,x,z,norm,guided);
+   if(onFoot)this.hike(dt,x,z,norm,guided);else if(van&&!guided)this.drive(dt,x,z);else if(a.ride==='skate'&&!guided&&!this.boating)this.glide(dt,x,z);else this.roll(dt,x,z,norm,guided);
    if(onFoot&&a.lunchBoost>0&&Math.hypot(p.x-fromX,p.z-fromZ)>.001)a.lunchBoost=Math.max(0,a.lunchBoost-dt);
    if(!onFoot&&!guided&&dt>0&&Math.hypot(p.x-fromX,p.z-fromZ)<.00001)this.speed=0;
    if(van)a.van={...p,angle:a.angle};

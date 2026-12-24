@@ -3,34 +3,35 @@ import * as T from 'three';
 import {Batch} from './site/clay';
 import {inks,logoDecal} from './decal';
 import {face,ramps} from './ramps';
+import {board,curl} from './board';
 
 const tint=new T.Color();
+/** The outline: half the width, and how much of the end curve we are in, at a distance from the middle. */
+const outline=(z:number)=>{const end=Math.max(0,(Math.abs(z)-board.kick)/(board.half-board.kick));return {end,w:board.wide*Math.sqrt(Math.max(0,1-end**2.5))+.0015};};
 /** One sheet of a skateboard deck: concave across, kicked up at both ends. */
 function ply(y:number,color:number,down=false){
- const nz=34,nx=8,pos:number[]=[],idx:number[]=[],col:number[]=[];tint.setHex(color);
- for(let i=0;i<=nz;i++){const z=(i/nz*2-1)*.655,a=Math.abs(z),end=Math.max(0,(a-.45)/.205),w=.197*Math.sqrt(Math.max(0,1-end**2.4))+.002,kick=a>.44?(a-.44)*.34+Math.max(0,a-.5)**2*.9:0;
-  for(let j=0;j<=nx;j++){const k=j/nx*2-1;pos.push(k*w,y+kick+.013*k*k*(1-end*.7),z);col.push(tint.r,tint.g,tint.b);}}
+ const nz=44,nx=8,pos:number[]=[],idx:number[]=[],col:number[]=[];tint.setHex(color);
+ for(let i=0;i<=nz;i++){const z=(i/nz*2-1)*board.half,{end,w}=outline(z);
+  for(let j=0;j<=nx;j++){const k=j/nx*2-1;pos.push(k*w,y+curl(z)+.009*k*k*(1-end*.7),z);col.push(tint.r,tint.g,tint.b);}}
  for(let i=0;i<nz;i++)for(let j=0;j<nx;j++){const a=i*(nx+1)+j,b=a+nx+1;if(down)idx.push(a,a+1,b,b,a+1,b+1);else idx.push(a,b,a+1,b,b+1,a+1);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 function rim(low:number,high:number,color:number){
- const pos:number[]=[],idx:number[]=[],col:number[]=[],n=34;tint.setHex(color);
- const at=(z:number)=>{const a=Math.abs(z),end=Math.max(0,(a-.45)/.205);return {w:.197*Math.sqrt(Math.max(0,1-end**2.4))+.002,k:a>.44?(a-.44)*.34+Math.max(0,a-.5)**2*.9:0,c:.013*(1-end*.7)};};
- for(const s of [-1,1])for(let i=0;i<=n;i++){const z=(i/n*2-1)*.655,q=at(z);for(const y of [low,high]){pos.push(s*q.w,y+q.k+q.c,z);col.push(tint.r,tint.g,tint.b);}}
+ const pos:number[]=[],idx:number[]=[],col:number[]=[],n=44;tint.setHex(color);
+ for(const s of [-1,1])for(let i=0;i<=n;i++){const z=(i/n*2-1)*board.half,{end,w}=outline(z);for(const y of [low,high]){pos.push(s*w,y+curl(z)+.009*(1-end*.7),z);col.push(tint.r,tint.g,tint.b);}}
  for(let s=0;s<2;s++)for(let i=0;i<n;i++){const a=s*(n+1)*2+i*2;if(s)idx.push(a,a+1,a+2,a+2,a+1,a+3);else idx.push(a,a+2,a+1,a+2,a+3,a+1);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 export function makeDeck(){
  const root=new T.Group(),wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T.DoubleSide}),grip=new T.MeshStandardMaterial({vertexColors:true,roughness:.95});
- const paint=new T.MeshStandardMaterial({color:0x2b7fbd,emissive:0x2b7fbd,emissiveIntensity:.34,roughness:.32});
- const under=ply(.146,0xffffff,true);
- const art=logoDecal(.66,{ink:inks.white,px:512,rough:.35});art.rotation.set(Math.PI/2,0,Math.PI/2);art.position.set(0,.142,0);
+ const paint=new T.MeshStandardMaterial({color:0x2b7fbd,emissive:0x2b7fbd,emissiveIntensity:.34,roughness:.32}),{truck,top,under,axle}=board;
+ const art=logoDecal(.42,{ink:inks.white,px:512,rough:.35});art.rotation.set(Math.PI/2,0,Math.PI/2);art.position.set(0,under-.004,0);
  const gear=new Batch();
  for(const s of [-1,1]){
-  gear.box(0xc6ccd2,0,.128,.393*s,.13,.024,.2,{f:'metal',r:.008});gear.box(0xaab2ba,0,.1,.393*s,.075,.05,.09,{f:'metal',r:.012});gear.rod(0xc6ccd2,0,.073,.393*s,.021,.33,{rz:Math.PI/2,f:'metal',n:10});
-  for(const k of [-1,1]){gear.rod(0xf6f2e6,.168*k,.069,.393*s,.066,.075,{rz:Math.PI/2,f:'gloss',n:20});gear.rod(0x2b2e34,.207*k,.069,.393*s,.026,.006,{rz:Math.PI/2,n:12});for(const z of [.34,.44])gear.rod(0xd8dde2,.045*k,.1855,z*s,.009,.004,{f:'metal',n:8});}
+  const z=truck*s;gear.box(0xc6ccd2,0,under-.011,z,.082,.018,.128,{f:'metal',r:.005});gear.box(0xaab2ba,0,(under+axle)/2,z,.05,.034,.058,{f:'metal',r:.008});gear.rod(0xc6ccd2,0,axle+.003,z,.0145,.196,{rz:Math.PI/2,f:'metal',n:10});
+  for(const k of [-1,1]){gear.rod(0xf6f2e6,.101*k,axle,z,axle,.048,{rz:Math.PI/2,f:'gloss',n:20});gear.rod(0x2b2e34,.127*k,axle,z,.018,.005,{rz:Math.PI/2,n:12});for(const q of [-.034,.034])gear.rod(0xd8dde2,.028*k,top+.0015,z+q,.006,.003,{f:'metal',n:8});}
  }
- root.add(new T.Mesh(ply(.182,0x24262b),grip),new T.Mesh(rim(.146,.182,0xd6a86a),wood),new T.Mesh(under,paint),art,gear.build());
+ root.add(new T.Mesh(ply(top,0x24262b),grip),new T.Mesh(rim(under,top,0xd6a86a),wood),new T.Mesh(ply(under,0xffffff,true),paint),art,gear.build());
  root.traverse(o=>{if(o instanceof T.Mesh&&o!==art)o.castShadow=o.receiveShadow=true;});
  return Object.assign(root,{paint:(c:number)=>{paint.color.setHex(c);paint.emissive.setHex(c);}});
 }

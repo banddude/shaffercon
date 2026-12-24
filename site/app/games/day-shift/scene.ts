@@ -30,6 +30,7 @@ import {Strings,bulbSprite} from './town/bulbs';
 import {bulbs,christmas,festive,presentAt} from './strings';
 import {ranRed,streetMap,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
+import {board as plank} from './board';
 import {deckFor} from './skateList';
 import {tape} from './tape';
 import type {Fx} from './skate';
@@ -406,13 +407,14 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    }else{
      // Third-person chase view. It swings in behind the direction of travel,
      // quickly in the van and gently on foot, so the skyline stays in frame.
-     const wide=clamp((camera.aspect-.5)*1.2,0,1);
+     // On the board the lens rides low and close. Big air pushes it back, so the whole trick stays in the picture.
+     const wide=clamp((camera.aspect-.5)*1.2,0,1),ridden=skating?game.skate.pose(game.jump):null,soar=ridden&&ridden.span?clamp((ridden.tall-.55)/1.6,0,1.3):0;
      const rig=game.driving?{d:10.6,h:4.7,y:1.35,f:57,r:2.3}:game.boating?{d:9.6,h:4.6,y:.8,f:55,r:1.4}
-       :skating?{d:game.skate.airborne?6.3:5.3,h:game.skate.airborne?2.75:2.3,y:game.skate.airborne?1.3:1.02,f:(game.skate.airborne?64:60)-(game.skate.tempo(0)<.8?9:0),r:2.9}:{d:lerp(5.9,4.9,wide),h:lerp(2.75,2.2,wide),y:1.28,f:54,r:game.route.length?1.5:.95};
+       :skating?{d:4.5+soar*.65,h:1.95+soar*.45,y:.95+soar*.15,f:58+soar*2-(game.skate.tempo(0)<.8?5:0),r:4.6}:{d:lerp(5.9,4.9,wide),h:lerp(2.75,2.2,wide),y:1.28,f:54,r:game.route.length?1.5:.95};
      const behind=pi-a.angle,delta=Math.atan2(Math.sin(behind-game.look),Math.cos(behind-game.look));
      if(snap)game.look=behind;
      else{
-      const pace=clamp(game.speed/(game.driving?9:6),0,1);
+      const pace=clamp(game.speed/(game.driving?9:skating?3.4:6),0,1);
       // Running straight at the lens should not spin the view around.
       const ease=game.driving||skating||game.route.length?1:Math.abs(delta)>2.5?0:Math.abs(Math.sin(delta))+.15;
       // A finger on the view wins. The follow camera waits its turn, then takes over gently.
@@ -420,7 +422,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
       game.look+=delta*(1-Math.exp(-dt*rig.r*pace*ease*mine));if(mine>=1&&pace>.3)game.tilt*=Math.exp(-dt*.9);
      }
      for(const k of ['d','h','y','f','r'] as const)chase[k]+=(rig[k]-chase[k])*(snap?1:1-Math.exp(-4*dt));
-     const lift=skating?(game.skate.lock?.rail.height||0)*.6+Math.max(0,game.skate.pose(game.jump).height)*.42+game.lift*.8:game.driving?game.wheel.y*.62:0;
+     const lift=skating?(game.skate.lock?.rail.height||0)*.6+Math.max(0,ridden!.height)*.56+game.lift*.85:game.driving?game.wheel.y*.62:0;
      groundLift+=(lift-groundLift)*(snap?1:1-Math.exp(-8*dt));
      eye.set(p.x,groundLift,p.z);
      focus.lerp(eye,snap?1:1-Math.exp(-(game.driving?14:18)*dt));
@@ -478,7 +480,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    actor.root.rotation.set(riding&&!down?-game.slope:0,intro?.32:selfie&&!game.boating&&!riding?stance:a.angle,0);if(truck.dress(shot?.wear?.paint??game.log.rig.paint,shot?.wear?.roof??game.log.rig.roof))live(truck.root);
    if(skating!==boarding){boarding=skating;actor.restyle(dress(who,rank,skating));}
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
-   else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
+   else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt,game.slope);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
    else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f||game.wiring||game.petting>0){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
    if(game.wiring&&!riding){const h=game.wiring;if(h.fixed){if(litAt<0)litAt=t;}else litAt=-99;actor.play(h.fixed?'cheer':'inspect',h.fixed?'wow':'calm');wired=true;}else if(wired){wired=false;litAt=-99;actor.play('none','calm');}
@@ -503,8 +505,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     deck.position.set(p.x+hx*far-hz*k*.5,sink+.16+Math.abs(Math.sin(k*9))*.42*(1-k),p.z+hz*far+hx*k*.5);deck.rotation.set(k*2.2,a.angle+k*4,k<.82?k*10.4:pi*2,'YXZ');
    }else if(riding){
     deck.position.set(p.x-hz*off,jump+lifted+sink,p.z+hx*off);deck.rotation.set(style.pitch-game.slope,a.angle+style.spin,style.roll,'YXZ');
-    deck.position.y+=.16;
-    deck.position.add(pivotCorrection.set(0,-.16,0).applyQuaternion(deck.quaternion));
+    // It tips about the middle of the grip tape, which is what the shoes are standing on.
+    deck.position.y+=plank.top;
+    deck.position.add(pivotCorrection.set(0,-plank.top,0).applyQuaternion(deck.quaternion));
    }
    boat.visible=game.boating;boat.position.set(p.x,Math.sin(t*4)*.046,p.z);boat.rotation.y=a.angle;
    truck.root.visible=!game.jam;
@@ -594,7 +597,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(sparks.visible&&rail){
     const both=rail.kind===0,back=grinds[rail.kind].on<0;
     for(let i=0;i<26;i++){
-      const f=(t*3.4+i*.6180339)%1,at=both?(i%2?-.393:.393):back?-.393:.393,fan=((i*7)%13/13-.5)*1.5*f,fall=f*(1.5+(i%5)*.24);
+      const f=(t*3.4+i*.6180339)%1,at=both?(i%2?-plank.truck:plank.truck):back?-plank.truck:plank.truck,fan=((i*7)%13/13-.5)*1.5*f,fall=f*(1.5+(i%5)*.24);
       matrix.position.set(p.x+rail.ux*(at-fall)+rail.uz*fan,rail.rail.height+.05+f*.52*(1+(i%3)*.4)-f*f*1.15,p.z+rail.uz*(at-fall)-rail.ux*fan);
       matrix.rotation.set(-.4+f*1.5,Math.atan2(rail.ux,rail.uz)+fan*.5,0,'YXZ');matrix.scale.setScalar(Math.max(.01,1.25-f*1.15));matrix.updateMatrix();sparks.setMatrixAt(i,matrix.matrix);
     }

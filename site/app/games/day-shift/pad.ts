@@ -1,11 +1,13 @@
 // A game controller, if somebody brought one. The left stick walks, the right one looks and
 // the buttons press the same keys a keyboard would, so every screen already knows them.
 const keys:Record<number,string>={0:'Space',1:'Escape',2:'KeyE',3:'KeyV',4:'KeyF',5:'KeyB',6:'KeyH',7:'ShiftLeft',8:'KeyM',9:'KeyP',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'};
+/** On the board: A pops, X pushes, the triggers grab and the bumpers spin. */
+const board:Record<number,string>={2:'KeyY',4:'KeyQ',5:'KeyE',6:'KeyG',7:'KeyG',10:'KeyC',11:'KeyF'};
 const soft=(v:number)=>{const a=Math.abs(v);return a<.16?0:Math.sign(v)*(a-.16)/.84;};
 export class Pad{
  x=0;z=0;rx=0;ry=0;private held=new Map<number,string>();
  /** Call once a frame. `menu` is true while a panel is up, `van` while driving. */
- read(root:HTMLElement|null,menu:boolean,van:boolean){
+ read(root:HTMLElement|null,menu:boolean,van:boolean,skate=false){
   this.x=this.z=this.rx=this.ry=0;let pad:Gamepad|null=null;
   try{for(const p of navigator.getGamepads?.()??[])if(p?.connected&&p.mapping==='standard'){pad=p;break;}}catch{return;}
   if(!pad){this.drop();return;}
@@ -14,7 +16,7 @@ export class Pad{
    const down=b.pressed||b.value>.4,was=this.held.has(i);if(down===was)return;
    if(!down){const k=this.held.get(i)!;this.held.delete(i);if(k)this.send('keyup',k);return;}
    if(menu&&root){this.held.set(i,'');this.press(i,root);return;}
-   const k=i===7&&van?'Space':i===0&&van?'':keys[i]??'';this.held.set(i,k);if(k)this.send('keydown',k);
+   const k=i===7&&van?'Space':i===0&&van?'':skate&&board[i]||(keys[i]??'');this.held.set(i,k);if(k)this.send('keydown',k);
   });
  }
  private send(type:'keydown'|'keyup',code:string){window.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));}

@@ -3,15 +3,15 @@ import * as T from 'three';
 import {assemble,kit,material,type Colors} from './kit';
 import {Gait} from './gait';
 import {patches} from './patch';
+import {holds,Skater} from './skater';
+import {board,curl} from '../board';
+import type {RidePose} from '../skate';
 
 export type Look={parts:string[];colors:Colors;height?:number;girth?:number;far?:boolean;
  /** Works for the company, so the company's name is on the clothes. */
  crew?:boolean};
 export type Mood='calm'|'happy'|'talk'|'wow'|'sad'|'grit'|'smug'|'zap';
 export type Act='none'|'wave'|'cheer'|'dance'|'shrug'|'point'|'thumbs'|'facepalm'|'talk'|'think'|'phone'|'write'|'zap'|'work'|'kneel'|'carry'|'hammer'|'arms'|'sit'|'inspect'|'high'|'slam';
-export type BoardPose={yaw:number;spin:number;roll:number;pitch:number;height:number;tuck:number;crouch:number;air:number;flip:number;push:number;
- nollie:boolean;locked:boolean;sliding:boolean;shift?:number;grab?:number;grip?:{toe:number;nose:number;lead:boolean};slope?:number};
-
 const pi=Math.PI,half=pi/2,{clamp,lerp,smoothstep}=T.MathUtils;
 const Y=new T.Vector3(0,1,0),X=new T.Vector3(1,0,0);
 const v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),v4=new T.Vector3(),v5=new T.Vector3(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion();
@@ -43,7 +43,7 @@ export class Person{
  hand:T.Vector3|null=null;          // root-space point the right hand works on
  private look2={x:0,y:0};private blinkAt=1.4;private blink=0;private dart={x:0,y:0,next:0};
  readonly gait=new Gait();private blend={air:0,kneel:0,carry:0};
- private lastPush=0;private headYaw=0;private arch=0;private shown:Act='none';
+ private readonly skater=new Skater();private rodeAt=-9;private shown:Act='none';
  private seed=Math.random()*20;private cell:T.Mesh|null=null;
  constructor(public style:Look){
   const list:T.Bone[]=[];
@@ -273,53 +273,69 @@ export class Person{
  }
 
  // ---------------------------------------------------------------- on the board
- /** Ride in the board's travel frame. Feet stay glued to the grip unless the deck is flipping. */
- ride(p:BoardPose,speed:number,steer:number,t:number,dt:number){
-  const b=this.bone;this.actAt+=dt;
-  const pushing=p.air||p.locked?0:clamp(p.push,0,1),stroke=Math.asin(pushing)/pi,phase=pushing<this.lastPush?1-stroke:stroke;this.lastPush=pushing;
-  const stance=Math.cos(p.yaw),lead=stance>=0?1:-1,coast=clamp(Math.abs(speed)/8,0,1),carve=steer*coast;
-  const weight=p.air?0:clamp(p.pitch/.235,-1,1),low=Math.max(p.crouch,p.locked?.42:.30*Math.abs(weight)),tuck=p.tuck,grab=p.grab??0,grip=p.grip??{toe:1,nose:0,lead:true};
-  const face=p.yaw-half,bal=p.locked?Math.sin(t*5)*.13:0,breathe=Math.sin(3.4*t);
-  const yaw=Math.atan2(-Math.sin(face),Math.cos(face)),want=clamp(yaw+steer*.34,-1.7,1.7);
-  this.headYaw=lerp(this.headYaw,want,1-Math.exp(-14*dt));
-  const open=.60*pushing*lead,look=this.headYaw;
-  // Knees soften with speed, compress on landings and spring through a pop.
-  b.hips.rotation.set(0,face+open,0);
-  b.hips.position.set(.085+.09*low+.05*tuck+.05*grab-.15*pushing,.885-.27*low-.21*tuck-.07*coast-.10*grab+.006*breathe,.012*stance).applyAxisAngle(Y,p.yaw);
-  b.hips.position.x+=.085*carve*(1-pushing);b.hips.position.z+=.07*pushing+.15*weight;b.hips.position.y-=.15*pushing;
-  b.spine.rotation.set(.20+.42*low+.30*tuck+.16*pushing+coast*.13+.40*grab,look*.28+bal-open,-.06*look*coast-.18*pushing*lead+.16*carve+bal,'YXZ');
-  b.chest.rotation.set(.05+.12*low,look*.24,0,'YXZ');
-  b.neck.rotation.set(-.10-.20*low-.15*tuck,look*.22,0,'YXZ');b.head.rotation.set(-.12-.22*low-.18*tuck-.2*grab,look*.24,.06*carve,'YXZ');
-  const loose=p.air&&(p.flip||Math.abs(Math.sin(p.spin-p.yaw))>.001)?smoothstep(p.air,.06,.24)*(1-smoothstep(p.air,.60,.79)):0;
-  const deck=new T.Quaternion().setFromEuler(euler.set(p.pitch,p.spin,p.roll,'YXZ')).multiply(q1.setFromAxisAngle(Y,p.yaw-p.spin)).slerp(q2.setFromAxisAngle(Y,p.yaw),loose);
-  const flick=smoothstep(p.air,.06,.25)*(1-smoothstep(p.air,.25,.54));
-  this.legs.forEach(leg=>{
-   const side=leg.side,front=.5+.5*side*stance,drag=p.nollie?1-front:front,kick=drag*flick*p.flip,toe=side*lerp(.10,.46,front);
-   const sole=new T.Vector3(kick*.17,.031,side*(lerp(.36,.31,front)+lerp(-.05*tuck,.09*flick,drag))).applyQuaternion(deck);
-   sole.y+=.165+loose*lerp(.24,.30,drag);
-   const turn=new T.Quaternion().setFromEuler(euler.set(.30*kick,-half+toe,kick*.3,'YXZ')).premultiply(deck);
-   if(pushing){
-    if(side===lead){sole.z-=pushing*.03;turn.slerp(q1.identity(),pushing*.9);}
-    else{
-     const st=smoothstep(pushing,0,.62),drive=smoothstep(phase,.29,.72),plant=smoothstep(phase,.21,.34)*(1-smoothstep(phase,.63,.81)),off=smoothstep(phase,.52,.73)*(1-smoothstep(phase,.73,.94));
-     sole.x=lerp(sole.x,-lead*.34,st);sole.z=lerp(sole.z,.25-.72*drive,smoothstep(pushing,0,.81));sole.y=lerp(sole.y+.09*st,0,plant)+.12*off;
-     turn.slerp(q1.setFromEuler(euler.set(.7*off,0,0)),st);
-    }
-   }
-   const ankle=new T.Vector3(0,.10,-.045).applyQuaternion(turn).add(sole);
-   this.reach(leg,ankle,new T.Vector3(side*.42,.05,1).applyQuaternion(turn),turn);
+ /** Turn a bone so its front faces one way and its top leans another, both measured around the body. */
+ private stand(yaw:number,ux:number,uy:number,uz:number,out:T.Quaternion){
+  const up=v1.set(ux,uy,uz).normalize(),front=v2.set(Math.sin(yaw),0,Math.cos(yaw));front.addScaledVector(up,-front.dot(up)).normalize();
+  return out.setFromRotationMatrix(m1.makeBasis(v3.crossVectors(up,front),up,front));
+ }
+ private readonly rq=[0,1,2,3,4,5,6].map(()=>new T.Quaternion());private readonly rv=[0,1,2,3,4,5].map(()=>new T.Vector3());
+ /** Ride the board. Shoes stay glued to the grip unless the deck is going around, and a grab ends with a hand on it. */
+ ride(p:RidePose,speed:number,steer:number,t:number,dt:number,slope=0){
+  const b=this.bone,k=this.skater,[turn,deck,flat,whole,hip,chest,foot]=this.rq,[at,sole,air,goal,grip,wrist]=this.rv;this.actAt+=dt;
+  if(Math.abs(t-this.rodeAt)>.5)k.reset();this.rodeAt=t;k.step(p,speed,steer,t+this.seed,dt);
+  const n=k.now,size=this.root.scale.x,top=board.top/size;
+  turn.setFromAxisAngle(Y,p.yaw);
+  // Carving leans the rider, not the wheels. A ramp tips the board more than it tips him.
+  whole.setFromEuler(euler.set(k.tip+(slope||p.climb)*.42*(slope?1:-1),0,k.roll));
+  deck.setFromEuler(euler.set(p.pitch,p.spin,p.roll,'YXZ')).multiply(q1.setFromAxisAngle(Y,p.seat));
+  flat.copy(turn);
+  // Where the ankles go: on the deck, or following it from just above while it spins.
+  const feet=this.legs.map((leg,i)=>{
+   const o=i?22:28,x=n[o],y=n[o+1],z=n[o+2],glued=(1-p.loose)*k.stuck[i];
+   sole.set(x,y+curl(z)*glued,z).divideScalar(size).applyQuaternion(deck);air.set(x,y,z).divideScalar(size).applyQuaternion(flat);
+   const spot=sole.clone().lerp(air,1-glued);spot.y+=top;
+   const aimed=new T.Quaternion().copy(deck).slerp(flat,1-glued).multiply(foot.setFromEuler(euler.set(n[o+4],n[o+3]-half,n[o+5],'YXZ')));
+   return {leg,spot,aimed,o,i};
   });
-  // Arms counter the shoulders, spread in the air and grab the deck on request.
-  this.arch+=((p.air?1:0)-this.arch)*(1-Math.exp(-dt*12));
-  const flap=Math.sin(t*6.4)*.06*coast,air=this.arch,sw=.38*pushing*Math.cos(pi*phase);
-  this.arm(0,.16+.25*low+sw+bal,.62+.52*air+.30*Math.abs(bal)*3+flap+.18*low,.50-.12*air,0,0);
-  this.arm(1,.16+.25*low-sw-bal,.62+.52*air+.30*Math.abs(bal)*3-flap+.18*low,.50-.12*air,0,0);
-  if(grab>.02){
-   // The lead hand is the one over the leading foot. Reach for the right edge of the deck.
-   const front=lead>0?1:0,i=grip.lead?front:1-front,edge=new T.Vector3(grip.toe*.20*lead,.05,grip.nose*.60).applyQuaternion(deck);edge.y+=.165;
-   this.armTo(i,edge.x,edge.y+.05,edge.z,grab,.4);this.arm(1-i,.3,2.05,.35,0,0,grab*.8);
+  // Hips, then the back in three bends, then the head, which would rather stay level.
+  const ux=n[6],uz=n[7],uy=Math.sqrt(Math.max(.05,1-ux*ux-uz*uz)),bend=(q:T.Quaternion,yaw:number,m:number,side:number)=>{
+   this.stand(yaw-half,ux*m,uy*m+(1-m),uz*m,q);if(side)q.multiply(q2.setFromAxisAngle(v4.set(0,0,1),side));return q.premultiply(turn).premultiply(whole);};
+  bend(hip,n[3],.50,0);bend(chest,n[4],1.32,n[5]);
+  at.set(n[0],n[1]+k.dip,n[2]).divideScalar(size);at.y+=top;at.applyQuaternion(turn).applyQuaternion(whole);
+  const spine=q3.copy(hip).slerp(chest,.52);
+  b.hips.quaternion.copy(hip);b.spine.quaternion.copy(hip).invert().multiply(spine);b.chest.quaternion.copy(spine).invert().multiply(chest);
+  b.hips.position.copy(at);
+  // A knee only bends so far and a leg is only so long.
+  for(let round=0;round<3;round++){let low=0;for(const f of feet){if(p.loose>.5||f.o>=0&&k.stuck[f.i]<.5&&n[f.o+1]>.02)continue;const from=this.at(f.leg.upper,v5),far=f.spot.distanceTo(from),room=f.leg.la+f.leg.lb-.006;if(far>room){const dy=from.y-f.spot.y,flatly=Math.sqrt(Math.max(0,far*far-dy*dy));low=Math.max(low,dy-Math.sqrt(Math.max(.01,room*room-flatly*flatly)));}}if(low<=.0005)break;b.hips.position.y-=low;}
+  const hold=holds[p.grip],firm=smoothstep(p.grab,0,1),hand=hold&&firm>.002?((p.lead>0)===hold.lead?1:0):-1;
+  if(hold&&hand>=0){
+   // The hold, on the board. Fingers wrap the edge from outside, and the wrist sits just past them.
+   const [hx,,hz]=hold.at,end=Math.abs(hz)===1,ex=hx*(board.wide+.004),ez=end?hz*(board.half-.012):hz,s=p.lead,arm=this.arms[hand];
+   grip.set(ex,curl(ez)-(end?.004:.008),ez*s).divideScalar(size).applyQuaternion(deck);grip.y+=top;
+   const palm=v4.set(end?0:-hx,.25,end?-hz*s:0).normalize().applyQuaternion(deck),fingers=air.set(end?0:-hx*.62,-1,end?-hz*s*.62:0).normalize().applyQuaternion(deck);
+   wrist.copy(grip).addScaledVector(fingers,-.092);
+   this.clasp.setFromRotationMatrix(m1.makeBasis(v1.copy(palm).multiplyScalar(-arm.side),v2.copy(fingers).multiplyScalar(-1),v3.crossVectors(v1,v2)));
+   // Fold until the hand gets there. What is left over, the sleeve makes up.
+   for(let round=0;round<5;round++){const from=this.at(arm.upper,goal),miss=from.distanceTo(wrist)-(arm.la+arm.lb)*.985;if(miss<=.001)break;at.subVectors(wrist,from).normalize().multiplyScalar(miss*firm);b.hips.position.add(at);}
   }
-  this.mood=p.locked||p.air?'grit':this.mood==='zap'?'calm':this.mood==='wow'||this.mood==='grit'?'happy':this.mood;
+  b.neck.quaternion.identity();b.head.quaternion.identity();
+  {const yaw=clamp(n[8],n[4]-1.45,n[4]+1.45),q=this.stand(yaw-half,ux*.22,1,uz*.22,q1).multiply(q2.setFromAxisAngle(X,n[9])).premultiply(turn).premultiply(q3.identity().slerp(whole,.35));
+   const local=chest.invert().multiply(q);b.neck.quaternion.identity().slerp(local,.42);b.head.quaternion.copy(b.neck.quaternion).invert().multiply(local);}
+  for(const f of feet){const o=f.i?34:37;goal.set(n[o],n[o+1]+.04,n[o+2]).applyQuaternion(flat);this.reach(f.leg,f.spot,goal.clone(),f.aimed);b[f.i?'toeL':'toeR'].rotation.x=k.stuck[f.i]<.6?-clamp(n[f.o+4],0,.9)*(1-k.stuck[f.i]):0;}
+  // Arms, from the shoulders out. Elbows first, hands follow.
+  this.arms.forEach((a,i)=>{
+   const o=i?10:16,len=a.la+a.lb,from=this.at(a.upper,new T.Vector3());
+   goal.set(n[o+3],n[o+4],n[o+5]).multiplyScalar(len).applyQuaternion(turn).applyQuaternion(whole).add(from);
+   const pole=new T.Vector3(n[o],n[o+1],n[o+2]).applyQuaternion(turn).applyQuaternion(whole);
+   if(i===hand){
+    goal.lerp(wrist,firm);const out=new T.Vector3(hold!.at[0]*.9,.15,(hold!.lead?.5:-.5)*p.lead+hold!.at[2]*.3*p.lead).applyQuaternion(turn);pole.lerp(out,firm);
+    const miss=goal.distanceTo(from)/((a.la+a.lb)*.992),long=clamp(miss,1,1.16);a.lower.position.copy(a.a).multiplyScalar(long);a.end.position.copy(a.b).multiplyScalar(long);
+    const la=a.la,lb=a.lb;a.la*=long;a.lb*=long;this.reach(a,goal,pole);a.la=la;a.lb=lb;
+    this.spin(a.lower,q1).invert().multiply(this.clasp);a.end.quaternion.identity().slerp(q1,firm);
+   }else{a.lower.position.copy(a.a);a.end.position.copy(a.b);this.reach(a,goal,pole);a.end.quaternion.setFromEuler(euler.set(-.12,0,-a.side*.10));}
+  });
+  this.mood=p.locked||p.span?'grit':this.mood==='zap'?'calm':this.mood==='wow'||this.mood==='grit'?'happy':this.mood;
   this.face(t,dt);
  }
+ private readonly clasp=new T.Quaternion();
 }
