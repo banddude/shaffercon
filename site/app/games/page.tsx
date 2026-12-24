@@ -23,7 +23,7 @@ export default function Arcade(){
       <Link className={s.banner} href="/games/day-shift/" prefetch={false}>
         <img alt="An electrician jumps a skateboard over the Shaffer van in Los Angeles" width={1600} height={900} src={withBasePath('/games/covers/day-shift.webp?v=4')} fetchPriority="high" />
         <div><span>Featured · 3D adventure</span><h2 className="sc-display">Day Shift LA</h2>
-          <p>Start as an apprentice, wire homes by hand, pass inspections and earn your own license. Then skate across Los Angeles on the way home.</p>
+          <p>Roam Los Angeles on foot, on a skateboard or in the company van. Or start as an apprentice, wire homes by hand and earn your own license.</p>
           <strong><Play size={16} fill="currentColor"/> <DayShiftLabel/></strong>
         </div>
       </Link>

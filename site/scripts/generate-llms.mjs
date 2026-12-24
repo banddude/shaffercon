@@ -127,7 +127,7 @@ const arcade = [
   "## Free browser games",
   "",
   entry("Electrician arcade", "/games/", "Seven free games for phones and computers. No sign-in required."),
-  entry("Day Shift LA", "/games/day-shift/", "Free 3D electrician game on a simplified Los Angeles map. Start as an apprentice, find faults, wire homes by hand, pass inspections and license exams, then run the shop. Includes a 25-page simplified code book, Ohm’s law and peak demand practice, side gigs and skateboarding."),
+  entry("Day Shift LA", "/games/day-shift/", "Free 3D electrician game on a simplified Los Angeles map. Roam the whole city from the first screen, or start as an apprentice, find faults, wire homes by hand, pass inspections and license exams, then run the shop. Includes a 27-page simplified code book, Ohm’s law and peak demand practice, side gigs and skateboarding."),
   entry("Night Shift LA", "/games/night-shift/", "Free 3D electrician game with five LA rooftops, a daily puzzle and a printable power and energy challenge."),
 ].join("\n");
 landingPages.push(

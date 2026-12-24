@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, MapPinned, Zap } from 'lucide-react';
 import Updates from './Updates';
 import Start from './Start';
+import { deeds } from './deeds';
 import s from './guide.module.css';
 
 const href = '/games/day-shift/';
@@ -55,26 +56,33 @@ export default function GamePage() {
             <p>Hours on the job count toward your license. Pass the state exam to make journey electrician, then become foreman, write your own estimates and pull your own permits. Pass the C-10 exams and the shop is yours, along with the payroll and the rent.</p>
             <p>Along the way you’ll wire a dryer, size a car charger, save a building from a $180,000 upgrade it didn’t need and find out who keeps leaving all that pink tape.</p>
             <h3>Off the clock</h3>
-            <p>The whole city is open. Somebody under a blue exclamation point needs a hand: a coffee cart with no power, a busker with a dead amp, a shed with very big plans. Drive the van, rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
+            <p>Press Free roam on the first screen and the whole city is yours, no job required. Walk it, skate it or take the van. The traffic is real, and it has opinions. A day takes about eighteen minutes, so stick around for the sunset, the city lights and, once in a while, actual rain.</p>
+            <p>If you want something dumb to do, the LA list has {deeds.length} ideas. Take the van off a ramp. Pop a fire hydrant. Wait for a walk signal, like nobody in Los Angeles ever has. Each one pays. When you find a good spot, open the camera, strike a pose, pick your light and send somebody a postcard.</p>
+            <p>Somebody under a blue exclamation point needs a hand: a coffee cart with no power, a busker with a dead amp, a shed with very big plans. You can also rescue a dog named Pancake, steer a swan boat in Echo Park or run a taco cart. Side gigs like <a href="#shop">Bend Bench</a>, <a href="#lake">Charge Rush</a>, <a href="#downtown">Blackout Detective</a> and <a href="#tacos">Taco Break</a> pay cash and count toward your license too.</p>
             <div className={s.tip}>
               <MapPinned size={22} aria-hidden="true" />
-              <p><strong>Want the skateboard?</strong> Finish your first job. Jo has her nephew’s old one, and he’s a dentist now. To borrow one right now, open <a href="#skate">Free skate</a>.</p>
+              <p><strong>Want the skateboard?</strong> Free roam comes with one. In the story, finish your first job. Jo has her nephew’s old one, and he’s a dentist now. To practice on the rails, open <a href="#skate">Free skate</a>.</p>
             </div>
             <Updates/>
           </div>
           <div>
             <h3>How to play</h3>
-            <p>Drag anywhere on the left side of the screen to move, or tap a street to walk there. The blue pin marks today’s job. In a room, tap anything to walk over and use it. On the workbench your finger is your hand: drag wires, tap screws, hold to tighten.</p>
+            <p>Drag anywhere on the left side of the screen to move, or tap a street to walk there. Drag the right side to look around and pinch to zoom. The blue pin marks today’s job. In a room, tap anything to walk over and use it. On the workbench your finger is your hand: drag wires, tap screws, hold to tighten.</p>
             <dl className={s.controls}>
               <div><dt>Move or steer</dt><dd><kbd>WASD</kbd> or arrow keys</dd></div>
+              <div><dt>Run</dt><dd>Hold <kbd>Shift</kbd></dd></div>
+              <div><dt>Look around</dt><dd>Drag the mouse, scroll to zoom</dd></div>
               <div><dt>Talk, knock or use</dt><dd><kbd>E</kbd></dd></div>
               <div><dt>Call, enter or exit the van</dt><dd><kbd>V</kbd></dd></div>
+              <div><dt>Slide the van, or honk</dt><dd>Hold <kbd>Space</kbd>, or <kbd>H</kbd></dd></div>
               <div><dt>Jump, ollie or boost in a rally</dt><dd><kbd>Space</kbd></dd></div>
               <div><dt>Skate after unlocking the board</dt><dd><kbd>B</kbd></dd></div>
+              <div><dt>Take a picture</dt><dd><kbd>F</kbd></dd></div>
               <div><dt>Side gigs</dt><dd><kbd>G</kbd></dd></div>
               <div><dt>Open the city map</dt><dd><kbd>M</kbd></dd></div>
               <div><dt>Pause</dt><dd><kbd>P</kbd></dd></div>
             </dl>
+            <p>Got a game controller? Plug it in. The left stick moves, the right stick looks and the buttons do the rest.</p>
             <h3>Your first grind</h3>
             <p>There’s one skateboard on the screen, and it’s the only button you need. Tap it to ollie. Swipe the bottom half to flip it off the tail, or the top half to pop off the nose. Hold it to load up a bigger jump. Keep holding to roll away in a manual.</p>
             <p>Jump at any curb, bench, planter, ledge or rail and the board finds the edge. In the air, swipe to choose how you land on it: down for a 5-0, up for a nosegrind, sideways for a slide, corners for smiths, feebles and crooked grinds. Keep the needle in the middle with the stick.</p>

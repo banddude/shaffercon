@@ -1,6 +1,6 @@
 // A game controller, if somebody brought one. The left stick walks, the right one looks and
 // the buttons press the same keys a keyboard would, so every screen already knows them.
-const keys:Record<number,string>={0:'Space',1:'Escape',2:'KeyE',3:'KeyV',5:'KeyB',6:'KeyH',7:'ShiftLeft',8:'KeyM',9:'KeyP',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'};
+const keys:Record<number,string>={0:'Space',1:'Escape',2:'KeyE',3:'KeyV',4:'KeyF',5:'KeyB',6:'KeyH',7:'ShiftLeft',8:'KeyM',9:'KeyP',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'};
 const soft=(v:number)=>{const a=Math.abs(v);return a<.16?0:Math.sign(v)*(a-.16)/.84;};
 export class Pad{
  x=0;z=0;rx=0;ry=0;private held=new Map<number,string>();
