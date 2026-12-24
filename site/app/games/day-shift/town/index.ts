@@ -14,6 +14,8 @@ import {dice,M,Mason,W,S,type P} from './mason';
 import {Plants,Turf,type Tree} from './plants';
 import {sky} from './sky';
 import {carBody} from './vehicles';
+import {banks} from '../fishing';
+import {bankSign} from './magnet';
 import {DIP,edges,flowers,furniture,markings,ponds,poleTop,riverbed,trunk,yard} from './streetside';
 
 export {setDay,shared,DIP};
@@ -71,6 +73,7 @@ export function streets(scene:T.Scene,r:T.WebGLRenderer){
  for(const l of town)raise(l,pick(l.x,l.z));
  markings(pick);riverbed(ground);ponds(ground);edges(ground);
  for(const s of skateSolids())if(s.kind!=='palm'&&s.kind!=='tree'&&s.kind!=='hydrant')furniture(pick(s.x,s.z),s);
+ for(const q of banks())bankSign(pick(q.x,q.z),q.x,q.z,q.face);
  // Mostly palms. It is Los Angeles. But some streets got jacarandas, and in spring nobody complains.
  const trees:Tree[]=skateSolids().filter(s=>s.kind==='palm'||s.kind==='tree').map((s,i)=>s.kind==='palm'&&i*7919%10>2?{x:s.x,z:s.z,h:s.height*1.28+(i%7===0?2.4:0),kind:'palm',seed:i}:{x:s.x,z:s.z,h:s.kind==='palm'?4.4+i%5*.4:s.height*1.12,kind:'tree',seed:i});
  for(const t of trees)if(t.kind==='tree')trunk(pick(t.x,t.z),t.x,t.z,t.h);

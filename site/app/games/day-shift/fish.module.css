@@ -1,0 +1,38 @@
+/* Magnet fishing. */
+.fish{position:absolute;inset:0;--pin:0;--zone:.5;--size:.3;--reel:0;color:var(--paper);touch-action:none}
+.water{position:absolute;inset:0;touch-action:none}
+.head{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.head button{pointer-events:auto;border:0;color:var(--paper);background:var(--glass);display:flex;align-items:center;gap:.65rem;min-height:56px;padding:.45rem 1rem .45rem .85rem;border-radius:1.1rem;text-align:left}
+.head button>svg{flex:none;color:color-mix(in srgb,var(--primary) 66%,var(--paper))}
+.head span{line-height:1.2}.head small{display:block;font-size:.8rem;font-weight:650;opacity:.84}.head b{font-size:1.02rem;font-weight:790}
+.head .x{width:50px;min-height:50px;padding:0;border-radius:50%;justify-content:center}.head .x>svg{color:inherit}
+.gauge{position:absolute;right:calc(var(--right) + 6px);top:50%;translate:0 -56%;width:46px;height:min(46%,21rem);border-radius:16px;background:var(--glass);border:3px solid var(--paper);overflow:hidden;pointer-events:none;transition:opacity .2s}
+.fish:is([data-phase=fly],[data-phase=sink]) .gauge{opacity:.35}
+/* The good part, and the line that has to stay in it. */
+.gauge i{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:bottom;background:var(--primary)}
+.fish[data-phase=aim] .gauge i{transform:scaleY(var(--pin))}
+.fish:not([data-phase=aim]) .gauge i{height:calc(var(--size)*100%);bottom:calc((var(--zone) - var(--size)/2)*100%);background:color-mix(in srgb,var(--primary) 74%,transparent)}
+.fish[data-on=true] .gauge i{background:var(--primary)}
+.gauge b{position:absolute;left:0;right:0;height:8px;margin-bottom:-4px;bottom:calc(4px + var(--pin)*(100% - 8px));background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+.gauge u{display:none}
+.bottom{position:absolute;left:var(--left);right:var(--right);bottom:var(--bottom);display:flex;flex-direction:column;align-items:center;gap:.7rem;pointer-events:none}
+.bottom p{margin:0;padding:.5rem .95rem;border-radius:1rem;background:var(--paper);color:var(--ink);font-weight:740;font-size:1rem;line-height:1.3;text-align:center;text-wrap:balance}
+.big{pointer-events:auto;position:relative;overflow:hidden;width:min(100%,24rem);min-height:84px;border:0;border-radius:1.5rem;background:var(--primary);color:var(--paper);font-weight:840;font-size:1.55rem;touch-action:none}
+.big span{position:relative}.big u{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 34%,transparent);transform-origin:left;transform:scaleX(var(--reel))}
+.big[data-quiet=true]{background:var(--glass)}
+.fish[data-phase=pull] .big{background:color-mix(in srgb,var(--primary) 62%,var(--ink))}.fish[data-phase=pull] .big u{background:var(--primary)}
+.card{position:absolute;left:var(--left);right:var(--right);bottom:var(--bottom);margin:0 auto;width:min(calc(100% - var(--left) - var(--right)),28rem);padding:1.1rem 1.2rem 1.15rem;border-radius:1.6rem;background:var(--paper);color:var(--ink);box-shadow:0 12px 44px color-mix(in srgb,var(--ink) 42%,transparent);animation:rise .32s cubic-bezier(.2,1.35,.4,1) both}
+.card small{display:block;font-size:.88rem;font-weight:770;color:var(--primary)}
+.card h2{margin:.15rem 0 .3rem;font-size:clamp(1.8rem,8vmin,2.4rem);line-height:1.02;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}.card h2 em{font-style:normal;white-space:nowrap;color:var(--primary)}
+.card p{margin:0;font-size:1.06rem;font-weight:570;line-height:1.4;color:var(--ink)}
+.card>div{display:flex;gap:.6rem;margin-top:.95rem}
+.card button{min-height:56px;padding:.6rem 1.3rem;border:0;border-radius:1.05rem;background:var(--soft);color:var(--ink);font-weight:780;font-size:1.02rem}.card .main{flex:1;background:var(--primary);color:var(--paper);font-weight:820;font-size:1.1rem}
+.shelf{position:absolute;left:var(--left);right:var(--right);bottom:var(--bottom);margin:0 auto;max-width:30rem;max-height:62%;overflow:auto;padding:1rem;border-radius:1.6rem;background:var(--paper);color:var(--ink);touch-action:pan-y}
+.shelf ul{list-style:none;margin:0 0 .8rem;padding:0;display:flex;flex-wrap:wrap;gap:.42rem}
+.shelf li{padding:.45rem .8rem;border-radius:.85rem;background:var(--soft);color:var(--mute);font-weight:680;font-size:.95rem;line-height:1.25}.shelf li[data-done=true]{background:var(--primary);color:var(--paper);font-weight:760}
+.shelf button{width:100%;min-height:50px;border:0;border-radius:1rem;background:var(--soft);color:var(--ink);font-weight:780;font-size:1rem}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96)}}
+@media(max-height:540px) and (orientation:landscape){
+ .gauge{top:calc(var(--top) + 60px);bottom:calc(var(--bottom) + 126px);height:auto;translate:none}.bottom{left:auto;width:min(46%,22rem);align-items:flex-end}.big{min-height:66px}.card{margin:0 0 0 auto;width:min(48%,26rem)}
+}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}

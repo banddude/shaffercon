@@ -5,6 +5,7 @@ import type {Rig} from './skateCollision';
 import {deedOf,deeds,type Deed} from './deeds';
 import {peel,tape,tapePay,tapePrize} from './tape';
 import {Lifts,type Paid} from './lifts';
+import {catches,Fishing,nearBank} from './fishing';
 import {reached,skateList} from './skateList';
 import {clear,nearby,clamp,distance,path,visible,type Point,recoverPosition,vanRadius} from './travel';
 import type {Folk} from './company/favors';
@@ -20,7 +21,7 @@ type Log={
   lab:null|{seed:number;text?:string};onLab:boolean;lessons:number;
   jam:Jam|null;high:number;spots:string[];trickBook:number[];switched:boolean;
   fixes:number;call:null|{seed:number;text?:string};onCall:boolean;
-  goals:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
+  goals:string[];/** What came out of the water. */fish:string[];/** People driven around town, and every star they ever gave. */lifts:{n:number;stars:number};coach:number;tape:number[];/** Ramps jumped in the van. */air:string[];/** The LA list: finished, and how far along the rest are. */list:string[];tally:Record<string,number>;/** What the company van looks and sounds like. */rig:VanRig;
   records:RaceRecord[];scores:Record<string,number>;rally:RaceSave|null;
 };
 const knownSpots=new Set(skateLines().map(r=>r.id));
@@ -62,7 +63,7 @@ function read(raw?:string|null):Log{
  const stuck=Array.isArray(value?.tape)?tape.map((_,i)=>i).filter(i=>value!.tape.includes(i)):[];
  const air=Array.isArray(value?.air)?ramps.map(r=>r.id).filter(id=>value!.air.includes(id)):[];
  const list=Array.isArray(value?.list)?deeds.map(d=>d.id).filter(id=>value!.list.includes(id)):[],tally=Object.fromEntries(deeds.filter(d=>amount(value?.tally?.[d.id])>0).map(d=>[d.id,amount(value!.tally[d.id])]));
- return {rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
+ return {fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
 export class Adventure extends City{
@@ -296,6 +297,12 @@ export class Adventure extends City{
  }
  private countAt=0;
  private recount(){if(this.time<this.countAt||this.race||this.jam)return;this.countAt=this.time+.7;for(const id of ['stops','tape','rails','ramps','help','swan','dog'])this.settle(id);}
+ /** A magnet, a rope and a lot of water. */
+ fishing:Fishing|null=null;/** A thumb is on the rope. */tugging=false;
+ get bank(){return this.data.ride!=='foot'||this.boating||this.race||this.jam?null:nearBank(this.player);}
+ startFishing(){const b=this.bank;if(!b)return false;this.stop();this.data.position={x:b.x,z:b.z};this.data.angle=b.face;this.stop();this.fishing=new Fishing(b,()=>this.log.fish);return true;}
+ /** Into the bucket it goes. Selling scrap to Larry is legal. */
+ land(){const c=this.fishing?.catch;if(!c)return;if(!this.log.fish.includes(c.id))this.log.fish.push(c.id);this.data.money+=c.pay;if(this.home)this.home.money=this.data.money;this.deed('fish');if(this.log.fish.length===catches.length)this.deed('fishall');this.save();}
  /** People who think the van is a taxi, and the ones who just got out. */
  lifts=new Lifts();dropped:Paid[]=[];
  /** The line on the road to the drop-off. */

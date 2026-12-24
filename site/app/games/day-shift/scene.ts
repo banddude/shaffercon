@@ -4,6 +4,7 @@ import {castLook,stranger,dress,me,type Me} from './crew/looks';
 import {Extra} from './crew/extra';
 import type {Stage} from './site/stage';
 import type {Bench} from './bench/bench';
+import type {Tackle} from './town/tackle';
 import {beam,helpSprite,makeCart} from './carts';
 import {discard} from './site/clay';
 import type {Folk} from './company/favors';
@@ -298,6 +299,9 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   d.bolt+=dt;d.flash=d.bolt<1.1?.34*Math.min(1,d.bolt*16)*Math.exp(-d.bolt*5)*(1+.5*Math.sin(d.bolt*34)*Math.exp(-d.bolt*6)):0;if(d.boom>0){d.boom-=dt;if(d.boom<=0)fuss.push({kind:'thunder',force:.55+Math.random()*.45});}
   shared.uRain.value=d.rain;shared.uWet.value=d.wet;shared.uFlash.value=d.flash;kicked.soaked=d.wet>.45;
  }
+ // Magnets, ropes and other people's toasters.
+ let tackle:Tackle|undefined;const cast={at:new T.Vector3(),to:new T.Vector3(),front:false,on:false};
+ function equip(m:typeof import('./town/tackle')){if(tackle)return;tackle=new m.Tackle();scene.add(tackle.group);live(tackle.group);}
  const sky=new Overhead();scene.add(sky.group);
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
@@ -370,6 +374,15 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
       if(Math.abs(camera.fov-46)>.05){camera.fov=46;camera.updateProjectionMatrix();}
       const f=shot.frame;if(f){const x=(.5-f.x)*W,y=(.5-f.y)*H,v=camera.view;if(!v?.enabled||v.offsetX!==x||v.offsetY!==y||v.width!==W||v.height!==H)camera.setViewOffset(W,H,x,y,W,H);}
      }
+   }else if(game.fishing){
+     // Over the shoulder while it is in the water. Then from out on the water, for the photo.
+     const f=game.fishing,b=f.bank,sx=Math.sin(b.face),sz=Math.cos(b.face),front=f.phase==='got'||f.phase==='none',tall=clamp(1.15-camera.aspect,0,.65),cut=!cast.on||cast.front!==front;
+     if(front){const d=2.7+tall*1.9,turn=.30+.10*Math.sin(f.t*.5),cx=Math.sin(b.face+turn),cz=Math.cos(b.face+turn),off=camera.aspect>1?.86:0;eye.set(b.x+cx*d+cz*off,1.42,b.z+cz*d-cx*off);target.set(b.x+sx*.16-sz*.12+cz*off,1.04-tall*.62,b.z+sz*.16+sx*.12-cx*off);}
+     else{const d=3.5+tall*.6,q=1.05-tall*.7,out=f.phase==='aim'?lerp(b.near,b.far,.45):f.phase==='pull'?lerp(f.out,1.6,f.reel*.7):f.out,back=backup(b.x,b.z,-sx,-sz,d,1.3,2.6)/d;eye.set(b.x-sx*d*back-sz*q,b.low*.25+2.45+(1-back)*.9,b.z-sz*d*back+sx*q);const ahead=d*back+out*.62;
+      // Low enough to see the water, high enough to keep the hard hat in the picture.
+      target.set(b.x+sx*out*.62,eye.y-ahead*Math.tan((b.low<-1?.39:.35)-(b.low<-1?.09:-.05)*tall),b.z+sz*out*.62);}
+     const k=cut?1:1-Math.exp(-dt*3.2);cast.at.lerp(eye,k);cast.to.lerp(target,k);cast.front=front;cast.on=true;
+     camera.position.copy(cast.at);camera.lookAt(cast.to);const fov=front?44:54;if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }else if(intro){
      camera.position.set(shop.x+4.1,2.62,shop.z+11.65);camera.lookAt(shop.x-.07,1.37,shop.z+5.5);
    }else{
@@ -422,7 +435,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
    }
-   if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
+   if(!game.fishing)cast.on=false;if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
    const hub=shot?.van?a.van:p;first=false;lastTitle=intro;town.step(hub.x,hub.z,t);
    for(const plot of plots){
     const {x,z}=plot.position;
@@ -446,8 +459,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    if(down){if(actor.act!=='slam')actor.play('slam','wow');actor.update(t,dt,0);}
    else if(riding){if(actor.act!=='none')actor.play('none','calm');actor.ride(style,game.speed,clamp(game.steer,-1,1),t,dt);}
    else if(game.boating){actor.play('sit');actor.update(t,dt,0);}
-   else{if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
-   actor.gaze=selfie&&!down?camera.position:null;posed=selfie;
+   else{const f=game.fishing;actor.root.rotation.x=tackle?.pose(f,actor,t,dt,game.tugging)??0;if(f){}else if(selfie&&shot.pose)actor.play(...shot.pose);else if(actor.act==='sit'||actor.act==='slam'||posed)actor.play('none','calm');actor.update(t,dt,intro||selfie?0:game.speed,game.jump>0?1-game.jump/.62:-1);}
+   actor.gaze=selfie&&!down?camera.position:game.fishing&&tackle?cast.front?camera.position:tackle.spot:null;posed=selfie;tackle?.step(game.fishing,actor,t,dt,kicked,game.tugging);
    // Anything loose on the sidewalk finds out who is coming.
    if(!intro&&!game.boating&&!game.flight&&!race){
     const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
@@ -605,11 +618,14 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
   camera.fov=fov;camera.aspect=aspect;was=-1;return c;
  }
  /** The camera, the dust and the sidewalk react to what the board just did. */
+ /** Everybody close enough to have seen the last trick. */
  function react(f:Fx,t:number){
+   let fans=0;if(f.kind==='bank'&&f.power>=3&&!game.jam)for(const w of walkers)if(w.npc.root.visible&&distance(w.npc.root.position,game.player)<24){w.npc.play((['cheer','thumbs','wave'] as const)[fans++%3],'happy');w.busy=t+2.3;}
    if(f.kind==='land'||f.kind==='slam'||f.kind==='rail'){
      jolt=Math.min(1.5,f.kind==='slam'?1.4:f.kind==='rail'?.4:.28*f.power);if(f.kind!=='rail')kicked.burst(game.player.x,game.lift,game.player.z,f.kind==='slam'?1:.4+.15*f.power);
    }
    if(f.kind==='slam')shout('bail',t,14,'facepalm');else if(f.kind==='bank'&&f.power>=4)shout('combo',t,16,'cheer');else if((f.kind==='rail'||f.kind==='over')&&t>quiet-4&&Math.random()<.4)shout('skate',t,11,'point');
+   return fans;
  }
  function pick(x:number,y:number):Point|null{
    const b=canvas.getBoundingClientRect();
@@ -648,5 +664,5 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{spotted,still,knocks,fuss,honks,paid,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{equip,plunk:()=>{if(game.fishing)tackle?.splash(game.fishing,kicked);},spotted,still,knocks,fuss,honks,paid,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

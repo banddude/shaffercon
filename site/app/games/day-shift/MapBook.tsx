@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, Check, ChevronRight, Crosshair, MapPinned, Truck, X, Zap } from 'lucide-react';
+import { ArrowUp, Check, ChevronRight, Crosshair, Magnet, MapPinned, Truck, X, Zap } from 'lucide-react';
 import { roads, places, lakes, parks, river, HALF_W, HALF_H, fromLatLng } from './cityMap';
 import {town} from './infill';
 import s from './mapBook.module.css';
@@ -15,6 +15,8 @@ type Props = Position & {
   visited: string[];
   notes: Record<string,string>;
   extras?: (Position & { name: string })[];
+  /** Good places to throw a magnet. */
+  water?: (Position & { short: string })[];
   /** People on the sidewalk who could use a hand. */
   folk?: (Position & { name: string; wants?: string })[];
   route?: Position[];
@@ -84,12 +86,12 @@ const Streets = memo(function Streets({ mini }: { mini: boolean }) {
   </>;
 });
 
-type Mark = Position & { point:Position; color:string; label:string; kind:'player'|'van'|'stop'|'extra'|'folk' };
+type Mark = Position & { point:Position; color:string; label:string; kind:'player'|'van'|'stop'|'extra'|'folk'|'water' };
 
 // Keep touch targets separate, especially downtown. A leader preserves the
 // real location whenever a badge must move to make space for another one.
 function markers(props:Props,spacing:number) {
-  const {mini,van,active,completed,visited,extras,folk} = props;
+  const {mini,van,active,completed,visited,extras,folk,water} = props;
   const marks:Mark[]=[];
   function add(point:Position,kind:Mark['kind'],color:string,label='') {
     let {x,z}=point;
@@ -114,6 +116,7 @@ function markers(props:Props,spacing:number) {
   if(dist(props,van)>(mini?10:2.5))add(van,'van',blue);
   extras?.forEach((p,i)=>add(p,'extra',hot,String.fromCharCode(65+i)));
   folk?.forEach(p=>add(p,'folk',hot,'!'));
+  water?.forEach(p=>add(p,'water',hot));
   places.forEach((p,i)=>{
     const color=active===p.id?gold:completed.includes(p.id)?mint:visited.includes(p.id)?blue:paper;
     add(p,'stop',color,String(i+1));
@@ -219,6 +222,10 @@ function Atlas({props,marks,px}:{props:Props;marks:Mark[];px:number}) {
             <circle r={mini?5:7}/>
             <text textAnchor="middle" y={mini?3.1:4.2} fontSize={mini?8.6:12} fontWeight="900" fill={blue} stroke="none">!</text>
           </>}
+          {kind==='water' && <>
+            <circle r={mini?4.4:6.4}/>
+            <path d={mini?'M-1.9 2.2v-2.4a1.9 1.9 0 0 1 3.8 0v2.4':'M-2.7 3.2v-3.4a2.7 2.7 0 0 1 5.4 0v3.4'} fill="none" stroke={blue} strokeWidth={mini?1.5:2.1}/>
+          </>}
           {kind==='van' && <>
             <rect x="-7" y="-6" width="14" height="12" rx="3"/>
             <path d="M-5-3h6v5h-6ZM2-2H4L5 0v2H2Z" fill={ink} stroke="none"/>
@@ -235,7 +242,7 @@ function Atlas({props,marks,px}:{props:Props;marks:Mark[];px:number}) {
 }
 
 export default function MapBook(props: Props) {
-  const { active, completed, visited, notes, extras, folk, mini, onExit, onSelect } = props;
+  const { active, completed, visited, notes, extras, folk, water, mini, onExit, onSelect } = props;
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const heading = useId();
@@ -298,6 +305,7 @@ export default function MapBook(props: Props) {
           <p className={s.target}><Crosshair size={18} aria-hidden="true"/>{target ? 'Tracking ' + target.name : 'Pick a stop to track'}</p>
           {extras?.map((stop,i)=><p key={i} className={s.extra}><b>{String.fromCharCode(65+i)}</b>{stop.name}</p>)}
           {folk?.map(p=><p key={p.name} className={s.extra}><b>!</b>{p.name} {p.wants??'needs a hand'}</p>)}
+          {!!water?.length && <p className={s.extra}><b><Magnet size={15} strokeWidth={2.8} aria-hidden="true"/></b>Magnet fishing: {water.map(p=>p.short).join(', ')}</p>}
           {places.map((p,i)=>{
             const current=p.id===active, complete=completed.includes(p.id), seen=visited.includes(p.id);
             return <button key={p.id} type="button" onClick={()=>onSelect(p.id)} className={s.job}

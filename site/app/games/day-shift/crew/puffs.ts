@@ -8,7 +8,7 @@ type Ink=readonly [number,number,number];
 const tone:Record<Ground,Ink>={stone:[.86,.78,.66],wood:[.80,.68,.52],tile:[.92,.92,.90],grass:[.60,.66,.36]},rubber:Ink=[.90,.90,.92],WATER:Ink=[.80,.93,1.04];
 type Light={uSun:{value:T.Vector3};uSunC:{value:T.Vector3};uSkyC:{value:T.Vector3}};
 const indoors:Light={uSun:{value:new T.Vector3(.4,.8,.45)},uSunC:{value:new T.Vector3(1.5,1.4,1.25)},uSkyC:{value:new T.Vector3(.5,.51,.54)}};
-type Puff={x:number;y:number;z:number;vx:number;vy:number;vz:number;age:number;life:number;size:number;ink:Ink;a:number;seed:number;/** How hard it falls. Smoke doesn't. */fall?:number};
+type Puff={/** What it can't fall through. */floor?:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;age:number;life:number;size:number;ink:Ink;a:number;seed:number;/** How hard it falls. Smoke doesn't. */fall?:number};
 export class Puffs{
  /** Raining: boots throw water instead of dust. */
  soaked=false;
@@ -48,19 +48,25 @@ void main(){float r=length(vP),a=atan(vP.y,vP.x),lump=.10*sin(a*3.+vS)+.07*sin(a
   this.add({x:x+(Math.random()-.5)*.24,y:.16,z:z+(Math.random()-.5)*.24,vx:vx*.24+(Math.random()-.5)*.9,vy:.55+Math.random()*.8,vz:vz*.24+(Math.random()-.5)*.9,life:.8+Math.random()*.8*k,size:.42+.62*k*Math.random(),ink:rubber,a:.30+.18*k});
  }
  /** What comes off a tire in the rain. */
- spray(x:number,z:number,vx:number,vz:number,k:number){
-  this.add({x:x+(Math.random()-.5)*.3,y:.10,z:z+(Math.random()-.5)*.3,vx:vx*.30+(Math.random()-.5)*1.5,vy:.8+Math.random()*1.9*k,vz:vz*.30+(Math.random()-.5)*1.5,life:.26+Math.random()*.26,size:.09+.20*k*Math.random(),ink:WATER,a:.34+.20*k,fall:5.5});
+ spray(x:number,z:number,vx:number,vz:number,k:number,low=0){
+  this.add({floor:low,x:x+(Math.random()-.5)*.3,y:low+.10,z:z+(Math.random()-.5)*.3,vx:vx*.30+(Math.random()-.5)*1.5,vy:.8+Math.random()*1.9*k,vz:vz*.30+(Math.random()-.5)*1.5,life:.26+Math.random()*.26,size:.09+.20*k*Math.random(),ink:WATER,a:.34+.20*k,fall:5.5});
  }
  /** A hydrant with its hat off. */
  water(x:number,y:number,z:number,k:number){
   const a=Math.random()*6.3,core=Math.random()<.55,out=core?Math.random()*.35:.5+Math.random()*1.3;this.add({x:x+Math.cos(a)*.05,y,z:z+Math.sin(a)*.05,vx:Math.cos(a)*out,vy:(core?11.4+Math.random()*1.8:8.6+Math.random()*2.6)*Math.sqrt(k),vz:Math.sin(a)*out,life:(core?1.45:1.3)+Math.random()*.35,size:core?.24+Math.random()*.12:.15+Math.random()*.22,ink:WATER,a:core?.85:.6,fall:13.5});
  }
+ /** Something big went in the water. */
+ splash(x:number,y:number,z:number,k:number){
+  for(let i=0;i<34;i++){const a=i/34*6.28+Math.random()*.2,ring=i%2,out=ring?1.5+Math.random()*.7:.25+Math.random()*.7;this.add({floor:y,x:x+Math.cos(a)*.10,y:y+.05,z:z+Math.sin(a)*.10,vx:Math.cos(a)*out,vy:(ring?1.5+Math.random()*.9:3+Math.random()*2.1)*k,vz:Math.sin(a)*out,life:(ring?.55:.95)+Math.random()*.25,size:.07+Math.random()*.11,ink:WATER,a:.8,fall:9});}
+ }
+ /** One drop, on its way back. */
+ drop(x:number,y:number,z:number){this.add({x,y,z,vx:0,vy:-.3,vz:0,life:.40+Math.random()*.2,size:.013+Math.random()*.012,ink:WATER,a:.8,fall:9});}
  tick(dt:number){
   let i=0;const p4=this.pos.array as Float32Array,i4=this.ink.array as Float32Array,s1=this.seed.array as Float32Array;
   this.list=this.list.filter(p=>(p.age+=dt)<p.life);
   for(const p of this.list){
    const k=p.age/p.life;if(p.fall)p.vy-=p.fall*dt;else{const drag=Math.exp(-dt*3.6);p.vx*=drag;p.vz*=drag;p.vy*=Math.exp(-dt*2.2);}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
-   const size=p.fall?p.size*(.42+.95*k):p.size*(.35+1.05*Math.pow(k,.45));p4.set([p.x,Math.max(p.y,size*.55),p.z,size],i*4);i4.set([p.ink[0],p.ink[1],p.ink[2],p.a*(p.fall?Math.min(1,k*14)*(1-k*k*k):Math.min(1,k*9)*(1-k)*(1-k*.35))],i*4);s1[i]=p.seed;i++;
+   const size=p.fall?p.size*(.42+.95*k):p.size*(.35+1.05*Math.pow(k,.45));p4.set([p.x,Math.max(p.y,(p.floor??0)+size*.55),p.z,size],i*4);i4.set([p.ink[0],p.ink[1],p.ink[2],p.a*(p.fall?Math.min(1,k*14)*(1-k*k*k):Math.min(1,k*9)*(1-k)*(1-k*.35))],i*4);s1[i]=p.seed;i++;
   }
   this.g.instanceCount=i;this.mesh.visible=i>0;if(i)for(const a of [this.pos,this.ink,this.seed])a.needsUpdate=true;
  }

@@ -26,6 +26,8 @@ export const deeds:Deed[]=[
  {id:'rain',title:'Get rained on',how:'Wait for it. It does happen.',line:'Half the city called in sick.',pay:20,need:1},
  {id:'lift',title:'Give 5 people a lift',how:'In the van. Somebody will yell “Taxi!” Stop next to them.',line:'It says Shaffer on the side. Nobody reads.',pay:60,need:5},
  {id:'nana',title:'Get 5 stars from Nana Dot',how:'Give her a lift. She doesn’t like it slow.',line:'She told bingo. All of bingo wants a turn.',pay:50,need:1},
+ {id:'fish',title:'Magnet fish 5 things',how:'Echo Park, the reservoir or the river. Look for the magnet sign.',line:'Everything you own is a little bit wet now.',pay:40,need:5},
+ {id:'fishall',title:'Fish out all 20 things',how:'Some of it only comes up when you throw far',line:'The water looks taller. It’s empty.',pay:200,need:1},
  {id:'dog',title:'Find Pancake',how:'Ask Kai at Union Station',line:'Good dog. Best dog.',pay:40,need:1},
  {id:'ramps',title:'Jump all 6 ramps',how:'In the van. Shop, Frogtown, Echo Park, Elysian, Griffith, Market',line:'The ladder is still up there. Incredible.',pay:100,need:6},
  {id:'clean',title:'Drive half a mile clean',how:'Don’t hit anything. You can do it. Probably.',line:'Somebody tell the insurance company.',pay:50,need:800},

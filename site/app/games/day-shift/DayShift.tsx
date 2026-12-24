@@ -2,7 +2,7 @@
 
 import {useEffect,useReducer,useRef,useState,type CSSProperties,type PointerEvent} from 'react';
 import Link from 'next/link';
-import {Anchor,ArrowRight,ListChecks,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
+import {Anchor,ArrowRight,ListChecks,Magnet,Megaphone,Tornado,Backpack,BookOpen,LogOut,Moon,PawPrint,Sun,Camera,Check,Cloud,ChevronLeft,Compass,DoorOpen,Phone,Footprints,MapPinned,MessageCircle,MoveUp,Radio,Navigation2,Pause,Play,Truck,Volume2,VolumeX,X,Zap} from 'lucide-react';
 import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
@@ -16,6 +16,7 @@ import type PostcardType from './Postcard';
 import type {Lift,Paid} from './lifts';
 import {LiftChip,LiftDone} from './LiftBits';
 import type KitType from './Kit';
+import type FishType from './Fish';
 import type {OpsView as OpsViewType} from './company/OpsView';
 import {part} from './part';
 import type {Knock} from './town/clutter';
@@ -38,6 +39,7 @@ import {favors} from './company/favors';
 import type {Extra} from './Bonus';
 import {gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
 import {distance,path,type Point,clear} from './travel';
+import {banks} from './fishing';
 import {places,byId,streetAt} from './cityMap';
 import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
@@ -56,7 +58,7 @@ import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
 // Everything that is not the city itself arrives after the city does.
-const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Postcard=part<Parameters<typeof PostcardType>[0]>(()=>import('./Postcard')),Kit=part<Parameters<typeof KitType>[0]>(()=>import('./Kit')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
+const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Postcard=part<Parameters<typeof PostcardType>[0]>(()=>import('./Postcard')),Kit=part<Parameters<typeof KitType>[0]>(()=>import('./Kit')),Fish=part<Parameters<typeof FishType>[0]>(()=>import('./Fish')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
  OpsView=part<Parameters<typeof OpsViewType>[0]>(()=>import('./company/OpsView').then(m=>({default:m.OpsView})),'story'),Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
@@ -67,8 +69,8 @@ const palette={
 } as CSSProperties;
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
-type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];paid?:Paid[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type Screen=Extra|'fish'|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
+type World={equip?:(m:typeof import('./town/tackle'))=>void;plunk?:()=>void;warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];paid?:Paid[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>number;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -99,6 +101,8 @@ export default function DayShift({auto}:{auto?:string}){
  const open=screen!=='title';
  const [task,setTask]=useState<{seed:number;text?:string}|null>(null);
  const [banner,setBanner]=useState<Banner|null>(null),bannerId=useRef(0);
+ const [feat,setFeat]=useState<{id:number;title:string;sub:string;pay:number}|null>(null);
+ const featAt=useRef(0),stunt=(title:string,sub:string,pay:number)=>{game.data.money+=pay;ops.sync();featAt.current=performance.now()+2350;setFeat({id:++bannerId.current,title,sub,pay});audio.tool('great');};
  const flash=(title:string,sub?:string)=>setBanner({id:++bannerId.current,title,sub});
  const [won,setWon]=useState<{id:number;d?:Deed;lift?:Paid}|null>(null),wonAt=useRef(0),riding=useRef<Lift|null>(null);
  const [preview,setPreview]=useState<Point[]>([]);
@@ -115,11 +119,11 @@ export default function DayShift({auto}:{auto?:string}){
    if(!on&&!game.driving&&Math.hypot(game.data.van.x-x,game.data.van.z-z)>2.4&&!game.route.length){audio.tune(game.log.rig.horn);feel(2);}
  }
  function release(){
-   pressed.current.clear();slide.current=game.hand=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
+   pressed.current.clear();slide.current=game.hand=game.tugging=false;unstick();unlook();game.skate.charging=false;game.skate.lean=0;game.coasting=false;
  }
  function show(mode:Screen){
    if(mode!=='camera'&&mode!=='street')game.camera=mode==='kit'&&!plain.current&&!game.boating&&!game.race&&!game.jam?{yaw:NaN,range:9,van:true,frame:window.innerWidth>window.innerHeight?{x:.27,y:.5,w:.54,h:1}:{x:.5,y:.21,w:1,h:.42}}:null;
-   if(mode!=='finale')game.flight=null;
+   if(mode!=='finale')game.flight=null;if(mode!=='fish')game.fishing=null;
    if(mode==='phone'){ops.sync();ops.panel='phone';}
    if(mode==='map'){
      const g=game.goal;
@@ -155,6 +159,18 @@ export default function DayShift({auto}:{auto?:string}){
  function curtain(){
    if(!ops.finale)return false;
    ops.finale=false;game.flight={t:0,lit:0,at:0};show('finale');return true;
+ }
+ /** One magnet, one rope, one city’s worth of things that fell in. */
+ async function cast(){
+   if(!game.bank||!world.current?.equip)return;
+   try{const [m]=await Promise.all([import('./town/tackle'),import('./Fish')]);world.current?.equip?.(m);}catch{game.note('No signal. Try the magnet again.');return;}
+   if(phase.current==='play'&&game.startFishing()){audio.tool('zip');show('fish');}
+ }
+ /** Pulling on the rope, or whatever the big button means right now. */
+ function tug(on:boolean){
+   const f=game.fishing;game.tugging=on;if(!on||!f)return;
+   if(f.phase==='aim'){if(f.toss()){audio.tool('whoosh',.86);feel(1);update();}}
+   else if((f.phase==='got'||f.phase==='none')&&f.t>.5){game.tugging=false;f.again();audio.tool('zip');update();}
  }
  /** Stop and help somebody on the sidewalk. */
  function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
@@ -303,7 +319,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0};let losses=0,taxi=false,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0};let losses=0,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -313,6 +329,7 @@ export default function DayShift({auto}:{auto?:string}){
     canvas.setAttribute('aria-hidden','true');div.replaceChildren(canvas);
     return canvas;
    }
+   const walking=()=>game.data.ride==='foot'&&!game.boating;
    function useFlat(){
     if(disposed||slow)return;
     // Without 3D there are no rooms to walk into, only the city and its games.
@@ -357,7 +374,7 @@ export default function DayShift({auto}:{auto?:string}){
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
     if(!world.current||document.hidden)return;
     const mode=phase.current;
-    pad.read(frame.current,!['play','jam','rush','site'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play');
+    pad.read(frame.current,!['play','jam','rush','site','fish'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play');
     if(game.stale&&mode!=='old'){show('old');return;}
     if(mode==='site'&&world.current.show){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
@@ -373,6 +390,15 @@ export default function DayShift({auto}:{auto?:string}){
      if(ops.mode!=='city')show('site');else if(curtain())return;else if(!ops.panel&&!ops.talk){game.call=pinned();show('play');if(ops.toast){game.note(ops.toast);ops.toast='';}}
      else if(ops.tick(dt,now/1000)||now-refresh>240){update();refresh=now;}
     }
+ if(mode==='fish'&&game.fishing){
+     const f=game.fishing,was=f.phase,part=Math.floor(f.reel*22),e=f.step(dt,game.tugging);
+     if(e==='splash'){world.current.plunk?.();audio.tool('splash');feel(1);}
+     else if(e==='clunk'){audio.tool('clunk');feel(3);}
+     else if(e==='got'){game.land();ops.sync();audio.tool('splash');audio.tool(f.catch?.rare?'cheer':'great');audio.tool('coin');feel(3);game.tugging=false;}
+     else if(e==='lost'){audio.tool('bad');feel(1);game.tugging=false;}
+     else if(f.phase==='pull'&&Math.floor(f.reel*22)>part)audio.tool('ratchet',.8+f.reel*.6);
+     if(f.phase!==was)update();
+    }
     if(mode==='play'||mode==='jam'||mode==='rush'){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
      if(mode==='rush')game.raceTick(dt);
@@ -384,9 +410,15 @@ export default function DayShift({auto}:{auto?:string}){
        const pace=game.data.ride==='skate'?game.skate.tempo(dt):1;
        game.tick(dt*pace,x*Math.cos(theta)-z*Math.sin(theta),x*Math.sin(theta)+z*Math.cos(theta));
        if(game.data.ride==='skate')reactions(now/1000);
-       if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}}
+       if(game.driving&&!game.route.length){const w=game.wheel;if(w.landed>.12){audio.crash(Math.min(1,w.landed*.9),true);feel(3);}if(w.hit>.12&&now-bumped>140){bumped=now;audio.crash(w.hit);feel(w.hit>.4?3:2);}
+        // Hang time and long slides get announced. Nobody asked, but still.
+        if(w.landed>.62)stunt(w.landed.toFixed(1)+' seconds of air',w.landed>1.05?'The ladder left without you':w.landed>.8?'Everything in the back is now in the front':'Shocks are tax deductible',Math.round(w.landed*14));
+        if(w.hit>.3)drift=0;else if(w.slip>.5&&Math.abs(w.pace)>4.5){drift+=dt;calm=0;}else if(drift&&(calm+=dt)>.35){if(drift>1.5)stunt(drift.toFixed(1)+' second slide',drift>3.2?'The tires are now a memory':drift>2.2?'Parallel parking, but louder':'That’s one way to turn',Math.min(20,Math.round(drift*5)));drift=0;}
+       }else drift=0;
+       if(featAt.current&&now>featAt.current){featAt.current=0;setFeat(null);}
        game.lifts.on=!slow&&(!hired()||ops.c.day>1||ops.c.worked);
        if(!taxi&&game.driving&&!game.log.lifts.n&&!game.lifts.ride&&game.hold<=0&&game.lifts.offers.some(o=>distance(o,game.player)<52)){taxi=true;game.note('Somebody thinks you’re a taxi. Pull up next to them.');game.hold=5;}
+       if(!bait&&!slow&&walking()&&!game.log.fish.length&&game.hold<=0&&banks().some(b=>distance(b,game.player)<15)){bait=true;game.note('See the sign with the magnet? People throw things in that water.');game.hold=5;}
        if(game.lifts.ride!==riding.current){riding.current=game.lifts.ride;if(riding.current){game.hold=0;audio.tool('thud');audio.tool('good');feel(2);}}
        if(world.current.paid?.length&&now>wonAt.current-3000){const lift=world.current.paid.shift()!;wonAt.current=now+4200;setWon({id:++bannerId.current,lift});audio.tool('coin');audio.tool(lift.stars>4?'cheer':lift.stars>2?'good':'bad');feel(2);ops.sync();}
        else if(game.earned.length&&now>wonAt.current){const d=game.earned.shift()!;wonAt.current=now+3600;setWon({id:++bannerId.current,d});audio.tool('great');audio.tool('coin');feel(2);ops.sync();}
@@ -402,8 +434,8 @@ export default function DayShift({auto}:{auto?:string}){
      else if(game.race?.finished||game.jam?.left===0)show('finish');
      if(now-refresh>(mode==='play'?110:58)){update();refresh=now;game.helped=ops.c.helped.length;}
     }
-    audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
-    const live=['play','rush','jam','win','finish','camera','street','finale'].includes(mode)||mode==='kit'&&!!game.camera;
+    audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'||mode==='fish'?'play':mode);
+    const live=['play','fish','rush','jam','win','finish','camera','street','finale'].includes(mode)||mode==='kit'&&!!game.camera;
     if(live&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
      try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,live?dt:0,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
@@ -414,7 +446,9 @@ export default function DayShift({auto}:{auto?:string}){
    /** Sound, camera shake, neighbors and the big words, all from one list. */
    function reactions(t:number){
     for(const f of game.skate.fx.splice(0)){
-     world.current?.react?.(f,t);
+     const fans=world.current?.react?.(f,t)??0;
+     // One person is an audience. Two is a crowd. This is Los Angeles, so they tip.
+     if(fans&&t-passed>9){passed=t;const tip=Math.min(60,fans*f.power*2);game.data.money+=tip;ops.sync();game.note(fans>1?fans+' people saw that. They threw money. +$'+tip:'Somebody saw that. They threw money. +$'+tip);audio.tool('coin');}
      feel(f.kind==='slam'?3:f.kind==='rail'?1:2);
      if(f.kind==='slam'){audio.tool('thud');audio.tool('clunk',.8);}
      else if(f.kind==='over'&&f.power>2){audio.tool('great');if(f.text==='the van')flash('VAN GAP','You jumped the company van');else flash('TRAFFIC HOP','You jumped over '+f.text+'. It was moving.');}
@@ -434,6 +468,7 @@ export default function DayShift({auto}:{auto?:string}){
     if(e.metaKey||e.altKey||e.ctrlKey||['job','old','call','lab'].includes(phase.current)||phase.current==='camera'&&e.code!=='Escape')return;
     const k=e.code,m=phase.current;
     if(m==='phone'){if(k==='Escape'){e.preventDefault();ops.panel=null;}return;}
+    if(m==='fish'){const el=e.target as HTMLElement;if(k==='Escape'||k==='KeyP'){e.preventDefault();show('play');}else if(k==='Space'||k==='KeyE'||k==='Enter'){if(el?.closest?.('button')?.matches(':focus-visible')&&!/fish-(big|main)/.test(el.className))return;e.preventDefault();if(!e.repeat)tug(true);}return;}
     if(m==='finale'){if(k==='Escape'){e.preventDefault();show('play');}return;}
     if(m==='street'){if(k==='Space'||k==='KeyE'||k==='Enter'){e.preventDefault();if(!e.repeat)ops.next();}return;}
     if(m==='site'){
@@ -489,14 +524,14 @@ export default function DayShift({auto}:{auto?:string}){
      if(m==='jam'&&['KeyB','KeyV','KeyE','KeyM'].includes(k))return;
      if(k==='KeyV')van();
      else if(k==='KeyB')game.board();
-     else if(k==='KeyE'){if(helpable())lend();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
+     else if(k==='KeyE'){if(helpable())lend();else if(game.bank&&world.current?.equip&&distance(ops.call,game.player)>=3.4)void cast();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
      else if(k==='KeyH')honk();
      else if(k==='KeyF'){if(m==='play')pose();}
      else if(k==='Space'&&!game.driving)game.jumpNow();
      else pressed.current.add(k);
     }
    }
-   function up(e:KeyboardEvent){pressed.current.delete(e.code);if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
+   function up(e:KeyboardEvent){pressed.current.delete(e.code);if(['Space','KeyE','Enter'].includes(e.code))game.tugging=false;if(e.code==='KeyZ'||e.code==='KeyX')game.skate.lean=0;}
    function persist(){release();game.save();}
    function hide(){if(document.hidden){persist();if(['play','site'].includes(phase.current))show('pause');else if(['jam','rush'].includes(phase.current))show('break');}}
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);
@@ -544,7 +579,7 @@ export default function DayShift({auto}:{auto?:string}){
  const current=byId[a.track],hasBoard=a.owned.includes('deck');
  const locked=speaker==='downtown'&&!game.hallReady;
  const jobs=Object.fromEntries(order.map(id=>[id,id==='downtown'&&!game.hallReady?'Finish the other ten stops':(a.started.includes(id)?'Resume · ':'')+game.mission(id).title]));
- const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,extras:[...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
+ const mapProps={route:screen==='map'?preview:game.route,...game.player,angle:a.angle,van:a.van,active:a.track,completed:a.completed,visited:a.visited,notes:jobs,water:flatView?[]:banks(),extras:[...game.objectives,...(ops.call.job?[ops.call]:[])],folk:flatView?[]:[...game.folk.filter(f=>!f.done).map(f=>({x:f.x,z:f.z,name:f.favor.name})),...(game.driving&&!game.lifts.ride?game.lifts.offers.map(o=>({x:o.x,z:o.z,name:o.who.name,wants:'needs a ride'})):[])],onSelect:track,onExit:()=>show('play')};
  const district=near?byId[near].district:streetAt(game.player.x,game.player.z)?.name||places.reduce((u,v)=>distance(u,game.player)<distance(v,game.player)?u:v).district;
  const atDoor=distance(ops.call,game.player)<3.4,friend=helpable();
  const nav=goal&&Math.atan2(goal.x-game.player.x,game.player.z-goal.z);
@@ -598,6 +633,7 @@ export default function DayShift({auto}:{auto?:string}){
     {won?.d&&<DeedDone key={won.id} deed={won.d} left={deeds.length-game.log.list.length}/>}
     {won?.lift&&<LiftDone key={won.id} paid={won.lift} rating={game.log.lifts.stars/Math.max(1,game.log.lifts.n)}/>}
     {game.lifts.ride&&<LiftChip ride={game.lifts.ride}/>}
+    {feat&&!won&&ride==='van'&&<div key={feat.id} className={s.feat} role="status"><b className="sc-display">{feat.title}</b><span>{feat.sub} <em>+${feat.pay}</em></span></div>}
     {ride!=='skate'&&<button className={s.mini} aria-label="City map" onClick={()=>show('map')}><MapBook {...mapProps} mini/><span>{district}</span></button>}
     {(game.hold>0||!game.saving)&&(ride!=='skate'||!game.skate.airborne&&!game.skate.chain)&&<div key={game.message} className={s.toast} data-low={!!game.lifts.ride} role="status">{game.hold>0?game.message:'Storage unavailable · Keep this tab open'}</div>}
    </>}
@@ -607,6 +643,7 @@ export default function DayShift({auto}:{auto?:string}){
     {ride==='skate'&&<SkateControls game={game} off={free?undefined:()=>{game.board();update();}} list={()=>act('moves')}/>}
     {!free&&<div className={s.actions} data-skate={ride==='skate'}>
      {!game.boating&&!game.driving&&!flatView&&atDoor&&<button className={s.talk} onClick={goIn}><DoorOpen/>{ops.call.job?'Knock':'Go inside'}</button>}
+     {!friend&&!atDoor&&!flatView&&!!game.bank&&<button className={s.talk} onClick={()=>void cast()}><Magnet/>Magnet fish</button>}
      {friend&&!atDoor&&<button className={s.talk} onClick={lend}><MessageCircle/>Help {friend.favor.name}</button>}
      {near&&!game.boating&&!atDoor&&!friend&&<button className={s.talk} onClick={()=>talk(near)}><MessageCircle/>Talk to {tasks[near].who}</button>}
      {ride!=='skate'&&<div>{game.boating?<button onClick={()=>{game.dock();update();}}><Anchor/>Dock</button>:<>
@@ -627,6 +664,7 @@ export default function DayShift({auto}:{auto?:string}){
    {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
    {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
    {screen==='camera'&&game.camera&&<Postcard shot={game.camera} place={near?byId[near].name:district} stamps={a.photos.length+' of 11 stamps'} hint={near?a.photos.includes(near)?'Got this one':'New stop!':'Stand by a landmark'} time={clock} hour={game.hour} raining={game.rain>.4} plain={flatView} posing={ride==='foot'&&!game.boating} still={still} onSnap={snapped} done={play}/>}
+   {screen==='fish'&&<Fish game={game} tug={tug} done={play}/>}
    {screen==='kit'&&<div className={s.shade} data-panel="kit"><Kit game={game} shot={game.camera?.van?game.camera:null} change={()=>{ops.sync();update();}} horn={id=>audio.tune(id)} done={play}/></div>}
    {screen==='map'&&<MapBook {...mapProps} mini={false}/>}
    {screen==='job'&&job&&(ActivityPanel?

@@ -10,7 +10,7 @@ import type {Look as Look2} from '../crew/body';
 
 export type Pt={x:number;y:number};
 export type Result={score:number;faults:string[];wiring?:'ok'|'reversed'|'load'|'short'|'open';trip?:boolean;loot?:string};
-export type Sfx='click'|'clunk'|'snap'|'zip'|'pop'|'ratchet'|'drill'|'saw'|'hammer'|'buzz'|'boom'|'hum'|'tick'|'good'|'great'|'bad'|'slide'|'spark'|'coin'|'whoosh'|'thud'|'beep'|'squeak'|'cheer';
+export type Sfx='click'|'clunk'|'snap'|'zip'|'pop'|'ratchet'|'drill'|'saw'|'hammer'|'buzz'|'boom'|'hum'|'tick'|'good'|'great'|'bad'|'slide'|'spark'|'coin'|'whoosh'|'thud'|'beep'|'squeak'|'cheer'|'splash';
 export type Env={laser:boolean;driver:boolean;tala:boolean;dark:boolean;wall:number;wiring:Result['wiring'];glove:number;look:Look2;loot?:string;voice:(who:string,text:string)=>void};
 export interface Run{
  hint:string;parts:[number,number];over:Result|null;

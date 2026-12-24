@@ -484,3 +484,26 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  assert.equal(g.fit('taxi'),false);g.log.lifts.n=10;assert.equal(g.fit('taxi'),true);
  console.log('PASS: '+riders.length+' people get lifts from '+curbs().length+' curbs, and tip like they mean it.');
 }
+// Magnet fishing: four places to stand, twenty things to find, and nobody can win by leaning on the screen.
+{
+ const {banks,catches,duds,slipped,Fishing,nearBank}=load('fishing'),{lakes,river,roads,distanceTo}=load('cityMap'),{reachable,roomy,distance}=load('travel'),{footing}=load('footing');local.clear();session.clear();
+ const o={d:9,nx:0,nz:1},wet=(x,z)=>lakes.some(l=>((x-l.x)/l.rx)**2+((z-l.z)/l.rz)**2<1)||distanceTo(x,z,river)<1.45;
+ assert.equal(banks().length,4);for(const b of banks()){
+  assert.ok(clear(b.x,b.z,.5)&&roomy(b.x,b.z,.5)&&reachable(b),b.id+' is a place to stand');assert.equal(nearBank(b),b);assert.ok(Math.min(...roads.map(r=>distanceTo(b.x,b.z,r.points)-r.width/2))<6,b.id+' is near a street');
+  const at=d=>[b.x+Math.sin(b.face)*d,b.z+Math.cos(b.face)*d];for(let k=0;k<=1;k+=.25)assert.ok(wet(...at(b.near+(b.far-b.near)*k)),b.id+' throws land in the water');footing(...at(.6),o);assert.ok(o.d<.75,b.id+' is at the edge');
+ }
+ assert.equal(new Set(catches.map(c=>c.id)).size,catches.length);for(const c of catches){assert.ok(c.name.length<22,c.name);assert.ok(c.line.length<64,c.line);assert.ok(c.pay>0&&c.pay<=60);}for(const l of [...duds,...slipped])assert.ok(l.length<112,l);
+ const draw=fs.readFileSync(path.join(__dirname,'../app/games/day-shift/town/haul.ts'),'utf8');for(const c of catches)assert.ok(draw.includes('\n '+c.id+':'),c.id+' has a picture');
+ const play=(b,have,thumb,power=0)=>{const f=new Fishing(b,()=>have,()=>seeded.random());for(let i=0;i<900&&f.swing<power;i++)f.step(1/60,false);assert.ok(f.toss());assert.equal(f.toss(),false);let hold=false,at=0;for(let t=0;t<90;t+=1/60){if(f.phase==='pull'&&t-at>thumb.lag){at=t;hold=thumb.go(f,t);}const e=f.step(1/60,f.phase==='pull'&&hold);if(e==='got'||e==='lost')return {f,e,t};}throw new Error('it never ended');};
+ const good={lag:.2,go:f=>f.pin<f.zone},rate=(thumb,n=160)=>{let got=0,tries=0;for(let i=0;i<n;i++){const r=play(banks()[i%4],['cart'],thumb);if(!r.f.catch&&duds.includes(r.f.text))continue;tries++;got+=r.e==='got';}return got/tries;};
+ assert.ok(rate(good)>.95,'an ordinary thumb wins');assert.ok(rate({lag:0,go:()=>true})<.05,'leaning on it loses');assert.ok(rate({lag:0,go:()=>false})<.05,'so does doing nothing');
+ for(const b of banks())for(let i=0;i<12;i++){const r=play(b,[],good);assert.equal(r.e,'got','the first throw always finds something');assert.ok(!r.f.catch.only||r.f.catch.only===b.water);}
+ // Some things only live in one kind of water, and all of them turn up sooner or later.
+ let throws=0;const have=[];while(have.length<catches.length){assert.ok(++throws<600);const r=play(banks()[throws%4],have,good,.9);if(r.e==='got'&&!have.includes(r.f.catch.id))have.push(r.f.catch.id);}
+ // In the real game it pays, counts and saves.
+ const g=new Adventure(),b=banks()[0];g.data.ride='foot';g.data.position={x:b.x+.4,z:b.z+.4};assert.ok(g.bank);g.data.ride='skate';assert.equal(g.bank,null);g.data.ride='foot';assert.ok(g.startFishing());assert.equal(g.data.position.x,b.x);
+ const cash=g.data.money;for(let i=0;i<5;i++){g.fishing.catch=catches[i];g.land();}assert.equal(g.log.fish.length,5);assert.ok(g.log.list.includes('fish'));assert.ok(g.data.money>=cash+catches.slice(0,5).reduce((n,c)=>n+c.pay,0));
+ const again=new Adventure();assert.ok(again.load());assert.deepEqual(again.log.fish,g.log.fish);
+ for(const c of catches){g.fishing.catch=c;g.land();}assert.ok(g.log.list.includes('fishall'));assert.equal(g.log.fish.length,catches.length);
+ console.log('PASS: '+catches.length+' things to fish out of 4 places, all found in '+throws+' throws, and holding the button down is not a strategy.');
+}

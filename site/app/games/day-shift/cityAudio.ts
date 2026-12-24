@@ -562,6 +562,7 @@ export class CityAudio {
       case 'spark':m.hit(t,'hat',.6,.16,.14);m.hit(t+.05,'hat',.8,.12,.1);break;
       case 'coin':bells([83,88],.075,.17);m.hit(t,'clank',2.1,.045,.2);break;
       case 'whoosh':m.hit(t,'whoosh',r,.22,.4);break;
+      case 'splash':m.hit(t,'splash',.62*r,.42,.5);m.hit(t+.02,'kick',1.1*r,.16,.18);m.hit(t+.11,'splash',1.15*r,.17,.4);break;
       case 'thud':m.hit(t,'kick',.9*r,.3,.2);m.hit(t,'step',.7,.16,.13);break;
       case 'beep':m.hit(t,'bell',1.7*r,.10,.1);break;
       case 'squeak':m.hit(t,'squeak',r,.2,.18);break;
