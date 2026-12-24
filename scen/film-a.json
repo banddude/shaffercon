@@ -1,0 +1,2 @@
+[{"name":"ramp method, late flip","x":12,"z":-11,"a":1.5707963,"v":7.6,"ev":[["g.skate.airborne","pop",0,0.9],["g.skate.airborne&&t>1.7","grab",7],["g.skate.airborne&&t>2.4","let"],["g.skate.airborne&&t>2.45","pop",1]],"at":[1.2,1.4,1.5,1.6,1.7,1.85,2.0,2.2,2.4,2.6,2.8,3.0,3.2,3.4,3.55,3.7,3.9,4.1]},
+{"name":"kickflip board","x":83,"z":111.5,"a":0,"v":5.4,"ev":[["g.player.z>115.4","pop",1,0.2],["g.skate.airborne&&g.jump<0.45","call",1]],"at":[0.6,0.72,0.8,0.9,1.0,1.1,1.2,1.3,1.5,1.7,1.9,2.1,2.3,2.5,2.65,2.8,2.95,3.2]}]
