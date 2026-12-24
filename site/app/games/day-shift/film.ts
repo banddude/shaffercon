@@ -163,7 +163,6 @@ export class Film{
    const culled=o.frustumCulled;o.frustumCulled=false;o.layers.enable(own);undo.push(()=>{o.frustumCulled=culled;o.layers.disable(own);});
    // Dust, sparks and rain wait at zero. One of each is enough.
    const g=o.geometry as T.InstancedBufferGeometry;if(o.isInstancedMesh&&!o.count){o.count=1;undo.push(()=>{o.count=0;});}else if(g.isInstancedBufferGeometry&&!g.instanceCount){g.instanceCount=1;undo.push(()=>{g.instanceCount=0;});}
-   for(const m of Array.isArray(o.material)?o.material:[o.material])if(!m.visible){m.visible=true;undo.push(()=>{m.visible=false;});}
    for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){const hidden=q;hidden.visible=true;undo.push(()=>{hidden.visible=false;});}
   }
   try{r.setRenderTarget(this.ready?this.main:null);r.render(scene,eye);}catch{this.waiting.length=0;}
