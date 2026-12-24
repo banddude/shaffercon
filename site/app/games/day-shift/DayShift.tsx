@@ -347,7 +347,7 @@ export default function DayShift({auto}:{auto?:string}){
      const down=(a:string,b:string)=>Number(pressed.current.has(a)||pressed.current.has(b));
      ops.stick={x:joy.current.x+pad.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z:joy.current.z+pad.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')};if(pad.rx||pad.ry)world.current.stage?.orbit(pad.rx*dt*1.7,pad.ry*dt*1.1);ops.run=!!down('ShiftLeft','ShiftRight');
      if(ops.tick(dt,now/1000)||now-refresh>140){update();refresh=now;}
-     audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site');
+     audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site',game.rain);
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
      if(ops.mode==='city'){outside();return;}
      if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);}catch(e){console.error('Day Shift room',e);useFlat();}}
@@ -385,7 +385,7 @@ export default function DayShift({auto}:{auto?:string}){
     audio.update(game,['old','break'].includes(mode)?'pause':mode==='jam'||mode==='finale'?'play':mode);
     if(['play','rush','jam','win','finish','camera','street','finale'].includes(mode)&&ops.mode==='city'||now-old>700){
      // On a break, the room you are in stays on the screen.
-     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
+     try{if(ops.mode==='city'||!world.current.show){world.current.draw(now/1000,dt,false);for(const l of world.current.falls?.splice(0)??[])audio.boot(l.on,l.force,l.skid,game.wet);for(const h of world.current.honks?.splice(0)??[]){audio.horn(h.pitch,0,.13/(1+h.far/7));audio.horn(h.pitch,.26,.13/(1+h.far/7));}for(const f of world.current.fuss?.splice(0)??[])audio.fuss(f.kind,f.force);for(const k of world.current.knocks?.splice(0)??[]){audio.knock(k.kind,k.force);if(k.far)game.deed('kick');if(k.first){spill.n++;spill.at=now;game.deed('mess');if(k.kind==='flamingo')game.deed('flamingo');}}
       if(spill.n&&now-spill.at>1500){if(spill.n>=4){const tip=spill.n*2;game.data.money+=tip;ops.sync();game.note(spill.n+' things down. A tourist got it on video. +$'+tip);ops.sfx('coin');}spill.n=0;}}else world.current.show(ops.mode==='bench'?'bench':'site');}catch{useFlat();}
      old=now;
     }
@@ -603,7 +603,7 @@ export default function DayShift({auto}:{auto?:string}){
    {(free||screen==='rush'&&ready||['dispatch','break','moves','finish'].includes(screen))&&<Bonus game={game} screen={screen} act={act} openDesk={openDesk} startGig={startGig}/>}
    {screen==='lab'&&task&&<FieldLab seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.study(text,solved)} onExit={()=>endTask('lab')} onWin={()=>endTask('lab')}/>}
    {screen==='call'&&task&&<TroubleCall seed={task.seed} initial={task.text} onFeedback={feedback} onChange={(text,solved)=>game.fix(text,solved)} onExit={()=>endTask('call')} onWin={()=>endTask('call')}/>}
-   {screen==='camera'&&game.camera&&<Postcard shot={game.camera} place={near?byId[near].name:district} stamps={a.photos.length+' of 11 stamps · '+(near?a.photos.includes(near)?'Got this one':'New stop!':'Stand by a landmark')} time={clock} hour={game.hour} plain={flatView} posing={ride==='foot'&&!game.boating} still={still} onSnap={snapped} done={play}/>}
+   {screen==='camera'&&game.camera&&<Postcard shot={game.camera} place={near?byId[near].name:district} stamps={a.photos.length+' of 11 stamps'} hint={near?a.photos.includes(near)?'Got this one':'New stop!':'Stand by a landmark'} time={clock} hour={game.hour} raining={game.rain>.4} plain={flatView} posing={ride==='foot'&&!game.boating} still={still} onSnap={snapped} done={play}/>}
    {screen==='map'&&<MapBook {...mapProps} mini={false}/>}
    {screen==='job'&&job&&(ActivityPanel?
     <ActivityPanel seed={job.stash.seed} initial={job.stash.text} onFeedback={feedback} onExit={exitJob} onWin={exitJob}

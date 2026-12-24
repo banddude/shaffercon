@@ -63,6 +63,8 @@ function instruments(ctx:AudioContext){
     skid:()=>render(1,t=>(.24*sin(tau*883*t+7*sin(tau*11*t))+.17*sin(tau*1327*t+9*sin(tau*13*t))+.30*(high-body)+.25*body)*(.78+.22*sin(tau*23*t))),
     // Los Angeles with the sound turned down: a freeway somewhere, always.
     air:()=>render(2.6,t=>(low*1.5+.10*body)*(.86+.14*sin(tau*t/1.3))),
+    // Steady hiss with fat drops in it.
+    rain:()=>{let d=0,f=900;return render(4.6,(t,n)=>{if(n>.9991){d=.35+.65*Math.abs(high);f=700+2600*Math.abs(body);}d*=.9945;return (.34*(high-body)+.50*(body-low)+.25*low)*(.90+.10*sin(tau*t/2.3))+d*.20*sin(tau*f*t);});},
     horn:()=>render(.62,t=>{const q=(f:number)=>Math.tanh(3.2*sin(tau*f*t)+.7*sin(tau*2*f*t));return .30*(q(349.2)+q(440))*Math.min(1,t*60);}),
     bell:()=>render(.85,t=>{
       const p=tau*587.33*t;
@@ -104,7 +106,7 @@ function instruments(ctx:AudioContext){
 }
 const pi=Math.PI;
 type Bank=ReturnType<typeof instruments>;
-type Loop='motor'|'roll'|'grind'|'slide'|'skid'|'air';
+type Loop='motor'|'roll'|'grind'|'slide'|'skid'|'air'|'rain';
 
 // Right-hand stabs, soft keys, lead and drums share a short room. The lead
 // also hits a pair of discrete repeats. The sends have no feedback cycle.
@@ -177,7 +179,7 @@ class Mixer {
   }
   retire(){
     const t=this.a.currentTime;
-    for(let i=0;i<4;i++)this.drive(t,null,1,0,i);
+    for(let i=0;i<5;i++)this.drive(t,null,1,0,i);
     this.master.gain.setTargetAtTime(0,t,.004);
   }
 }
@@ -395,14 +397,15 @@ export class CityAudio {
     // The street itself. Traffic going by, birds in the morning, crickets at night.
     if(roam){
       const near=game.passing,late=dark||game.hour>19||game.hour<5.6;
+      const soak=game.rain;m.drive(now,soak>.03?'rain':null,.96,(van?.050:.074)*soak,4);
       m.drive(now,'air',.9,late?.030:.040,2);
       m.drive(now,near.far<26&&!van?'motor':null,.62+.055*near.v,.052/(1+near.far*near.far/26)*Math.min(1,.35+near.v*.12),3);
-      if(now>=this.birdAt){
+      if(now>=this.birdAt&&soak<.3){
         const side=Math.random()<.5?'left':'right',high=.8+Math.random()*.7;
         if(late){for(let i=0;i<3;i++)m.hit(now+.01+i*.062,'chirp',3.1,.011,.045,side);this.birdAt=now+.75+Math.random()*.7;}
         else{const n=1+Math.floor(Math.random()*4);for(let i=0;i<n;i++)m.hit(now+.01+i*(.13+Math.random()*.09),'chirp',high*(1+.18*Math.random()),.018+.016*Math.random(),.13,side,Math.random()<.5?5:-4);this.birdAt=now+1.4+Math.random()*5.5;}
       }
-    }else{m.drive(now,null,1,0,2);m.drive(now,null,1,0,3);}
+    }else{m.drive(now,null,1,0,2);m.drive(now,null,1,0,3);m.drive(now,null,1,0,4);}
     // A short audio-clock horizon keeps the pocket steady on slower devices.
     // Skip missed ticks after a stall rather than playing a burst of old hits.
     if(!this.next)this.next=now+.018;
@@ -466,9 +469,9 @@ export class CityAudio {
   }
 
   /** Rooms and the workbench have their own, calmer band. */
-  scene(kind:'shop'|'site'|'work'){
+  scene(kind:'shop'|'site'|'work',rain=0){
     this.mode=kind;if(!this.enabled||this.away||!this.ctx)return;
-    const m=this.bus()!,now=this.ctx.currentTime;this.board=undefined;m.drive(now,null);m.mix(now,kind==='work'?.8:1);
+    const m=this.bus()!,now=this.ctx.currentTime;this.board=undefined;m.drive(now,null);m.drive(now,rain>.03?'rain':null,.55,.040*rain,4);m.mix(now,kind==='work'?.8:1);
     if(!this.next)this.next=now+.02;
     const target=kind==='work'?96:kind==='shop'?88:92;
     if(this.next<now-.06){const n=Math.ceil((now-this.next)*this.bpm/15);this.step+=n;this.next+=n*15/this.bpm;}
@@ -499,10 +502,10 @@ export class CityAudio {
     if(bar%8>=4&&!half)for(const [at,note] of riff)if(at===beat+(bar%2)*16)m.hit(t,'strings',ratio(note-64),.17,q*.7,'lead',at===30?-.4:0);
   }
   /** A boot met the ground. Heavier steps are louder and lower, and the floor has a voice. */
-  boot(on:Ground,force:number,skid=false){
+  boot(on:Ground,force:number,skid=false,wet=0){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002,on2=({stone:'step',wood:'plank',tile:'glaze',grass:'lawn'} as const)[on];this.foot=!this.foot;
     m.hit(t,on2,(this.foot?1.07:.94)*(.97+.06*Math.random())*(1.10-.20*force),.050+.105*force,.16);
-    if(force>.55)m.hit(t,'kick',1.6,.075*force,.09);
+    if(force>.55)m.hit(t,'kick',1.6,.075*force,.09);if(wet>.4)m.hit(t+.008,'splash',1.7+.5*Math.random(),(.018+.052*force)*wet,.17);
     if(skid){m.hit(t,'slide',on==='grass'?.9:1.5,.11,.28);if(on==='tile'||on==='wood')m.hit(t+.01,'squeak',.86,.075,.17);}
   }
   /** Something loose got knocked over. */
@@ -515,11 +518,12 @@ export class CityAudio {
     else{m.hit(t,'deck',1.35*r,.24*v,.09);m.hit(t+.05,'step',1.5*r,.12*v,.1);}
   }
   /** Pigeons leaving in a hurry, and a hydrant with its hat off. */
-  fuss(kind:'flock'|'spout'|'spray'|'lights'|'chop',force:number){
+  fuss(kind:'flock'|'spout'|'spray'|'lights'|'chop'|'thunder',force:number){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002;
     if(kind==='flock')for(let i=0;i<11;i++)m.hit(t+i*.047+Math.random()*.02,'whoosh',2.3+Math.random()*.9,(.13-.009*i)*force,.075);
     else if(kind==='spout'){m.hit(t,'clank',.7,.34,.6);m.hit(t+.02,'kick',.8,.3,.25);m.hit(t+.06,'splash',.7,.34,.5);}
     else if(kind==='chop'){m.hit(t,'kick',.62,.17*force,.1);m.hit(t+.03,'whoosh',.55,.05*force,.09);}
+    else if(kind==='thunder'){m.hit(t,'boom',.42,.30*force,2.5);m.hit(t+.05,'air',.55,.62*force,2.4);m.hit(t+.55,'boom',.31,.20*force,3.2);m.hit(t+1.2,'air',.42,.40*force,2.5,'fx',-5);}
     else if(kind==='spray')m.hit(t,'splash',.86+.22*Math.random(),.085*force,.42);
   }
   private spoke=0;

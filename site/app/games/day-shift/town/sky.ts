@@ -34,8 +34,8 @@ export function sky(){
 varying vec3 ray;uniform sampler2D uClouds;${air}
 void main(){
  vec3 d=normalize(ray),k=heaven(d);float s=max(dot(d,uSun),0.);
- k+=uSunC*mix(1.5,14.,uDay)*smoothstep(mix(.9994,.99955,uDay),mix(.99955,.9998,uDay),dot(d,uSun));
- if(uDay<.6&&d.y>.02){vec2 g=d.xz/(d.y+.7)*150.;vec2 i=floor(g);float h=fract(sin(dot(i,vec2(13.1,73.7)))*413.29);k+=vec3(.9,.95,1.)*step(.972,h)*(1.-smoothstep(.0,.16,length(fract(g)-.5)))*(1.-uDay)*smoothstep(.02,.4,d.y)*(.6+.4*sin(uTime*2.+h*90.));}
+ k+=(1.-uStorm)*uSunC*mix(1.5,14.,uDay)*smoothstep(mix(.9994,.99955,uDay),mix(.99955,.9998,uDay),dot(d,uSun));
+ if(uDay<.6&&d.y>.02){vec2 g=d.xz/(d.y+.7)*150.;vec2 i=floor(g);float h=fract(sin(dot(i,vec2(13.1,73.7)))*413.29);k+=(1.-uStorm)*vec3(.9,.95,1.)*step(.972,h)*(1.-smoothstep(.0,.16,length(fract(g)-.5)))*(1.-uDay)*smoothstep(.02,.4,d.y)*(.6+.4*sin(uTime*2.+h*90.));}
  // High, thin streaks behind everything.
  if(d.y>.05){vec2 p=d.xz/(d.y+.22);float a=texture2D(uGrain,p*vec2(.05,.13)+uTime*.0003).r*.6+texture2D(uGrain,p*vec2(.16,.34)).r*.4;k=mix(k,uHor*.42+uSunC*.30+uSkyC*.25,smoothstep(.50,.78,a)*smoothstep(.05,.3,d.y)*mix(.12,.42,uDay));}
  float el=asin(clamp(d.y,-1.,1.));
@@ -48,6 +48,10 @@ void main(){
    k=mix(k,mix(heaven(d),q,smoothstep(.0,.17,el)*.94),a*mix(.62,.98,uDay));
   }
  }
+ // The lid. It comes over from the ocean, low and lumpy, and it is brighter toward the edge.
+ if(uStorm>.004){vec2 p=d.xz/(max(d.y,0.)+.16)+vec2(uTime*.006,uTime*.0025);float a=texture2D(uGrain,p*.055).r*.62+texture2D(uGrain,p*.17+.3).r*.38,b=texture2D(uGrain,p*.05+.02).r*.62+texture2D(uGrain,p*.17+.33).r*.38;
+  vec3 lid=mix(uZen*.78,uHor*1.02,smoothstep(.30,.72,a))*(1.+1.9*(a-b));lid=mix(lid,uHor*.98,smoothstep(.34,.0,d.y));lid+=vec3(.75,.82,1.)*uFlash*(.35+1.5*a*a);
+  k=mix(k,lid,clamp(uStorm*1.6-smoothstep(.62,.35,a)*(1.-uStorm)*1.2,0.,1.)*smoothstep(-.06,.03,d.y));}
  gl_FragColor=vec4(k,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

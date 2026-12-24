@@ -21,6 +21,7 @@ export const deeds:Deed[]=[
  {id:'help',title:'Help 3 neighbors',how:'Look for the white bubbles on the sidewalk',line:'They told their cousins. All of them.',pay:50,need:3},
  {id:'flamingo',title:'Tip 3 lawn flamingos',how:'Front yards. They had it coming.',line:'Harold had a family.',pay:30,need:3},
  {id:'photo',title:'Send a postcard',how:'Pause, then Camera. Strike a pose.',line:'Jo put it on the fridge. Next to the sandwich note.',pay:15,need:1},
+ {id:'rain',title:'Get rained on',how:'Wait for it. It does happen.',line:'Half the city called in sick.',pay:20,need:1},
  {id:'dog',title:'Find Pancake',how:'Ask Kai at Union Station',line:'Good dog. Best dog.',pay:40,need:1},
  {id:'ramps',title:'Jump all 6 ramps',how:'In the van. Shop, Frogtown, Echo Park, Elysian, Griffith, Market',line:'The ladder is still up there. Incredible.',pay:100,need:6},
  {id:'clean',title:'Drive half a mile clean',how:'Don’t hit anything. You can do it. Probably.',line:'Somebody tell the insurance company.',pay:50,need:800},

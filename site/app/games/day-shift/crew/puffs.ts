@@ -10,6 +10,8 @@ type Light={uSun:{value:T.Vector3};uSunC:{value:T.Vector3};uSkyC:{value:T.Vector
 const indoors:Light={uSun:{value:new T.Vector3(.4,.8,.45)},uSunC:{value:new T.Vector3(1.5,1.4,1.25)},uSkyC:{value:new T.Vector3(.5,.51,.54)}};
 type Puff={x:number;y:number;z:number;vx:number;vy:number;vz:number;age:number;life:number;size:number;ink:Ink;a:number;seed:number;/** How hard it falls. Smoke doesn't. */fall?:number};
 export class Puffs{
+ /** Raining: boots throw water instead of dust. */
+ soaked=false;
  readonly mesh:T.Mesh;private list:Puff[]=[];private pos:T.InstancedBufferAttribute;private ink:T.InstancedBufferAttribute;private seed:T.InstancedBufferAttribute;private g=new T.InstancedBufferGeometry();
  constructor(private max=40,light:Light=indoors){
   this.g.setIndex([0,1,2,0,2,3]);this.g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));
@@ -29,7 +31,8 @@ void main(){float r=length(vP),a=atan(vP.y,vP.x),lump=.10*sin(a*3.+vS)+.07*sin(a
  private add(p:Omit<Puff,'age'|'seed'>){if(this.list.length>=this.max)this.list.shift();this.list.push({...p,age:0,seed:Math.random()*40});}
  /** A boot came down. Walking barely shows, running kicks some up and a hard stop makes a cloud. */
  step(l:Landing,g:Ground,vx=0,vz=0){
-  const n=l.skid?9:l.force>.55?3:l.force>.32&&g==='grass'?1:0,v=Math.hypot(vx,vz)||1;
+  const v=Math.hypot(vx,vz)||1;if(this.soaked){const n=l.skid?10:l.force>.55?6:l.force>.3?3:0;for(let i=0;i<n;i++){const a=Math.random()*6.3,out=.5+Math.random()*(l.skid?1.8:.9);this.add({x:l.x,y:.05,z:l.z,vx:Math.cos(a)*out+vx*.18,vy:.9+Math.random()*1.3*l.force,vz:Math.sin(a)*out+vz*.18,life:.24+Math.random()*.2,size:.035+Math.random()*.045,ink:WATER,a:.7,fall:7});}return;}
+  const n=l.skid?9:l.force>.55?3:l.force>.32&&g==='grass'?1:0;
   for(let i=0;i<n;i++){
    const a=Math.random()*6.3,out=l.skid?.9:.35;
    this.add({x:l.x+Math.cos(a)*.07,y:.08,z:l.z+Math.sin(a)*.07,vx:Math.cos(a)*out+(l.skid?vx*.30:-vx/v*.5),vy:.30+Math.random()*.4,vz:Math.sin(a)*out+(l.skid?vz*.30:-vz/v*.5),life:.42+Math.random()*.25,size:(l.skid?.20:.10)+Math.random()*.10,ink:tone[g],a:l.skid?.5:.34});
@@ -43,6 +46,10 @@ void main(){float r=length(vP),a=atan(vP.y,vP.x),lump=.10*sin(a*3.+vS)+.07*sin(a
  /** Rubber on asphalt. */
  smoke(x:number,z:number,vx:number,vz:number,k:number){
   this.add({x:x+(Math.random()-.5)*.24,y:.16,z:z+(Math.random()-.5)*.24,vx:vx*.24+(Math.random()-.5)*.9,vy:.55+Math.random()*.8,vz:vz*.24+(Math.random()-.5)*.9,life:.8+Math.random()*.8*k,size:.42+.62*k*Math.random(),ink:rubber,a:.30+.18*k});
+ }
+ /** What comes off a tire in the rain. */
+ spray(x:number,z:number,vx:number,vz:number,k:number){
+  this.add({x:x+(Math.random()-.5)*.3,y:.10,z:z+(Math.random()-.5)*.3,vx:vx*.30+(Math.random()-.5)*1.5,vy:.8+Math.random()*1.9*k,vz:vz*.30+(Math.random()-.5)*1.5,life:.26+Math.random()*.26,size:.09+.20*k*Math.random(),ink:WATER,a:.34+.20*k,fall:5.5});
  }
  /** A hydrant with its hat off. */
  water(x:number,y:number,z:number,k:number){

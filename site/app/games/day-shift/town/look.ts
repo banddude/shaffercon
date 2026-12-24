@@ -11,15 +11,25 @@ export const shared={
  uZen:{value:c(.10,.33,.78)},uHor:{value:c(1.10,.82,.56)},uCool:{value:c(.62,.76,.92)},uGlow:{value:c(1.15,.62,.30)},
  uDay:{value:1},uTime:{value:0},uFog:{value:1/270},uGrain:{value:null as T.Texture|null},uPlan:{value:null as T.Texture|null},uPlanBox:{value:new T.Vector4()},
  uArt:{value:null as T.Texture|null},uShade:{value:null as T.Texture|null},uShadeM:{value:new T.Matrix4()},uShadePx:{value:1/2048},uTown:{value:0},uFocus:{value:new T.Vector3()},uLamps:{value:null as T.Texture|null},
+ /** How wet the ground is, how hard it is raining, how much cloud there is, and lightning. */
+ uWet:{value:0},uRain:{value:0},uStorm:{value:0},uFlash:{value:0},
 };
 type Mood={sun:T.Vector3;sky:T.Vector3;dirt:T.Vector3;zen:T.Vector3;hor:T.Vector3;cool:T.Vector3;glow:T.Vector3;fog:number};
 export const day:Mood={sun:c(2.95,2.06,1.20),sky:c(.32,.45,.70),dirt:c(.42,.32,.24),zen:c(.10,.33,.78),hor:c(1.10,.82,.56),cool:c(.62,.76,.92),glow:c(1.25,.64,.28),fog:1/290};
 export const night:Mood={sun:c(.20,.27,.48),sky:c(.13,.15,.30),dirt:c(.11,.08,.12),zen:c(.018,.026,.085),hor:c(.26,.15,.26),cool:c(.14,.12,.28),glow:c(.10,.12,.20),fog:1/230};
 export const dusk:Mood={sun:c(2.15,.98,.40),sky:c(.33,.31,.54),dirt:c(.36,.22,.21),zen:c(.085,.13,.42),hor:c(1.30,.50,.23),cool:c(.50,.34,.56),glow:c(1.7,.60,.20),fog:1/255};
-/** Blend the whole mood of the city. 1 is afternoon, a half is sunset, 0 is night. */
-export function setDay(k:number){
+const drab=new T.Vector3();
+/** Blend the whole mood of the city. 1 is afternoon, a half is sunset, 0 is night. Clouds take the color out of all of it. */
+export function setDay(k:number,cloud=0){
  const s=shared,low=k<.5,from=low?night:dusk,to=low?dusk:day,f=low?k*2:k*2-1,m=(o:{value:T.Vector3},n:'sun'|'sky'|'dirt'|'zen'|'hor'|'cool'|'glow')=>o.value.lerpVectors(from[n],to[n],f);
- m(s.uSunC,'sun');m(s.uSkyC,'sky');m(s.uDirtC,'dirt');m(s.uZen,'zen');m(s.uHor,'hor');m(s.uCool,'cool');m(s.uGlow,'glow');s.uDay.value=low?k*.8:.4+(k-.5)*1.2;s.uFog.value=from.fog+(to.fog-from.fog)*f;
+ m(s.uSunC,'sun');m(s.uSkyC,'sky');m(s.uDirtC,'dirt');m(s.uZen,'zen');m(s.uHor,'hor');m(s.uCool,'cool');m(s.uGlow,'glow');s.uDay.value=low?k*.8:.4+(k-.5)*1.2;s.uFog.value=from.fog+(to.fog-from.fog)*f;s.uStorm.value=cloud;
+ if(cloud>.002){
+  const grey=(o:{value:T.Vector3},gain:number)=>{const q=o.value,l=(q.x*.3+q.y*.55+q.z*.15)*gain;q.lerp(drab.set(l*.93,l,l*1.09),cloud);};
+  grey(s.uSunC,.11);grey(s.uSkyC,1.10);grey(s.uDirtC,.80);grey(s.uZen,1.30);grey(s.uHor,.62);grey(s.uCool,.78);grey(s.uGlow,.05);
+  // At night the clouds hang low enough to catch the whole city.
+  const late=(1-s.uDay.value)*cloud;s.uZen.value.add(drab.set(.020,.013,.015).multiplyScalar(late));s.uHor.value.add(drab.set(.012,.005,.002).multiplyScalar(late));
+  s.uDay.value*=1-.26*cloud;s.uFog.value*=1+.85*cloud;
+ }
 }
 /** What the light is doing at an hour of the day. */
 export function daylight(hour:number){
@@ -55,7 +65,7 @@ float sunTap(vec3 q){return texture(uShade,q);}
 `;
 const how=()=>slow.shade?{RAW_SHADE:''}:{};
 export const air=`
-uniform vec3 uSun,uSunC,uSkyC,uDirtC,uZen,uHor,uCool,uGlow;uniform float uDay,uTime,uFog,uShadePx;uniform sampler2D uGrain;
+uniform vec3 uSun,uSunC,uSkyC,uDirtC,uZen,uHor,uCool,uGlow;uniform float uDay,uTime,uFog,uShadePx,uWet,uRain,uStorm,uFlash;uniform sampler2D uGrain;
 ${taps}uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;
 /** Pools of light under the street lamps and in front of the shops. */
 vec3 lampLight(vec3 w,float up){
@@ -127,6 +137,19 @@ float inside(vec2 p,vec2 h,vec2 px){vec2 d=(h-abs(p))/px+.5;return clamp(min(d.x
 float line(float d,float w,float px){return 1.-smoothstep(w,w+px,abs(d));}
 vec4 speck(vec2 p){return texture2D(uGrain,p);}
 
+/** Where the water collects. */
+float puddle(float broad,float fine,float more){return smoothstep(0.,.030,.452+more-broad*.58-fine*.42);}
+/** A wet street shows you the sky, the rooftops and every light on the block, stretched toward you. */
+vec3 sheen(vec2 p,vec3 V,float D,float pud,vec2 rough,out float F){
+ vec2 rip=vec2(0.);
+ if(uRain>.02&&D<30.){for(int i=0;i<2;i++){float s=i==0?2.7:4.1;vec2 q=p*s+float(i)*17.3,c=floor(q);float h=hash(c+float(i)*7.1),k=uTime*(1.1+.5*h)+h*9.,n=floor(k);k-=n;vec2 f=fract(q)-.5-(vec2(hash(c+n*.37+1.3),hash(c.yx+n*.71+4.7))-.5)*.56;float l=length(f);rip+=f/max(l,.01)*smoothstep(.10,.0,abs(l-k*.40))*(1.-k)*(1.-k);}rip*=uRain*(1.-smoothstep(9.,24.,D));}
+ rough*=1.-.9*pud;vec3 N=normalize(vec3(rip.x*.55+rough.x,1.,rip.y*.55+rough.y)),R=reflect(-V,N);R.y=abs(R.y)+.012;R=normalize(R);
+ F=mix(.025,1.,pow(1.-clamp(dot(N,V),0.,1.),4.))*mix(.62,1.,pud);
+ float at=atan(R.x,R.z),roofs=.15+.05*sin(at*7.+1.)+.045*sin(at*17.+2.6);
+ vec3 m=mix(mix(uDirtC,uHor,.35)*.42,heaven(R),smoothstep(roofs-.08,roofs+.08,R.y));
+ vec2 q=p+R.xz*(4.2/max(R.y,.085));vec3 l=texture2D(uLamps,(q-uPlanBox.xy)*uPlanBox.zw).rgb;float pw=min(1.25,max(l.r,max(l.g,l.b)));
+ return m+l*pw*pw*pw*2.3*(1.-uDay);
+}
 /** What the glass shows: the sky, a skyline and now and then the sun. */
 vec3 mirror(vec3 N,vec3 V,float seed){
  vec3 R=reflect(-V,normalize(N+.018*(vec3(hash(vec2(seed,1.7)),hash(vec2(seed,4.1)),hash(vec2(seed,9.3)))-.5)));R.y=abs(R.y);
@@ -159,7 +182,7 @@ void main(){
   // The ground. A plan of the whole city says how far each point is from a curb, a wall, a lawn and water.
   vec2 p=vW.xz,uv=(p-uPlanBox.xy)*uPlanBox.zw;vec4 t=texture2D(uPlan,uv);float r=(t.r-.5)*8.,b=(t.g-.5)*8.,lawn=1.-t.b,wet=(t.a-.5)*8.;
   vec4 g1=speck(p*.021),g2=speck(p*.17),g3=speck(p*1.1);float px=max(fwidth(p.x),fwidth(p.y));
-  ao=mix(.50,1.,smoothstep(-.1,1.9,b));
+  ao=mix(.50,1.,smoothstep(-.1,1.9,b));float soak=uWet;
   if(vK==8){
    if(r<0.||wet<0.)discard;
    vec3 stone=vec3(.375,.335,.285)*(.80+.40*g1.r)*(.92+.16*g3.g);
@@ -175,7 +198,7 @@ void main(){
    a=mix(walk,yard,smoothstep(1.86,1.86+px+.02,r));
    a=mix(a,vec3(.42,.39,.35)*(.85+.3*g2.r),1.-smoothstep(.0,.45,wet)); // stone rim at the water
    N=normalize(vec3((g3.r-.5)*.16*near+(g3.b-.5)*.5*grass*near*step(1.86,r),1.,(g3.g-.5)*.16*near));
-   ao*=mix(1.,.86,1.-smoothstep(.0,.10,r));
+   ao*=mix(1.,.86,1.-smoothstep(.0,.10,r));soak*=1.-.88*grass*step(1.86,r);
   }else{
    if(r>0.){
     if(wet<0.)discard;
@@ -192,6 +215,11 @@ void main(){
     a*=1.-.45*smoothstep(.10,.0,inner);ao*=mix(.62,1.,smoothstep(0.,.35,inner));
     N=normalize(vec3((g3.g-.5)*.34*near,1.,(g3.r-.5)*.34*near));gloss=.20*(1.-gutter);hard=10.;
    }
+  }
+  if(soak>.01&&(vK==8||r<=0.)){
+   // Rain goes to the low spots first, then the gutters.
+   float gut=vK==8?0.:.085*smoothstep(1.6,.35,-r),pud=puddle(g1.r,g2.r,gut-.07*(1.-soak))*soak,F;vec3 m=sheen(p,V,D,pud,(g3.rg-.5)*.13*near,F);F*=soak;
+   a*=mix(1.,vK==8?.60:.56,soak)*mix(1.,.62,pud);a*=1.-.7*F;emit+=m*F*mix(.62,1.,ao);gloss*=1.-soak;
   }
  }
  #else
@@ -288,13 +316,18 @@ void main(){
  }else{
   vec4 g=speck((vW.xz+vW.y*.7)*.35);a*=.90+.2*g.r;
  }
+ if(uWet>.01&&vK!=13&&vK!=16){
+  // Everything outside gets darker. Paint and doorsteps get the same shine as the ground around them.
+  float up=smoothstep(.55,.95,vN.y);a*=1.-uWet*(.15+.23*up);
+  if(up>.5&&vW.y<.5&&D<90.&&(vK==10||vK==0)){float F;vec3 m=sheen(vW.xz,V,D,puddle(speck(vW.xz*.021).r,speck(vW.xz*.17).r,-.07*(1.-uWet))*uWet,vec2(0.),F);F*=uWet*up;a*=1.-.7*F;emit+=m*F*.9;}
+ }
  #endif
 
  float nl=max(dot(N,uSun),0.),sh=0.;if(nl>.001)sh=min(townShade(vW+normalize(vN+vec3(0.,.001,0.))*shadeUp),walkers());
  vec3 amb=mix(uDirtC,uSkyC,clamp(N.y*.5+.5,0.,1.))*ao;
  // Light bounces off a sunny street and warms the shady side of the block.
  amb+=uSunC*.075*vec3(1.,.80,.60)*(1.-abs(N.y))*uDay*ao;
- amb+=lampLight(vW,N.y)*ao;
+ amb+=lampLight(vW,N.y)*ao;amb+=vec3(.70,.78,1.)*uFlash*ao;
  vec3 k=a*(uSunC*nl*sh+amb)+emit;
  if(gloss>.0){vec3 H=normalize(V+uSun);k+=uSunC*gloss*pow(max(dot(N,H),0.),hard)*sh*(.25+.75*pow(1.-max(dot(H,V),0.),3.));}
  gl_FragColor=vec4(haze(k,V,D),1.);
@@ -356,7 +389,7 @@ void main(){
  #endif
  float sun=dot(N,uSun),sh=min(townShade(vW+uSun*.35),walkers());
  vec3 k=a*(uSunC*sh*(max(sun,0.)*.85+max(-sun,0.)*thin*.55+.10)+mix(uDirtC,uSkyC,N.y*.5+.5)*ao);
- k+=a*lampLight(vW,.4);k+=a*vec3(1.3,1.25,.55)*uSunC*thin*.42*sh*pow(max(dot(-V,uSun),0.),3.);
+ k*=1.-.22*uWet;k+=a*vec3(.70,.78,1.)*uFlash*ao;k+=a*lampLight(vW,.4);k+=a*vec3(1.3,1.25,.55)*uSunC*thin*.42*sh*pow(max(dot(-V,uSun),0.),3.);
  gl_FragColor=vec4(haze(k,V,D),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

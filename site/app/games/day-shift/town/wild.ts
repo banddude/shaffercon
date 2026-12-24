@@ -12,7 +12,7 @@ import {town} from '../infill';
 import {townSkin} from './look';
 import {dice,M,Mason} from './mason';
 
-export type Fuss={kind:'flock'|'spout'|'spray'|'lights'|'chop';force:number};
+export type Fuss={kind:'flock'|'spout'|'spray'|'lights'|'chop'|'thunder';force:number};
 type Bird={x:number;y:number;z:number;yaw:number;vx:number;vy:number;vz:number;to:number;peck:number;fly:number;beat:number;size:number};
 type Flock={x:number;z:number;birds:Bird[];up:number};
 type Spout={x:number;z:number;age:number;puddle:T.Mesh;jet:T.Mesh;hiss:number;flow:number};

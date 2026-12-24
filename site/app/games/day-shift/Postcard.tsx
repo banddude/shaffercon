@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {Download,Moon,Share2,Sun,X} from 'lucide-react';
+import {CloudRain,Download,Moon,Share2,Sun,X} from 'lucide-react';
 import {drawLogo} from './brand';
 import type {Act,Mood} from './crew/body';
 import type {Shot} from './cityGame';
@@ -9,7 +9,7 @@ import s from './postcard.module.css';
 
 /** Things to do with your arms while somebody takes your picture. */
 export const poses:[string,Act,Mood][]=[['Thumbs up','thumbs','happy'],['The boss','arms','smug'],['Hi, Mom','wave','happy'],['Full send','cheer','wow'],['That one','point','talk'],['Oops','shrug','smug'],['Larry was here','facepalm','sad'],['Big thoughts','think','calm'],['Dance','dance','happy'],['Got zapped','zap','zap'],['Just stand there','none','calm']];
-type Props={shot:Shot;place:string;stamps:string;/** The time on the clock, for the caption. */time:(hour:number)=>string;hour:number;still:()=>HTMLCanvasElement|null;/** Flat view: one angle, no poses. */plain:boolean;posing:boolean;onSnap:()=>string;done:()=>void};
+type Props={shot:Shot;place:string;stamps:string;hint:string;/** The time on the clock, for the caption. */time:(hour:number)=>string;hour:number;raining:boolean;still:()=>HTMLCanvasElement|null;/** Flat view: one angle, no poses. */plain:boolean;posing:boolean;onSnap:()=>string;done:()=>void};
 type Print={url:string;file:File;tip:string};
 
 /** A white border, the company logo and where you were. */
@@ -21,9 +21,9 @@ function develop(photo:HTMLCanvasElement,place:string,when:string,root:Element){
  g.textAlign='right';g.textBaseline='alphabetic';line(place,foot*.27,800,foot*.40,ink('--text'));g.globalAlpha=.66;line(when,foot*.145,650,foot*.60,ink('--text'));g.globalAlpha=1;line('shaffercon.com/games/day-shift',foot*.135,750,foot*.79,ink('--primary'));
  return c;
 }
-export default function Postcard({shot,place,stamps,time,hour,still,plain,posing,onSnap,done}:Props){
+export default function Postcard({shot,place,stamps,hint,time,hour,raining,still,plain,posing,onSnap,done}:Props){
  const root=useRef<HTMLDivElement>(null),area=useRef<HTMLDivElement>(null),finder=useRef<HTMLDivElement>(null);
- const [box,setBox]=useState({w:0,h:0}),[pose,setPose]=useState(0),[sun,setSun]=useState(Math.max(5.5,Math.min(23,hour))),[flash,setFlash]=useState(0),[print,setPrint]=useState<Print|null>(null),[oops,setOops]=useState(false);
+ const [box,setBox]=useState({w:0,h:0}),[pose,setPose]=useState(0),[sun,setSun]=useState(Math.max(5.5,Math.min(23,hour))),[flash,setFlash]=useState(0),[print,setPrint]=useState<Print|null>(null),[oops,setOops]=useState(false),[rain,setRain]=useState(raining);
  // The picture is exactly what is inside the white corners. The lens has to know where those are.
  useLayoutEffect(()=>{
   const el=area.current;if(!el)return;const fit=()=>{const W=el.clientWidth,H=el.clientHeight,k=window.innerWidth>window.innerHeight*1.1?3/2:4/5,w=Math.max(80,Math.min(W,H*k));setBox({w,h:w/k});};
@@ -46,11 +46,11 @@ export default function Postcard({shot,place,stamps,time,hour,still,plain,posing
   const a=document.createElement('a');a.href=print.url;a.download=print.file.name;a.click();
  }
  return <div ref={root} className={s.cam} data-proof={!!print}>
-  <header className={s.top}><button aria-label="Close camera" onClick={done}><X size={21}/></button><span><b>{place}</b><small>{stamps}</small></span></header>
+  <header className={s.top}><button aria-label="Close camera" onClick={done}><X size={21}/></button><span><b>{place}</b><small>{stamps}<i> · {hint}</i></small></span></header>
   <div ref={area} className={s.area}><div ref={finder} className={s.finder} style={{width:box.w,height:box.h}}><i/><i/><i/><i/>{!plain&&!flash&&<p>Drag to move around. {touch?'Pinch':'Scroll'} to zoom.</p>}</div></div>
   <div className={s.kit}>
    {posing&&!plain&&<div className={s.chips} role="group" aria-label="Pose">{poses.map(([name],i)=><button key={name} aria-pressed={i===pose} onClick={()=>setPose(i)}>{name}</button>)}</div>}
-   {!plain&&<label className={s.sun}><Sun size={20}/><input type="range" aria-label="Time of day" min="5.5" max="23" step=".05" value={sun} onInput={e=>{const h=+(e.target as HTMLInputElement).value;shot.hour=h;setSun(h);}}/><Moon size={18}/></label>}
+   {!plain&&<div className={s.sky}><label className={s.sun}><Sun size={20}/><input type="range" aria-label="Time of day" min="5.5" max="23" step=".05" value={sun} onInput={e=>{const h=+(e.target as HTMLInputElement).value;shot.hour=h;setSun(h);}}/><Moon size={18}/></label><button aria-label="Make it rain" aria-pressed={rain} onClick={()=>{shot.rain=!rain;setRain(!rain);}}><CloudRain size={22}/></button></div>}
    <button autoFocus className={s.shutter} aria-label="Take the picture" onClick={snap}/>
    {oops&&<p role="status">That one didn’t come out. A screenshot works too.</p>}
   </div>

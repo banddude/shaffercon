@@ -10,6 +10,7 @@ import type {Folk} from './company/favors';
 import {lamps} from './company/ops';
 import {paint} from '../night-shift/view';
 import {streets,setDay,shared,DIP} from './town';
+import {Rain,umbrella} from './town/rain';
 import {daylight,shaded,sunDir,slow} from './town/look';
 import {compares} from './town/bake';
 import {streetDistance} from './streetLayout';
@@ -125,7 +126,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  // Cars, buses and people with places to be. streetlife.ts decides where, this draws them.
  const small=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,life=new StreetLife(small?14:20,small?9:13,id=>id%16===7?2.9:1.9);
  const autos=life.cars.map(c=>{const o=car(c.id);live(o);shadow(o,1.05,c.half);o.visible=false;scene.add(o);return o;});
- const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number}[]=life.people.map((_,i)=>{const npc=new Extra(stranger(i*3+1));shadow(npc.root,.47,.32);npc.root.visible=false;scene.add(npc.root);return {npc,busy:0,hop:-9,out:0};});
+ const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number;/** How open the umbrella is. */dry:number}[]=life.people.map((_,i)=>{const npc=new Extra(stranger(i*3+1));shadow(npc.root,.47,.32);npc.root.visible=false;scene.add(npc.root);return {npc,busy:0,hop:-9,out:0,dry:0};});
  const scram=(w:{npc:Extra;busy:number;hop:number},t:number)=>{if(t-w.hop<3.2)return false;w.hop=t;w.npc.play('cheer','wow');w.busy=t+2.6;return true;};
  const headed=(o:T.Vector3,ahead:number,wide:number)=>{const a=game.data.angle,p=game.player,s=Math.sin(a),c=Math.cos(a),dx=o.x-p.x,dz=o.z-p.z,u=(dx*s+dz*c)*(game.wheel.pace<0?-1:1);return u>-1&&u<ahead&&Math.abs(dx*c-dz*s)<wide;};
  const you:You={x:0,z:0,vx:0,vz:0,r:.4,van:false},lit:{c:Corner|null}={c:null},around:Spot[]=[];let quietStreet=true,bumpAt=-9,waited=0;
@@ -149,6 +150,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    life.people.forEach((q,i)=>{
     const w=late[i],o=w.npc.root,d=q.on?distance(q,p):99;o.visible=q.on&&d<58;if(!o.visible)return;
     if(w.busy&&t>w.busy){w.busy=0;w.npc.play('none','calm');}
+    // Two out of three people own an umbrella. The third one runs his car wash.
+    const shut=dew.rain<.22||i%3===2;w.dry=clamp(w.dry+(shut?-1:1)*dt*2.6,0,1);if(!w.busy)w.npc.play(w.dry>.05?'thumbs':'none');
     const k=(t-w.hop)/.52,up=k>=0&&k<1?.62*Math.sin(pi*k):0,run=t-w.hop<2.4;w.out+=((run?1.05:0)-w.out)*(1-Math.exp(-dt*(run?8:1.6)));
     o.position.set(q.x-Math.cos(q.yaw)*w.out,up,q.z+Math.sin(q.yaw)*w.out);o.rotation.y=w.busy&&d<9?Math.atan2(p.x-q.x,p.z-q.z):q.yaw;o.scale.setScalar(.3+.7*q.shown);
     if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t)){shout('van',t,9);game.deed('scram');}
@@ -236,6 +239,17 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  for(const o of [truck.root,dog.root,boat,actor.root,deck])live(o);
  const wild=new Wild(step,kicked,shared),fuss:Fuss[]=[];let shone=-99;scene.add(wild.group);
  const junk=new Clutter(step),knocks:Knock[]=[],hitter:Mover={x:0,z:0,vx:0,vz:0,air:0,r:.32},went=new T.Vector3();scene.add(junk.group);
+ // Weather. It eases in, even when somebody asked for it with a button.
+ const rain=new Rain(),dew={rain:0,wet:0,cloud:0,flash:0,bolt:99,next:18,boom:-1,fume:0};scene.add(rain.group);
+ const shelter=new T.InstancedMesh(umbrella(),new T.MeshStandardMaterial({vertexColors:true,roughness:.82,side:T.DoubleSide}),late.length),canopies=[0x2b7fbd,0x23262b,0xd8432f,0xf2b632,0x2f8f6b,0xe9e4da,0x7a4fa0];shelter.castShadow=true;shelter.frustumCulled=false;late.forEach((_,i)=>shelter.setColorAt(i,new T.Color(canopies[i*5%7])));shelter.count=0;scene.add(shelter);live(shelter);const cloth=new T.Color();
+ const calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function weather(t:number,dt:number,first:boolean){
+  const d=dew,k=first?1:1-Math.exp(-dt*2.4);d.rain+=(game.rain-d.rain)*k;d.wet+=(game.wet-d.wet)*k;d.cloud+=(game.cloud-d.cloud)*k;if(d.rain<.004)d.rain=0;if(d.wet<.004)d.wet=0;if(d.cloud<.004)d.cloud=0;
+  // One slow, far away flash, and the sound shows up later.
+  if(d.rain>.7&&!calm){d.next-=dt;if(d.next<0){d.next=24+Math.random()*34;d.bolt=0;d.boom=.9+Math.random()*2.2;}}
+  d.bolt+=dt;d.flash=d.bolt<1.1?.34*Math.min(1,d.bolt*16)*Math.exp(-d.bolt*5)*(1+.5*Math.sin(d.bolt*34)*Math.exp(-d.bolt*6)):0;if(d.boom>0){d.boom-=dt;if(d.boom<=0)fuss.push({kind:'thunder',force:.55+Math.random()*.45});}
+  shared.uRain.value=d.rain;shared.uWet.value=d.wet;shared.uFlash.value=d.flash;kicked.soaked=d.wet>.45;
+ }
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
@@ -259,11 +273,12 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     dusk=late;fly.on=!!game.flight;const haze=scene.fog as T.Fog;haze.near=fly.on?90:60;haze.far=fly.on?420:250;
    }
    // Evening comes on slowly, the lamps come up and the windows follow.
-   const to=fly.on?0:daylight(hour),ease=dt*(game.camera?.hour===undefined?.35:3);light=first?to:light+clamp(to-light,-ease,ease);setDay(light);
+   const to=fly.on?0:daylight(hour),ease=dt*(game.camera?.hour===undefined?.35:3);light=first?to:light+clamp(to-light,-ease,ease);weather(t,dt,first);setDay(light,dew.cloud);
    {const {uSunC:q,uSkyC:e,uDirtC:g}=shared,m=Math.max(q.value.x,q.value.y,q.value.z),n=Math.max(e.value.x,e.value.y,e.value.z);
     sun.intensity=m*pi*.86;sun.color.setRGB(q.value.x/m,q.value.y/m,q.value.z/m);hemi.intensity=n*pi;hemi.color.setRGB(e.value.x/n,e.value.y/n,e.value.z/n);hemi.groundColor.setRGB(g.value.x/n,g.value.y/n,g.value.z/n);}
    fill.intensity=lerp(.8,.55,light);scene.fog!.color.setRGB(shared.uHor.value.x*.8,shared.uHor.value.y*.85,shared.uHor.value.z).lerp(cool.setRGB(shared.uCool.value.x,shared.uCool.value.y,shared.uCool.value.z),.5);r.toneMappingExposure=light>.5?lerp(.92,outside,light*2-1):lerp(1.25,.92,light*2);
-   lights(t,dusk,a.night||fly.on,fly.on?3.2:1,p.x,p.z);
+   {const haze=scene.fog as T.Fog;haze.far=(fly.on?420:250)*(1-.35*dew.cloud);}
+   lights(t,dusk||dew.cloud>.55,a.night||fly.on,fly.on?3.2:1,p.x,p.z);
    const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
    const blend=snap?1:1-Math.exp(-9*dt);
    const shot=game.camera,race=game.race;
@@ -400,8 +415,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     truck.animate(t,mine?free?v.pace:game.speed:0,mine?clamp(game.steer,-1,1):0,free?v.yaw:undefined,free?v.slip:0,free&&v.flying);
     if(free&&v.landed>.12){truck.bounce(Math.min(1,v.landed*1.1));jolt=Math.max(jolt,Math.min(1.3,v.landed*1.1));kicked.slam(p.x,p.z,Math.min(1,v.landed));}
     if(free&&v.hit>.12){jolt=Math.max(jolt,v.hit*1.35);truck.bounce(v.hit*.3);}
-    const sliding=free&&!v.flying&&v.slip>.34&&game.speed>2;fume+=dt;const s=Math.sin(a.angle),c=Math.cos(a.angle),puffing=sliding&&fume>.034;if(puffing)fume=0;
-    for(const i of [0,1]){const lx=i?.86:-.86,x=p.x+c*lx-s*1.30,z=p.z-s*lx-c*1.30;skids.lay(i,x,z,step(x,z),sliding);if(puffing)kicked.smoke(x,z,v.vx,v.vz,v.slip);}
+    const sliding=free&&!v.flying&&v.slip>.34&&game.speed>2;fume+=dt;const s=Math.sin(a.angle),c=Math.cos(a.angle),puffing=sliding&&dew.wet<.5&&fume>.034;if(puffing)fume=0;dew.fume+=dt;const mist=mine&&!v.flying&&dew.wet>.4&&game.speed>5&&dew.fume>.024;if(mist)dew.fume=0;
+    for(const i of [0,1]){const lx=i?.86:-.86,x=p.x+c*lx-s*1.30,z=p.z-s*lx-c*1.30;skids.lay(i,x,z,step(x,z),sliding&&dew.wet<.5);if(puffing)kicked.smoke(x,z,v.vx,v.vz,v.slip);if(mist)for(let q=0;q<2;q++)kicked.spray(x,z,v.vx,v.vz,Math.min(1,game.speed/16));}
    }
    dog.root.visible=intro||!!game.dog||game.following;
    if(dog.root.visible){
@@ -490,13 +505,16 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    }
    // Nobody gets to stand inside the lens.
    if(!shot?.at)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
+   // Canopies ride above the hand that holds them.
+   {let n=0;for(const w of walkers){const o=w.npc.root;if(!o.visible||w.dry<.04)continue;const h=(w.npc.style.height??1)*o.scale.x,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),k=w.dry*w.dry*(3-2*w.dry),lx=-.16*h,lz=.32*h;matrix.position.set(o.position.x+c*lx+s*lz,o.position.y+1.20*h,o.position.z-s*lx+c*lz);matrix.rotation.set(-.14+.03*Math.sin(t*2.1+n),o.rotation.y,.05*Math.sin(t*1.3+n*2),'YXZ');matrix.scale.set((.18+.82*k)*h,h,(.18+.82*k)*h);matrix.updateMatrix();shelter.setMatrixAt(n,matrix.matrix);shelter.setColorAt(n,cloth.setHex(canopies[walkers.indexOf(w)*5%7]));n++;}matrix.scale.setScalar(1);shelter.count=n;shelter.visible=n>0;if(n){shelter.instanceMatrix.needsUpdate=true;if(shelter.instanceColor)shelter.instanceColor.needsUpdate=true;}}
+   rain.step(dt,camera,p.x,p.z);
    // Talk of the town.
    if(chat){const age=t-chat.at,k=Math.min(1,age*7)*(age>2.2?Math.max(0,1-(age-2.2)*5):1);if(age>2.45||!chat.who.visible)hush();else{const [bw,bh]=chat.s.userData.base;const away=camera.position.distanceTo(chat.s.position),near=clamp(away/7.2,.16,2.6)*k;chat.s.visible=away>1.7;chat.s.position.set(chat.who.position.x,2.02,chat.who.position.z);chat.s.scale.set(bw*near,bh*near,1);
     // Keep the whole sentence on the screen, even when the person saying it is at the edge.
     const at=eye.copy(chat.s.position).project(camera).x,half=bw*near/2/(away*Math.tan(camera.fov*pi/360)*camera.aspect);chat.s.center.x=.5+clamp(Math.max(0,at+half-.97)-Math.max(0,-.97-at+half),-half*.8,half*.8)/(2*half);}}
    else if(!intro&&!race&&!shot&&!game.flight&&!game.boating&&t>quiet){
     ran=game.speed>5.5?ran+dt:0;
-    if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout('hello',t,3,'wave');
+    if(game.driving&&game.speed>8)shout('van',t,3.6);else if(a.ride==='foot'&&ran>1.2)shout('run',t,3.4);else if(a.ride==='foot'&&game.speed<3)shout(dew.rain>.4&&Math.random()<.7?'rain':'hello',t,3,dew.rain>.4?'shrug':'wave');
    }
    // Live shadows fall the same way as the painted ones. The fill rides with the lens.
    sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position.set(p.x,0,p.z));

@@ -5,13 +5,14 @@ import {block,footing,measure,type Shape} from './footing';
 import {Drive} from './crew/drive';
 import {Walker,type Solid} from './crew/walk';
 import type {Act,Mood} from './crew/body';
+import {cloudAt,rainAt,wetAt} from './town/weather';
 import type {JobKind} from './jobLogic';
 import type {BoardSave} from '../night-shift/puzzleSave';
 import {readBoard} from '../night-shift/puzzleSave';
 import {makeGrid} from '../night-shift/gridLogic';
 
 /** A framed shot. With `at` it is a conversation, without it a postcard: how high the lens is, what you are doing with your arms, what time the sun thinks it is, and which part of the screen is the picture. */
-export type Shot={yaw:number;range:number;at?:Point;tilt?:number;hour?:number;pose?:[Act,Mood];frame?:{x:number;y:number;w:number;h:number}};
+export type Shot={yaw:number;range:number;at?:Point;tilt?:number;hour?:number;rain?:boolean;pose?:[Act,Mood];frame?:{x:number;y:number;w:number;h:number}};
 type Mission={who:string;title:string;pitch:string;verb:string;type:'hunt'|'delivery'|'dog'|'buoys'|JobKind|number;pay:number};
 export const tasks:Record<string,Mission>={
  shop:{who:'Jo',title:'First call',pitch:'The crew is ready, but half the garage is dark. Route power to the block and I’ll put you on the dispatch board.',verb:'Fix the outage',type:0,pay:45},
@@ -166,6 +167,12 @@ export class City {
  /** The view rises over the city. `lit` counts the addresses that are glowing, `at` is the one to look at. */
  flight:null|{t:number;lit:number;at:number}=null;
  camera:null|Shot=null;
+ private soggy=false;
+ private get played(){return this.data.elapsed/45;}
+ /** Rain, clouds and wet streets, all from the hours on the clock. A camera can order its own weather. */
+ get rain(){return this.camera?.rain===undefined?rainAt(this.played):+this.camera.rain;}
+ get cloud(){return this.camera?.rain===undefined?cloudAt(this.played):+this.camera.rain;}
+ get wet(){return this.camera?.rain===undefined?wetAt(this.played):+this.camera.rain;}
  /** Yaw of the follow camera. The controls are read relative to it. */
  look=0;
  /** How far the view is tipped and pulled back, and how long since a finger moved it. */
@@ -529,6 +536,7 @@ export class City {
  tick(dt:number,x:number,z:number){
    const a=this.data;
    dt=clamp(dt,0,.1);this.time+=dt;this.hour=(this.hour+dt/45)%24;if(this.hour<.25)this.deed('midnight');a.elapsed+=dt;this.hold=Math.max(0,this.hold-dt);
+   {const r=this.rain;if(r>.35&&!this.soggy){this.soggy=true;this.note('Rain. In Los Angeles. Everybody stay calm.');this.hold=4;}else if(r<.05)this.soggy=false;if(r>.5&&!this.driving)this.deed('rain');}
    this.jump=Math.max(0,this.jump-dt/(this.data.ride==='foot'?Math.sqrt(this.leap):1));
    if(Math.hypot(x,z)>.1)this.route=[];
    else x=z=0;
