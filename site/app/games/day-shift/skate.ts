@@ -1,4 +1,4 @@
-import {clamp,distance,type Point} from './travel';
+import {clamp,clear,distance,type Point} from './travel';
 import {approach,sweepBoard,hopped,apart,type Rig} from './skateCollision';
 import {board} from './board';
 export {approach} from './skateCollision';
@@ -173,7 +173,7 @@ export class StreetSkate{
  grabbing=0;private asked=0;private grabFor=0;private grabK=0;private more=0;/** How far the thumb has gone past the grab. */reach=0;private held:Held[]=[];
  private spins:Flip[]=[];private around=0;private whirling=0;private wind=0;private goal=0;private skew=0;
  private chose=false;private over:string[]=[];private slowed=1;
- /** Turning on the back wheels, nose off the ground. */turning=0;
+ /** Turning on the back wheels, nose off the ground. */turning=0;/** Rolling away from a good line. */private proud=0;
  skid=0;skidSide=1;/** A shoe on the ground, slowing down. */foot=0;private railHand=0;private exitShift=0;private offShift=0;private launch=false;
  /** How hard the last landing was, 0 to about 1. */
  thud=0;
@@ -401,8 +401,10 @@ export class StreetSkate{
  private cross(l:{kind:number;side:number;hand:number}){return crossAngle(l.kind,l.side,this.switched,l.hand);}
  /** How far the board sits to the right of the edge while it rides it. */
  private shiftOf(kind:number,cross:number){return Math.abs(grinds[kind].turn)<.01?0:grinds[kind].on*Math.sin(cross);}
+ /** Which way he came off a rail, so nobody gets up in the middle of one. */
+ private tumble={x:0,z:0,left:0};
  private slip(){
-   const rail=!!this.lock;
+   const l=this.lock,rail=!!l,s=this.balance<0?-1:1;if(l)this.tumble={x:-l.uz*s*.66,z:l.ux*s*.66,left:.30};
    if(this.lock)this.endRail(true);else this.stopManual(true);
    this.chain=0;this.streak=0;this.line=0;this.names=[];
    // Tipping out of a manual only drops the wheels. Falling off a rail hurts.
@@ -514,7 +516,8 @@ export class StreetSkate{
    else if(l.along>=l.length-.001||l.pace<.5)this.endRail(false);
  }
  step(dt:number,remaining:number,player:Point,angle:number,speed:number,moved:number){
-   this.pivot=Math.max(0,this.pivot-dt);this.at=player;this.left=remaining;
+   this.pivot=Math.max(0,this.pivot-dt);this.at=player;this.left=remaining;this.proud=this.start||this.lock||this.manual||this.bail||this.charging?0:Math.max(0,this.proud-dt);
+   {const f=this.tumble;if(f.left>0&&this.bail){const k=Math.min(dt,f.left)/.30,x=player.x+f.x*k,z=player.z+f.z*k;f.left-=dt;if(clear(x,z,.40,false)){player.x=x;player.z=z;}}else f.left=0;}
    this.landing=Math.max(0,this.landing-dt);this.show=Math.max(0,this.show-dt);
    this.bail=Math.max(0,this.bail-dt);this.descent=Math.max(0,this.descent-dt);this.skew*=Math.exp(-dt*11);
    this.load=clamp(this.load+dt*(this.charging?4.5:-9),0,1);
@@ -523,7 +526,7 @@ export class StreetSkate{
    if(this.ignore&&!this.descent&&!this.start&&this.nearby?.rail.id!==this.ignore&&apart(player,this.ignore))this.ignore='';
    if(!this.balancing&&!this.start&&this.chain){
      this.chain=Math.max(0,this.chain-dt);
-     if(!this.chain){if(this.names.length>1)this.cue({kind:'bank',power:this.names.length,text:String(this.line)});this.names=[];}
+     if(!this.chain){if(this.names.length>1)this.cue({kind:'bank',power:this.names.length,text:String(this.line)});if(this.names.length>2)this.proud=1.25;this.names=[];}
    }
    if(this.start){
      this.spin(dt,remaining);
@@ -608,7 +611,7 @@ export class StreetSkate{
     grab:this.grabK,grip:this.grabbing||this.kept,more:this.more,
     /** Seconds since takeoff and until landing, how high it goes, and how hard you are coming down. */
     span:on?this.span:0,time:t,left,air,tall,climb,fall:on?Math.max(0,G*(t-this.since)-this.rise):0,launched:this.launch,
-    loose,doing,flips,shoves,lead,crouch:this.load,landing:this.landing/.24,thud:this.thud,stroke:this.stroke,brake:this.foot,skid:this.skid*this.skidSide,turning:lift/.20,
+    loose,doing,flips,shoves,lead,crouch:this.load,landing:this.landing/.24,thud:this.thud,stroke:this.stroke,brake:this.foot,skid:this.skid*this.skidSide,turning:lift/.20,proud:smooth(this.proud/.35)*smooth((1.25-this.proud)/.18),
     manual:this.manual,balance:this.balance,locked:!!this.lock,sliding:!!slide,kind,nollie,falling:drop};
  }
 }

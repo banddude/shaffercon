@@ -139,6 +139,8 @@ export class Skater{
   if(p.manual)blendAll(w,p.manual>0?wheelie:nose,1);
   if(p.locked||p.falling>0&&!flying){blendAll(w,p.sliding?across:rail,p.locked?1:smooth(p.falling*1.5));const g=clamp(p.pitch/.3,-1,1);w[2]+=.10*g;w[7]+=.10*g;if(Math.abs(g)>.3){w[1]-=.02;}}
   const sk=Math.abs(p.skid);if(sk>0)blendAll(w,skid,smooth(sk));
+  // A fist for a good line, once it is safely over.
+  if(p.proud>.01){const f=[-.10,.38,-.30,.02,.92,-.16,.30,-.50,.10,.24,-.62,.44],k=p.proud*(p.stroke?.6:1);for(let i=0;i<6;i++){w[16+i]+=(f[i]+(i===4?.05*Math.sin(t*15):0)-w[16+i])*k;w[10+i]+=(f[6+i]-w[10+i])*k*.6;}w[9]-=.10*k;w[4]+=.12*k;}
   if(!flying&&this.after<.5)blendAll(w,landed,1-smooth(this.after/.42));
   // ---- off the ground
   if(flying){

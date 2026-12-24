@@ -334,7 +334,7 @@ export class Person{
     this.spin(a.lower,q1).invert().multiply(this.clasp);a.end.quaternion.identity().slerp(q1,firm);
    }else{a.lower.position.copy(a.a);a.end.position.copy(a.b);this.reach(a,goal,pole);a.end.quaternion.setFromEuler(euler.set(-.12,0,-a.side*.10));}
   });
-  this.mood=p.locked||p.span?'grit':this.mood==='zap'?'calm':this.mood==='wow'||this.mood==='grit'?'happy':this.mood;
+  this.mood=p.proud>.2?'happy':p.locked||p.span?'grit':this.mood==='zap'?'calm':this.mood==='wow'||this.mood==='grit'?'happy':this.mood;
   this.face(t,dt);
  }
  private readonly clasp=new T.Quaternion();

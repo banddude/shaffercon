@@ -103,7 +103,7 @@ const robot=new Adventure();robot.load();assert.ok(robot.log.onCall);
 robot.fix('fixed',true);const once=robot.data.money;robot.fix('again',true);assert.equal(robot.data.money,once);
 robot.beginLab();robot.study('practice',false);
 const lab=new Adventure();lab.load();assert.ok(lab.log.onLab);lab.study('done',true);assert.equal(lab.data.money,once+120);
-const {rails}=load('rails');
+const {rails}=load('rails'),{distance}=load('travel');
 const {bank,trickIndex,trickName,StreetSkate}=load('skate');
 for(const [nose,left,right] of [[false,1,2],[true,11,10]]){
  assert.equal(trickIndex(flick(-40,0),nose),left);
@@ -257,6 +257,8 @@ game.skate.lean=1;
 for(let i=0;i<60&&game.skate.lock;i++)game.tick(.02,0,0);
 assert.equal(game.skate.lock,null);assert.equal(game.skate.streak,0);assert.ok(game.skate.bailed);
 for(let i=0;i<60;i++)game.tick(.02,0,0);
+// Nobody gets up in the middle of a rail.
+{const r=rails[0],L=distance(r.a,r.b),p=game.player,off=Math.abs((p.x-r.a.x)*(r.b.z-r.a.z)/L-(p.z-r.a.z)*(r.b.x-r.a.x)/L);assert.ok(off>.45,'fell off to the side '+off.toFixed(2));}
 game.skate.clear();game.resetLine(0,true);
 assert.equal(game.skate.switched,true);
 game.skate.direct(-1,0);game.jumpNow(bank);
