@@ -21,7 +21,7 @@ export function glsl(src){
  }
  return out.join('\n');
 }
-const drop=/^(meshtoon|meshmatcap|meshnormal|linedashed|points|equirect|cube|backgroundCube|distanceRGBA)_(vert|frag)$/;
+const drop=/^(meshtoon|meshmatcap|meshnormal|linedashed|equirect|cube|backgroundCube|distanceRGBA)_(vert|frag)$/;
 function cut(src,name,stub){
  const at=src.search(new RegExp('^class '+name+'\\b','m'));if(at<0)throw new Error('No '+name);
  let i=src.indexOf('{',at),d=0,q='';for(;i<src.length;i++){const c=src[i];if(q){if(c==='\\')i++;else if(c===q)q='';continue;}
@@ -38,4 +38,6 @@ export function lean(src){
  const wait='if ( program.isReady() ) {';if(src.split(wait).length!==2)throw new Error('three.js changed how it waits for shaders');src=src.replace(wait,'if ( ! program || program.isReady() ) {');
  return cut(src,'WebXRDepthSensing','class WebXRDepthSensing{}');
 }
-export const leanThree={name:'lean-three',setup(b){b.onLoad({filter:/three[\\/]build[\\/]three\.module\.js$/},a=>({contents:lean(fs.readFileSync(a.path,'utf8')),loader:'js'}));}};
+/** Nobody gets to throw out a shader the game draws with. The airplanes over the city once flew in the dark for a whole day because of that. */
+const kinds=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?kinds(dir+'/'+f.name):/\.tsx?$/.test(f.name)?[...fs.readFileSync(dir+'/'+f.name,'utf8').matchAll(/new T\.(\w+)Material\b/g)].map(m=>m[1].toLowerCase()):[]);
+export const leanThree={name:'lean-three',setup(b){for(const k of new Set(kinds('app/games/day-shift')))if(drop.test(k+'_frag'))throw new Error('Day Shift draws with '+k+', so lean-three.mjs has to keep its shader');b.onLoad({filter:/three[\\/]build[\\/]three\.module\.js$/},a=>({contents:lean(fs.readFileSync(a.path,'utf8')),loader:'js'}));}};
