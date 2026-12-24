@@ -23,7 +23,7 @@ export const skateList:Goal[]=[
  {id:'line1k',text:'Score 1,500 in one line',tip:'Mix it up. Repeats pay less.',pay:30,done:f=>f.skate.line>=1500},
  {id:'learn',text:'Learn 20 tricks',tip:'Your trick book keeps count',pay:40,done:f=>f.skate.collection.length>=20},
  {id:'spots',text:'Ride 25 different edges',tip:'The whole city counts',pay:40,done:f=>f.spots>=25},
- {id:'van',text:'Jump over the van',tip:'Ramp, or a fully loaded pop',pay:60,done:f=>last(f).over.includes('van')},
+ {id:'van',text:'Jump over the van',tip:'Park it past a ramp and pop right at the lip',pay:60,done:f=>last(f).over.includes('van')},
  {id:'line8',text:'Put 8 tricks in one line',tip:'Manuals hold a line together',pay:60,done:f=>f.skate.streak>=8},
  {id:'blunt',text:'Bluntslide',tip:'Swipe away from a ledge, then down',pay:75,done:rode(13)},
  {id:'spin540',text:'Spin a 540',tip:'Find a ramp',pay:75,done:f=>last(f).turns>=3},
@@ -31,7 +31,7 @@ export const skateList:Goal[]=[
  {id:'tweak',text:'Stretch a grab all the way out',tip:'Keep holding, or drag farther',pay:40,done:f=>last(f).more},
  {id:'flipgrab',text:'Flip, then grab, in one jump',tip:'Crouch first. You need the time.',pay:50,done:f=>last(f).flip&&!!last(f).grab},
  {id:'double',text:'Two flips in one jump',tip:'Flick, catch it, flick again',pay:60,done:f=>last(f).flips>1},
- {id:'line6k',text:'Score 6,000 in one line',tip:'Now you’re just showing off',pay:100,done:f=>f.skate.line>=6000},
+ {id:'line6k',text:'Score 10,000 in one line',tip:'Now you’re just showing off',pay:100,done:f=>f.skate.line>=10000},
 ];
 export const reached=(have:string[],skate:StreetSkate,spots:number)=>skateList.filter(g=>!have.includes(g.id)&&g.done({skate,spots}));
 /** Board graphics open up along the way. */

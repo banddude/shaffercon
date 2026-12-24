@@ -362,13 +362,16 @@ export class StreetSkate{
  }
  keep=false;
  private add(code:number,base:number,name:string,moving=true){
-   if(!this.chain||!moving){this.streak=0;this.line=0;this.names=[];}
-   this.streak=moving&&this.last!==code?Math.min(maxStreak,this.streak+1):Math.max(1,this.streak-1);
+   if(!this.chain||!moving){this.streak=0;this.line=0;this.names=[];this.seen.clear();}
+   // Something new raises the multiplier. The same thing again keeps the line alive and pays less every time.
+   const again=this.seen.get(code)??0;this.seen.set(code,again+1);
+   this.streak=moving&&!again?Math.min(maxStreak,this.streak+1):Math.max(1,this.streak);
    this.last=code;this.chain=moving?lineTime:0;
-   const bonus=Math.round(base*this.streak*(moving?1:.25));
+   const bonus=Math.round(base*this.streak/(1+again)*(moving?1:.25));
    this.line+=bonus;this.score+=bonus;this.best=Math.max(this.best,this.line);
    this.label=name+' +'+bonus;this.show=1.22;this.beat++;this.names=[...this.names.slice(-9),name];
  }
+ private readonly seen=new Map<number,number>();
  private noFeat={turns:0,grab:'',over:[] as string[],flip:false,flips:0,late:0,more:false,moves:[] as number[],air:0};
  private bankRide(id:number,distance:number){
    if(distance<.8)return;

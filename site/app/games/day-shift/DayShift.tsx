@@ -473,7 +473,7 @@ export default function DayShift({auto}:{auto?:string}){
      const fans=world.current?.react?.(f,t)??0;
      // One person is an audience. Two is a crowd. This is Los Angeles, so they tip.
      if(fans&&t-passed>9){passed=t;const tip=Math.min(60,fans*f.power*2);game.data.money+=tip;ops.sync();game.note(fans>1?fans+' people saw that. They threw money. +$'+tip:'Somebody saw that. They threw money. +$'+tip);audio.tool('coin');}
-     feel(f.kind==='slam'?3:f.kind==='rail'?1:2);
+     feel(f.kind==='slam'?3:['rail','pop','late','grab'].includes(f.kind)?1:2);
      if(f.kind==='slam'){audio.tool('thud');audio.tool('clunk',.8);}
      else if(f.kind==='over'&&f.power>2){audio.tool('great');if(f.text==='the van')flash('VAN GAP','You jumped the company van');else flash('TRAFFIC HOP','You jumped over '+f.text+'. It was moving.');}
      else if(f.kind==='bank'&&f.power>=3){

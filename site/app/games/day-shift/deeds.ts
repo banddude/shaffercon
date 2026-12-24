@@ -4,7 +4,7 @@ export const deeds:Deed[]=[
  {id:'ramp',title:'Take the van off a ramp',how:'Follow the blue arrows. Give it some gas.',line:'Shocks are tax deductible.',pay:40,need:1},
  {id:'slide',title:'Drift the van',how:'Hold Slide in a fast turn for two seconds',line:'Parallel parking, sort of.',pay:25,need:2},
  {id:'mess',title:'Knock over 15 things',how:'Cones, cans, boxes. You know.',line:'It was like that when you got here.',pay:30,need:15},
- {id:'hop',title:'Jump over a moving car',how:'On the board. Load up a big pop.',line:'It was moving. You were flying.',pay:75,need:1},
+ {id:'hop',title:'Jump over a moving car',how:'On the board. Crouch all the way down, then go over the hood.',line:'It was moving. You were flying.',pay:75,need:1},
  {id:'stops',title:'Visit all 11 landmarks',how:'They’re on the map',line:'You live here now.',pay:100,need:11},
  {id:'scram',title:'Make 3 people jump',how:'Drive near them. Just near.',line:'They’re faster than they look.',pay:30,need:3},
  {id:'kick',title:'Kick a ball really far',how:'Run through it. Don’t stop.',line:'GOOOOAL.',pay:20,need:1},

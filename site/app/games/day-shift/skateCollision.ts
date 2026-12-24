@@ -60,11 +60,16 @@ export function apart(p:Point,id:string){
 }
 /** Anything with an engine. The company van unless it says otherwise. */
 export type Rig=Point&{angle:number;kind?:string;w?:number;d?:number;h?:number};
+/** How high this part of it is. A hood is a lot lower than a roof, and that is the way over. */
+const roof=(r:Rig,along:number)=>{const h=r.h??1.75,d=r.d??2.12;return r.kind==='car'||r.kind==='taxi'?along>d*.34?h*.70:along<-d*.66?h*.76:h:h;};
 const fleet=(r?:Rig|readonly Rig[]):readonly Rig[]=>!r?[]:Array.isArray(r)?r:[r as Rig];
 /** Everything this step of a jump passed over. Vans count, if you get that high. */
 export function hopped(from:Point,to:Point,height:number,rigs?:Rig|readonly Rig[]){
  const out:string[]=[],area=near(to);
- for(const r of fleet(rigs))if(height>(r.h??1.75)&&Math.hypot(to.x-r.x,to.z-r.z)<1.05)out.push(r.kind??'van');
+ for(const r of fleet(rigs)){
+  const s=Math.sin(r.angle),c=Math.cos(r.angle),dx=to.x-r.x,dz=to.z-r.z,along=dx*s+dz*c;
+  if(Math.abs(dx*c-dz*s)<(r.w??1.14)*.6&&Math.abs(along)<(r.d??2.12)*.94&&height>roof(r,along))out.push(r.kind??'van');
+ }
  for(const p of area?.posts??[])if(p.kind==='hydrant'&&height>p.height&&Math.hypot(to.x-p.x,to.z-p.z)<.62)out.push('hydrant');
  for(const e of area?.edges??[]){
   const r=e.rail;if(!['bench','planter','bar','ledge'].includes(r.kind)||height<r.height)continue;
@@ -99,10 +104,11 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
    x+=vx;z+=vz;
    const height=heightAt(n/steps);
    for(const r of around){
-     const w=r.w??1.14,d=r.d??2.12;if(height>=(r.h??1.75)||Math.abs(x-r.x)>d+1.5||Math.abs(z-r.z)>d+1.5)continue;
+     const w=r.w??1.14,d=r.d??2.12;if(Math.abs(x-r.x)>d+1.5||Math.abs(z-r.z)>d+1.5)continue;
      const sx=Math.sin(r.angle),sz=Math.cos(r.angle);
      const u=clamp((x-r.x)*sz-(z-r.z)*sx,-w,w);
      const v=clamp((x-r.x)*sx+(z-r.z)*sz,-d,d);
+     if(height>=roof(r,v))continue;
      resolve(r.x+u*sz+v*sx,r.z-u*sx+v*sz,.46,r.kind??'van',0);
    }
    for(const post of area?.posts??[]){
