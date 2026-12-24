@@ -1,0 +1,24 @@
+// node run.cjs scenario.cjs W H   (real GPU, no window, no sound)
+const {chromium}=require('playwright-core');const path=require('path'),fs=require('fs'),cp=require('child_process');
+(async()=>{
+ fs.mkdirSync('out',{recursive:true});
+ const srv=cp.spawn(process.execPath,['server.cjs','8300'],{stdio:'ignore'});
+ const W=+(process.argv[3]||390),H=+(process.argv[4]||780),dpr=+(process.env.DPR||2);
+ const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+ const done=async c=>{try{await b.close();}catch{}srv.kill();process.exit(c);};
+ setTimeout(()=>{console.log('TIMEOUT');done(1);},+(process.env.MAX||150)*1000);
+ const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:dpr,hasTouch:W<900,isMobile:W<900});const p=await ctx.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('LOG'))errs.push(m.type()+' '+m.text().slice(0,300));});
+ await p.exposeFunction('__save',(n,b64)=>{fs.writeFileSync('out/'+n,Buffer.from(b64,'base64'));});
+ const shot=n=>p.screenshot({path:'out/'+n+'.jpg',type:'jpeg',quality:+(process.env.Q||86)});
+ /** record the game canvas for real, then hand back a file */
+ const rec=async(n,fn,fps=60)=>{
+  await p.evaluate(fps=>{const c=document.querySelector('canvas'),st=c.captureStream(fps),r=new MediaRecorder(st,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:16e6}),d=[];r.ondataavailable=e=>d.push(e.data);window.__rec={r,d};r.start(250);},fps);
+  await fn();
+  await p.evaluate(async n=>{const {r,d}=window.__rec;await new Promise(k=>{r.onstop=k;r.stop();});const buf=new Uint8Array(await new Blob(d).arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode(...buf.subarray(i,i+32768));await window.__save(n+'.webm',btoa(s));},n);
+ };
+ try{await require(path.resolve(process.argv[2]))({p,ctx,b,shot,rec,url:'http://127.0.0.1:8300/',wait:ms=>p.waitForTimeout(ms),W,H});}
+ catch(e){console.log('FAIL',e.message.slice(0,1200));try{await shot('fail');}catch{}}
+ if(errs.length)console.log([...new Set(errs)].slice(0,10).join('\n'));
+ await done(0);
+})();
