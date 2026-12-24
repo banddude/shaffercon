@@ -671,3 +671,17 @@ console.log('PASS: you can pet the dog.');
   assert(far>250,'and the robot did get around: '+far.toFixed(0)+' m');
   console.log('PASS: five minutes of restless skating, '+far.toFixed(0)+' m, and the wheels never turned for nothing.');
 }
+{
+  // Trunks and poles between the lens and you are left out of the picture, and nothing solid is ever cut open for it.
+  const {cutaway,measure,block}=load('footing'),{skateSolids}=load('rails'),{lots}=load('cityMap'),tall=skateSolids().filter(q=>q.height>1.5),flat=n=>n;
+  let hidden=0,kept=0,open=0;
+  for(let i=0;i<tall.length;i+=3)for(const at of [.3,.9,1.5,2.0]){
+    const q=tall[i],a=i*1.7+at,dx=Math.sin(a),dz=Math.cos(a),x=q.x-dx*at,z=q.z-dz*at,deep=cutaway(x,z,dx,dz,4.5,2.3,1.2,flat,false);
+    if(!deep){kept++;continue;}
+    hidden++;assert(deep<=2.3&&deep>=Math.min(2.29,at+q.radius),'the picture starts behind the trunk, and well before you');
+    const o={d:9,nx:0,nz:1};for(const l of lots)if(Math.hypot(l.x-x,l.z-z)<14)for(const s of [-1,0,1]){measure(block(l.x,l.z,l.w,l.d),x+dx*deep+dz*s*1.2*deep,z+dz*deep-dx*s*1.2*deep,o);if(o.d<0)open++;}
+  }
+  assert(hidden>kept,'most trunks get out of the way: '+hidden+' and '+kept);assert.equal(open,0,'no house gets cut open');
+  assert.equal(cutaway(0,0,1,0,.5,.3,1.2,flat,false),0);
+  console.log('PASS: '+hidden+' trunks and poles stay out of the way of the camera.');
+}

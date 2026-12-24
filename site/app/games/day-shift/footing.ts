@@ -82,6 +82,26 @@ export function peek(x:number,z:number,dx:number,dz:number,far:number){
    const off=px*dz-pz*dx,room=a.r+.34;if(Math.abs(off)>=room)continue;const need=(room-Math.abs(off))/along*(off<0?-1:1);if(Math.abs(need)>Math.abs(turn))turn=need;}}
  return turn;
 }
+/** A trunk or a pole that comes between the lens and you should not be in the picture at all. Answers with
+ * how far from the lens the picture can start to leave it out, or 0 to leave everything in. x and z are the lens,
+ * dx and dz the way it looks, `far` how far away you are, `most` the deepest it may start, `wide` how much it sees
+ * to the side, and `low` turns a distance along the ground into a depth. Nothing solid gets cut open for it. */
+export function cutaway(x:number,z:number,dx:number,dz:number,far:number,most:number,wide:number,low:(along:number)=>number,kept:boolean,cars:()=>readonly Shape[]=()=>[]){
+ if(!ready)survey();let deep=0;const more=kept?.16:0;
+ for(let d=0;d<Math.min(far,most+1);d+=CELL*.4)for(const a of grid.get(key(Math.floor((x+dx*d)/CELL),Math.floor((z+dz*d)/CELL)))??[]){
+  if(a.k!==1||a.h<1.5)continue;const px=a.x-x,pz=a.z-z,along=px*dx+pz*dz,off=Math.abs(px*dz-pz*dx);if(along<-a.r-.1||along>far-.6)continue;
+  if(off>a.r+.40+more&&(along>1.15+more||off>Math.max(0,along)*wide+a.r+.1))continue;
+  const need=low(along+a.r+.05);if(need<=most&&need>deep)deep=need;
+ }
+ if(!deep)return 0;const extra=cars();
+ for(let i=-3;i<=3;i++)for(const q of [.3,.55,.8,1]){
+  const w=deep*q,u=x+dx*w+dz*i/3*wide*w,v=z+dz*w-dx*i/3*wide*w;
+  for(const a of grid.get(key(Math.floor(u/CELL),Math.floor(v/CELL)))??[])if(a.k!==1&&a.h>(a.k===0?.3:.55)){measure(a,u,v,tmp);if(tmp.d<.12)return 0;}
+  for(const a of extra){measure(a,u,v,tmp);if(tmp.d<.12)return 0;}
+  for(const a of awnings)if(Math.abs(a.x-u)+Math.abs(a.z-v)<9){measure(a,u,v,tmp);if(tmp.d<.12)return 0;}
+ }
+ return deep;
+}
 const probe:Near={d:9,nx:0,nz:1};
 boots.room=(x,z)=>footing(x,z,probe).d;
 // The same answer for the whole map at once, asked of each thing instead of each square.

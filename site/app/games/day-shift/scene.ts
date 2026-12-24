@@ -43,7 +43,7 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
-import {awnings,backup,block,ducking,measure,peek,post} from './footing';
+import {awnings,backup,block,cutaway,ducking,measure,peek,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,clear,sightline,type Point,type Spot} from './travel';
 
@@ -321,7 +321,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
  let w=0,h=0,lastTitle=true,first=true,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
- const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,vault=0,tuck=0,tucked=0,arm2=0,parkedAt:Point|null=null,droppedAt=-9;
+ const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,cut=0,spare=0,vault=0,tuck=0,tucked=0,arm2=0,parkedAt:Point|null=null,droppedAt=-9;
  // Sharp when the phone can keep up, a little softer when it can't.
  let sharp=1,was=1,lag=.016,slowFor=0;
  function pacing(dt:number){
@@ -349,7 +349,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    lights(t,dusk||dew.cloud>.55,a.night||fly.on,fly.on?3.2:1,p.x,p.z);
    const snap=first||lastTitle!==intro||Math.hypot(focus.x-p.x,focus.z-p.z)>14;
    const blend=snap?1:1-Math.exp(-9*dt);
-   const shot=game.camera,race=game.race;
+   const shot=game.camera,race=game.race;let start=.08;
    circuit(race,t);
    highlights(skating&&game.skate.spot?game.skate.spot.id:'',t);
    if(race){
@@ -443,7 +443,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const onRail=skating&&!!game.skate.lock,out=onRail?(open(game.look+.75)>=open(game.look-.75)?.62:-.62):0;
      swing+=(out*(onRail?Math.min(1,game.skate.railTime*1.6):0)-swing)*(1-Math.exp(-dt*3.4));
      // A post right between you and the lens: lean around it. The base line decides, so it never hunts back and forth.
-     {const y=game.look+swing,turn=game.driving||game.skate.airborne?0:clamp(peek(p.x,p.z,-Math.sin(y),Math.cos(y),far*pull),-.42,.42);hidden=turn?hidden+dt:0;const to=hidden>.22?turn:0;lean+=(to-lean)*(snap?1:1-Math.exp(-dt*(to?3.4:1.7)));}
+     {const y=game.look+swing,turn=game.driving||game.skate.airborne?0:clamp(peek(p.x,p.z,-Math.sin(y),Math.cos(y),far*pull-spare),-.42,.42);hidden=turn?hidden+dt:0;const to=hidden>.22?turn:0;lean+=(to-lean)*(snap?1:1-Math.exp(-dt*(to?3.4:1.7)));}
      const yaw=game.look+swing+lean,dx=Math.sin(yaw),dz=-Math.cos(yaw);
      const room=open(yaw);
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
@@ -458,7 +458,12 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*(lead+tucked*2.6)+ox,focus.y+chase.y+tucked*.12,focus.z+dz*(lead+tucked*2.6)+oz);
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
+     // Trunks and poles between the lens and you stay out of the picture. It just starts behind them.
+     {const f=camera.getWorldDirection(eye),l=Math.hypot(f.x,f.z)||1,v=fov*pi/360,down=Math.atan2(-f.y,l),c=camera.position,high=c.y-step(c.x,c.z)-.2,most=Math.min(down+v>.05?.86*high*Math.cos(v)/Math.sin(down+v):9,d-(game.driving?3.4:.95),4.6);
+      const cars=()=>[a.van,...game.rigs].filter(q=>Math.hypot(q.x-c.x,q.z-c.z)<8).map(q=>{const r=q as {x:number;z:number;angle:number;w?:number;d?:number};return block(r.x,r.z,2*(r.w??1),2*(r.d??2.25),r.angle);});
+      cut=most>.3?cutaway(c.x,c.z,f.x/l,f.z/l,d,most,Math.tan(v)*camera.aspect,along=>along*l+Math.min(high,along*Math.tan(down+v))*-f.y,cut>0,cars):0;if(cut)start=cut;spare=cut?Math.max(0,most-.2):Math.max(0,spare-dt*6);}
    }
+   if(Math.abs(camera.near-start)>.004){camera.near=start;camera.updateProjectionMatrix();}
    if(!game.wiring)close2.on=false;if(!game.fishing)cast.on=false;if(camera.view?.enabled&&(!shot||shot.at))camera.clearViewOffset();
    const hub=shot?.van?a.van:p;first=false;lastTitle=intro;town.step(hub.x,hub.z,t);
    for(const plot of plots){
@@ -618,7 +623,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
     tape.forEach((q,i)=>{const on=!game.log.tape.includes(i);matrix.position.set(q.x,on?1.22:-5,q.z);matrix.rotation.set(.16,i,.1);matrix.scale.set(q.r+.045,1,q.r+.045);matrix.updateMatrix();pink.setMatrixAt(i,matrix.matrix);});matrix.scale.setScalar(1);pink.instanceMatrix.needsUpdate=true;
    }
    // Nobody gets to stand inside the lens.
-   if(!shot?.at)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<1.5&&camera.position.y<2.6)n.root.visible=false;
+   if(!shot?.at)for(const n of [...walkers.map(w=>w.npc),...contacts.map(c=>c.npc),...locals.map(l=>l.npc)])if(n.root.visible&&Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z)<Math.max(1.5,camera.near+.5)&&camera.position.y<2.6)n.root.visible=false;
    // Canopies ride above the hand that holds them.
    {let n=0;for(const w of walkers){const o=w.npc.root;if(!o.visible||w.dry<.04)continue;const h=(w.npc.style.height??1)*o.scale.x,s=Math.sin(o.rotation.y),c=Math.cos(o.rotation.y),k=w.dry*w.dry*(3-2*w.dry),lx=-.16*h,lz=.32*h;matrix.position.set(o.position.x+c*lx+s*lz,o.position.y+1.20*h,o.position.z-s*lx+c*lz);matrix.rotation.set(-.14+.03*Math.sin(t*2.1+n),o.rotation.y,.05*Math.sin(t*1.3+n*2),'YXZ');matrix.scale.set((.18+.82*k)*h,h,(.18+.82*k)*h);matrix.updateMatrix();shelter.setMatrixAt(n,matrix.matrix);shelter.setColorAt(n,cloth.setHex(canopies[walkers.indexOf(w)*5%7]));n++;}matrix.scale.setScalar(1);shelter.count=n;shelter.visible=n>0;if(n){shelter.instanceMatrix.needsUpdate=true;if(shelter.instanceColor)shelter.instanceColor.needsUpdate=true;}}
    rain.step(dt,camera,p.x,p.z);if(sky.step(t,dt,p.x,p.z,light,dew.cloud,game.look)&&!game.flight)fuss.push({kind:'parrots',force:1});
