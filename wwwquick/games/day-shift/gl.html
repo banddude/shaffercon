@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><body><script>
+const say=(...a)=>fetch('/gl.log',{method:'POST',body:a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n'}).catch(()=>{});
+const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('webgl2',{antialias:false});
+const prog=(v,f)=>{const p=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(t);g.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;precision highp sampler2D;\n'+s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))say('shader',g.getShaderInfoLog(h));g.attachShader(p,h);}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))say('link',g.getProgramInfoLog(p));return p;};
+const quad='uniform float z;uniform vec2 xr;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(xr.x,xr.y,q.x),q.y*2.-1.,z*2.-1.,1.);}';
+const fill=prog(quad,'out vec4 o;void main(){o=vec4(1.);}'),cmp=prog(quad,'uniform sampler2DShadow t;uniform float ref;uniform vec2 at;out vec4 o;void main(){o=vec4(texture(t,vec3(at,ref)),texture(t,vec3(at+.0002,ref)),0.,1.);}'),raw=prog(quad,'uniform sampler2D t;uniform vec2 at;out vec4 o;void main(){o=vec4(texture(t,at).r,0.,0.,1.);}');
+const out=g.createTexture();g.bindTexture(g.TEXTURE_2D,out);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,1,1);const ofb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,ofb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,out,0);
+g.bindVertexArray(g.createVertexArray());
+function run(name,fmt,f2,type,size,filter,compare,storage,colorFmt){
+ const d=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,d);if(storage)g.texStorage2D(g.TEXTURE_2D,1,fmt,size,size);else g.texImage2D(g.TEXTURE_2D,0,fmt,size,size,0,f2,type,null);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,filter);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,filter);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+ if(compare){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_FUNC,g.LEQUAL);}
+ const col=g.createTexture();g.bindTexture(g.TEXTURE_2D,col);g.texStorage2D(g.TEXTURE_2D,1,colorFmt,size,size);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+ const fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,col,0);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,d,0);
+ const ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;g.viewport(0,0,size,size);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.clearDepth(1);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ g.useProgram(fill);g.uniform1f(g.getUniformLocation(fill,'z'),.5);g.uniform2f(g.getUniformLocation(fill,'xr'),-1,0);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.disable(g.DEPTH_TEST);
+ const look=(x,ref)=>{g.bindFramebuffer(g.FRAMEBUFFER,ofb);g.viewport(0,0,1,1);const p=compare?cmp:raw;g.useProgram(p);g.bindTexture(g.TEXTURE_2D,d);g.uniform1i(g.getUniformLocation(p,'t'),0);g.uniform2f(g.getUniformLocation(p,'at'),x,.5);if(compare)g.uniform1f(g.getUniformLocation(p,'ref'),ref);g.uniform2f(g.getUniformLocation(p,'xr'),-1,1);g.uniform1f(g.getUniformLocation(p,'z'),.5);g.drawArrays(g.TRIANGLE_STRIP,0,4);const b=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return b[0];};
+ say(name,'fb',ok,compare?{'left .3 (want 255)':look(.25,.3),'left .7 (want 0)':look(.25,.7),'right .7 (want 255)':look(.75,.7),'right .999':look(.75,.999)}:{'left (want 128)':look(.25),'right (want 255)':look(.75)},'err',g.getError());
+ g.deleteTexture(d);g.deleteTexture(col);g.deleteFramebuffer(fb);
+}
+const S=[['16',g.DEPTH_COMPONENT16,g.DEPTH_COMPONENT,g.UNSIGNED_SHORT],['24',g.DEPTH_COMPONENT24,g.DEPTH_COMPONENT,g.UNSIGNED_INT],['32f',g.DEPTH_COMPONENT32F,g.DEPTH_COMPONENT,g.FLOAT]];
+for(const size of [512,4096])for(const [n,a,b,t] of S)for(const st of [false,true]){run(n+' linear cmp '+size+(st?' storage':' image'),a,b,t,size,g.LINEAR,true,st,g.R8);}
+for(const [n,a,b,t] of S){run(n+' nearest cmp',a,b,t,512,g.NEAREST,true,true,g.R8);run(n+' nearest raw',a,b,t,512,g.NEAREST,false,true,g.R8);run(n+' linear cmp rgba8',a,b,t,512,g.LINEAR,true,true,g.RGBA8);}
+say('done');
+</script>
