@@ -1,7 +1,7 @@
 // Every call on the board. A job is a place, a person, things to notice and
 // hands-on steps. The stage and the bench read this. Nothing here draws.
 export type Line=[who:string,text:string,act?:string,mood?:string];
-export type StepKind='lockout'|'probe'|'box'|'pull'|'strip'|'device'|'splice'|'breaker'|'energize'|'gfci'|'threeway'|'loadcalc'|'mount'|'hammer'|'clamp'|'spacing'|'demand';
+export type StepKind='lockout'|'probe'|'box'|'pull'|'strip'|'device'|'tuck'|'splice'|'breaker'|'energize'|'gfci'|'threeway'|'loadcalc'|'mount'|'hammer'|'clamp'|'spacing'|'demand';
 export type Device='gfci'|'dryer'|'ev'|'switch';
 export type Step={kind:StepKind;spot:string;say:string;device?:Device;amps?:number;poles?:1|2;wire?:14|12|10|8;volts?:number;circuit?:string;what?:string;n?:number};
 /** `again` is what you see when the same thing turns up in somebody else's house. */
@@ -25,6 +25,7 @@ export const jobs:Job[]=[
    {kind:'pull',spot:'bench',say:'Pull 12-2 cable from the panel',wire:12,n:3},
    {kind:'strip',spot:'bench',say:'Strip the wires',wire:12},
    {kind:'device',spot:'bench',say:'Wire the GFCI receptacle',device:'gfci'},
+   {kind:'tuck',spot:'bench',say:'Fold it all back into the box'},
    {kind:'breaker',spot:'panel',say:'Land the new 20 amp breaker',amps:20,poles:1,wire:12},
    {kind:'energize',spot:'panel',say:'Turn it on',circuit:'BENCH'},
    {kind:'gfci',spot:'bench',say:'Test the GFCI'}],
@@ -42,6 +43,7 @@ export const jobs:Job[]=[
    {kind:'splice',spot:'light',say:'Cut out the burnt splice and make a good one',n:2},
    {kind:'strip',spot:'vanity',say:'Strip fresh wire for the outlet',wire:12},
    {kind:'device',spot:'vanity',say:'Swap in a GFCI receptacle',device:'gfci'},
+   {kind:'tuck',spot:'vanity',say:'Fold it all back into the box'},
    {kind:'energize',spot:'panel',say:'Take your lock off and turn it on',circuit:'BATH'},
    {kind:'gfci',spot:'vanity',say:'Test the GFCI'}],
   done:[['marisol','No flicker! I look amazing in steady light!','cheer','happy'],['marisol','I’m telling my whole building. All forty of them.','talk','happy']],
@@ -91,6 +93,7 @@ export const jobs:Job[]=[
    {kind:'pull',spot:'counter',say:'Pull two 12 gauge circuits',wire:12,n:4},
    {kind:'strip',spot:'counter',say:'Strip the wires',wire:12},
    {kind:'device',spot:'sink',say:'Wire a GFCI by the sink',device:'gfci'},
+   {kind:'tuck',spot:'sink',say:'Fold it all back into the box'},
    {kind:'breaker',spot:'panel',say:'Land a 20 amp breaker for the counter',amps:20,poles:1,wire:12},
    {kind:'energize',spot:'panel',say:'Bring the kitchen back',circuit:'KITCHEN'},
    {kind:'gfci',spot:'sink',say:'Test by the sink'}],
@@ -169,6 +172,7 @@ export const jobs:Job[]=[
    {kind:'splice',spot:'ball',say:'Replace the ball of tape with real splices',n:3},
    {kind:'strip',spot:'lamp',say:'Strip fresh wire',wire:14},
    {kind:'device',spot:'lamp',say:'Wire the outlet the right way around',device:'gfci'},
+   {kind:'tuck',spot:'lamp',say:'Fold it all back into the box'},
    {kind:'breaker',spot:'panel',say:'14 gauge wire. Pick the right breaker.',amps:15,poles:1,wire:14},
    {kind:'energize',spot:'panel',say:'Turn it on',circuit:'MAIN'},
    {kind:'gfci',spot:'lamp',say:'Test it, for the dog'}],

@@ -1,6 +1,7 @@
 // Electrical parts at bench scale: one unit is about an inch and a third.
 import * as T from 'three';
 import {Batch,lettering,model,tone,type Sign} from '../site/clay';
+import {Tube} from './rope';
 
 export const insulation={black:0x24262b,white:0xf1efe8,bare:0xd08a4a,red:0xd6362c,green:0x2f9a55,blue:0x2b62c4} as const;
 export type Hue=keyof typeof insulation;
@@ -12,16 +13,14 @@ export class Wire{
  private skin:T.Mesh;private core:T.Mesh;
  constructor(public hue:Hue,public r=.055,public bareEnd=.42){
   const m=new T.MeshStandardMaterial({color:insulation[hue],roughness:hue==='bare'?.35:.5,metalness:hue==='bare'?.6:0});
-  this.skin=new T.Mesh(new T.BufferGeometry(),m);
-  this.core=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:insulation.bare,roughness:.3,metalness:.65}));
+  this.skin=new T.Mesh(this.body.geo,m);
+  this.core=new T.Mesh(this.tip.geo,new T.MeshStandardMaterial({color:insulation.bare,roughness:.3,metalness:.65}));
   this.skin.castShadow=this.core.castShadow=true;this.group.add(this.skin,this.core);
  }
+ private body=new Tube(34,9);private tip=new Tube(8,8);
  set(pts:T.Vector3[],bare=this.bareEnd){
   const c=new T.CatmullRomCurve3(pts,false,'centripetal'),len=Math.max(.01,c.getLength()),cut=this.hue==='bare'?1:Math.max(.05,1-bare/len);
-  class Piece extends T.Curve<T.Vector3>{constructor(private a:number,private b:number){super();}override getPoint(t:number,o=new T.Vector3()){return c.getPointAt(Math.min(1,this.a+(this.b-this.a)*t),o);}}
-  this.skin.geometry.dispose();this.core.geometry.dispose();
-  this.skin.geometry=new T.TubeGeometry(new Piece(0,cut),Math.max(10,pts.length*6),this.r,9);
-  this.core.geometry=cut<1?new T.TubeGeometry(new Piece(cut,1),7,this.r*.56,7):new T.BufferGeometry();
+  this.body.lay(c,0,c.getUtoTmapping(cut,0),this.r);this.core.visible=cut<1;if(cut<1)this.tip.lay(c,c.getUtoTmapping(cut,0),1,this.r*.56);
   return this;
  }
 }

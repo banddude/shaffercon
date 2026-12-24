@@ -43,6 +43,7 @@ import type {Stage} from './site/stage';
 import type {Bench} from './bench/bench';
 import type {Me} from './crew/looks';
 import s from './city.module.css';
+import {feel,touch as felt} from './feel';
 import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
@@ -231,7 +232,7 @@ export default function DayShift(){
    ops.load();setSaved(hasSave);
    ops.change=()=>{game.call=plain.current?null:ops.call;update();};game.call=ops.call;
    ops.hooks.skate=()=>{ops.leave();outside();act('practice');};
-   ops.sfx=(n,r)=>audio.tool(n,r);ops.babble=who=>audio.babble(who);
+   ops.sfx=(n,r)=>{audio.tool(n,r);const k=felt[n];if(k&&ops.mode!=='city')feel(k);};ops.babble=who=>audio.babble(who);
    // The practice link respects any interrupted job or timed session.
    const shortcut=()=>{
    if(phase.current!=='title'||frame.current?.querySelector('dialog[open]'))return;
@@ -347,6 +348,7 @@ export default function DayShift(){
    function reactions(t:number){
     for(const f of game.skate.fx.splice(0)){
      world.current?.react?.(f,t);
+     feel(f.kind==='slam'?3:f.kind==='rail'?1:2);
      if(f.kind==='slam'){audio.tool('thud');audio.tool('clunk',.8);}
      else if(f.kind==='over'&&f.power>2){audio.tool('great');flash('VAN GAP','You jumped the company van');}
      else if(f.kind==='bank'&&f.power>=3){

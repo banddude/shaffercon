@@ -27,6 +27,7 @@ export function OpsView({ops,progress,pause}:{ops:Ops;progress:Progress;pause:()
   {ops.mode==='bench'&&<BenchHud ops={ops} pause={pause}/>}
   {ops.pops.map(q=><div key={q.id} className={s.pop} data-good={q.good} role="status" style={{left:q.x*100+'%',top:q.y*100+'%'}}>{q.text}</div>)}
   {ops.toast&&!p&&<div className={s.toast} role="status">{ops.toast}</div>}
+  {ops.stamp&&!p&&!ops.talk&&!ops.card&&<div key={ops.stamp.id} className={s.stamp} data-good={ops.stamp.good} role="status"><b className="sc-display">{ops.stamp.text}</b>{ops.stamp.sub&&<span>{ops.stamp.sub}</span>}</div>}
   {ops.talk&&<Speech ops={ops}/>}
   {ops.card&&<button key={ops.card.title} ref={e=>{const box=e?.offsetParent;if(ops.stage)ops.stage.low=e&&box&&box.clientHeight>540?1-e.offsetTop/box.clientHeight:0;}} className={s.speech+' '+s.card} autoFocus onClick={()=>ops.next()}><span className={s.who} data-bad={ops.card.bad}>{ops.card.bad?'Problem':'Not a problem'}</span><b>{ops.card.title}</b><p>{ops.card.text}</p>
    {ops.card.page&&<span className={s.learn}><BookOpen size={17}/><span><b>{page(ops.card.page).title}.</b> {page(ops.card.page).text}</span></span>}<ChevronRight className={s.more}/></button>}

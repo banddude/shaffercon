@@ -29,7 +29,7 @@ export const upgrades:Upgrade[]=[
 export type Call={job:string;twist:string;client:string;at:number;story:boolean};
 export type Beat='meet'|'find'|'quote'|'permit'|'load'|'work'|'inspect'|'pay';
 export type Mark={kind:Step['kind'];score:number;faults:string[]};
-export type Run={call:Call;beat:Beat;found:string[];step:number;marks:Mark[];redo:number;price:number;deposit:number;clock:number;caught:boolean;back?:number;lent?:HelperId[]};
+export type Run={call:Call;beat:Beat;found:string[];step:number;marks:Mark[];redo:number;price:number;deposit:number;clock:number;caught:boolean;back?:number;lent?:HelperId[];extra?:number};
 export type Review={day:number;who:string;text:string;stars:number};
 /** A stranger with a small problem. `at` picks the stretch of sidewalk. */
 export type Stop={id:string;at:number;done:boolean};
@@ -136,6 +136,9 @@ export function spare(c:Company):HelperId|null{
 }
 export const lend=(c:Company,id:HelperId):Company=>spare(c)?finish(step(c,{lent:[...(c.active!.lent??[]),id]}),{score:helpers[id].skill,faults:[]}):c;
 const teaches:Partial<Record<Step['kind'],string>>={lockout:'lockout',probe:'test',pull:'stud',strip:'six',breaker:'size',gfci:'gfci',threeway:'threeway',loadcalc:'load',hammer:'ground',clamp:'study',demand:'study',spacing:'kitchen',mount:'torque'};
+const spotless=(m:Mark)=>m.score>.94&&!m.faults.length;
+/** Perfect steps in a row, counting back from the last one. */
+export const streak=(marks:readonly Mark[])=>{let n=0;for(let i=marks.length-1;i>=0&&spotless(marks[i]);i--)n++;return n;};
 export function finish(c:Company,mark:{score:number;faults:string[]}):Company{
  const a=c.active,s=stepNow(c);if(!a||!s)return c;
  let faults=mark.faults,score=Math.max(0,Math.min(1,mark.score)),caught=a.caught;
@@ -144,6 +147,7 @@ export function finish(c:Company,mark:{score:number;faults:string[]}):Company{
  // After a repair, replace the old mark and pick up where the job stopped.
  const done:Mark={kind:s.kind,score,faults},redo=a.back!==undefined;
  let n=step(c,redo?{step:a.back,back:undefined,caught,marks:a.marks.map((m,i)=>i===a.step?done:m)}:{step:a.step+1,caught,marks:[...a.marks,done]});
+ if(!redo){const k=streak(n.active!.marks);if(k>1)n=step(n,{extra:Math.min(400,(a.extra??0)+Math.min(25,5*(k-1)))});}
  n=learn(n,teaches[s.kind]);
  if(s.kind==='device')n=learn(learn(n,'colors'),s.device==='gfci'?'line':'two40');
  if(s.kind==='breaker')n=learn(n,'torque');
@@ -161,13 +165,13 @@ export function rework(c:Company,kind:Step['kind']):Company{
 export const tick=(c:Company,dt:number):Company=>c.active&&c.active.beat==='work'?step(c,{clock:c.active.clock+dt}):c;
 
 export const faultText:Record<string,string>={
- loose:'Loose screw. It gets warm, then it gets worse.',crushed:'That screw was tightened by a bear.',nick:'The wire is nicked. It breaks right there, in about a year.',short:'Not enough free wire in the box. Six inches, please.',
+ loose:'Loose screw. It gets warm, then it gets worse.',pinched:'There’s a wire pinched behind the device. It’s thinking about it.',crushed:'That screw was tightened by a bear.',nick:'The wire is nicked. It breaks right there, in about a year.',short:'Not enough free wire in the box. Six inches, please.',
  crooked:'The box is crooked. The house is straight.',ragged:'The hole looks chewed.',plate:'Cable too close to the stud edge, and no nail plate.',snag:'The cable jacket is scraped.',label:'The circuit isn’t labeled.',
  untested:'You didn’t prove it was dead. Live, dead, live.',tilt:'That’s leaning. I brought a level. I always bring a level.',shallow:'The rod isn’t driven all the way.',spacing:'There’s a dead zone on this counter.',phase:'One sensor was backward.'};
 export type Check={text:string;ok:boolean};
 export function inspection(c:Company):Check[]{
  const a=c.active;if(!a)return [];
- const names:Partial<Record<Step['kind'],string>>={lockout:'Circuit locked out and tested',box:'Box is flush, level and solid',pull:'Cable run and protected',strip:'Clean conductors, 6 inches free',device:'Terminals right and tight',splice:'Splices in a covered box',breaker:'Breaker matches the wire',
+ const names:Partial<Record<Step['kind'],string>>={lockout:'Circuit locked out and tested',box:'Box is flush, level and solid',pull:'Cable run and protected',strip:'Clean conductors, 6 inches free',device:'Terminals right and tight',tuck:'Wires folded, nothing pinched',splice:'Splices in a covered box',breaker:'Breaker matches the wire',
   gfci:'GFCI trips and resets',threeway:'Both switches do their job',mount:'Mounted level and secure',hammer:'Ground rods all the way down',clamp:'Sensors on every phase',spacing:'Receptacles every 4 feet of counter',demand:'Peak demand worked out',loadcalc:'Load calculation on file',probe:'Voltage checks out'};
  return a.marks.filter(m=>m.kind!=='energize').map(m=>({ok:!m.faults.length,text:m.faults.length?faultText[m.faults[0]]??'Needs a second look.':names[m.kind]??m.kind})).slice(-7);
 }
@@ -192,6 +196,7 @@ export function settle(c:Company):{c:Company;bill:Bill}|null{
   if(vip!==1)lines.push([vip>1?'Perfect work bonus':'Punch list',Math.round(a.price*(vip>1?.15:-.05))]);
  }
  const tip=Math.round((boss(c)?j.wage:j.budget*.06)*(q>.6?q*.45:0)*(rushed?1.8:1)/5)*5;if(tip)lines.push([rushed?'Tip, for beating the clock':'Tip',tip]);
+ if(a.extra)lines.push(['Perfect streak',a.extra]);
  if(a.marks.some(m=>m.faults.length)&&!boss(c))lines.push(['Reinspection',-75]);
  const total=lines.reduce((s,[,v])=>s+v,0),hours=Math.round(j.hours*(a.call.story&&firstTime(c,j.id)?1:.5)/50)*50;
  const story=a.call.story&&firstTime(c,j.id);
@@ -280,6 +285,8 @@ export function load(raw:string|null):Company|null{
   if(typeof c.best!=='object'||!c.best)c.best={};
   if(typeof c.me!=='object'||!c.me)c.me=f.me;
   const a=c.active;
+  // A step added to a job after this save was made counts as done, so nobody has to land a breaker twice.
+  if(a&&ok(a.call)&&Array.isArray(a.marks)){const list=jobOf(a.call.job).steps;for(let i=0;i<a.marks.length&&i<list.length;i++)if(list[i].kind==='tuck'&&a.marks[i]?.kind!=='tuck'){a.marks=[...a.marks.slice(0,i),{kind:'tuck',score:1,faults:[]},...a.marks.slice(i)];a.step++;if(a.back!==undefined)a.back++;}}
   if(a&&(!ok(a.call)||!Array.isArray(a.found)||!Array.isArray(a.marks)||!Number.isInteger(a.step)||a.step<0||a.step>jobOf(a.call.job).steps.length))c.active=null;
   if(c.quiz&&(!Array.isArray(c.quiz.ids)||!c.quiz.ids.every(id=>!!page(id))))c.quiz=null;
   c.helped=c.helped.filter(id=>!!favorOf(id));c.street=c.street.filter(s=>!!s&&!!favorOf(s.id)&&Number.isFinite(s.at));if(!c.street.length&&c.count)c.street=street(c);

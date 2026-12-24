@@ -39,6 +39,8 @@ export class Ops{
  learned:string[]=[];
  /** Jo is on the phone, not in the room. */
  wire=false;private strolled=0;private guests=new Set<string>();actions:Action[]=[];objective='';stick={x:0,z:0};private n=0;private busy=false;private saved='';private door:null|{key:string;p:Point&{name:string}}=null;private spoken='';
+ /** The big word after a step. */
+ stamp:{id:number;text:string;sub:string;good:boolean;until:number}|null=null;private stamps=0;
  change:()=>void=()=>{};sfx:(s:Sfx,rate?:number)=>void=()=>{};babble:(who:string)=>void=()=>{};mute:(on:boolean)=>void=()=>{};
  hooks:{skate:()=>void;exit:()=>void}={skate:()=>{},exit:()=>{}};
  constructor(public game:Adventure){}
@@ -248,10 +250,16 @@ export class Ops{
    setTimeout(()=>{this.busy=false;s.act('you','none','calm');this.say([['jo',pick(S.jo.trip),'talk','smug']],()=>{this.set(L.rework(this.c,q.kind==='probe'||q.kind==='energize'||q.kind==='gfci'?'device':q.kind));});},1500);
    this.change();return;
   }
-  const before=new Set(this.c.known);this.set(L.finish(this.c,r),true);const fresh=this.c.known.find(k=>!before.has(k));
+  const paid=this.c.active?.extra??0,before=new Set(this.c.known);this.set(L.finish(this.c,r),true);this.slam(r,(this.c.active?.extra??0)-paid);const fresh=this.c.known.find(k=>!before.has(k));
   if(q.kind==='lockout')s.power=0;
   if(q.kind==='energize'){s.power=1;s.party();s.act('you','cheer','happy');this.sfx('cheer');s.cast.forEach(p=>p.p.play('cheer','happy'));s.shot={kind:'wide'};this.busy=true;setTimeout(()=>{this.busy=false;s.shot=null;s.act('you','none','happy');s.cast.forEach(p=>p.p.play('none','happy'));this.after(fresh);},2300);this.change();return;}
   s.act('you','thumbs','happy');setTimeout(()=>{if(s.hero.act==='thumbs')s.act('you','none','calm');},1100);this.after(fresh);
+ }
+ private slam(r:Result,bonus:number){
+  const k=r.faults.length?Math.min(r.score,.7):r.score,run=L.streak(this.c.active?.marks??[]),great=k>.94;
+  const text=great?run>4?'FLAWLESS':'PERFECT':k>.8?'CLEAN':k>.55?'IT WORKS':'YIKES';
+  this.stamp={id:++this.stamps,text,sub:bonus?run+' in a row. +$'+bonus:great?'':k>.8?'':r.faults.length?'Pell will notice':'',good:k>.8,until:performance.now()+1500};
+  this.sfx(great?'great':k>.8?'good':'bad',great?Math.min(1.35,1+.06*(run-1)):1);if(run===4||run===7)this.sfx('cheer');
  }
  private after(page?:string){
   if(page)this.learned.push(page);
@@ -333,6 +341,7 @@ export class Ops{
   this.wipe=Math.max(0,this.wipe-dt*2.1);let dirty=false;const now=performance.now();
   if(this.pops.some(p=>p.until<now)){this.pops=this.pops.filter(p=>p.until>=now);dirty=true;}
   if(this.toast&&this.toastAt<now){this.toast='';dirty=true;}
+  if(this.stamp&&this.stamp.until<now){this.stamp=null;dirty=true;}
   if(this.talk&&this.talk.shown<this.talk.line[1].length){const was=Math.floor(this.talk.shown);this.talk.shown+=dt*46;if(Math.floor(this.talk.shown/5)!==Math.floor(was/5))this.babble(this.talk.line[0]);dirty=true;if(this.talk.shown>=this.talk.line[1].length)this.stage?.act(this.talk.line[0],(this.talk.line[2] as never)==='talk'?'none':(this.talk.line[2] as never)??'none',this.talk.line[3]==='talk'?'happy':(this.talk.line[3] as never));}
   if(this.mode==='bench'){
    const b=this.bench!;b.tick(dt,t);if(!b.run)return dirty;this.c=L.tick(this.c,dt);

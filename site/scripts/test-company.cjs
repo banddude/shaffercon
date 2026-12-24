@@ -55,8 +55,12 @@ for(const seed of [1,77,4242,99991]){
  for(let i=0;i<30;i++){assert.equal(c.calls.length,3);c=L.take(c,i%3);c=work(c,i%2?.5:1,i%2?['loose']:[]).c;c=L.sleep(c).c;}
 }
 let c=L.fresh(5);c=L.take(c,0);c=L.met(c);c=L.find(c,'strips');c=L.find(c,'tape');c=L.surveyed(c);c=L.loaded(c);
-for(let i=0;i<6;i++)c=L.finish(c,{score:1,faults:[]});
-assert.equal(L.stepNow(c).kind,'energize');const back=L.rework(c,'device');assert.equal(L.stepNow(back).kind,'device');assert.equal(back.active.redo,1);assert.equal(back.active.marks.length,6);const fixed=L.finish(back,{score:.5,faults:[]});assert.equal(L.stepNow(fixed).kind,'energize','a repair returns to the step that failed');assert.equal(fixed.active.marks.length,6);assert.equal(fixed.active.marks[4].score,.5);
+const upTo=J.jobOf('garage').steps.findIndex(q=>q.kind==='energize');for(let i=0;i<upTo;i++)c=L.finish(c,{score:1,faults:[]});
+assert.equal(L.stepNow(c).kind,'energize');const back=L.rework(c,'device');assert.equal(L.stepNow(back).kind,'device');assert.equal(back.active.redo,1);assert.equal(back.active.marks.length,upTo);const fixed=L.finish(back,{score:.5,faults:[]});assert.equal(L.stepNow(fixed).kind,'energize','a repair returns to the step that failed');assert.equal(fixed.active.marks.length,upTo);assert.equal(fixed.active.marks[4].score,.5);
+// Perfect steps in a row pay a little more each time, and one slip starts the count over.
+assert.equal(c.active.extra,5+10+15+20+25+(upTo-6)*25);{const slip=L.finish(L.finish(c,{score:.6,faults:[]}),{score:1,faults:[]});assert.equal(slip.active.extra,c.active.extra);assert.equal(L.streak(slip.active.marks),1);}
+// A job saved before the box had to be folded shut picks up at the same work.
+{const kinds=J.jobOf('garage').steps.map(q=>q.kind).filter(k=>k!=='tuck'),old={...c,active:{...c.active,step:6,marks:kinds.slice(0,6).map(kind=>({kind,score:1,faults:[]}))}},now=L.load(JSON.stringify(old));assert.equal(L.stepNow(now).kind,'energize');assert.equal(now.active.marks.length,now.active.step);}
 assert.equal(L.cap(6000),600);assert.equal(L.cap(48000),1000);
 for(const bad of ['','{','null','{"v":1}','{"v":2,"active":{"call":{"job":"nope"}}}','{"v":2,"day":"x","crew":5}'])assert.doesNotThrow(()=>L.load(bad));
 assert.ok(L.load('{"v":2,"day":"x","crew":5}').calls.length);

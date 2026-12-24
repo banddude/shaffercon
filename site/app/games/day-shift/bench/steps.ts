@@ -2,8 +2,9 @@
 // taps and holds, and reports how well it went and what an inspector would say.
 import * as T from 'three';
 import {lettering,model,tone,Batch} from '../site/clay';
+import {Rope} from './rope';
 import {near,type Bench,type Cue,type Env,type Make,type Pt,type Result,type Run} from './bench';
-import {breaker,bulb,connector,device,drape,insulation,lock,meter,plugTester,probeTip,screw,stripper,threeWay,throwTo,v,Wire,type Hue,type Pole,type Screw} from './parts';
+import {breaker,bulb,connector,device,insulation,lock,meter,plugTester,probeTip,screw,stripper,threeWay,throwTo,v,Wire,type Hue,type Pole,type Screw} from './parts';
 import type {Step} from '../company/jobs';
 
 const half=Math.PI/2,{clamp,lerp}=T.MathUtils;
@@ -35,10 +36,18 @@ class Torque{
  }
  end(){if(!this.on)return null;this.on=false;this.g.visible=false;const [a,z]=this.band;return this.k<a?'loose' as const:this.k<=z?'good' as const:'crushed' as const;}
 }
-type End={wire:Wire;root:T.Vector3;at:T.Vector3;home:T.Vector3;hue:Hue;spot:string|null;sag:number};
-function loose(b:Bench,hue:Hue,root:T.Vector3,home:T.Vector3,r=.06,sag=.35):End{const wire=new Wire(hue,r);b.root.add(wire.group);const e={wire,root,at:home.clone(),home,hue,spot:null,sag};lay(e);return e;}
-const lay=(e:End)=>e.wire.set(drape(e.root,e.at,e.sag,.42));
-const spring=(e:End,to:T.Vector3,k:number)=>{if(e.at.distanceToSquared(to)>1e-5){e.at.lerp(to,k);lay(e);}};
+type End={wire:Wire;root:T.Vector3;at:T.Vector3;home:T.Vector3;hue:Hue;spot:string|null;vel:T.Vector3;rope:Rope;free:boolean};
+/** One loose wire. Its tip waits at home, follows your finger and stays on whatever screw it lands on. */
+function loose(b:Bench,hue:Hue,root:T.Vector3,home:T.Vector3,r=.06,slack=1.10):End{
+ const wire=new Wire(hue,r),e:End={wire,root,at:home.clone(),home,hue,spot:null,vel:v(0,0,0),rope:new Rope(root,home,slack),free:true};b.root.add(wire.group);
+ for(let i=0;i<40;i++)e.rope.step(1/60,root,home);wire.set(e.rope.pts);
+ b.ropes.push(dt=>{if(e.free){e.rope.step(dt,e.root,e.at);wire.set(e.rope.pts);}});return e;
+}
+/** Let go of a tip and it bounces back to where it hangs. */
+const spring=(e:End,to:T.Vector3,dt:number)=>{
+ for(let n=Math.ceil(dt/.012),h=dt/n,i=0;i<n;i++){e.vel.x+=((to.x-e.at.x)*120-e.vel.x*6.2)*h;e.vel.y+=((to.y-e.at.y)*120-e.vel.y*6.2)*h;e.vel.z+=((to.z-e.at.z)*120-e.vel.z*9)*h;e.at.addScaledVector(e.vel,h);}
+ if(e.at.z<.12){e.at.z=.12;e.vel.z=Math.abs(e.vel.z)*.4;}
+};
 const mid=(a:Pt,b:Pt)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const hueName:Record<Hue,string>={black:'black',white:'white',bare:'bare',red:'red',green:'green',blue:'blue'};
 
@@ -218,7 +227,7 @@ const pull:Make=(b,s)=>{
  b.add(lettering('ROOM SIDE',1.4,.26,{fg:'#1b1d21'}),0,-depth/2-.28,.2);
  const zone=new T.Mesh(new T.PlaneGeometry(.7,.86),glow(blue,.30));zone.renderOrder=6;zone.position.z=.27;b.root.add(zone);
  const bit=new T.Mesh(new T.CircleGeometry(.17,24),glow(0xffffff,.9));bit.renderOrder=7;b.root.add(bit);
- const holes:Pt[]=[],faults:string[]=[];let i=0,score=1,phase:'drill'|'plate'|'pull'='drill',scrape=0,t0=0;b.hold('drill');
+ const holes:Pt[]=[],faults:string[]=[];let i=0,score=1,phase:'drill'|'plate'|'pull'='drill',scrape=0,t0=0,bore=-1,aim=0,pushing=false,whirr=0,pile:T.Group|null=null;b.hold('drill');
  // The cable is a rope. The end follows your finger, the rest follows the end.
  const N=26,rope=Array.from({length:N},()=>({x:-2.6,y:-.1,px:-2.6,py:-.1}));const cable=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:jacket,roughness:.5}));cable.castShadow=true;b.root.add(cable);
  const tail=['black','white','bare'].map(h=>new Wire(h as Hue,.035,.05));tail.forEach(w=>b.root.add(w.group));
@@ -226,24 +235,32 @@ const pull:Make=(b,s)=>{
  const mark=ring(b,.22,blue);
  const geo=()=>{const pts=rope.filter((_,k)=>k%2===0||k===N-1).map(p=>v(p.x,p.y,.30));cable.geometry.dispose();cable.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),52,.085,8);
   const a=rope[N-1],c=rope[N-3],l=Math.hypot(a.x-c.x,a.y-c.y)||1,dx=(a.x-c.x)/l,dy=(a.y-c.y)/l;tail.forEach((w,q)=>w.set([v(a.x,a.y,.3),v(a.x+dx*.18-dy*(q-1)*.07,a.y+dy*.18+dx*(q-1)*.07,.34),v(a.x+dx*.4-dy*(q-1)*.17,a.y+dy*.4+dx*(q-1)*.17,.36)],.1));};
- const run:Run={hint:'Tap when the drill lines up with the middle of the stud',parts:[0,n+1],over:null,focus:{x:0,y:0},
-  cue(){if(phase==='drill')return {from:{x:xs[i],y:0}};if(phase==='plate')return {from:{x:xs[i],y:holes[i]?.y??0}};return {from:head,via:[...holes.slice(gate),goal,{x:1.62,y:1.0},{x:1.5,y:2.62}],slow:true};},
+ const run:Run={hint:'Press when the drill lines up with the middle of the stud, and hold',parts:[0,n+1],over:null,focus:{x:0,y:0},
+  cue(){if(phase==='drill')return {from:{x:xs[i],y:0},hold:1};if(phase==='plate')return {from:{x:xs[i],y:holes[i]?.y??0}};return {from:head,via:[...holes.slice(gate),goal,{x:1.62,y:1.0},{x:1.5,y:2.62}],slow:true};},
   down(p){
    if(phase==='drill'){
-    const y=bit.position.y,d=Math.abs(y);holes[i]={x:xs[i],y};
-    b.reach(xs[i],y,.4);b.sfx('drill');b.burst(xs[i],y,'wood',14);b.shake=.4;
-    const h=b.add(new T.Mesh(new T.CircleGeometry(.19,24),new T.MeshBasicMaterial({color:0x2a1c12})),xs[i],y,.265);void h;
-    if(d>.43){score-=.05;phase='plate';run.hint='Too close to the edge. Tap to nail on a steel plate.';b.pop('A drywall screw would find that cable.',false,{x:xs[i],y:y+.6});}
-    else{b.pop(d<.14?'Dead center!':'Good hole.',true,{x:xs[i],y:y+.55});next();}
+    // Where you press is where you drill. Then lean on it until it comes out the other side.
+    if(bore<=0){bore=0;aim=bit.position.y;pile=b.add(model(k=>k.ball(0xe0b878,0,0,0,.5,{sy:.42,sz:.5})),xs[i],-depth/2-.02,.16);pile.scale.setScalar(.01);}
+    pushing=true;whirr=0;
    }else if(phase==='plate'){
-    if(!near(p,holes[i],1.1))return;const y=holes[i].y;b.add(model(k=>k.box(tone.steel,0,0,0,.66,.62,.05,{f:'metal',r:.02})),xs[i],y>0?depth/2+.02:-depth/2-.04,.28);b.sfx('hammer');b.shake=.5;b.pop('Nail plate. Problem solved.',true);phase='drill';run.hint='Tap when the drill lines up with the middle of the stud';next();
+    if(!near(p,holes[i],1.1))return;const y=holes[i].y;b.add(model(k=>k.box(tone.steel,0,0,0,.66,.62,.05,{f:'metal',r:.02})),xs[i],y>0?depth/2+.02:-depth/2-.04,.28);b.sfx('hammer');b.shake=.5;b.pop('Nail plate. Problem solved.',true);phase='drill';run.hint='Press when it lines up, and hold';next();
    }else{drag=near(p,head,.75);last=p;}
   },
-  move(p){if(phase==='pull'&&drag)last=p;},up(){if(phase!=='pull')return;drag=false;b.rest();if(ruler.visible)trim();},
+  move(p){if(phase==='pull'&&drag)last=p;},up(){if(pushing&&bore<1)run.hint='Keep holding until it breaks through';pushing=false;if(phase!=='pull')return;drag=false;b.rest();if(ruler.visible)trim();},
   tick(dt,t){
    mark.beat(t);t0+=dt;
-   if(phase==='drill'){const y=1.18*Math.sin(t0*(1.7+i*.22));zone.position.x=bit.position.x=xs[i];bit.position.y=y;bit.position.z=.29;zone.visible=bit.visible=true;b.reach(xs[i],y,.75);}
-   else zone.visible=bit.visible=false;
+   if(phase==='drill'){
+    if(pushing&&bore>=0){
+     // A spade bit chews, chatters and tries to wander off.
+     bore+=dt/.92;aim+=(Math.sin(t*31)*.5+Math.sin(t*13)*.6)*dt*.55;whirr-=dt;b.shake=Math.max(b.shake,.16+.26*bore);
+     if(whirr<=0){whirr=.24;b.sfx('drill',.92+.42*bore);}
+     if(Math.random()<dt*38)b.burst(xs[i]+(Math.random()-.5)*.2,aim,'wood',2);
+     if(pile)pile.scale.setScalar(.25+.75*bore);
+     if(bore>=1)through();
+    }else if(bore<=0)aim=1.18*Math.sin(t0*(1.7+i*.22));
+    if(phase==='drill'){zone.position.x=bit.position.x=xs[i];bit.position.y=aim;bit.position.z=.29;bit.scale.setScalar(1+.18*Math.max(0,bore));zone.visible=bit.visible=true;b.reach(xs[i]+(pushing?.03*Math.sin(t*67):0),aim,pushing?.66-.42*Math.max(0,bore):.75);}
+   }
+   if(phase!=='drill')zone.visible=bit.visible=false;
    if(phase==='pull'){
     if(drag){
      const dx=last.x-head.x,dy=last.y-head.y,d=Math.hypot(dx,dy),max=dt*4.6;
@@ -265,8 +282,14 @@ const pull:Make=(b,s)=>{
     geo();
    }
   }};
+ function through(){
+  const y=aim,d=Math.abs(y);holes[i]={x:xs[i],y};pushing=false;bore=-1;pile=null;b.sfx('pop');b.sfx('thud',1.3);b.burst(xs[i],y,'wood',16);b.shake=.75;
+  b.add(new T.Mesh(new T.CircleGeometry(.19,24),new T.MeshBasicMaterial({color:0x2a1c12})),xs[i],y,.265);
+  if(d>.43){score-=.05;phase='plate';run.hint='Too close to the edge. Tap to nail on a steel plate.';b.pop('A drywall screw would find that cable.',false,{x:xs[i],y:y+.6});}
+  else{b.pop(d<.14?'Dead center!':'Good hole.',true,{x:xs[i],y:y+.55});next();}
+ }
  const inches=()=>(head.y-(-1.15+2.5))/.255;
- function next(){i++;run.parts=[Math.min(i,n),n+1];if(i>=n){phase='pull';b.hold('none');run.hint='Drag the cable through the holes';geo();}}
+ function next(){i++;bore=-1;run.parts=[Math.min(i,n),n+1];if(phase==='drill'&&i<n)run.hint='Press when it lines up, and hold';if(i>=n){phase='pull';b.hold('none');run.hint='Drag the cable through the holes';geo();}}
  function trim(){
   const q=inches();if(q<.5)return;const ok=q>=5.6;phase='done' as typeof phase;b.sfx('snap');b.pop(ok?(q>9.4?'Generous. The next electrician thanks you.':'Six inches. The next electrician thanks you.'):'That’s '+Math.max(1,Math.round(q))+' inches. Somebody’s going to be sad later.',ok,{x:0,y:2.2});
   if(!ok){score-=.25;faults.push('short');}run.parts=[n+1,n+1];mark.put(null);b.after(1.0,()=>{run.over={score:clamp(score,.1,1),faults};});
@@ -304,7 +327,7 @@ const strip:Make=(b,s)=>{
     if(d>.1)score-=.04;phase='pull';b.tween(.12,k=>open(1-k));b.sfx('snap');run.hint='Swipe down to pull it off';
    }},
   tick(dt,t){mark.beat(t);mark.put(phase==='pick'?slot():null);
-   if(phase==='pick'){if(!drag)at={x:lerp(at.x,-1.2,1-Math.exp(-dt*8)),y:lerp(at.y,2.5,1-Math.exp(-dt*8))};draw(at);}
+   if(phase==='pick'){if(!drag)at={x:lerp(at.x,-1.2,dt),y:lerp(at.y,2.5,dt)};draw(at);}
    else draw({x:slot().x,y:slot().y-len});}};
  function yank(){
   drag=false;b.rest();b.sfx('zip');const x=slot().x,y=slot().y;(slug.material as T.MeshStandardMaterial).color.setHex(insulation[hues[n]]);slug.visible=true;slug.scale.y=len;const L=len;
@@ -347,18 +370,18 @@ const wiring:Make=(b,s,e)=>{
    if(q&&!tight[q.id]&&!ends.some(k=>!k.spot&&near(k.at,p,.4))){busy=q;b.hold('driver');torque.begin(pos(q),lastK[q.id]??0);run.hint='Hold to tighten. Let go in the blue.';return;}
    if(x&&near(p,x.at,.62)){held=x;x.spot=null;b.hold('none');}
   },
-  move(p){if(!held)return;held.at.set(p.x,p.y+.18,.75);lay(held);b.reach(p.x+.05,p.y+.12,1.0);},
+  move(p){if(!held)return;held.at.set(p.x,p.y+.18,.75);b.reach(p.x+.05,p.y+.12,1.0);},
   up(p){
    if(busy){const k=torque.k,r=torque.end();lastK[busy.id]=k;if(r)seat(r);return;}
    if(!held)return;const x=held;held=null;b.rest();
    const q=d.screws.filter(z=>!ends.some(k=>k.spot===z.id)).map(z=>({z,d:Math.hypot(pos(z).x-x.at.x,pos(z).y-x.at.y)})).sort((a,c)=>a.d-c.d)[0];
-   if(q&&q.d<.48){x.spot=q.z.id;b.sfx('click');x.at.set(pos(q.z).x,pos(q.z).y,.24);lay(x);
+   if(q&&q.d<.48){x.spot=q.z.id;b.sfx('click');x.at.set(pos(q.z).x,pos(q.z).y,.24);
     if(ends.every(k=>k.spot)){phase='tight';run.hint='Hold each screw to tighten. Let go in the blue.';run.button={label:'Done',press:done};}
     else if(ends.length>3||run.parts[0]<1)run.hint=plan.say;}
    run.parts=[ends.filter(k=>k.spot).length+Object.values(tight).filter(Boolean).length,ends.length*2];void p;
   },
   tick(dt,t){
-   idle+=dt;mark.beat(t);ends.forEach(x=>{if(!x.spot&&x!==held)spring(x,x.home,1-Math.exp(-dt*8));});
+   idle+=dt;mark.beat(t);ends.forEach(x=>{if(!x.spot&&x!==held)spring(x,x.home,dt);});
    if(busy){busy.mesh.rotation.z=-torque.k*14;if(torque.tick(dt)==='crushed')seat('crushed');}
    const x=ends.find(q=>!q.spot),show=e.tala||idle>5;mark.put(show&&!held&&!busy?(x?{x:x.at.x,y:x.at.y}:null):held&&show?pos(goodScrew(held)??d.screws[0]):null);
   }};
@@ -371,12 +394,79 @@ const wiring:Make=(b,s,e)=>{
  return run;
 };
 
+// ------------------------------------------------------------------ fold it back into the box
+const fights=['It was in there a second ago.','This box was bigger at the store.','The wires have formed a union.','Every electrician knows this dance.','Say something nice to it.','Copper has a memory. It remembers being out here.','You’re negotiating with a spring.','Somebody designed this. On purpose.'];
+const tuck:Make=(b,s,e)=>{
+ b.frame(4.3,5.6,0,.1);const S=1.02,quips=shuffle([...fights]);
+ b.add(model(k=>{for(const x of [-1,1])k.box(0x4d86c2,x*1.02,0,-.12,.13,3.5,.5,{r:.04});for(const y of [-1,1])k.box(0x4d86c2,0,y*1.70,-.12,2.17,.13,.5,{r:.04});k.box(0x1a2f45,0,0,-.34,2.0,3.4,.05,{r:0});for(const y of [-1,1])k.rod(0x24486f,0,y*1.58,.1,.12,.12,{rx:half});}));
+ b.backdrop(true,-.10);
+ const d=device('gfci'),body=new T.Group();d.group.scale.setScalar(S);body.add(d.group);b.add(body);d.screws.forEach(q=>{q.mesh.position.z=-.05;});
+ // Four folds, and each of them would rather be outside.
+ type Fold={w:Wire;x:number;y:number;out:number;vel:number;goal:number;wob:number};
+ const folds:Fold[]=([['black',1,.92],['white',-1,.70],['bare',-1,-.95],['black',1,-.66]] as [Hue,number,number][]).map(([h,x,y],i)=>{const w=new Wire(h,.068,0);b.root.add(w.group);return {w,x,y,out:1,vel:0,goal:1,wob:i*1.7};});
+ const knee=(f:Fold)=>({x:f.x*(.42+1.32*f.out),y:f.y*(1+.06*f.out)});
+ const mark=ring(b,.34,blue),bolts=[1,-1].map(y=>{const m=screw('silver',.15);b.add(m,0,y*1.40*S,.9);return {y:y*1.40*S,m,turn:0};});
+ let phase:'fold'|'push'|'screws'|'done'='fold',depth=0,pushing=false,pinch=0,score=1,said=0,grind=0,n=0,from:number|null=null;const faults:string[]=[],stops=[.26,.52,.78],turns=e.driver?1:1.75;
+ const ruck=()=>folds.filter(f=>f.goal>.5),z=()=>.16+1.15*(1-depth);
+ const run:Run={hint:'Tap each wire to fold it into the box',parts:[0,7],over:null,focus:{x:0,y:0},
+  cue(){const f=folds.find(q=>q.goal>.5);if((phase==='fold'||phase==='push')&&f)return {from:knee(f)};if(phase==='push')return {from:{x:0,y:-.1},hold:.45};if(phase==='screws'){const q=bolts[n];return {from:{x:.5,y:q.y},via:Array.from({length:Math.ceil(turns*12)+3},(_,i)=>({x:.5*Math.cos((i+1)*Math.PI/6),y:q.y-.5*Math.sin((i+1)*Math.PI/6)})),slow:true};}return null;},
+  down(p){
+   if(phase==='fold'||phase==='push'){
+    const f=ruck().sort((a,c)=>Math.hypot(knee(a).x-p.x,knee(a).y-p.y)-Math.hypot(knee(c).x-p.x,knee(c).y-p.y))[0];
+    if(f&&near(p,knee(f),.80)){f.goal=0;f.vel-=9;b.sfx('zip',1+Math.random()*.25);b.sfx('squeak',1.25);b.reach(knee(f).x*.8,knee(f).y,1);b.burst(knee(f).x,knee(f).y,'dust',3);
+     if(!ruck().length){if(phase==='fold'){phase='push';run.hint='Now lean on it. Hold to push it in.';b.pop('All in. Quick, before they notice.',true,{x:0,y:2.2});run.parts=[2,7];}else run.hint='Hold to push';}return;}
+    if(phase==='push'&&near(p,{x:0,y:0},1.5)){pushing=true;grind=0;b.reach(.25,-.3,1.3);}
+    else if(phase==='fold')b.pop('Fold the wires in first',false,p);
+   }else if(phase==='screws')from=Math.atan2(p.y-bolts[n].y,p.x);
+  },
+  move(p){
+   if(phase!=='screws'||from===null)return;const q=bolts[n],r=Math.hypot(p.x,p.y-q.y);if(r<.12)return;
+   const a=Math.atan2(p.y-q.y,p.x),t=Math.atan2(Math.sin(from-a),Math.cos(from-a));from=a;if(Math.abs(t)>1.4)return;
+   // Righty tighty.
+   const old=Math.floor(q.turn*8);q.turn=Math.max(0,q.turn+t/(2*Math.PI));q.m.rotation.z=-q.turn*2*Math.PI;q.m.position.z=.9-.42*Math.min(1,q.turn/turns);b.reach(.1,q.y-.05,.7,0,q.turn*6);
+   if(Math.floor(q.turn*8)!==old)b.sfx('ratchet',.8+.5*q.turn/turns);
+   if(q.turn>=turns){b.sfx('good');b.burst(0,q.y,'spark',5);n++;from=null;run.parts=[5+n,7];if(n===2)cover();else run.hint='And the bottom one';}
+  },
+  up(){pushing=false;from=null;if(phase!=='done')b.rest();},
+  tick(dt,t){
+   const stuck=ruck().length>0;
+   if(phase==='push'&&pushing){
+    if(!stuck){
+     depth+=dt*.62;pinch=0;grind-=dt;b.shake=Math.max(b.shake,.10+.10*depth);if(grind<=0){grind=.2;b.sfx('slide',.8+depth*.5);}
+     if(stops.length&&depth>=stops[0]){
+      // SPROING.
+      stops.shift();const many=stops.length?1:2;shuffle([...folds]).slice(0,many).forEach(f=>{f.goal=1;f.vel=13;});depth-=.07;b.sfx('squeak',.62);b.sfx('pop',.8);b.shake=.7;run.parts=[5-stops.length-(stops.length?0:1)+0,7];run.hint=many>1?'Two at once! Tap them back in':'It popped out! Let go and tap it back in';
+      b.pop(quips[said++%quips.length],false,{x:0,y:2.25});
+     }
+     if(depth>=1){depth=1;phase='screws';pushing=false;b.rest();b.sfx('clunk');b.sfx('thud');b.shake=1;b.pop(pick(['It’s in. Nobody breathe.','Flush! Take a photo.','In. You may cry a little.']),true,{x:0,y:2.25});b.hold('driver');run.parts=[5,7];run.hint='Draw circles to turn the screw. Righty tighty.';}
+    }else{
+     pinch+=dt*.95;b.shake=Math.max(b.shake,.35);
+     if(pinch>1){pinch=0;score-=.2;if(!faults.includes('pinched'))faults.push('pinched');ruck().forEach(f=>{f.goal=0;});b.sfx('bad');b.sfx('snap');b.pop('CRUNCH. You pinched that one.',false);}
+    }
+   }else if(phase==='push'&&depth>0&&!stuck)depth=Math.max(0,depth-dt*.03);
+   for(const f of folds){
+    f.vel+=((f.goal-f.out)*210-f.vel*(f.goal?7:16))*dt;f.out=clamp(f.out+f.vel*dt,-.05,1.5);f.wob+=dt*(4+3*f.out);
+    const k=knee(f),j=.05*f.out*Math.sin(f.wob*2.1),q=z();f.w.set([v(f.x*.62,f.y*1.15,-.28),v(k.x+j,k.y+.30*f.out*Math.sign(f.y)+j,.20+q*.35),v(k.x+j*1.5,k.y-.26*f.out*Math.sign(f.y),.12+q*.75),v(f.x*.46,f.y*.62,Math.max(-.2,q-.22))]);
+   }
+   body.position.z+=(z()-body.position.z)*(1-Math.exp(-dt*22));const w=(1-depth)*(phase==='push'?1:.6);body.rotation.set(.05*w*Math.sin(t*2.3)+(pushing?.03*Math.sin(t*41):0),.07*w*Math.sin(t*1.7),.045*w*Math.sin(t*1.3));
+   bolts.forEach((q,i)=>{q.m.visible=phase==='screws'&&i<=n||phase==='done';});
+   mark.beat(t);const f=ruck()[0];mark.put(phase==='screws'&&n<2?{x:0,y:bolts[n].y}:f&&f.out>.5?knee(f):null,1.7);
+  }};
+ function cover(){
+  phase='done';b.rest();b.hold('none');mark.put(null);
+  const plate=model(k=>{for(const x of [-1,1])k.box(tone.white,x*1.14,0,0,.44,4.0,.1,{r:.05,f:'gloss'});for(const y of [-1,1])k.box(tone.white,0,y*1.72,0,2.2,.56,.1,{r:.05,f:'gloss'});});b.add(plate,4,1.5,1.6);
+  b.tween(.42,k=>{plate.position.set(4*(1-k),1.5*(1-k),1.6-1.05*k);plate.rotation.z=(1-k)*.9;},()=>{b.sfx('snap');b.sfx('great');b.shake=.5;for(const y of [-1.2,0,1.2])b.burst(0,y,'spark',7);b.pop(faults.length?'Looks great from here.':'Slots straight. Plate flush. Chef’s kiss.',true,{x:0,y:2.35});});
+  run.parts=[7,7];run.hint='';b.after(1.5,()=>{run.over={score:clamp(score,.1,1),faults};});
+ }
+ void s;return run;
+};
+
 // ------------------------------------------------------------------ splices
 const splice:Make=(b,s)=>{
  b.frame(4.3,4.7,0,.15);
  const hues:Hue[]=(['black','white','bare'] as Hue[]).slice(0,s.n??2),burnt=(s.n??2)===2;
  b.add(model(k=>{k.rod(0x55606c,0,0,-.42,2.05,.6,{rx:half});k.rod(0x3a424b,0,0,-.12,1.85,.05,{rx:half});}));
- const A=hues.map((h,i)=>loose(b,h,v(-2.4,1.1-i*1.1,.1),v(-.95,1.0-i*1.0,.55),.085,.0)),order=shuffle(hues.map((_,i)=>i)),B=hues.map((h,i)=>loose(b,h,v(2.4,1.1-order[i]*1.1,.1),v(.95,1.0-order[i]*1.0,.55),.085,.0));
+ const A=hues.map((h,i)=>loose(b,h,v(-2.4,1.1-i*1.1,.1),v(-.95,1.0-i*1.0,.55),.085,1.14)),order=shuffle(hues.map((_,i)=>i)),B=hues.map((h,i)=>loose(b,h,v(2.4,1.1-order[i]*1.1,.1),v(.95,1.0-order[i]*1.0,.55),.085,1.14));
  let phase:'cut'|'join'|'twist'='join',held:End|null=null,i=0,turns=0,cap:T.Group|null=null,start:Pt|null=null,score=1,cutK=0;const tape=new T.Group();
  if(burnt){phase='cut';tape.add(model(k=>{k.ball(tone.pink,0,0,0,.44,{sx:1.5,sy:.95});k.ball(0x3a2620,.42,.05,.12,.2);k.ball(0x2a1c18,-.3,-.12,.2,.16);for(const a of [-.3,0,.3])k.ring(0xe06d9f,a,0,0,.40,.045,{ry:half});}));b.add(tape,0,.5,.55);b.hold('snips');}
  const mark=ring(b,.32,blue);const line=new T.Mesh(new T.PlaneGeometry(.05,1.5),glow(0xffffff,.9));line.visible=burnt;line.position.set(-.95,.5,.9);b.root.add(line);
@@ -390,15 +480,15 @@ const splice:Make=(b,s)=>{
    else start=p;
   },
   move(p){
-   if(held){held.at.set(p.x,p.y+.12,.7);lay(held);b.reach(p.x,p.y+.1,1);}
+   if(held){held.at.set(p.x,p.y+.12,.7);b.reach(p.x,p.y+.1,1);}
    if(phase==='twist'&&start&&p.x-start.x>.62){start={x:p.x,y:p.y};twist();}
    if(phase==='twist'&&start&&p.x<start.x)start.x=p.x;
   },
   up(){start=null;if(!held)return;const x=held;held=null;b.rest();const hit=B.find(q=>!q.spot&&near(q.at,x.at,.5));
    if(!hit)return;if(hit.hue!==x.hue){b.pop(hueName[x.hue]+' to '+hueName[hit.hue]+'? That’s how Larry got his nickname.',false,x.at);b.sfx('buzz');score-=.12;return;}
-   x.spot=hit.spot='joined';const y=hit.home.y,mx=0;x.at.set(mx-.02,y+.02,.7);hit.at.set(mx+.02,y+.02,.7);for(const q of [x,hit]){q.wire.set([q.root,v(q.root.x*.45,y-.5,.5),v(q===x?-.09:.09,y-.35,.65),v(q===x?-.05:.05,y+.18,.7)],.45);}
+   x.spot=hit.spot='joined';const y=hit.home.y,mx=0;x.at.set(mx-.02,y+.02,.7);hit.at.set(mx+.02,y+.02,.7);for(const q of [x,hit]){q.free=false;q.wire.set([q.root,v(q.root.x*.45,y-.5,.5),v(q===x?-.09:.09,y-.35,.65),v(q===x?-.05:.05,y+.18,.7)],.45);}
    cap=connector(pick([tone.orange,tone.red,tone.blue]));b.add(cap,mx,y+.9,.7);b.tween(.25,k=>{cap!.position.y=y+.9-.86*k;});b.sfx('click');phase='twist';turns=0;run.hint='Swipe right to twist it on. Three good turns.';},
-  tick(dt,t){mark.beat(t);for(const q of A)if(!q.spot&&q!==held)spring(q,q.home,1-Math.exp(-dt*8));mark.put(phase==='cut'?{x:cutK?.95:-.95,y:.5}:null);}};
+  tick(dt,t){mark.beat(t);for(const q of A)if(!q.spot&&q!==held)spring(q,q.home,dt);mark.put(phase==='cut'?{x:cutK?.95:-.95,y:.5}:null);}};
  const joint=()=>({x:0,y:mate().home.y+.3});
  function twist(){
   if(!cap)return;turns++;const from=cap.rotation.y,c=cap,y0=c.position.y;b.tween(.22,k=>{c.rotation.y=from+k*2.4;c.position.y=y0-.05*k;});b.sfx('ratchet',.9+turns*.12);b.reach(.25,joint().y+.1,1.3);
@@ -428,21 +518,21 @@ const land:Make=(b,s,e)=>{
  const run:Run={hint:'Pick the breaker that matches the wire',parts:[0,3],over:null,focus:{x:0,y:.3},
   cue(){if(phase==='pick'){const q=tray.find(x=>x.a===amps&&x.p===poles)!;return {from:{x:q.x,y:-2.42},to:slot};}if(phase==='wires'){const x=ends.find(q=>!q.spot);return x?{from:{x:x.at.x,y:x.at.y},to:spot[(x as End&{want:string}).want]}:null;}return phase==='tight'?{from:lugs()[screwing],hold:.70}:null;},
   down(p){if(phase==='pick')drag=tray.find(x=>near(p,{x:x.x,y:-2.42},.55))??null;else if(phase==='wires')held=[...ends].filter(q=>!q.spot).sort((a,c)=>Math.hypot(a.at.x-p.x,a.at.y-p.y)-Math.hypot(c.at.x-p.x,c.at.y-p.y)).find(q=>near(p,q.at,.65))??null;else if(phase==='tight'&&near(p,lugs()[screwing],.6))torque.begin(lugs()[screwing]);},
-  move(p){if(drag){drag.q.group.position.set(p.x,p.y+.25,.7);b.reach(p.x+.5,p.y,1.1);}if(held){held.at.set(p.x,p.y+.18,.75);lay(held);b.reach(p.x+.05,p.y+.12,1);}},
+  move(p){if(drag){drag.q.group.position.set(p.x,p.y+.25,.7);b.reach(p.x+.5,p.y,1.1);}if(held){held.at.set(p.x,p.y+.18,.75);b.reach(p.x+.05,p.y+.12,1);}},
   up(){
    if(drag){const q=drag;drag=null;b.rest();const g=q.q.group;
     if(near(g.position,slot,.8)){
      if(q.a===amps&&q.p===poles){b.sfx('clunk');b.tween(.16,k=>{g.position.lerp(v(slot.x,slot.y,0),k);g.scale.setScalar(lerp(.66,1,k));});set=q.q;b.pop('A matched pair.',true,{x:0,y:1.7});phase='wires';run.parts=[1,3];run.hint='Hot to the breaker. '+(rest.some(r=>r[0]==='white')?'White to neutral. ':'')+'Ground to ground.';tray.forEach(x=>{x.l.visible=false;if(x!==q)x.q.group.visible=false;});
-      const all=[...hot,...rest];ends=all.map(([h,want],i)=>Object.assign(loose(b,h,v((i-(all.length-1)/2)*.35,-4.4,.0),v((i-(all.length-1)/2)*1.0,-2.0,.6),wire<=10?.085:.062,-.35),{want}));return;}
+      const all=[...hot,...rest];ends=all.map(([h,want],i)=>Object.assign(loose(b,h,v((i-(all.length-1)/2)*.35,-4.4,.0),v((i-(all.length-1)/2)*1.0,-2.0,.6),wire<=10?.085:.062,1.12),{want}));return;}
      score-=.18;b.sfx('buzz');b.pop(why(q.a,q.p),false,{x:0,y:1.9});
     }b.tween(.25,k=>g.position.lerp(v(q.x,-2.42,.25),k));}
    if(held){const x=held as End&{want:string};held=null;b.rest();const at=Object.entries(spot).filter(([id])=>id!=='hot2'||poles===2).map(([id,p])=>({id,d:Math.hypot(p.x-x.at.x,p.y-x.at.y)})).sort((a,c)=>a.d-c.d)[0];
     if(at.d<.6){const okay=x.want.startsWith('hot')?at.id.startsWith('hot')&&!ends.some(q=>q.spot===at.id):at.id===x.want;
-     if(okay){x.spot=at.id;x.at.set(spot[at.id].x,spot[at.id].y,at.id.startsWith('hot')?.3:.05);lay(x);b.sfx('click');if(ends.every(q=>q.spot)){phase='tight';run.parts=[2,3];b.hold('driver');run.hint='Torque it to the number on the label. Let go in the blue.';}}
+     if(okay){x.spot=at.id;x.at.set(spot[at.id].x,spot[at.id].y,at.id.startsWith('hot')?.3:.05);b.sfx('click');if(ends.every(q=>q.spot)){phase='tight';run.parts=[2,3];b.hold('driver');run.hint='Torque it to the number on the label. Let go in the blue.';}}
      else{score-=.1;b.sfx('buzz');b.pop(at.id.startsWith('hot')?'That one doesn’t go on a breaker.':x.want.startsWith('hot')?'Hot wire on a metal bar? No thank you.':'Wrong bar.',false,spot[at.id]);}}}
    if(phase==='tight'){const r=torque.end();if(r)seat(r);}
   },
-  tick(dt,t){mark.beat(t);for(const x of ends)if(!x.spot&&x!==held)spring(x,x.home,1-Math.exp(-dt*8));if(phase==='tight'){mark.put(torque.on?null:lugs()[screwing]);if(torque.tick(dt)==='crushed')seat('crushed');}else mark.put(phase==='pick'&&!drag?null:drag?slot:null);}};
+  tick(dt,t){mark.beat(t);for(const x of ends)if(!x.spot&&x!==held)spring(x,x.home,dt);if(phase==='tight'){mark.put(torque.on?null:lugs()[screwing]);if(torque.tick(dt)==='crushed')seat('crushed');}else mark.put(phase==='pick'&&!drag?null:drag?slot:null);}};
  function seat(r:'loose'|'good'|'crushed'){
   const p=lugs()[screwing];if(r==='loose'){b.pop('Not there yet.',false,p);return;}if(r==='crushed'){score-=.12;b.sfx('snap');b.pop('Too tight. Start over on that one.',false,p);return;}
   b.sfx('good');b.pop('Click. Right on the number.',true,p);screwing++;if(screwing<lugs().length)return;phase='done' as typeof phase;run.parts=[3,3];b.rest();mark.put(null);void set;b.after(.7,()=>{run.over={score:clamp(score,.1,1),faults};});
@@ -513,7 +603,7 @@ const threeway:Make=(b,s,e)=>{
  const A=threeWay(),B=threeWay(),X=1.12,Y=-.15;b.add(model(k=>{for(const x of [-X,X])k.box(0x4a5a6a,x,Y,-.45,1.75,2.7,.5,{r:.08});k.rod(0x4a5a6a,0,3.0,-.3,.55,.4,{rx:half});}));b.add(A.group,-X,Y,.1);b.add(B.group,X,Y,.1);b.add(lettering('DOWNSTAIRS',1.5,.26,{fg:'#1b1d21'}),-X,-1.75,.1);b.add(lettering('UPSTAIRS',1.5,.26,{fg:'#1b1d21'}),X,-1.75,.1);
  const lamp=bulb();b.add(lamp.group,0,3.0,.4);lamp.group.scale.setScalar(.72);
  type Lead=End&{id:string;side:number};
- const mk=(id:string,h:Hue,side:number,root:T.Vector3,x:number,y:number):Lead=>Object.assign(loose(b,h,root,v(x,y,.65),.055,.15),{id,side});
+ const mk=(id:string,h:Hue,side:number,root:T.Vector3,x:number,y:number):Lead=>Object.assign(loose(b,h,root,v(x,y,.65),.055,1.12),{id,side});
  const leads:Lead[]=[mk('feed','black',1,v(-2.4,-2.2,0),-1.9,-2.5),mk('t1a','red',1,v(0,1.55,-.2),-.35,1.75),mk('t2a','white',1,v(-.1,1.75,-.2),-1.0,1.95),mk('leg','black',2,v(.5,3.0,0),1.8,2.2),mk('t1b','red',2,v(0,1.55,-.2),.35,1.55),mk('t2b','white',2,v(.1,1.75,-.2),1.05,1.85)];
  const spots=[...A.screws.map(q=>({id:'1'+q.id,x:-X+q.x,y:Y+q.y,side:1})),...B.screws.map(q=>({id:'2'+q.id,x:X+q.x,y:Y+q.y,side:2}))];
  const note=(t:string,p:Pt)=>b.add(lettering(t,1.0,.24,{fg:'#fff',bg:'#1b1d21',radius:.3}),p.x,p.y,.9);note('HOT IN',{x:-1.5,y:-2.95});note('TO LIGHT',{x:1.45,y:2.62});
@@ -528,10 +618,10 @@ const threeway:Make=(b,s,e)=>{
    if(phase==='test'){const one=near(p,{x:-X,y:Y},.6),two=near(p,{x:X,y:Y},.6);if(one||two){if(one)s1=!s1;else s2=!s2;flips++;b.sfx('click');b.reach(one?-X:X,Y,.6);const on=pose();tried.add(+s1+''+ +s2);
       if(on)b.sfx('hum');if(flips>=4){b.rest();if(right()&&tried.size===4)win();else fail();}}return;}
    held=[...leads].sort((a,c)=>Math.hypot(a.at.x-p.x,a.at.y-p.y)-Math.hypot(c.at.x-p.x,c.at.y-p.y)).find(q=>near(p,q.at,.45))??null;if(held)held.spot=null;},
-  move(p){if(held){held.at.set(p.x,p.y+.18,.8);lay(held);b.reach(p.x,p.y+.12,1);}},
+  move(p){if(held){held.at.set(p.x,p.y+.18,.8);b.reach(p.x,p.y+.12,1);}},
   up(){if(!held)return;const x=held;held=null;b.rest();const q=spots.filter(z=>z.side===x.side&&!leads.some(o=>o.spot===z.id)).map(z=>({z,d:Math.hypot(z.x-x.at.x,z.y-x.at.y)})).sort((a,c)=>a.d-c.d)[0];
-   if(q&&q.d<.42){x.spot=q.z.id;x.at.set(q.z.x,q.z.y,.2);lay(x);b.sfx('click');}const n=leads.filter(k=>k.spot).length;run.parts=[n===6?1:0,3];if(n===6){phase='test';flips=0;tried=new Set();b.power=.6;run.parts=[1,3];run.hint='Flip both switches. Each flip should change the light.';b.pop('Moment of truth. Temporary power on.',true,{x:0,y:.95});pose();}},
-  tick(dt,t){mark.beat(t);for(const x of leads)if(!x.spot&&x!==held)spring(x,x.home,1-Math.exp(-dt*8));const x=held??leads.find(q=>!q.spot);mark.put(e.tala&&x&&phase==='wire'?spots.find(q=>q.id===good(x))!:null);}};
+   if(q&&q.d<.42){x.spot=q.z.id;x.at.set(q.z.x,q.z.y,.2);b.sfx('click');}const n=leads.filter(k=>k.spot).length;run.parts=[n===6?1:0,3];if(n===6){phase='test';flips=0;tried=new Set();b.power=.6;run.parts=[1,3];run.hint='Flip both switches. Each flip should change the light.';b.pop('Moment of truth. Temporary power on.',true,{x:0,y:.95});pose();}},
+  tick(dt,t){mark.beat(t);for(const x of leads)if(!x.spot&&x!==held)spring(x,x.home,dt);const x=held??leads.find(q=>!q.spot);mark.put(e.tala&&x&&phase==='wire'?spots.find(q=>q.id===good(x))!:null);}};
  function win(){phase='done' as typeof phase;run.parts=[3,3];b.sfx('great');b.burst(0,2.6,'confetti',36);b.pop('Every flip works. Rest easy, Harold.',true,{x:0,y:.95});lamp.set(1);b.after(1.4,()=>{b.power=0;run.over={score:clamp(score,.1,1),faults:[]};});}
  function fail(){score-=.14;b.sfx('bad');b.power=0;b.pop(seenOn?'It only works sometimes. A traveler and a common are swapped.':'No light at all. Check the dark screws.',false,{x:0,y:.95});phase='wire';seenOn=seenOff=false;lamp.set(0);run.parts=[1,3];run.hint='Move a wire. Dark screw: hot on one, light on the other.';void seenOff;}
  pose();return run;
@@ -632,5 +722,5 @@ const spacing:Make=(b)=>{
  b.add(lettering('12 feet of counter',2.4,.34,{fg:'#1b1d21'}),0,2.3,.1);redraw();return run;
 };
 void Batch;
-export const bench:Partial<Record<Step['kind'],Make>>={lockout,probe,box,pull,strip,device:wiring,splice,breaker:land,energize,gfci,threeway,mount,hammer,clamp:clamps,spacing};
+export const bench:Partial<Record<Step['kind'],Make>>={lockout,probe,box,pull,strip,device:wiring,tuck,splice,breaker:land,energize,gfci,threeway,mount,hammer,clamp:clamps,spacing};
 export type {Cue,Env};

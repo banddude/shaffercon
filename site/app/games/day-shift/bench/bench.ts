@@ -38,6 +38,8 @@ export class Bench{
  private lamp=new T.SpotLight(0xfff1d0,0,18,.40,.95,1.1);
  private hand=new T.Group();private grip:Record<string,T.Mesh>={};private held:T.Group|null=null;private heldKind:Tool='none';
  private hx=1.4;private hy=-3;private hz=1.2;private want={x:2.6,y:-4.6,z:1.4,show:false,tilt:0,spin:0};
+ /** Loose wires, each with its own mind. */
+ ropes:((dt:number)=>void)[]=[];
  private jobs:{t:number;d:number;f:(k:number)=>void;end?:()=>void}[]=[];
  private bits:{p:T.Vector3;v:T.Vector3;life:number;max:number;size:number;g:number;c:number}[]=[];
  private dust:T.InstancedMesh;private dummy=new T.Object3D();private tint=new T.Color();
@@ -57,9 +59,9 @@ export class Bench{
   this.clear();this.wallMat.color.setHex(e.wall);this.power=e.dark?0:1;this.lit=this.power;this.backdrop(true);this.frame(4.3,6.6);this.zoom=this.zoomed=0;
   this.run=make(this,s,e);
  }
- clear(){for(const c of [...this.root.children])discard(c);this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
+ clear(){for(const c of [...this.root.children])discard(c);this.ropes=[];this.jobs=[];this.bits=[];this.run=null;this.pointer.down=false;this.hold('none');this.want.show=false;this.hx=2.6;this.hy=-4.6;}
  dispose(){this.clear();discard(this.scene);}
- get look():Look{return {ao:.9,reach:.55,glow:.6+.7*(1-this.lit),warm:.6,rich:.10,edge:.30};}
+ get look():Look{return {ao:.9,reach:.55,glow:.50+.30*(1-this.lit),warm:.6,rich:.10,edge:.30};}
  backdrop(show:boolean,z=-.06){this.wall.visible=show;this.wall.position.z=z;}
  add<O extends T.Object3D>(o:O,x=0,y=0,z=0){o.position.set(x,y,z);this.root.add(o);return o;}
  tween(d:number,f:(k:number)=>void,end?:()=>void){this.jobs.push({t:0,d,f:k=>f(ease(k)),end});}
@@ -134,10 +136,10 @@ export class Bench{
    j.t+=dt;const k=Math.min(1,j.t/j.d);j.f(k);
    if(k>=1){this.jobs.splice(this.jobs.indexOf(j),1);j.end?.();}
   }
-  this.run?.tick(dt,t);this.moveHand(dt);this.particles(dt);
+  this.run?.tick(dt,t);for(const f of this.ropes)f(dt);this.moveHand(dt);this.particles(dt);
   this.lit+=(this.power-this.lit)*(1-Math.exp(-dt*(this.power>this.lit?9:14)));this.shake=Math.max(0,this.shake-dt*2.6);this.zoomed+=(this.zoom-this.zoomed)*(1-Math.exp(-dt*6));
   const L=this.lit,f=this.run?.focus??this.pointer;
-  this.key.intensity=.10+2.15*L;this.sky.intensity=.24+.42*L;this.scene.environmentIntensity=.10+.42*L;this.lamp.intensity=58*(1-L);
+  this.key.intensity=.10+2.15*L;this.sky.intensity=.24+.42*L;this.scene.environmentIntensity=.10+.42*L;this.lamp.intensity=24*(1-L);
   const tg=this.lamp.target.position;tg.x+=(f.x*.8-tg.x)*.12;tg.y+=(f.y*.8-tg.y)*.12;
   this.scene.background=new T.Color(0x14161a).lerp(new T.Color(0x3a3d42),L);
   const d=(this.camera.userData.d??14)*(1-this.zoomed*.22),s=this.shake*.12;
