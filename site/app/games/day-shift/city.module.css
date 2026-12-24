@@ -26,7 +26,7 @@
  [data-art] .frame{--art:url('/games/covers/day-shift-tall.webp?v=5')}
  @supports(background-image:image-set(url('a') type('image/avif'))){[data-art] .frame{--art:image-set(url('/games/covers/day-shift-tall.avif?v=5') type('image/avif'),url('/games/covers/day-shift-tall.webp?v=5') type('image/webp'))}}
 }
-.cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 62%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 58%,transparent),transparent 34%),var(--art) center/cover,var(--dot) center/cover;display:flex;align-items:flex-end}
+.cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 62%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 58%,transparent),transparent 34%),var(--art) 70% 15%/cover,var(--dot) 70% 15%/cover;display:flex;align-items:flex-end}
 .back{position:absolute;top:var(--top);left:var(--left);display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.4rem .9rem;border-radius:1rem;border:0;font-weight:750;font-size:.92rem;color:var(--paper);background:var(--glass);text-decoration:none}
 .cover .saves{left:auto;right:var(--right)}
 .headline{width:min(100%,46rem);padding:0 clamp(1.2rem,5vw,4.5rem) clamp(1.6rem,5vw,3.6rem)}
@@ -43,7 +43,7 @@
 .headline .row :is(a,button){background:color-mix(in srgb,var(--paper) 18%,transparent);color:var(--paper);backdrop-filter:blur(6px)}
 .headline .row .primary{background:var(--primary);color:var(--paper);min-height:60px;padding:.7rem 1.9rem;font-size:1.2rem}
 .headline .row [data-roam]{background:var(--paper);color:var(--ink);min-height:60px;padding:.7rem 1.5rem;font-size:1.12rem}
-.loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;background:linear-gradient(color-mix(in srgb,var(--ink) 77%,transparent),color-mix(in srgb,var(--ink) 77%,transparent)),var(--art) center/cover,var(--dot) center/cover,var(--ink);font-weight:750;font-size:1.15rem}
+.loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;background:linear-gradient(color-mix(in srgb,var(--ink) 77%,transparent),color-mix(in srgb,var(--ink) 77%,transparent)),var(--art) 70% 15%/cover,var(--dot) 70% 15%/cover,var(--ink);font-weight:750;font-size:1.15rem}
 .loading svg{width:84px;height:90px;animation:zap .9s ease-in-out infinite alternate;will-change:transform}
 .bar{width:min(13rem,46vw);height:7px;margin-top:.35rem;border-radius:9px;background:color-mix(in srgb,var(--paper) 24%,transparent);overflow:hidden}
 .bar b{display:block;height:100%;border-radius:9px;background:var(--primary);transform-origin:left;transition:transform .35s ease-out}
@@ -166,7 +166,7 @@
  .menu{grid-template-columns:repeat(3,1fr)}
  /* A phone on its side: the picture is only as tall as what's left under the menu, so the buttons are there without scrolling. */
  .frame[data-open=false]{height:max(15.5rem,calc(100svh - 4.4rem))}
- .cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 74%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 66%,transparent),transparent 52%),var(--art) center 38%/cover,var(--dot) center 38%/cover}
+ .cover{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent) 8%,transparent 74%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 66%,transparent),transparent 52%),var(--art) 70% 15%/cover,var(--dot) 70% 15%/cover}
  .headline{width:min(100%,46rem);padding:0 var(--right) max(.9rem,env(safe-area-inset-bottom)) var(--left)}
  .headline .logo,.headline small{display:none}
  .headline h1{font-size:3.7rem;white-space:nowrap;margin:0 0 .4rem}.headline p{margin:.2rem 0;max-width:none;font-size:1rem}
