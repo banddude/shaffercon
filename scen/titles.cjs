@@ -1,5 +1,5 @@
 // the title of the shipped page at several sizes, right away and after the styles of the site arrive
 module.exports=async({p,shot,wait})=>{
- let i=0;for(const [w,h] of [[320,568],[390,760],[430,850],[844,390],[1280,720]]){await p.setViewportSize({width:w,height:h});await p.goto('http://127.0.0.1:8330/games/day-shift/?q='+i);await wait(700);
-  console.log(w,h,await p.evaluate(()=>{const e=document.querySelector('h1'),r=e.getBoundingClientRect(),c=getComputedStyle(e);return JSON.stringify([Math.round(r.left),Math.round(r.width),e.scrollWidth,innerWidth,c.textTransform,c.fontFamily.slice(0,40),c.fontSize]);}));await shot('ti'+i++);}
+ let i=0;for(const [w,h] of (process.env.SIZES||'320x568 390x760 844x390 667x375 568x320 932x430 740x340 1280x720').split(' ').map(x=>x.split('x').map(Number))){await p.setViewportSize({width:w,height:h});await p.goto('http://127.0.0.1:8330/games/day-shift/?q='+i);await wait(700);
+  console.log(w,h,await p.evaluate(()=>{const b=document.querySelector('[data-roam]').getBoundingClientRect(),last=[...document.querySelectorAll('[class*=headline] [class*=row] :is(a,button)')].pop().getBoundingClientRect(),f=document.querySelector('[class*=frame]').getBoundingClientRect(),e=document.querySelector('h1'),r=e.getBoundingClientRect(),c=getComputedStyle(e);return JSON.stringify([Math.round(r.left),Math.round(r.width),e.scrollWidth,innerWidth,c.fontSize,'roam bottom '+Math.round(b.bottom),'last right '+Math.round(last.right),'frame '+Math.round(f.height)]);}));await shot('ti'+i++);}
 };
