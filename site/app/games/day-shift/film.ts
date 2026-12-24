@@ -78,6 +78,9 @@ const finalCode=`varying vec2 vUv;${depths}
   gl_FragColor=vec4(g+(fract(sin(dot(gl_FragCoord.xy+uSeed,vec2(12.9898,78.233)))*43758.5453)-.5)/200.,1.);
  }`;
 
+type Drawn=T.Mesh&Partial<{isMesh:boolean;isPoints:boolean;isLine:boolean;isSprite:boolean;isInstancedMesh:boolean;isSkinnedMesh:boolean;instanceColor:unknown;count:number}>;
+/** The layer for things nobody is supposed to see yet. */
+const own=9;
 export class Film{
  /** 3 has everything. 2 drops contact shade, 1 keeps only the color. A slow phone steps down by itself. */
  level=3;ready:boolean;
@@ -123,15 +126,13 @@ export class Film{
  /** Have the graphics driver get every material ready off to the side, so the first frame does not freeze. */
  async warm(scene:T.Scene,camera:T.PerspectiveCamera){
   const r=this.r;try{if(this.ready){this.size();r.setRenderTarget(this.main);}const done=r.compileAsync(scene,camera);r.setRenderTarget(null);await done;}catch{r.setRenderTarget(null);}
-  await this.meet(scene,camera).catch(()=>{});
+  try{this.lineUp(scene);await this.greet(scene,camera);}catch{this.waiting.length=0;}
  }
- /** Every kind of thing that has been drawn once already. */
- private met=new Set<string>();private over=false;
  /** Compiling is only half of it. The chip finishes the job the first time it really draws something, and that can take half a second, right in the middle of a kickflip.
-  * So one of everything gets drawn here, where nobody can see it. If that takes too long the door opens anyway, and the rest goes by one at a time. */
- private async meet(scene:T.Scene,camera:T.PerspectiveCamera,patience=700){
-  type Drawn=T.Mesh&Partial<{isMesh:boolean;isPoints:boolean;isLine:boolean;isSprite:boolean;isInstancedMesh:boolean;isSkinnedMesh:boolean;instanceColor:unknown;count:number}>;
-  const r=this.r,own=9,fresh=new Map<string,{o:Drawn;n:number}>();
+  * So one of everything gets drawn where nobody can see it, before the city opens. */
+ private met=new Set<string>();private waiting:Drawn[]=[];private city:T.Scene|null=null;private beat=0;private over=false;
+ private lineUp(scene:T.Scene){
+  const r=this.r,fresh=new Map<string,{o:Drawn;n:number}>();this.city=scene;
   scene.traverse(q=>{
    if((q as T.Light).isLight)q.layers.enable(own);
    const o=q as Drawn,g=o.geometry;if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!g||!o.material)return;
@@ -141,31 +142,39 @@ export class Film{
     const n=g.attributes.position?.count??0,had=fresh.get(key);if(!had||n<had.n)fresh.set(key,{o,n});
    }
   });
-  const list=[...fresh],eye=camera.clone(),began=performance.now();eye.layers.set(own);
-  await new Promise<void>(open=>{
+  for(const [key,{o}] of fresh){this.met.add(key);this.waiting.push(o);}
+ }
+ /** While the loading screen is up, a handful at a time. If it takes too long the city opens anyway and the rest go by one at a time in render(). */
+ private greet(scene:T.Scene,camera:T.PerspectiveCamera,patience=700){
+  const began=performance.now();
+  return new Promise<void>(open=>{
    const next=()=>{
-    const late=performance.now()-began>patience;if(late)open();
-    if(!list.length||this.over||late&&!this.ready){open();return;}
-    const undo:(()=>void)[]=[];
-    for(const [key,{o}] of list.splice(0,late?1:6)){
-     this.met.add(key);const culled=o.frustumCulled;o.frustumCulled=false;o.layers.enable(own);undo.push(()=>{o.frustumCulled=culled;o.layers.disable(own);});
-     // Dust, sparks and rain wait at zero. One of each is enough.
-     const g=o.geometry as T.InstancedBufferGeometry;if(o.isInstancedMesh&&!o.count){o.count=1;undo.push(()=>{o.count=0;});}else if(g.isInstancedBufferGeometry&&!g.instanceCount){g.instanceCount=1;undo.push(()=>{g.instanceCount=0;});}
-     for(const m of Array.isArray(o.material)?o.material:[o.material])if(!m.visible){m.visible=true;undo.push(()=>{m.visible=false;});}
-     for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){const hidden=q;hidden.visible=true;undo.push(()=>{hidden.visible=false;});}
-    }
-    try{r.setRenderTarget(this.ready?this.main:null);r.render(scene,eye);}catch{list.length=0;}
-    r.setRenderTarget(null);for(const f of undo)f();
-    if(late){setTimeout(next,90);return;}
+    if(this.over||!this.waiting.length||performance.now()-began>patience){if(!this.ready)this.waiting.length=0;open();return;}
+    this.introduce(scene,camera,6);
     // Nobody paints a page you are not looking at, so do not count on being asked to.
     let gone=false;const once=()=>{if(!gone){gone=true;next();}};requestAnimationFrame(once);setTimeout(once,70);
    };
    next();
   });
  }
+ private introduce(scene:T.Scene,camera:T.PerspectiveCamera,some:number){
+  const r=this.r,eye=camera.clone(),undo:(()=>void)[]=[];eye.layers.set(own);
+  for(const o of this.waiting.splice(0,some)){
+   const culled=o.frustumCulled;o.frustumCulled=false;o.layers.enable(own);undo.push(()=>{o.frustumCulled=culled;o.layers.disable(own);});
+   // Dust, sparks and rain wait at zero. One of each is enough.
+   const g=o.geometry as T.InstancedBufferGeometry;if(o.isInstancedMesh&&!o.count){o.count=1;undo.push(()=>{o.count=0;});}else if(g.isInstancedBufferGeometry&&!g.instanceCount){g.instanceCount=1;undo.push(()=>{g.instanceCount=0;});}
+   for(const m of Array.isArray(o.material)?o.material:[o.material])if(!m.visible){m.visible=true;undo.push(()=>{m.visible=false;});}
+   for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){const hidden=q;hidden.visible=true;undo.push(()=>{hidden.visible=false;});}
+  }
+  try{r.setRenderTarget(this.ready?this.main:null);r.render(scene,eye);}catch{this.waiting.length=0;}
+  r.setRenderTarget(null);for(const f of undo)f();
+ }
  render(scene:T.Scene,camera:T.PerspectiveCamera,look:Look){
   const r=this.r;if(!this.ready){r.setRenderTarget(null);r.render(scene,camera);return;}
-  this.size();r.setRenderTarget(this.main);r.render(scene,camera);
+  this.size();
+  // Always in the same breath as a real frame. Safari shows whatever was drawn last, and a stranger would be a black screen.
+  if(this.waiting.length&&scene===this.city&&++this.beat%5===0)this.introduce(scene,camera,1);
+  r.setRenderTarget(this.main);r.render(scene,camera);
   const px=(t:T.WebGLRenderTarget)=>new T.Vector2(1/t.width,1/t.height),near=new T.Vector2(camera.near,camera.far),inv=camera.projectionMatrixInverse,L=this.level,focus=new T.Vector3(...(look.focus??[90,170,.0]));
   if(L>2&&look.ao>0){
    const [a,b]=this.half;this.run('shade',a,{uInv:inv,uNear:near,uTexel:px(a),uReach:look.reach,uZoom:camera.projectionMatrix.elements[5]*.5});
