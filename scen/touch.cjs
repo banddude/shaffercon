@@ -31,4 +31,5 @@ module.exports=async({p,shot,url,wait,W,H})=>{
   console.log(kind,ok?'ok':'STUCK',moves+' touches',Math.round((Date.now()-t0)/1000)+' s');if(!ok){await S(()=>__res(1));await wait(200);await shot('stuck-'+kind);await S(()=>__res(.3));}
   await wait(400);
  }
+ console.log('DONE');setTimeout(()=>process.exit(0),300);
 };
