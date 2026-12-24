@@ -30,3 +30,7 @@ temp_analysis/
 
 # Resized versions of approved archive photos
 /public/images/field/
+
+# Built by scripts/build-day-shift.mjs
+/public/games/day-shift/app/
+/public/games/day-shift/sw.js

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {Person} from './crew/body';
 import {castLook,stranger,dress,me,type Me} from './crew/looks';
-import {Stage} from './site/stage';
-import {Bench} from './bench/bench';
+import type {Stage} from './site/stage';
+import type {Bench} from './bench/bench';
 import {beam,helpSprite,makeCart} from './carts';
 import {discard} from './site/clay';
 import type {Folk} from './company/favors';
@@ -461,17 +461,21 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    if(!ray.ray.intersectPlane(ground,target))return null;
    return {x:target.x,z:target.z};
  }
- const stage=new Stage(who,rank),bench=new Bench();for(const q of [stage.scene,bench.scene])q.environment=air;scene.environment=air;scene.environmentIntensity=.30;
+ // The rooms and the workbench come in their own file. The city never waits for them.
+ let stage:Stage|undefined,bench:Bench|undefined;scene.environment=air;scene.environmentIntensity=.30;
+ function furnish(m:typeof import('./indoors')){
+  if(stage)return;stage=api.stage=new m.Stage(who,rank);bench=api.bench=new m.Bench();for(const q of [stage.scene,bench.scene])q.environment=air;
+ }
  function style(m:Me,k:number){who=m;rank=k;actor.restyle(dress(who,rank,boarding));}
  /** Draw a room or the workbench with the same renderer. */
  function show(what:'site'|'bench',dt=0){
    pacing(dt);
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
    if(w!==W||h!==H||sharp!==was){w=W;h=H;was=sharp;r.setPixelRatio(Math.max(.8,Math.min(2,devicePixelRatio||1,Math.sqrt(2600000/(W*H)))*Math.max(.6,sharp)));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-   if(what==='site'){stage.size(w,h);film.render(stage.scene,stage.camera,stage.look);}else{bench.size(w,h);film.render(bench.scene,bench.camera,bench.look);}
+   if(!stage||!bench)return;if(what==='site'){stage.size(w,h);film.render(stage.scene,stage.camera,stage.look);}else{bench.size(w,h);film.render(bench.scene,bench.camera,bench.look);}
  }
  function close(){
-   stage.dispose();bench.dispose();film.dispose();air.dispose();
+   stage?.dispose();bench?.dispose();film.dispose();air.dispose();
    const disposed=new Set<T.Material>();
    scene.traverse(o=>{
     if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line){
@@ -484,5 +488,6 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    r.dispose();
  }
  const board=(n:number)=>deck.paint(deckFor(n).color);
- return {draw,pick,close,stage,bench,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}};
+ const api:{stage?:Stage;bench?:Bench}={};
+ return Object.assign(api,{draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

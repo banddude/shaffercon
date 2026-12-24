@@ -1,7 +1,7 @@
 // The company logo, printed on the back, over the heart and on the front of the hat.
 // The print is laid over the sculpted cloth, so it follows the shape underneath.
 import * as T from 'three';
-import {kit} from './kit';
+import {home} from './kit';
 import {logoTexture} from '../decal';
 import {inks,type Ink,type Part} from '../brand';
 
@@ -10,9 +10,9 @@ const shapes=new Map<string,T.BufferGeometry|null>(),skins=new Map<string,T.Mesh
 /** Drop a small grid onto the cloth and keep it a hair above. */
 function lay(s:Spot,key:string){
  const old=shapes.get(key);if(old!==undefined)return old;
- const k=kit(),nx=10,ny=6,z=new Float32Array((nx+1)*(ny+1)).fill(-9),ax=(i:number)=>s.x+(i/nx-.5)*s.w,ay=(j:number)=>s.y+(j/ny-.5)*s.h;
+ const nx=10,ny=6,z=new Float32Array((nx+1)*(ny+1)).fill(-9),ax=(i:number)=>s.x+(i/nx-.5)*s.w,ay=(j:number)=>s.y+(j/ny-.5)*s.h;
  for(const name of s.parts){
-  const p=k.head.parts[name];if(!p)continue;const [va,,ia,ic]=p.l[0],v=(i:number)=>{const a=(va+k.index[ia+i])*3;return [k.pos[a]/16000,k.pos[a+1]/16000,k.pos[a+2]/16000*s.dir] as const;};
+  const k=home(name),p=k?.head.parts[name];if(!k||!p)continue;const [va,,ia,ic]=p.l[0],v=(i:number)=>{const a=(va+k.index[ia+i])*3;return [k.pos[a]/16000,k.pos[a+1]/16000,k.pos[a+2]/16000*s.dir] as const;};
   for(let t=0;t<ic;t+=3){
    const a=v(t),b=v(t+1),c=v(t+2);if(Math.max(a[2],b[2],c[2])<0)continue;
    const x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0]),y0=Math.min(a[1],b[1],c[1]),y1=Math.max(a[1],b[1],c[1]);if(x1<ax(0)||x0>ax(nx)||y1<ay(0)||y0>ay(ny))continue;
@@ -44,7 +44,7 @@ export function patches(parts:string[],rest:Record<string,T.Vector3>){
  if(parts.includes('hat_hard'))list.push({parts:['hat_hard'],x:0,y:0,w:.072,h:.077,dir:1,bone:'head',part:'mark',ink:inks.light,bg:'#ffffff',px:128});
  for(const s of list){
   const key=[s.bone,s.dir,s.part,s.x,...s.parts].join();
-  if(s.bone==='head'){const p=kit().head.parts.hat_hard.l[0],k=kit();let top=-9;for(let i=0;i<p[1];i++)top=Math.max(top,k.pos[(p[0]+i)*3+1]/16000);s.y=top-.052;}
+  if(s.bone==='head'){const k=home('hat_hard');if(!k)continue;const p=k.head.parts.hat_hard.l[0];let top=-9;for(let i=0;i<p[1];i++)top=Math.max(top,k.pos[(p[0]+i)*3+1]/16000);s.y=top-.052;}
   const g=lay(s,key);if(!g)continue;const m=new T.Mesh(g,print(s)),r=rest[s.bone];m.position.set(-r.x,-r.y,-r.z);m.receiveShadow=true;out.push({bone:s.bone,mesh:m});
  }
  return out;

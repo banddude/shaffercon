@@ -89,8 +89,8 @@ export function castLook(id:string,far=false):Look{
 export function stranger(n:number):Look{
  let s=(n*2654435761)>>>0;const r=(k:number)=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s/4294967296*k);};
  const tops=[0x2b7fbd,0xef6f4d,0xf5c84c,0x3fae7c,0xf4f4f2,0x24262a,0x8e5bb0,0xe85d7c,0x4f6f94,0xb8323c],legs=[0x34445f,0x26262c,0xc9b68c,0x5a4a46,0x4a4f5c,0x8f8468];
- const style=['crop','quiff','curls','bun','long'][r(5)],bottom=r(4),long=r(3)===0,parts=[...faceParts,'hair_'+style,r(5)===0?'belly':'shirt','collar',...(long?both('long','hand'):both('short','barearm','hand')),...both('shoe','shoesole')];
+ let style=['crop','quiff','curls','bun','long'][r(5)];const bottom=r(4),long=r(3)===0,parts=[...faceParts,'hair_'+style,r(5)===0?'belly':'shirt','collar',...(long?both('long','hand'):both('short','barearm','hand')),...both('shoe','shoesole')];
  if(bottom===0)parts.push('skirt','legs');else if(bottom===1)parts.push('shorts','legs');else parts.push('pants');
- const extra=r(9);if(extra===0)parts.push('specs');if(extra===1)parts.push('shades');if(extra===2)parts.push('hood');if(extra===3&&style!=='curls')parts.push('hat_cap');if(extra===4&&style!=='curls')parts.push('hat_sun');if(extra===5&&(style==='crop'||style==='quiff'))parts.push('beard');
+ const extra=r(9);if((extra===3||extra===4)&&style!=='long'&&style!=='curls'){parts[parts.indexOf('hair_'+style)]='hair_crop';style='crop';}if(extra===0)parts.push('specs');if(extra===1)parts.push('shades');if(extra===2)parts.push('hood');if(extra===3&&style!=='curls')parts.push('hat_cap');if(extra===4&&style!=='curls')parts.push('hat_sun');if(extra===5&&(style==='crop'||style==='quiff'))parts.push('beard');
  return {parts,far:true,height:.92+r(14)/100,colors:{skin:skins[r(6)],hair:hairs[r(7)],shirt:tops[r(10)],pants:legs[r(6)],trim:[0xf3efe6,0x24262a,0xf0c04c][r(3)],boot:[0xf3efe6,0x24262a,0xe8472f,0x7a4a2a][r(4)],sole:[0xf3efe6,0x26282c][r(2)],hat:tops[r(10)]}};
 }

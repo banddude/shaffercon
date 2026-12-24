@@ -1,9 +1,9 @@
 // Runs the working day. Connects the career rules to the room, the workbench,
 // the story and the city, and tells React what to put on top.
-import {Stage} from '../site/stage';
+import type {Stage} from '../site/stage';
 import {dress} from '../crew/looks';
-import {Bench,type Env,type Pt,type Result,type Sfx} from '../bench/bench';
-import {bench as makers} from '../bench/steps';
+import type {Bench,Env,Pt,Result,Sfx} from '../bench/bench';
+import type {bench as Makers} from '../bench/steps';
 import {fromLatLng,byId,lots,places,roads,distanceTo} from '../cityMap';
 import {clear,nearby,distance,type Point} from '../travel';
 import type {Adventure} from '../adventure';
@@ -85,7 +85,8 @@ export class Ops{
  }
 
  // ---------------------------------------------------------------- opening doors
- ready(stage:Stage,bench:Bench){this.stage=stage;this.bench=bench;bench.sfx=(s,r)=>this.sfx(s,r);bench.pop=(t,g=true,at)=>{const p=bench.screen(at??{x:0,y:1.7});this.pop(t,g,p.x,p.y);};}
+ private makers!:typeof Makers;
+ ready(stage:Stage,bench:Bench,makers:typeof Makers){this.stage=stage;this.bench=bench;this.makers=makers;bench.sfx=(s,r)=>this.sfx(s,r);bench.pop=(t,g=true,at)=>{const p=bench.screen(at??{x:0,y:1.7});this.pop(t,g,p.x,p.y);};}
  private begin(mode:Mode){if(mode==='city')this.guests.clear();this.wipe=1;this.sfx('whoosh');this.mode=mode;this.pops=[];this.actions=[];}
  private dress(fixed:boolean){const q=this.where==='job'?this.c.active?.call:null;return {upgrades:this.c.upgrades,rank:this.c.rank,fixed,look:q&&!q.story?1+q.at%3:0,who:q?nameOf(q.client):undefined};}
  start(){
@@ -228,7 +229,7 @@ export class Ops{
   const q=L.stepNow(this.c)!;this.step=q;this.stage!.hero.play('none');
   if(q.kind==='loadcalc'||q.kind==='demand'){this.open(q.kind);return;}
   const a=this.c.active!,e:Env={laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:this.c.crew.includes('tala'),dark:this.stage!.power<.5,wall:this.stage!.set!.wall,wiring:this.wiring??'ok',glove:0,look:dress(this.c.me,this.c.rank),loot:L.nextLoot(this.c),voice:()=>{}};
-  this.begin('bench');this.toast='';this.bench!.start(makers[q.kind]!,q,e);if(a.call.twist==='parrot'&&Math.random()<.65)setTimeout(()=>{if(this.mode==='bench')this.heckle();},2600);this.change();
+  this.begin('bench');this.toast='';this.bench!.start(this.makers[q.kind]!,q,e);if(a.call.twist==='parrot'&&Math.random()<.65)setTimeout(()=>{if(this.mode==='bench')this.heckle();},2600);this.change();
  }
  private heckle(){this.stage?.squawk();this.sfx('squeak',1.5);this.pop('“SQUAWK! '+pick(S.parrot)+'”',false,.5,.24);}
  /** A helper takes this one. You get to stand there with your arms crossed. */
@@ -309,7 +310,7 @@ export class Ops{
   if(!this.bench||f.done)return;this.sync();this.favor=f;this.toast='';this.face(f);
   this.say([[f.id,f.favor.ask,'talk','sad']],()=>{f.mood='ask';this.begin('bench');this.fix();});
  }
- private fix(){const f=this.favor!,q=f.favor.step;this.step=q;this.bench!.start(makers[q.kind]!,q,{laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:false,dark:false,wall:f.favor.wall,wiring:'ok',glove:0,look:dress(this.c.me,this.c.rank),voice:()=>{}});this.change();}
+ private fix(){const f=this.favor!,q=f.favor.step;this.step=q;this.bench!.start(this.makers[q.kind]!,q,{laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:false,dark:false,wall:f.favor.wall,wiring:'ok',glove:0,look:dress(this.c.me,this.c.rank),voice:()=>{}});this.change();}
  private repay(r:Result){
   const f=this.favor!;
   if(r.trip||r.wiring&&r.wiring!=='ok'){this.sfx(r.wiring==='short'?'boom':'bad');this.fix();this.pop(r.wiring==='short'?'BANG. It tripped. Good breaker. Try again.':'Not quite. One wire’s in the wrong spot.',false);return;}

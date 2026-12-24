@@ -7,7 +7,9 @@ import {ink,paint} from '../night-shift/view';
 import {CityAudio} from './cityAudio';
 import {Adventure} from './adventure';
 import {rails} from './rails';
-import SaveDesk from './SaveDesk';
+import type SaveDeskType from './SaveDesk';
+import {part} from './part';
+import {Loading} from './play/Loading';
 import Logo from './Logo';
 import {useStick} from './useStick';
 import {useLook} from './useLook';
@@ -21,23 +23,15 @@ import {jobs as calls} from './company/jobs';
 import {pages} from './company/book';
 import {upgrades} from './company/logic';
 import {favors} from './company/favors';
-import Bonus,{type Extra} from './Bonus';
-import TroubleCall from './TroubleCall';
-import FieldLab from './FieldLab';
-import Finale from './Finale';
-import Lunch from './Lunch';
-import ChargeOps from './ChargeOps';
-import Bender from './Bender';
-import SwitchLab from './SwitchLab';
-import GridLab from '../night-shift/GridLab';
+import type {Extra} from './Bonus';
 import {gear,gigs,tasks,order,type Activity,type Stash,door} from './cityGame';
 import {distance,path,type Point} from './travel';
 import {places,byId,streetAt} from './cityMap';
-import SideJobs,{type JobKind} from './SideJobs';
+import type {JobKind} from './jobLogic';
 import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
 import {flat} from './flat';
-import {loadKit} from './crew/kit';
+import {loadKit,wholeKit} from './crew/kit';
 import {Ops} from './company/ops';
 import {OpsView} from './company/OpsView';
 import {earn,ranks} from './company/logic';
@@ -50,6 +44,9 @@ import {loot} from './company/loot';
 import type {Landing} from './crew/gait';
 import type {Ground} from './crew/puffs';
 
+// Everything that is not the city itself arrives after the city does.
+const SaveDesk=part<Parameters<typeof SaveDeskType>[0]>(()=>import('./SaveDesk')),Bonus=part(()=>import('./Bonus')),TroubleCall=part(()=>import('./TroubleCall')),FieldLab=part(()=>import('./FieldLab')),Finale=part(()=>import('./Finale')),
+ Lunch=part(()=>import('./Lunch')),ChargeOps=part(()=>import('./ChargeOps')),Bender=part(()=>import('./Bender')),SwitchLab=part(()=>import('./SwitchLab')),GridLab=part(()=>import('../night-shift/GridLab')),SideJobs=part(()=>import('./SideJobs'));
 const activities={tacos:Lunch,lake:ChargeOps,shop:Bender,downtown:SwitchLab};
 // Panels are black, white and brand blue. Gold, mint and coral stay inside the
 // puzzle drawings, where they mean cheese, sunshine and hot sauce.
@@ -60,11 +57,11 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
-type World={falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
 const fine=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(pointer:fine)').matches;
 
-export default function DayShift(){
+export default function DayShift({auto}:{auto?:string}){
  const [game]=useState(()=>new Adventure()),[audio]=useState(()=>new CityAudio());
  const [screen,setScreen]=useState<Screen>('title'),[saved,setSaved]=useState(false);
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
@@ -136,11 +133,21 @@ export default function DayShift(){
  /** Stop and help somebody on the sidewalk. */
  function lend(){const f=helpable();if(!f||!world.current?.bench)return;ops.help(f);show('street');}
  const helpable=()=>game.driving||game.boating||game.jam||plain.current?undefined:game.folk.find(f=>!f.done&&distance(f,game.player)<2.7);
- function goIn(){if(!world.current?.stage)return;game.stop();if(!hired())ops.start();else ops.enter();show('site');}
+ /** The rooms load after the city. Usually they are here long before you reach a door. */
+ async function furnish(){
+   const w=world.current;if(!w?.furnish)return false;if(w.stage)return true;
+   const [m]=await Promise.all([import('./indoors'),wholeKit()]);if(world.current!==w)return false;
+   if(!w.stage){w.furnish(m);ops.ready(w.stage!,w.bench!,m.makers);}return true;
+ }
+ async function goIn(){
+   if(!world.current?.furnish)return;
+   if(!world.current.stage){game.note('Finding the keys');update();try{if(!await furnish())return;}catch{game.note('No signal. Try the door again.');return;}if(phase.current!=='play'&&phase.current!=='pause')return;}
+   game.stop();if(!hired())ops.start();else ops.enter();show('site');
+ }
  function begin(){
    // Runs once the city has loaded: story first, then whatever was in progress.
    if(!world.current?.stage)return false;
-   ops.ready(world.current.stage,world.current.bench!);world.current.style?.(ops.c.me,ops.c.rank);
+   world.current.style?.(ops.c.me,ops.c.rank);
    if(ops.start()){show('site');return true;}
    return false;
  }
@@ -262,6 +269,7 @@ export default function DayShift(){
     history.replaceState(history.state,'',location.pathname+location.search);
    };
    shortcut();window.addEventListener('hashchange',shortcut);
+   if(auto&&phase.current==='title'){if(auto==='gigs'){setSaved(true);show('dispatch');}else start(auto==='roam');}
    game.feedback=event=>audio.play(event);
    const notice=()=>{
     if(!game.newer())return;
@@ -294,17 +302,21 @@ export default function DayShift(){
    }
    async function setup(){
     if(typeof WebGL2RenderingContext==='undefined'){useFlat();return;}
-    const timer=window.setTimeout(useFlat,14000);
+    let timer=0;
     try{
      const canvas=surface();
      if(!canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})){useFlat();return;}
      const [{renderCity}]=await Promise.all([import('./scene'),loadKit()]);
      // Let the loading screen paint before the city takes over the main thread.
      await new Promise<void>(done=>requestAnimationFrame(()=>window.setTimeout(done,40)));
-     if(disposed||slow)return;
+     if(disposed||slow)return;timer=window.setTimeout(useFlat,30000);
      world.current=renderCity(canvas,game);
+     // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
+     const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
+     if(inside)await furnish();if(disposed||slow)return;
      world.current.draw(0,.01,false);
-     const story=opening.current&&begin();opening.current=false;if(!story)ops.ready(world.current.stage!,world.current.bench!);
+     if(opening.current)begin();opening.current=false;if(!inside)window.setTimeout(()=>void furnish().catch(()=>{}),900);
+     window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
      canvas.addEventListener('webglcontextlost',useFlat,{once:true});
     }catch{useFlat();}
@@ -437,7 +449,7 @@ export default function DayShift(){
      if(m==='jam'&&['KeyB','KeyV','KeyE','KeyM'].includes(k))return;
      if(k==='KeyV')game.toggleRide();
      else if(k==='KeyB')game.board();
-     else if(k==='KeyE'){if(helpable())lend();else if(world.current?.stage&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
+     else if(k==='KeyE'){if(helpable())lend();else if(world.current?.furnish&&!game.driving&&!game.boating&&distance(ops.call,game.player)<3.4)goIn();else talk(game.nearest);}
      else if(k==='Space')game.jumpNow();
      else pressed.current.add(k);
     }
@@ -515,9 +527,9 @@ export default function DayShift(){
     <span className={s.logo}><Logo/></span>
     <h1 className="sc-display">Day Shift <em>LA</em></h1>
     <p>{saved&&ops.c.seen.includes('me')?(resumable||'Day '+ops.c.day+' · '+ranks[ops.c.rank].name)+' · $'+a.money.toLocaleString():'Start as an apprentice. Fix homes, pass inspections, skate to work and earn your own electrical license.'}</p>
-    <div className={s.row}><button className={s.primary} onClick={()=>start()}><Play fill="currentColor" size={18}/>{saved&&hired()?'Continue':'Play now'}</button>
-     <button data-roam="" onClick={()=>start(true)}><Compass size={19}/>Free roam</button>
-     {!resumable&&!game.boating&&<button onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}
+    <div className={s.row}><button className={s.primary} data-start="story" onClick={()=>start()}><Play fill="currentColor" size={18}/>{saved&&hired()?'Continue':'Play now'}</button>
+     <button data-roam="" data-start="roam" onClick={()=>start(true)}><Compass size={19}/>Free roam</button>
+     {!resumable&&!game.boating&&<button data-start="gigs" onClick={()=>{setSaved(true);show('dispatch');}}><Radio size={17}/>Side gigs</button>}
      <Link href="/games/night-shift/" prefetch={false}>Night Shift <ArrowRight size={17}/></Link></div>
     <small>{game.saving?'Autosaves in this browser':'Storage unavailable · Keep this page open'}</small>
    </div>
@@ -526,7 +538,7 @@ export default function DayShift(){
    <div ref={holder} className={s.world} onPointerDown={e=>touch(e,'press')} onPointerMove={e=>touch(e,'drag')} onPointerUp={e=>touch(e,'release')} onPointerCancel={e=>touch(e,'release')} onLostPointerCapture={e=>touch(e,'release')} onWheel={wheel} onContextMenu={e=>e.preventDefault()}/>
    {screen==='site'&&ready&&<OpsView ops={ops} progress={progress} pause={()=>show('pause')}/>}
    {screen==='site'&&ready&&ops.mode==='site'&&!ops.talk&&!ops.card&&!ops.panel&&<div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>}
-   {!ready&&['play','jam','rush'].includes(screen)&&<div role="status" className={s.loading}><Logo part="mark" night/>Opening Los Angeles</div>}
+   {!ready&&['play','jam','rush'].includes(screen)&&<Loading share={.98}/>}
    {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>

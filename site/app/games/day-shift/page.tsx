@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, MapPinned, Zap } from 'lucide-react';
 import Updates from './Updates';
-import DayShift from './DayShift';
+import Start from './Start';
 import s from './guide.module.css';
 
 const href = '/games/day-shift/';
@@ -40,7 +40,9 @@ export default function GamePage() {
   return (
     <main className="sc-light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(game) }} />
-      <DayShift />
+      {/* The game is its own bundle. scripts/tune-day-shift.cjs writes the title screen in here after the build. */}
+      <div id="day-shift" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
+      <Start />
       <div data-shift-guide="">
         <section className={'sc-shell sc-section ' + s.guide} aria-labelledby="how-to-play">
           <div>

@@ -1,5 +1,6 @@
 // Sculpted character parts. Built by scripts/models/build-crew.py.
 import * as T from 'three';
+import {unpackKit} from './unpack';
 
 type Lod=[number,number,number,number];
 type Head={bones:[string,number,[number,number,number]][];slots:string[];count:[number,number];at:number[];
@@ -8,41 +9,25 @@ export type Kit={head:Head;pos:Int16Array;nrm:Int8Array;shade:Uint8Array;bone:Ui
 export type Slot='skin'|'hair'|'hat'|'dark'|'lamp'|'shirt'|'trim'|'vest'|'stripe'|'pants'|'belt'|'metal'|'accent'|'glove'|'boot'|'sole'|'white'|'iris'|'brow'|'mouth'|'tongue';
 export type Colors=Partial<Record<Slot,number>>;
 
-let ready:Kit|null=null,pending:Promise<Kit>|null=null;
-export const crewUrl='/games/day-shift/crew.bin?v=1';
-
-export function unpack(raw:ArrayBuffer):Kit{
- const view=new DataView(raw),size=view.getUint32(4,true);
- const head:Head=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,8,size)));
- const [verts,index]=head.count,base=8+size,at=head.at.map(n=>base+n);
- const mix=new Uint8Array(raw,at[1],verts*4),nrm=new Int8Array(verts*3),shade=new Uint8Array(verts);
- for(let i=0;i<verts;i++){
-  for(let k=0;k<3;k++)nrm[i*3+k]=mix[i*4+k]<<24>>24;
-  shade[i]=mix[i*4+3];
- }
- return {head,nrm,shade,pos:new Int16Array(raw,at[0],verts*3),bone:new Uint8Array(raw,at[2],verts*4),
-  weight:new Uint8Array(raw,at[3],verts*4),heat:new Uint8Array(raw,at[4],verts),index:new Uint16Array(raw,at[5],index)};
+/** One store per downloaded file. The first has everyone you meet right away. */
+const stores:Kit[]=[];let first:Promise<void>|null=null,all:Promise<void>|null=null;
+/** Where the models live. A packed copy of the game can carry them inline. */
+const files=['/games/day-shift/crew-1.bin?v=3','/games/day-shift/crew-2.bin?v=3'];
+async function fetchPart(url:string,i:number){
+ const inline=(globalThis as {__crewData?:string[]}).__crewData;
+ if(inline){const text=atob(inline[i]),b=new Uint8Array(text.length);for(let k=0;k<text.length;k++)b[k]=text.charCodeAt(k);return b;}
+ // A dropped connection is not the end of the world. Try again a few times.
+ for(let n=0;;n++)try{const r=await fetch(url);if(!r.ok)throw new Error('Crew models: '+r.status);return new Uint8Array(await r.arrayBuffer());}
+ catch(e){if(n>=4)throw e;await new Promise(d=>setTimeout(d,600*2**n));}
 }
-export function loadKit(){
- return pending??=(async()=>{
-  const inline=(globalThis as {__crewData?:string}).__crewData;
-  if(inline){
-   const text=atob(inline),bytes=new Uint8Array(text.length);
-   for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
-   return ready=unpack(bytes.buffer);
-  }
-  // The packed copy is half the download. Older browsers take the plain one.
-  if(typeof DecompressionStream!=='undefined')try{
-   const packed=await fetch(crewUrl.replace('.bin','.pack'));
-   if(packed.ok&&packed.body)return ready=unpack(await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  }catch{}
-  const reply=await fetch(crewUrl);
-  if(!reply.ok)throw new Error('Crew models: '+reply.status);
-  return ready=unpack(await reply.arrayBuffer());
- })().catch(e=>{pending=null;throw e;});
-}
-export const kit=()=>{if(!ready)throw new Error('Crew models are still loading');return ready;};
-export const kitReady=()=>!!ready;
+const add=async(i:number)=>{stores[i]=unpackKit([await fetchPart(files[i],i)]);};
+/** Enough people to start. The rest of the wardrobe follows on its own. */
+export const loadKit=()=>first??=add(0).catch(e=>{first=null;throw e;});
+export const wholeKit=()=>all??=loadKit().then(()=>add(1)).catch(e=>{all=null;throw e;});
+export const kit=()=>{if(!stores[0])throw new Error('Crew models are still loading');return stores[0];};
+/** The store that holds a part. */
+export const home=(name:string)=>stores.find(k=>k&&k.head.parts[name]);
+export const has=(names:string[])=>names.every(n=>!!home(n));
 
 const defaults:Record<Slot,number>={skin:0xc98557,hair:0x2d1f1a,hat:0xffc21c,dark:0x1d2024,lamp:0xfff3c4,shirt:0x2b7fbd,
  trim:0xf3efe6,vest:0xff6a1f,stripe:0xf1f4d8,pants:0x34445f,belt:0x8a5633,metal:0xc9d0d6,accent:0xe8472f,glove:0xe9b04a,
@@ -66,14 +51,14 @@ export function clay(rough=.74){
 const shared=clay();shared.name='shared';
 
 export function assemble(names:string[],colors:Colors,far=false){
- const k=kit(),{parts,slots}=k.head;
- const list=names.map(n=>{const p=parts[n];if(!p)throw new Error('No crew part '+n);return {name:n,slot:slots[p.s] as Slot,l:p.l[far?1:0]};});
+ const {slots}=kit().head;
+ const list=names.map(n=>{const k=home(n),p=k?.head.parts[n];if(!k||!p)throw new Error('No crew part '+n);return {k,slot:slots[p.s] as Slot,l:p.l[far?1:0]};});
  let nv=0,ni=0;for(const {l} of list){nv+=l[1];ni+=l[3];}
  const pos=new Float32Array(nv*3),nrm=new Int8Array(nv*4),col=new Float32Array(nv*3),bone=new Uint8Array(nv*4),weight=new Uint8Array(nv*4),glow=new Uint8Array(nv);
  const index=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
  const c=new T.Color(),out=new T.Color();
  let v=0,n=0;
- for(const {slot,l:[va,vc,ia,ic]} of list){
+ for(const {k,slot,l:[va,vc,ia,ic]} of list){
   c.setHex(colors[slot]??(slot==='brow'?colors.hair??defaults.brow:defaults[slot]));
   for(let i=0;i<vc;i++){
    const a=va+i,b=v+i;

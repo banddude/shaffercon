@@ -303,7 +303,8 @@ export class CityAudio {
         const Constructor=window.AudioContext||
           (window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
         if(!Constructor)return false;
-        this.ctx=new Constructor({latencyHint:'interactive'});
+        // The title screen may have opened this already, while the tap still counted.
+        const early=(window as Window&{__dayShiftAudio?:AudioContext}).__dayShiftAudio;this.ctx=early&&early.state!=='closed'?early:new Constructor({latencyHint:'interactive'});
         this.kit=instruments(this.ctx);
         window.addEventListener('blur',this.blur);
         window.addEventListener('focus',this.focus);
