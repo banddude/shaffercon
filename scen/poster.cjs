@@ -3,6 +3,7 @@ const fs=require('fs');
 module.exports=async({p,shot,url,wait,W,H})=>{
  const list=require(__dirname+'/../shots.cjs');
  const save=JSON.parse(fs.readFileSync(__dirname+'/save-late.json','utf8'));save.ride='foot';save.position={x:list[0].p[0],z:list[0].p[1]};
+ save.elapsed=45;await p.addInitScript(()=>{const D=Date,off=D.UTC(2026,5,12,20)-D.now();class E extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off);}static now(){return D.now()+off;}}window.Date=E;});
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
  await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(1200);
  await p.addStyleTag({content:'[class*=frame] > *:not([class*=world]),[class*=world] > *:not(canvas){opacity:0!important}'});
@@ -10,7 +11,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
   await p.evaluate(o=>{
    const g=__ds.game,w=__ds.world.current,ops=__ds.ops;ops.c.me={...ops.c.me,skin:2,style:'crop',...(o.me||{})};w.style(ops.c.me,o.rank??0);
    const P=o.p,yaw=o.yaw??0;g.stop();g.data.position={x:P[0],z:P[1]};g.data.angle=yaw;g.data.ride=o.ride||'skate';g.data.van={x:P[0]+(o.van?.[0]??0),z:P[1]+(o.van?.[1]??0),angle:o.vanYaw??yaw};g.data.companion=!!o.dog;g.hour=o.hour??16.2;
-   const st=g.skate;if(g.data.ride==='skate'){st.pick(o.trick??0,g.player,0,1.1);g.jump=st.span*(1-(o.air??.5));st.prey=()=>null;if(o.grab){st.grab(o.grab);for(let i=0;i<12;i++)st.step(.001,g.jump,g.player,yaw,5,.1);st.grabK=1;st.more=o.more??0;}}
+   const st=g.skate;delete st.step;st.clear();if(g.data.ride==='skate'){st.pick(o.trick??0,g.player,0,1.1);g.jump=st.span*(1-(o.air??.5));st.prey=()=>null;if(o.grab){st.grab(o.grab);for(let i=0;i<12;i++)st.step(.001,g.jump,g.player,yaw,5,.1);st.grabK=1;st.more=o.more??0;}}
    if(!g.__tick)g.__tick=g.tick;g.tick=()=>{};st.step=()=>false;g.lift=o.lift??0;g.look=Math.PI-yaw;
    const rig=w.rig,film=rig.film;if(!film.__r)film.__r=film.render.bind(film);
    film.render=(scene,camera,look)=>{
