@@ -281,7 +281,10 @@ void main(){
  }else if(vK==${14}){
   float k=vU.x*vS.x*.25;vec4 g=speck(vec2(k*.9,vU.y*.07)+vS.w*.11);a*=.70+.5*g.r;
  }else if(vK==${15}){
-  emit+=a*mix(6.,.35,uDay);a*=uDay;
+  if(vS.x>199.){
+   // A traffic light. y is which lens, z is which way it faces, w is its own clock. Same rule as light() in streetlife.ts.
+   float c=mod(uTime+vS.w*4.+vS.z*12.,24.),on=vS.y<.5?step(c,8.):vS.y<1.5?step(8.,c)*step(c,10.):step(10.,c);emit+=a*mix(6.,1.9,uDay)*on;a*=mix(.13,.5*uDay,on);
+  }else{emit+=a*mix(6.,.35,uDay);a*=uDay;}
  }else{
   vec4 g=speck((vW.xz+vW.y*.7)*.35);a*=.90+.2*g.r;
  }

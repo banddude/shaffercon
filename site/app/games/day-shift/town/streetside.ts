@@ -7,6 +7,7 @@ import {garageCurb} from '../travel';
 import {art} from './art';
 import {dice,M,Mason,type P} from './mason';
 import type {Site} from '../infill';
+import {clockAt} from './streetlife';
 
 /** The street sits a step below the sidewalk. */
 export const DIP=.10;
@@ -56,8 +57,9 @@ export function furniture(b:Mason,s:StreetSolid){
   const side=Math.sign(s.v),[ex,,ez]=at(s.lane,s.u,s.v-side*1.15,0);b.at(0,0);b.drum(x,0,z,.15,.12,.55,8,0x7b7f78,{cap:false});b.drum(x,.5,z,.085,.055,3.75,7,0x868b84,{cap:false,kind:M.metal});
   b.rod([x,4.2,z],[(x+ex)/2,4.52,(z+ez)/2],.04,0x868b84,{kind:M.metal});b.rod([(x+ex)/2,4.52,(z+ez)/2],[ex,4.5,ez],.04,0x868b84,{kind:M.metal});b.blob(ex,4.47,ez,.24,.09,.24,0x9aa09a,{n:8,kind:M.metal});b.box(ex,4.375,ez,.24,.03,.24,0xffe2b0,{kind:M.lamp,skip:'t'});
  }else if(kind==='signal'){
+  const clock=clockAt(x,z);
   b.at(x,z);b.drum(0,0,0,.16,.13,.4,8,0x7b7f78);b.drum(0,.38,0,.07,.06,3.2,7,0x7b7f78,{cap:false,kind:M.metal});b.box(0,2.52,0,.38,1.16,.38,iron);
-  for(let q=0;q<4;q++){b.at(x,z,q*Math.PI/2);for(let i=0;i<3;i++){const y=2.72+i*.37,on=q%2?i===2:i===0,col=on?[0x3fdc7a,0xffc23a,0xff3b2e][i]:[0x123a26,0x3d300f,0x45130f][i],k=.115,e=k*.414,f=.197;b.quad([-e,y-k,f],[e,y-k,f],[e,y+k,f],[-e,y+k,f],col,on?M.lamp:0,{n:[0,0,1]});b.quad([e,y-k,f],[k,y-e,f],[k,y+e,f],[e,y+k,f],col,on?M.lamp:0,{n:[0,0,1]});b.quad([-k,y-e,f],[-e,y-k,f],[-e,y+k,f],[-k,y+e,f],col,on?M.lamp:0,{n:[0,0,1]});b.box(0,y+.12,.26,.28,.025,.15,iron,{skip:''});}}
+  for(let q=0;q<4;q++){b.at(x,z,q*Math.PI/2);for(let i=0;i<3;i++){const y=2.72+i*.37,col=[0x3fdc7a,0xffc23a,0xff3b2e][i],lens={n:[0,0,1] as P,s:[200,i,q%2,clock] as [number,number,number,number]},k=.115,e=k*.414,f=.197;b.quad([-e,y-k,f],[e,y-k,f],[e,y+k,f],[-e,y+k,f],col,M.lamp,lens);b.quad([e,y-k,f],[k,y-e,f],[k,y+e,f],[e,y+k,f],col,M.lamp,lens);b.quad([-k,y-e,f],[-e,y-k,f],[-e,y+k,f],[-k,y+e,f],col,M.lamp,lens);b.box(0,y+.12,.26,.28,.025,.15,iron,{skip:''});}}
   b.at(x,z);b.box(0,1.15,.13,.16,.26,.08,0xd9b23a);
  }else if(kind==='sign'){
   const {lane:l,u,v}=s,p=art.streets[l.road];b.at(0,0);b.drum(x,0,z,.055,.05,3.35,6,0x8b9196,{kind:M.metal});

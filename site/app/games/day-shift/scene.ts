@@ -19,6 +19,7 @@ import {puppy} from './motion';
 import {van,car} from './town/vehicles';
 import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Skids} from './town/skids';
+import {ranRed,StreetLife,type Corner,type You} from './town/streetlife';
 import {makeDeck,rampArt,bubble,pinSprite} from './deck';
 import {deckFor} from './skateList';
 import {tape} from './tape';
@@ -34,7 +35,7 @@ import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
 import {block,post} from './footing';
 import {grinds} from './skate';
-import {distance,clamp,sightline,type Point} from './travel';
+import {distance,clamp,sightline,type Point,type Spot} from './travel';
 
 const {lerp}=T.MathUtils;
 
@@ -117,37 +118,39 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    scene.add(npc.root,mark);
    void i;return {id,p,npc,mark,offset:0};
  });
- // Background traffic yields to the character and the parked van.
- const routes=roads.flatMap(({points,width})=>points.slice(1).flatMap(([x,z],i)=>{
-   const [a,b]=points[i],len=Math.hypot(x-a,z-b);
-   return len<23?[]:[{x:a,z:b,dx:(x-a)/len,dz:(z-b)/len,len,width}];
- }));
- const autos:T.Object3D[]=[];
- const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number}[]=[];
+ // Cars, buses and people with places to be. streetlife.ts decides where, this draws them.
+ const small=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,life=new StreetLife(small?14:20,small?9:13,id=>id%16===7?2.9:1.9);
+ const autos=life.cars.map(c=>{const o=car(c.id);live(o);shadow(o,1.05,c.half);o.visible=false;scene.add(o);return o;});
+ const late:{npc:Extra;busy:number;/** When they jumped out of the way, and how far they got. */hop:number;out:number}[]=life.people.map((_,i)=>{const npc=new Extra(stranger(i*3+1));shadow(npc.root,.47,.32);npc.root.visible=false;scene.add(npc.root);return {npc,busy:0,hop:-9,out:0};});
  const scram=(w:{npc:Extra;busy:number;hop:number},t:number)=>{if(t-w.hop<3.2)return false;w.hop=t;w.npc.play('cheer','wow');w.busy=t+2.6;return true;};
  const headed=(o:T.Vector3,ahead:number,wide:number)=>{const a=game.data.angle,p=game.player,s=Math.sin(a),c=Math.cos(a),dx=o.x-p.x,dz=o.z-p.z,u=(dx*s+dz*c)*(game.wheel.pace<0?-1:1);return u>-1&&u<ahead&&Math.abs(dx*c-dz*s)<wide;};
- const traffic=routes.map(({x,z,dx,dz,len,width},i)=>{
-   const walk=i%3===0||i===1,npc=walk?new Extra(stranger(i)):null;
-   const obj=npc?.root||car(i),dir=i%2?-1:1,me2=npc?{npc,busy:0,hop:-9,out:0}:null;if(me2)late.push(me2);else autos.push(obj);
-   const side=(walk?width*.5+1.08:width*.235)*dir;
-   obj.rotation.y=Math.atan2(dx*dir,dz*dir);shadow(obj,walk?.47:1.05,walk?.32:1.86);if(!walk)live(obj);scene.add(obj);
-   let pos=(i*13.71+7)%len;
-   return (t:number,dt:number,intro:boolean)=>{
-    const next=(pos+len+dir*dt*(walk?1.43:5.45+i%4))%len;
-    const dest={x:x+next*dx-side*dz,z:z+next*dz+side*dx};
-    if(me2&&me2.busy&&t>me2.busy){me2.busy=0;npc!.play('none','calm');}
-    const steering=game.driving&&!game.route.length;let up=0;
-    if(me2){const k=(t-me2.hop)/.52;if(k>=0&&k<1)up=.62*Math.sin(pi*k);me2.out+=((t-me2.hop<2.4?1.05:0)-me2.out)*(1-Math.exp(-dt*(t-me2.hop<2.4?8:1.6)));if(steering&&game.speed>3.4&&obj.visible&&headed(obj.position,2.6+game.speed*.42,1.75)&&scram(me2,t))shout('van',t,9);}
-    const moving=!me2?.busy&&distance(dest,game.player)>(walk?1.08:3.6)&&distance(dest,game.data.van)>3.87;
-    if(moving)pos=next;
-    {const s=side+(me2?.out??0)*Math.sign(side);obj.position.set(x+pos*dx-s*dz,walk?up:-DIP,z+pos*dz+s*dx);}
-    const echo=lakes[1];
-    obj.visible=!game.race&&!game.jam&&!(game.boating&&Math.hypot((obj.position.x-echo.x)/(echo.rx+1),(obj.position.z-echo.z)/(echo.rz+1))<1)&&!intro&&distance(obj.position,game.player)<58&&distance(obj.position,game.player)>(walk?steering?.2:.5:steering?1.2:game.driving?2.8:.7)&&(steering||distance(obj.position,game.data.van)>(walk?1.3:2.6));
-    if(obj.visible){const o=obj.position;if(distance(o,game.player)<9&&!(up&&game.driving))game.bumps.push(walk?post(o.x,o.z,.24,1.7):block(o.x,o.z,1.9,3.9,obj.rotation.y,1.5));obj.scale.setScalar(clamp(Math.min(pos,len-pos)/2,.04,1));npc?.update(t,dt,moving?1.43:0);}
-   };
- });
+ const you:You={x:0,z:0,vx:0,vz:0,r:.4,van:false},lit:{c:Corner|null}={c:null},around:Spot[]=[];let quietStreet=true;
+ function townsfolk(t:number,dt:number,hide:boolean,fresh:boolean){
+   const p=game.player;
+   if(hide){if(!quietStreet){quietStreet=true;life.clear();for(const o of autos)o.visible=false;for(const w of late)w.npc.root.visible=false;}return;}
+   const a=game.data,start=fresh||quietStreet,steering=game.driving&&!game.route.length;if(start&&!quietStreet)life.clear();quietStreet=false;
+   Object.assign(you,{vx:start||!dt?0:clamp((p.x-you.x)/dt,-30,30),vz:start||!dt?0:clamp((p.z-you.z)/dt,-30,30),x:p.x,z:p.z,van:game.driving});
+   around.length=0;if(!game.driving){const s=Math.sin(a.van.angle),c=Math.cos(a.van.angle);for(const o of [-1.4,0,1.4])around.push({x:a.van.x+s*o,z:a.van.z+c*o,r:1.0});}
+   for(const f of game.folk)around.push({x:f.cart.x,z:f.cart.z,r:.95},{x:f.x,z:f.z,r:.3});
+   for(let i=0;i<late.length;i++)life.people[i].hold=!!late[i].busy;
+   life.step(dt,t,you,around,start);
+   life.cars.forEach((c,i)=>{
+    const o=autos[i],d=c.on?distance(c,p):99,over=game.driving&&!steering&&d<2.8;o.visible=c.on&&d<74&&!over;if(!o.visible)return;
+    o.position.set(c.x,-DIP,c.z);o.rotation.y=c.yaw;o.scale.setScalar(.3+.7*c.shown);if(d<11)game.bumps.push(block(c.x,c.z,1.9,c.half*2+.1,c.yaw,1.5));
+   });
+   life.people.forEach((q,i)=>{
+    const w=late[i],o=w.npc.root,d=q.on?distance(q,p):99;o.visible=q.on&&d<58;if(!o.visible)return;
+    if(w.busy&&t>w.busy){w.busy=0;w.npc.play('none','calm');}
+    const k=(t-w.hop)/.52,up=k>=0&&k<1?.62*Math.sin(pi*k):0,run=t-w.hop<2.4;w.out+=((run?1.05:0)-w.out)*(1-Math.exp(-dt*(run?8:1.6)));
+    o.position.set(q.x-Math.cos(q.yaw)*w.out,up,q.z+Math.sin(q.yaw)*w.out);o.rotation.y=w.busy&&d<9?Math.atan2(p.x-q.x,p.z-q.z):q.yaw;o.scale.setScalar(.3+.7*q.shown);
+    if(steering&&game.speed>3.4&&headed(o.position,2.6+game.speed*.42,1.75)&&scram(w,t))shout('van',t,9);
+    if(d<9&&!(up&&game.driving))game.bumps.push(post(o.position.x,o.position.z,.24,1.7));w.npc.update(t,dt,q.v);
+   });
+   for(const c of life.honks){const d=distance(c,p);honks.push({pitch:c.pitch,far:d});if(d<13&&t>quiet-6){hush();const s=bubble(pickOf(barks.jam));scene.add(s);chat={s,who:autos[c.id],at:t};quiet=t+6;}}
+   if(steering&&game.speed>4&&ranRed(t,p.x,p.z,you.vx,you.vz,lit))shout('red',t,24,'point');
+ }
  // People on the street have opinions.
- const walkers=late;let chat:{s:T.Sprite;who:T.Object3D;at:number}|null=null,quiet=4,ran=0;
+ const walkers=late,honks:{pitch:number;far:number}[]=[];let chat:{s:T.Sprite;who:T.Object3D;at:number}|null=null,quiet=4,ran=0;
  const pickOf=(a:readonly string[])=>a[Math.floor(Math.random()*a.length)];
  function shout(kind:keyof typeof barks,t:number,range=9,act?:'cheer'|'wave'|'facepalm'|'point'|'shrug'){
    const p=game.player,near=[...walkers.map(w=>w.npc),...contacts.map(c=>c.npc)].filter(n=>n.root.visible&&Math.hypot(n.root.position.x-p.x,n.root.position.z-p.z)<range).sort((a,b)=>a.root.position.distanceTo(actor.root.position)-b.root.position.distanceTo(actor.root.position))[0];
@@ -409,7 +412,7 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
    }
    beacons.forEach((b,i)=>{b.visible=!!game.flight&&i<game.flight.lit;if(!b.visible){b.scale.setScalar(.01);return;}b.scale.addScalar((clamp(camera.position.distanceTo(b.position)/42,1,2.6)*(1+.05*Math.sin(t*2+i))-b.scale.x)*(1-Math.exp(-dt*2.6)));b.children[0].rotation.y=Math.atan2(camera.position.x-b.position.x,camera.position.z-b.position.z);});
    neighbors(t,dt,!!game.flight||intro||!!race||!!game.jam||game.boating);
-   traffic.forEach(step=>step(t,dt,intro));
+   townsfolk(t,dt,intro||!!race||!!game.jam||game.boating,first||snap);
    const goal=game.goal,extras=game.objectives,call=game.call;
    pin.visible=pad.visible=!!call&&!intro&&!shot&&!game.flight&&!race&&!game.jam&&!game.boating;
    if(call){{const far=clamp(distance(call,p)/16,1,3.4);pin.scale.set(1.02*far,1.36*far,1);pin.position.set(call.x,2.35+.12*Math.sin(t*2.6),call.z);}pad.position.set(call.x,.17,call.z);pad.scale.setScalar(1+.07*Math.sin(t*4));}
@@ -515,5 +518,5 @@ export function renderCity(canvas:HTMLCanvasElement,game:Adventure){
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
  const api:{stage?:Stage;bench?:Bench}={};
- return Object.assign(api,{knocks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
+ return Object.assign(api,{knocks,honks,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

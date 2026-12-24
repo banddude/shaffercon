@@ -34,6 +34,8 @@ export const barks={
  run:['Where’s the fire?','Slow down, sparky!','Somebody’s late.','Go get ’em!'],
  hello:['Hey! You fixed my cousin’s lights!','Morning!','Nice hat.','Do you do ceiling fans?','Is it going to rain? It’s never going to rain.','I love your van.','My outlet buzzes. Is that bad?','Can you look at my toaster?'],
  van:['HEY! I’m walking here!','Nice driving, Shaffer!','Blinker! BLINKER!','There’s a phone number on that van!','I felt the WIND of it!','You missed. Do you feel good about that?'],
+ jam:['MOVE IT, SPARKY!','Is this a parking lot?','I have a dentist appointment!','Honk honk. That’s car for please.','You in the hard hat! Any day now!','Some of us have JOBS.'],
+ red:['That was RED!','Red means stop, Shaffer!','There’s a camera on that light!','I saw that. The whole block saw that.'],
  honk:['I HEARD you!','It’s a sidewalk. I live here.','Honk if you love permits!','Do it again. DO IT AGAIN.','My baby was asleep. My baby is a parrot.'],
  mess:['That was a perfectly good trash can.','I JUST set those up!','My flamingo! HAROLD!','The city is going to hear about this.','Do you feel better now?','That box had my name on it. Literally.','Who’s going to pick that up? You? No?'],
  combo:['WHAT.','That was SICK!','Somebody film this!','Free taco if you do it again!']};
