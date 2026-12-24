@@ -1,11 +1,11 @@
 // magnet fishing: walk up to the sign, throw, pull, and see what it is. ONLY=junk lines up all twenty things. BANK=0..3
 const fs=require('fs');
-const banks=[[44.93,45.1,1.66],[53.18,-37.96,-1.70],[112.22,-73.42,-.56],[152.69,108.75,1.17]];
+const banks=[[44.93,45.1,1.66],[52.50,-34.44,-1.795],[111.37,-73.96,-.563],[152.69,108.75,1.17]];
 module.exports=async({p,shot,url,wait})=>{
  const bad=[];p.on('pageerror',e=>bad.push(String(e.stack||e).slice(0,300)));const [x,z,a]=banks[+(process.env.BANK||0)];
  const save=JSON.parse(fs.readFileSync(__dirname+'/save-late.json','utf8'));save.ride='foot';save.elapsed=+(process.env.AT||45);save.position={x:x-Math.sin(a)*3.4,z:z-Math.cos(a)*3.4};save.angle=a;
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
- await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(2600);
+ await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(1500);
  await p.evaluate(()=>{Object.defineProperty(__ds.game,'rain',{get:()=>0,configurable:true});});await wait(500);await shot('f0');
  console.log(await p.evaluate(([x,z])=>{const g=__ds.game;g.data.position={x,z};return JSON.stringify(g.bank);},[x,z]));await wait(900);await shot('fb');
  await p.getByRole('button',{name:'Magnet fish'}).click();await p.waitForFunction(()=>__ds.game.fishing,null,{timeout:8000});await wait(900);await shot('f1');
@@ -26,7 +26,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.waitForFunction(()=>__ds.game.fishing.phase!=='pull',null,{timeout:20000,polling:16});await wait(1100);await shot('f6');
  console.log(await p.evaluate(()=>JSON.stringify([__ds.game.fishing.phase,__ds.game.fishing.catch,__ds.game.log.fish,__ds.game.log.tally,document.querySelector('[class*=card]')?.innerText])));
  await p.getByRole('button',{name:'Throw again'}).click();await wait(700);await shot('f7');console.log(await p.evaluate(()=>__ds.game.fishing.phase));
- await p.keyboard.press('Space');await p.waitForFunction(()=>{const f=__ds.game.fishing;return f.phase==='pull'||f.phase==='none';},null,{timeout:9000,polling:16});await p.evaluate(()=>{const f=__ds.game.fishing;if(f.phase==='pull'){clearInterval(window.__bot);__ds.game.tugging=false;f.reel=.004;f.pin=0;f.zone=.8;}});await wait(1900);await shot('f8');
+ await p.keyboard.press('Space');await p.waitForFunction(()=>{const f=__ds.game.fishing;return f.phase==='pull'||f.phase==='none';},null,{timeout:9000,polling:16});await p.evaluate(()=>{const f=__ds.game.fishing;if(f.phase==='pull'){clearInterval(window.__bot);__ds.game.tugging=false;f.reel=.004;f.pin=0;f.zone=.8;}});await p.waitForFunction(()=>__ds.game.fishing.phase==='none',null,{timeout:6000,polling:30});await wait(900);await shot('f8');await p.getByRole('button',{name:/Things found/}).click();await wait(300);await shot('fs');await p.getByRole('button',{name:'Close'}).click();
  await p.getByRole('button',{name:'Done'}).click();await wait(900);await shot('f9');console.log(await p.evaluate(()=>[!!__ds.game.fishing,__ds.game.data.ride].join()));
- console.log('bad',JSON.stringify(bad));
+ await p.keyboard.press('KeyM');await wait(700);await shot('fm');console.log('bad',JSON.stringify(bad));
 };
