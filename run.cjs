@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core');const path=require('path'),fs=requir
  const done=async c=>{try{await b.close();}catch{}srv.kill();process.exit(c);};
  setTimeout(()=>{console.log('TIMEOUT');done(1);},+(process.env.MAX||150)*1000);
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:dpr,hasTouch:W<900,isMobile:W<900});const p=await ctx.newPage();
+ const cov=process.env.COVER?await ctx.newCDPSession(p):null;if(cov){await cov.send('Profiler.enable');await cov.send('Profiler.startPreciseCoverage',{callCount:false,detailed:false});}
  const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('LOG'))errs.push(m.type()+' '+m.text().slice(0,300));});
  await p.exposeFunction('__save',(n,b64)=>{fs.writeFileSync(OUT+'/'+n,Buffer.from(b64,'base64'));});
  const shot=n=>p.screenshot({path:OUT+'/'+n+'.jpg',type:'jpeg',quality:+(process.env.Q||86)});
@@ -19,6 +20,7 @@ const {chromium}=require('playwright-core');const path=require('path'),fs=requir
  };
  try{await require(path.resolve(process.argv[2]))({p,ctx,b,shot,rec,url:'http://127.0.0.1:'+PORT+'/',wait:ms=>p.waitForTimeout(ms),W,H});}
  catch(e){console.log('FAIL',e.message.slice(0,1200));try{await shot('fail');}catch{}}
+ if(cov){const {result}=await cov.send('Profiler.takePreciseCoverage');const m=result.filter(r=>/main\.js/.test(r.url));const used=[];for(const r of m)for(const f of r.functions)if(f.ranges[0].count>0)used.push([f.ranges[0].startOffset,f.ranges[0].endOffset]);fs.writeFileSync('cover-'+process.env.COVER+'.json',JSON.stringify(used));}
  if(errs.length)console.log([...new Set(errs)].slice(0,10).join('\n'));
  await done(0);
 })();
