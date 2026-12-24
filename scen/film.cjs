@@ -21,5 +21,5 @@ module.exports=async({p,shot,url,wait,W,H})=>{
   }
   window.__sheet=out.toDataURL('image/jpeg',.8);return said;
  },{runs,cols:+(process.env.COLS||6)});
- console.log(said.join('\n'));fs.writeFileSync('out/film.jpg',Buffer.from((await S(()=>__sheet)).split(',')[1],'base64'));
+ console.log(said.join('\n'));fs.writeFileSync((process.env.OUTF||'out/film.jpg'),Buffer.from((await S(()=>__sheet)).split(',')[1],'base64'));
 };
