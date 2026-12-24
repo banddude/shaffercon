@@ -5,6 +5,7 @@ module.exports=async({p,shot,url,wait})=>{
  await p.goto(url);await p.evaluate(s=>{localStorage.setItem('shaffer-day-shift-v1',s);localStorage.setItem('shaffer-day-shift-sound','off');},JSON.stringify(save));await p.reload();await wait(400);
  await p.getByRole('button',{name:'Continue'}).click();await p.waitForFunction(()=>window.__ds&&__ds.world.current&&!document.querySelector('[role=status]'),null,{timeout:60000});await wait(900);await p.evaluate(()=>{__ds.game.hour=15;});
  await p.getByRole('button',{name:/Gear and van shop/}).click();await wait(900);await shot('v0');await p.getByRole('tab',{name:'Van'}).click();await wait(1200);await shot('v1');
+ if(process.env.TAXI){await p.evaluate(()=>{__ds.game.log.lifts={n:12,stars:55};__ds.game.fit('taxi');__ds.game.fit('salsa');});await wait(900);await shot('t0');await p.getByRole('button',{name:/^Roof/}).click();await p.evaluate(()=>{__ds.game.hour=21.5;});await wait(3300);await shot('t1');return;}
  if(process.env.SHORT)return;
  const tap=async n=>{await p.getByRole('button',{name:n}).first().click({timeout:2500}).catch(e=>console.log('no',String(n)));await wait(700);};
  await tap(/^Flamingo/);await shot('va');await tap(/^Roof/);await tap(/^Surfboard/);await shot('v2');await tap(/^Paint/);await tap(/^Midnight/);await shot('v3');await tap(/^Buy/);await tap(/^Roof/);await tap(/^Giant light bulb/);await tap(/^Buy/);await shot('v4');
