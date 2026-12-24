@@ -140,7 +140,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    for(let i=0;i<late.length;i++)life.people[i].hold=!!late[i].busy;
    if(steering&&game.wheel.hit>.2){const q=game.wheel.way;if(wild.ram(p.x+Math.sin(a.angle)*1.3*q,p.z+Math.cos(a.angle)*1.3*q)){game.deed('hydrant');quiet=0;shout('spout',t,18,'point');}}
    if(steering&&game.wheel.hit>.14){const s=Math.sin(a.angle),c=Math.cos(a.angle),q=game.wheel.way,who=life.bump(p.x+s*2*q,p.z+c*2*q,game.wheel.hit,s*q,c*q);if(who&&t-bumpAt>1.5){bumpAt=t;game.deed('dent');}if(who&&t>quiet-8){hush();const b=bubble(pickOf(barks.dent));scene.add(b);chat={s:b,who:autos[who.id],at:t};quiet=t+6;}}
-   game.rigs.length=0;life.step(dt,t,you,around,start);
+   game.rigs.length=0;life.rain=dew.rain;life.step(dt,t,you,around,start);
    game.passing.far=99;
    life.cars.forEach((c,i)=>{
     const o=autos[i],d=c.on?distance(c,p):99,over=game.driving&&!steering&&d<2.8;o.visible=c.on&&d<74&&!over;if(!o.visible)return;if(d<game.passing.far){game.passing.far=d;game.passing.v=c.v;}

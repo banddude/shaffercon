@@ -247,7 +247,7 @@ export default function DayShift({auto}:{auto?:string}){
    w.draw(performance.now()/1000,0,false);const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;copy.getContext('2d')!.drawImage(canvas,0,0);return copy;
  }
  function pose(){
-   const ride=game.data.ride;game.camera={yaw:flatView?0:-game.look,range:game.driving?9.5:game.boating?7.5:ride==='skate'?5.2:4.4,tilt:.1};show('camera');
+   const ride=game.data.ride;game.camera={yaw:flatView?0:-game.look,range:game.driving?(window.innerHeight>window.innerWidth?13:10):game.boating?7.5:ride==='skate'?5.2:4.4,tilt:.1};show('camera');
  }
  function snapped(){
    audio.tool('snap');audio.tool('click',.7);feel(2);const tip=game.stamp();game.deed('photo');game.save();if(tip)audio.tool('coin');update();return tip?'New stamp! +$'+tip:'';

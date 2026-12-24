@@ -99,7 +99,7 @@ export const fish:Make=(b,s,e)=>{
    if(phase==='down'&&!carrying&&near({x:tip.x,y:tip.y-.15},l,.27)){phase='up';b.sfx('click');b.sfx('good');b.shake=.4;b.pop('Fish on!',true,at);run.hint='Pull it up. Gently, or it slips.';run.parts=[2,3];}
    if(phase==='up'){
     const pull=off?Math.hypot(want.x-tip.x,want.y-tip.y):0;
-    if(pull>1.45+.3*slips){phase='down';slips++;score-=.08;off=null;b.sfx('zip',.7);b.pop(pick(['It slipped off. Gently this time.','And it’s gone. Easy on the pull.','You felt that one in your soul.']),false,at);run.hint='Hook the loop again';run.parts=[1,3];}
+    if(pull>1.5+.6*slips){phase='down';slips++;score-=.08;off=null;b.sfx('zip',.7);b.pop(pick(['It slipped off. Gently this time.','And it’s gone. Easy on the pull.','You felt that one in your soul.']),false,at);run.hint='Hook the loop again';run.parts=[1,3];}
     else if(tip.y>TOP-.42){phase='done';run.parts=[3,3];b.rest();b.sfx('great');b.shake=.4;b.burst(0,TOP-.4,'confetti',26);b.pop(slips?'Got it. Tell nobody how long that took.':'First try. Tell everybody.',true,{x:0,y:1.6});b.after(1.25,()=>{run.over={score:clamp(score-Math.min(.1,Math.max(0,scraped-3)*.02),.2,1),faults:[],loot:found};});}
    }
    const held=phase!=='down',end=held?v(tip.x,tip.y-.3,Z):v(l.x,l.y,Z),over=end.y>BLOCK;

@@ -49,6 +49,8 @@ export type You={x:number;z:number;vx:number;vz:number;r:number;/** Behind the w
 const turn=(e:Edge,f:Edge)=>atan2(e.dx*f.dz-e.dz*f.dx,e.dx*f.dx+e.dz*f.dz);
 export class StreetLife{
  readonly cars:Car[];readonly people:Ped[];
+ /** How hard it is raining. Everybody drives slower and walks faster. */
+ rain=0;
  /** Somebody leaned on the horn. */
  readonly honks:Car[]=[];
  constructor(cars:number,people:number,private long:(id:number)=>number){
@@ -90,7 +92,7 @@ export class StreetLife{
   c.shown=min(1,c.shown+dt*3);
   // A bump knocks it sideways. The driver takes a moment, then straightens out.
   if(c.px||c.pz){const k=c.sore>1.2?1:Math.exp(-dt*1.1);c.px*=k;c.pz*=k;if(abs(c.px)+abs(c.pz)<.02)c.px=c.pz=0;}
-  const hx=Math.sin(c.yaw),hz=Math.cos(c.yaw);let room=99,why='' as Car['stuckOn'],want=c.sore>1.2&&(c.px||c.pz)?0:c.top;
+  const hx=Math.sin(c.yaw),hz=Math.cos(c.yaw);let room=99,why='' as Car['stuckOn'],want=c.sore>1.2&&(c.px||c.pz)?0:c.top*(1-.30*this.rain);
   // The light, and whoever is already in the middle.
   if(!c.bend){const r=c.e.len-c.e.rb-c.s,/** Room between the front bumper and the line. */line=r-c.half-.25,b=c.e.b,g=b.g,inner=c.e.a.g===g;
    if(inner){}else if(b.g.lit&&line>-1.3){const k=light(b,c.e.axis,t);if(k===2||k===1&&line>c.v*c.v/12){room=line;why='light';}}
@@ -127,7 +129,7 @@ export class StreetLife{
    Object.assign(p,{on:true,shown:first?1:0,e:q.e,s:q.s,x:q.x,z:q.z,yaw:atan2(q.e.dx,q.e.dz),off:1.68,side:0,leg:null,wait:0,blocked:0,hold:false,v:p.pace});
   }
   p.shown=min(1,p.shown+dt*3);if(p.hold){p.v=0;return;}
-  let want=p.pace,aim=1.68;const L=p.leg,hx=Math.sin(p.yaw),hz=Math.cos(p.yaw);
+  let want=p.pace*(1+.30*this.rain),aim=1.68;const L=p.leg,hx=Math.sin(p.yaw),hz=Math.cos(p.yaw);
   // You, a cart or a pole in the way: slow down and step around.
   const ahead=(x:number,z:number,r:number)=>{const dx=x-p.x,dz=z-p.z,u=dx*hx+dz*hz,v=dz*hx-dx*hz;return u>-.1&&u<1.9+r&&abs(v)<r+.36?{u,v}:null;};
   const me=ahead(you.x,you.z,you.van?1.4:.36);if(me&&me.u<(you.van?2.6:1.15)){want=0;p.blocked+=dt;}else p.blocked=max(0,p.blocked-dt*2);
