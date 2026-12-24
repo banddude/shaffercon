@@ -1,12 +1,9 @@
-const pi=Math.PI;
+const pi=Math.PI,base={p:[13.5,-14.2],yaw:pi/2,van:[1.6,-2.9],vanYaw:pi/2,fov:50,trick:0,air:.5,grab:1,lift:.55,hour:15.5};
 module.exports=[
- // in front of the shop, sun on the camera side
- {n:'t0',p:[20,-13],yaw:pi/2,van:[0,-1.2],vanYaw:pi/2,cam:[-2.5,1.05,8.2],at:[-1.2,2.25,-1],fov:46,trick:0,air:.5,grab:1,lift:1.35,roll:.03},
- {n:'t1',p:[20,-13],yaw:-pi/2,van:[0,-1.2],vanYaw:-pi/2,cam:[-4.5,.9,7.2],at:[-1.2,2.3,-1],fov:48,trick:0,air:.5,grab:1,lift:1.35,roll:-.03},
- // Echo Park, downtown behind
- {n:'t2',p:[49,56],yaw:pi*.85,van:[0,0],vanYaw:pi*.35,cam:[-6,1.05,-5.5],at:[0,2.3,0],fov:46,trick:0,air:.5,grab:1,lift:1.35},
- // Sunset, looking down the street
- {n:'t3',p:[-50,-47],yaw:pi/2,van:[0,-1.5],vanYaw:pi/2+.3,cam:[-6.5,1.0,5],at:[0,2.3,0],fov:48,trick:0,air:.5,grab:1,lift:1.35},
- {n:'t4',p:[97,60.5],yaw:pi*.7,van:[0,0],vanYaw:pi*.7,cam:[-6,1.0,-5],at:[0,2.3,0],fov:48,trick:0,air:.5,grab:1,lift:1.35},
- {n:'t5',p:[-60,-92.5],yaw:pi/2,van:[0,0],vanYaw:pi/2,cam:[-1.5,1.0,8],at:[0,2.5,0],fov:48,trick:0,air:.5,grab:1,lift:1.35},
+ {...base,n:'t0',cam:[-2.6,.95,5.6],at:[-1.3,2.35,0],turn:.5},
+ {...base,n:'t1',cam:[-2.6,.95,5.6],at:[-1.3,2.35,0],turn:-.6,grab:2},
+ {...base,n:'t2',cam:[-3.6,.8,5.0],at:[-1.6,2.3,0],turn:0,vanYaw:pi/2-.25,van:[2.2,-3.2],roll:.05,air:.42},
+ {...base,n:'t3',p:[92,64],cam:[-4.2,.8,4.2],at:[-1.3,2.3,-1.2],yaw:pi*.72,vanYaw:pi*.72,van:[2.4,2.2],turn:.4},
+ {...base,n:'t4',p:[-60,-91],cam:[-2.6,.9,5.8],at:[-1.3,2.5,0],van:[1.6,-2.9],turn:.4,hour:16.9},
+ {...base,n:'t5',cam:[-2.6,.95,5.6],at:[-1.3,2.35,0],turn:.2,hour:17.6,dog:[-2.2,.6,.3]},
 ];
