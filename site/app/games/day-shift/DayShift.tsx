@@ -56,7 +56,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera';
-type World={furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
+type World={warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];draw:(t:number,dt:number,intro:boolean)=>void;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>void;board?:(n:number)=>void};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
 const fine=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(pointer:fine)').matches;
 
@@ -299,7 +299,7 @@ export default function DayShift({auto}:{auto?:string}){
     if(disposed||slow)return;
     // Without 3D there are no rooms to walk into, only the city and its games.
     slow=true;plain.current=true;game.call=null;world.current?.close();world.current=null;
-    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);world.current.draw(0,.01,false);setReady(true);});
+    void import('./flat').then(({flat})=>{if(disposed)return;setFlat(true);world.current=flat(surface(),game);world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));});
    }
    async function setup(){
     if(typeof WebGL2RenderingContext==='undefined'){useFlat();return;}
@@ -314,7 +314,9 @@ export default function DayShift({auto}:{auto?:string}){
      world.current=renderCity(canvas,game);
      // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
      const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
-     if(inside)await furnish();if(disposed||slow)return;
+     await Promise.all([inside?furnish():null,world.current.warm?.()]);if(disposed||slow)return;window.clearTimeout(timer);
+     // Somebody may still be skating on the loading screen. Wait for them at the door.
+     const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(disposed||slow)return;}
      world.current.draw(0,.01,false);
      if(opening.current)begin();opening.current=false;if(!inside)window.setTimeout(()=>void furnish().catch(()=>{}),900);
      window.dispatchEvent(new Event('day-shift-playing'));

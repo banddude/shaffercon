@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {drawLogo} from './brand';
 import { places } from './cityMap';
+import {townSkin} from './town/look';
+import {M} from './town/mason';
 
 // Pigments for the illustrated buildings, printed signs and sunset reflections.
 const p = {
@@ -12,6 +14,7 @@ const p = {
   glass:0x275067, sky:0x70cce9, metal:0x66718d, night:0x202443, ink:0x18162c,
   plum:0x682e59, velvet:0x942342, violet:0x8154af, brown:0x5a343d,
 };
+const made=new Map<number,number>([[p.glass,M.glass],[p.water,M.glass],[p.metal,M.metal],[p.brass,M.metal],[p.bulb,M.lamp],[p.wood,M.wood],[p.timber,M.wood],[p.tile,M.plain],[p.green,M.leaf],[p.lime,M.leaf]]);
 const tau=Math.PI*2, half=Math.PI/2;
 type V=[number,number,number];
 const css=(n:number)=>'#'+n.toString(16).padStart(6,'0');
@@ -51,7 +54,6 @@ class Atlas {
   private next=0;
   private c:Brush;
   readonly material:T.MeshBasicMaterial;
-  readonly paint=new T.MeshLambertMaterial({vertexColors:true});
   constructor(){
     const board=document.createElement('canvas');
     board.width=board.height=2048;
@@ -169,13 +171,19 @@ class Lot {
   }
   finish(scene:T.Scene,id:string,x:number,z:number){
     const place=new T.Group(); place.name='landmark-'+id; place.userData.place=id;place.position.set(x,0,z);
-    const g=new T.BufferGeometry();
+    // The same material as the rest of the town, so the landmarks share its sun, glass and shade.
+    const g=new T.BufferGeometry(),n=this.positions.length/3,face=new Uint8Array(n*4),tone=new Uint8Array(n*4),c=new T.Color();
+    for(let i=0;i<n;i++){
+      for(let k=0;k<3;k++)face[i*4+k]=Math.round(this.normals[i*3+k]*127+128);
+      const hex=c.setRGB(this.colors[i*3],this.colors[i*3+1],this.colors[i*3+2]).getHex();
+      face[i*4+3]=made.get(hex)??0;tone[i*4]=(hex>>16&255)*.90;tone[i*4+1]=(hex>>8&255)*.89;tone[i*4+2]=(hex&255)*.88;tone[i*4+3]=255;
+    }
     g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3));
-    g.setAttribute('normal',new T.Float32BufferAttribute(this.normals,3));
-    g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3));
+    g.setAttribute('face',new T.BufferAttribute(face,4));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));
+    g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));g.setAttribute('trait',new T.BufferAttribute(new Uint8Array(n*4).fill(40),4));
     g.setIndex(this.indices);
-    const building=new T.Mesh(g,this.atlas.paint);
-    building.castShadow=building.receiveShadow=true;
+    const building=new T.Mesh(g,townSkin());
+    building.receiveShadow=true;building.layers.enable(1);
     place.add(building);
     if(this.signs.length){
       const art=new T.BufferGeometry();

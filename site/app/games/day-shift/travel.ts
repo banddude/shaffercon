@@ -12,14 +12,22 @@ const index=(x:number,z:number)=>(Math.round(z)+HALF_H)*W+Math.round(x)+HALF_W;
 const point=(i:number)=>({x:i%W-HALF_W,z:Math.floor(i/W)-HALF_H});
 // The front apron at the river is open pavement. Keep the solid wall at
 // the foot of the two transitions, behind the low steel flat bar.
-const shapes=[...places.map(p=>p.id==='river'?{...p,z:p.z-1.14,w:12,d:6.72}:{...p,w:12,d:9}),...lots];
-const buckets=new Map<number,typeof shapes[number][]>();
+export type Wall={x:number;z:number;w:number;d:number;h?:number;turn?:number};
+type Standing=Wall&{c:number;s:number};
+const buckets=new Map<number,Standing[]>();
 const bucket=(x:number,z:number)=>Math.floor(x/12)+Math.floor(z/12)*50;
-for(const b of shapes)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
- const key=bucket(b.x+x*12,b.z+z*12);
- if(!buckets.has(key))buckets.set(key,[]);
- buckets.get(key)!.push(b);
+/** Put up walls. Nobody walks or drives through them, and the camera stays on the right side of them. */
+export function build(list:readonly Wall[]){
+ for(const b of list){
+  const wall:Standing={...b,c:Math.cos(b.turn??0),s:Math.sin(b.turn??0)};
+  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
+   const key=bucket(b.x+x*12,b.z+z*12),l=buckets.get(key);
+   if(l)l.push(wall);else buckets.set(key,[wall]);
+  }
+ }
 }
+build([...places.map(p=>p.id==='river'?{x:p.x,z:p.z-1.14,w:12,d:6.72}:{x:p.x,z:p.z,w:12,d:9}),...lots.map(({x,z,w,d,h})=>({x,z,w,d,h}))]);
+const within=(b:Standing,x:number,z:number,r:number)=>{const dx=x-b.x,dz=z-b.z;return b.turn?Math.abs(dx*b.c-dz*b.s)<b.w/2+r&&Math.abs(dx*b.s+dz*b.c)<b.d/2+r:Math.abs(dx)<b.w/2+r&&Math.abs(dz)<b.d/2+r;};
 function rasterize(line:Pair[],r:number,paint:(i:number,d:number)=>void){
  for(let n=1;n<line.length;n++){
   const a=line[n-1],b=line[n];
@@ -48,7 +56,7 @@ export function clear(x:number,z:number,r=.43,kickers=true){
  if(nearRiver[i]&&!(r>=vanRadius?bridge:surface)[i]&&distanceTo(x,z,river)<bankWidth+r)return false;
  if(lakes.some(a=>((x-a.x)/(a.rx+r))**2+((z-a.z)/(a.rz+r))**2<1))return false;
  const blocks=buckets.get(bucket(x,z));
- return !blocks||!blocks.some(b=>Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r);
+ return !blocks||!blocks.some(b=>within(b,x,z,r));
 }
 /** Room around a pair of boots. footing.ts fills this in, so walking routes go around benches and trunks. */
 export const boots:{room:((x:number,z:number)=>number)|null}={room:null};
@@ -56,7 +64,7 @@ const step=(x:number,z:number,r:number)=>clear(x,z,r)&&(r>1||!boots.room||boots.
 /** The tallest wall at a point. Used to keep the chase camera out of buildings. */
 export function wallAt(x:number,z:number,r=.45){
  let h=0;
- for(const b of buckets.get(bucket(x,z))??[])if(Math.abs(b.x-x)<b.w/2+r&&Math.abs(b.z-z)<b.d/2+r)h=Math.max(h,'h' in b?b.h+1:7);
+ for(const b of buckets.get(bucket(x,z))??[])if(within(b,x,z,r))h=Math.max(h,b.h?b.h+1:7);
  return h;
 }
 /** How far the camera can back away from the player before it meets a wall. */

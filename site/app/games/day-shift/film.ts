@@ -120,6 +120,10 @@ export class Film{
  private run(name:keyof Film['quads'],to:T.WebGLRenderTarget|null,set:Record<string,unknown>={}){
   const {q,m}=this.quads[name];for(const [k,x] of Object.entries(set))m.uniforms[k].value=x;this.r.setRenderTarget(to);q.render(this.r);
  }
+ /** Have the graphics driver get every material ready off to the side, so the first frame does not freeze. */
+ async warm(scene:T.Scene,camera:T.PerspectiveCamera){
+  const r=this.r;try{if(this.ready){this.size();r.setRenderTarget(this.main);}const done=r.compileAsync(scene,camera);r.setRenderTarget(null);await done;}catch{r.setRenderTarget(null);}
+ }
  render(scene:T.Scene,camera:T.PerspectiveCamera,look:Look){
   const r=this.r;if(!this.ready){r.setRenderTarget(null);r.render(scene,camera);return;}
   this.size();r.setRenderTarget(this.main);r.render(scene,camera);

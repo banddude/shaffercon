@@ -39,22 +39,22 @@ export function railArt(scene:T.Scene){
    continue;
   }
   if(rail.kind==='curb'){
-   // Weathered concrete with a short red no-parking zone at each corner.
+   // The curb itself is part of the street. Some corners get a worn red no-parking zone.
    const tip=Math.min(1.7,length*.21);
-   box(0xbba6a2,mid,h*.5-.041,0,length,h+.018,width);
-   for(const x of [tip/2,length-tip/2])box(0xc94c43,x,h-.039,0,tip,.078,width+.004);
-   box(0xeedbc6,mid,h-.016,0,length-2*tip,.032,width+.004);
+   if(Math.round(a.x*3+a.z*7)%3===0)for(const x of [tip/2,length-tip/2])box(0xa8433a,x,-.048,0,tip,.104,width+.012);
    continue;
   }
   if(rail.kind==='bridge'){
    // Lamp lenses sit below a continuous, unobstructed galvanized handrail.
    const count=Math.ceil(length/1.35);
-   box(0x167c87,mid,.36,0,length,.086,.1);
-   box(0x167c87,mid,h-.084,0,length,.14,width);
-   box(0xb2dce2,mid,h-.017,0,length,.034,width);
+   // A concrete parapet hangs off the side of the deck. The handrail on top is the part you ride.
+   box(0xb9ae9c,mid,-.27,0,length,.86,.30);
+   box(0xcabfae,mid,.18,0,length,.07,.36);
+   box(0x6f8f8c,mid,h-.05,0,length,.10,width);
+   box(0xc9d6d3,mid,h-.012,0,length,.024,width);
    for(let j=0;j<=count;j++){
     const x=.11+j*(length-.22)/count;
-    box(0xa3928e,x,.31,0,.21,.8,.21);
+    box(0xb9ae9c,x,.44,0,.16,.66,.16);
     if(j%3===0){
      box(p.gold,x,.645,0,.218,.094,.218);
      fixtures.push([a.x+dx*x,.645,a.z+dz*x]);

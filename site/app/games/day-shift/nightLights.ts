@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {places,byId} from './cityMap';
+import {skateSolids} from './rails';
+import {at} from './streetLayout';
 
 // The opening party reuses the daylight scenery. Toggling is reversible and
 // never adds event listeners, shadow casters or a point light per building.
@@ -9,65 +11,21 @@ const color = {
   metal:0x3d405e, indigo:0x8875ba,
 };
 const palette=[color.bright,color.pink,color.mint,color.ice,color.window];
-type Change = {value:T.Color;day:T.Color;night:T.Color};
-type Windows = {data:T.BufferAttribute|T.InterleavedBufferAttribute;offsets:number[];original:number[]};
 
 export function nightLights(scene:T.Scene) {
   const reduced=typeof window!=='undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const party=new T.Group();
   party.name='City lights';
   party.visible=false;
-  const shifts:Change[]=[];
-  const panes:Windows[]=[];
   const lights:number[]=[], rgb:number[]=[], kinds:number[]=[], leads:number[]=[];
-  function set(value:T.Color,tint:number,multiply=false){
-    const night=new T.Color(tint);
-    if(multiply)night.multiply(value);
-    shifts.push({value,day:value.clone(),night});
-  }
   // All lamps, ground pools, colored festoons and fireworks share one draw.
   function lamp(x:number,y:number,z:number,radius:number,tint:number,kind=0,phase=0) {
     lights.push(x,y,z,radius);
     rgb.push((tint>>16)/255,(tint>>8&255)/255,(tint&255)/255);
     kinds.push(kind,phase);
   }
-  const town=scene.getObjectByName('Los Angeles streets');
-  const focus:T.Vector2=town?.userData.focus??new T.Vector2();
-  let sky:T.IUniform<number>|undefined;
-  const seen=new Set<T.Material>();
-  town?.traverse(node=>{
-    if(!(node instanceof T.Mesh))return;
-    const m=node.material;
-    if(m instanceof T.ShaderMaterial && node.name==='Golden hour'){
-      sky=m.uniforms.night;
-      set(m.uniforms.horizon.value,color.horizon);
-      set(m.uniforms.zenith.value,color.sky);
-      set(m.uniforms.solar.value,color.glow);
-      set(m.uniforms.cloud.value,color.moon);
-    }
-    if(m instanceof T.MeshBasicMaterial && !seen.has(m)){
-      seen.add(m);
-      const tint=node.name==='Hills and skyline'?color.indigo:node.name==='Road and shop lettering'?color.moon:color.street;
-      set(m.color,tint,true);
-    }
-    // Read the fixtures and lit panes emitted with the geometry. Guessing
-    // these from heights and paint colors also picked out foliage and trim.
-    for(const [x,y,z] of node.geometry.userData.fixtures||[]){
-      const bridge=y<2;
-      lamp(x,y,z,bridge?.61:1.24,color.window);
-      lamp(x,.041,z,bridge?1.44:3.22,color.window,1);
-    }
-    const starts:number[]|undefined=node.geometry.userData.windowStarts;
-    if(starts){
-      const data=node.geometry.getAttribute('color');
-      const offsets:number[]=[],original:number[]=[];
-      for(const n of starts)for(let j=n;j<n+4;j++) {
-        offsets.push(j);original.push(data.getX(j),data.getY(j),data.getZ(j));
-      }
-      panes.push({data,offsets,original});
-    }
-  });
-
+  const focus=new T.Vector2();
+  for(const q of skateSolids())if(q.kind==='lamp'){const [x,,z]=at(q.lane,q.u,q.v-Math.sign(q.v)*1.15,0);lamp(x,4.36,z,1.5,color.window);}
   for(const site of places) {
     const z=site.z+5.38;
     // Two posts support a gently sagging string of lamps above each entrance.
@@ -192,22 +150,12 @@ export function nightLights(scene:T.Scene) {
   mesh.frustumCulled=false;
   party.add(mesh);
   scene.add(party);
-  const warm=new T.Color(color.window),cool=new T.Color(color.ice);
-  return (t:number,enabled:boolean,finale=true,reach=1)=>{
+  return (t:number,enabled:boolean,finale=true,reach=1,x=0,z=0)=>{
+    focus.set(x,z);
     mat.uniforms.reach.value=reach;
     mat.uniforms.salute.value=finale?1:0;
     if(party.visible!==enabled) {
       party.visible=enabled;
-      if(sky)sky.value=Number(enabled);
-      for(const shift of shifts)shift.value.copy(enabled?shift.night:shift.day);
-      for(const {data,offsets,original} of panes) {
-        for(let i=0;i<offsets.length;i++){
-          const n=offsets[i],c=(i>>2)%5 ? warm:cool;
-          if(enabled)data.setXYZ(n,c.r*3.1,c.g*2.91,c.b*1.44);
-          else data.setXYZ(n,original[i*3],original[i*3+1],original[i*3+2]);
-        }
-        data.needsUpdate=true;
-      }
     }
     if(enabled&&!reduced)mat.uniforms.clock.value=t;
   };

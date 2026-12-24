@@ -1,0 +1,115 @@
+// The Shaffer van, and everybody else on the road. Bodies are lofted from a side view, so the
+// sun rolls over them the way it does over real sheet metal.
+import * as T from 'three';
+import {logoDecal} from '../decal';
+import {art} from './art';
+import {townSkin} from './look';
+import {dice,M,Mason,type P} from './mason';
+
+const black=0x1b1d20,rubber=0x202225,chrome=0xc9ced2,glassy=0x23303a,sides=[-1,1] as const;
+type Cut={z:number;y0:number;y1:number;w:number;t?:number;b?:number};
+/** One slice across the body, from the right sill, over the roof, to the left sill. */
+function slice(c:Cut,lean?:(y:number)=>number):P[]{
+ const {z,y0,y1,w}=c,t=c.t??w*.93,b=c.b??.12,q=(x:number,y:number):P=>[x,y,z+(lean?.(y)??0)],half:P[]=[q(w*.90,y0),q(w*.985,y0+.05),q(w,y0+(y1-y0)*.45),q(t+(w-t)*.25,y1-b*1.5),q(t-b*.12,y1-b*.55),q(t-b*.55,y1-b*.12),q(t-b*1.3,y1)];
+ return [...half,q(0,y1+.02),...half.slice().reverse().map(([x,y,e]):P=>[-x,y,e])];
+}
+function cap(b:Mason,row:P[],front:boolean,col:number,kind:number){const c=row.reduce((a,p)=>[a[0]+p[0]/row.length,a[1]+p[1]/row.length,a[2]+p[2]/row.length] as P,[0,0,0] as P);for(let i=0;i<row.length;i++){const p=row[i],q=row[(i+1)%row.length];if(front)b.tri(c,p,q,col,kind);else b.tri(c,q,p,col,kind);}}
+/** Tire, rim and five spokes, facing out from the car. */
+export function wheel(b:Mason,x:number,y:number,z:number,r:number,s:number,steel=false){
+ const n=16,w=r*.62,c=(a:number,k:number,o:number):P=>[x+s*o,y+Math.sin(a)*k,z+Math.cos(a)*k],ring=(r0:number,o0:number,r1:number,o1:number,col:number,kind=0)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=(i+1)/n*Math.PI*2;const q:[P,P,P,P]=[c(a,r0,o0),c(d,r0,o0),c(d,r1,o1),c(a,r1,o1)];if(s>0)b.quad(q[0],q[3],q[2],q[1],col,kind);else b.quad(q[0],q[1],q[2],q[3],col,kind);}};
+ ring(r,-w/2,r,w/2-.03,rubber);ring(r,w/2-.03,r*.93,w/2,rubber);ring(r*.93,w/2,r*.68,w/2+.005,0x2a2c30);ring(r*.68,w/2+.005,r*.60,w/2-.03,chrome,M.metal);ring(r*.60,w/2-.03,r*.24,w/2-.045,steel?0xb4babf:0x8c9298,M.metal);ring(r*.24,w/2-.045,.0,w/2-.02,chrome,M.metal);
+ for(let i=0;i<(steel?8:5);i++){const a=i/(steel?8:5)*Math.PI*2,k=steel?.13:.26,o=w/2-.028;const q:[P,P,P,P]=[c(a-k,r*.56,o),c(a+k,r*.56,o),c(a+k*.6,r*.34,o-.01),c(a-k*.6,r*.34,o-.01)];if(s>0)b.quad(q[0],q[3],q[2],q[1],0x1a1c1f);else b.quad(q[0],q[1],q[2],q[3],0x1a1c1f);}
+}
+/** The dark mouth over each wheel. */
+function arch(b:Mason,x:number,y:number,z:number,r:number,s:number){const n=10;for(let i=0;i<n;i++){const a=-.28+i/n*(Math.PI+.56),d=-.28+(i+1)/n*(Math.PI+.56),p=(k:number):P=>[x,y+Math.sin(k)*r,z+Math.cos(k)*r];if(s>0)b.tri([x,y,z],p(d),p(a),0x101113,0);else b.tri([x,y,z],p(a),p(d),0x101113,0);}}
+const face=(b:Mason,s:number,a:P,c:P,d:P,e:P,col:number,kind:number=0,seed=0)=>s>0?b.quad(a,c,d,e,col,kind,{s:[0,0,0,seed]}):b.quad(c,a,e,d,col,kind,{s:[0,0,0,seed]});
+/** Lamps, plates and lettering lie flat on a nose or a tail. */
+const badge=(b:Mason,z:number,x:number,y:number,w:number,h:number,col:number,kind:number=0,tilt=0)=>{const f=Math.sign(z);if(f>0)b.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z-tilt],[x-w/2,y+h/2,z-tilt],col,kind);else b.quad([x+w/2,y-h/2,z],[x-w/2,y-h/2,z],[x-w/2,y+h/2,z+tilt],[x+w/2,y+h/2,z+tilt],col,kind);};
+
+export function vanBody(b:Mason){
+ const paint=0xe4e6e7,lean=(y:number)=>Math.min(0,1.24-y)*1.02;
+ // The box: straight sides, rounded shoulders, and a windshield that leans back.
+ const box=[{z:-2.15,y0:.42,y1:1.90,w:.95,b:.20},{z:-2.10,y0:.37,y1:1.96,w:.985,b:.21},{z:-1.2,y0:.36,y1:1.98,w:.99,b:.21},{z:0,y0:.36,y1:1.98,w:.99,b:.21}].map(c=>slice({...c,t:c.w*.90}));
+ const tip=slice({z:1.50,y0:.36,y1:1.97,w:.985,t:.875,b:.20},lean),mid=slice({z:.80,y0:.36,y1:1.98,w:.99,t:.89,b:.21},y=>lean(y)*.45);
+ b.sheet([...box,mid,tip],paint,M.metal);cap(b,box[0],false,paint,M.metal);
+ // The nose.
+ const nose=[{z:1.30,y0:.36,y1:1.30,w:.982},{z:1.52,y0:.36,y1:1.27,w:.98},{z:1.86,y0:.37,y1:1.15,w:.965},{z:2.06,y0:.40,y1:1.04,w:.93},{z:2.15,y0:.46,y1:.90,w:.87}].map(c=>slice({...c,t:c.w*.90,b:.13}));b.sheet(nose,paint,M.metal);cap(b,nose[nose.length-1],true,black,0);
+ // Glass. The windshield follows the lean of the box.
+ const g=(x:number,y:number):P=>[x,y,1.515+lean(y)];b.quad(g(-.86,1.28),g(.86,1.28),g(.755,1.86),g(-.755,1.86),glassy,M.glass,{s:[0,0,0,9]});b.quad([-.9,1.265,1.53],[.9,1.265,1.53],[.9,1.30,1.50],[-.9,1.30,1.50],black);
+ for(const s of sides){
+  const x=(y:number)=>s*(.992-Math.max(0,y-1.05)*.075),q=(z:number,y:number,o=.004):P=>[x(y)+s*o,y,z];
+  face(b,s,q(1.22,1.27),q(.44,1.27),q(.44,1.78),q(.80,1.78),black);face(b,s,q(1.16,1.30,.008),q(.48,1.30,.008),q(.48,1.75,.008),q(.80,1.75,.008),glassy,M.glass,s>0?20:60);
+  // Door seams, the sliding door track, a handle and the fuel cap.
+  for(const [z0,y0,y1] of [[.38,.42,1.86],[1.40,.80,1.22],[-.92,.42,1.86]])face(b,s,q(z0+.008,y0),q(z0-.008,y0),q(z0-.008,y1),q(z0+.008,y1),0x8d9296);if(s>0)face(b,s,q(.36,1.16),q(-1.9,1.16),q(-1.9,1.175),q(.36,1.175),0x9da2a6);
+  b.box(s*1.0,1.10,.50,.03,.045,.17,black);b.box(s*1.0,1.10,.24,.03,.17,.045,black);
+  // Mirrors like dinner plates.
+  b.rod([s*.96,1.32,1.14],[s*1.14,1.36,1.18],.025,black);b.box(s*1.19,1.24,1.18,.14,.31,.09,black);b.quad([s*1.19+.055,1.27,1.133],[s*1.19-.055,1.27,1.133],[s*1.19-.055,1.52,1.133],[s*1.19+.055,1.52,1.133],0x9fb4c0,M.glass);
+  arch(b,s*.996,.37,1.44,.475,s);arch(b,s*.996,.37,-1.30,.475,s);
+  // Black bumpers wrap the corners.
+  b.box(s*.46,.34,2.10,.94,.32,.20,black);b.box(s*.90,.34,1.98,.16,.32,.32,black);b.box(s*.46,.38,-2.18,.94,.22,.16,black);b.box(s*.90,.38,-2.06,.15,.22,.24,black);
+  badge(b,2.163,s*.66,.90,.30,.20,0xfff4dc,M.lamp);badge(b,2.16,s*.70,.755,.30,.07,0xff9a2e,M.lamp);b.box(s*.855,.80,2.045,.06,.30,.17,0xff9a2e,{kind:M.lamp});
+  b.box(s*.93,.96,-2.13,.09,.52,.10,0xc42a22,{kind:M.lamp});b.box(s*.93,.84,-2.13,.09,.12,.10,0xf2ede4);
+  badge(b,-2.163,s*.42,1.50,.62,.46,black);badge(b,-2.168,s*.42,1.50,.56,.40,glassy,M.glass);badge(b,-2.165,s*.052,1.05,.045,.17,black);
+  b.box(s*.79,.33,.07,.06,.10,1.9,0x3a3d41);
+ }
+ for(let i=0;i<4;i++)badge(b,2.158,0,.80+i*.062,.92,.028,0x6b7075,M.metal);badge(b,2.17,0,.90,.20,.075,0xd8b24a,M.metal);badge(b,2.206,0,.50,.34,.15,0xf4f1e8);
+ badge(b,-2.163,0,1.12,.014,1.42,0x8d9296);badge(b,-2.166,0,.72,.36,.17,0xf4f1e8);badge(b,-2.155,0,1.87,.34,.05,0xc42a22,M.lamp);
+ {const p=art.van,z=-2.167,y=.90;b.quad([.56,y,z],[-.56,y,z],[-.56,y+.135,z],[.56,y+.135,z],0xffffff,M.art,{u:[p[0],p[1],p[2],p[1],p[2],p[3],p[0],p[3]],ao:.1});}
+ // Two bars and a stick of conduit. It is a work van.
+ for(const z of [-1.5,-.3]){b.box(0,2.09,z,1.62,.05,.09,0x4a4f55);for(const s of sides)b.box(s*.74,1.97,z,.08,.13,.09,0x4a4f55);}
+ for(const [x,c] of [[.30,0xd6dade],[.42,0xd6dade],[.36,0xe8ebee]] as const)b.rod([x,c===0xe8ebee?2.27:2.19,-1.9],[x,c===0xe8ebee?2.27:2.19,.55],.052,c,{kind:M.metal,n:7});
+ for(const x of [-.62,-.24])b.box(x,2.14,-.62,.05,.09,2.5,0xe58a2c);for(let i=0;i<9;i++)b.box(-.43,2.16,-1.72+i*.275,.36,.05,.05,0xd9dde0,{kind:M.metal});
+}
+export function van(){
+ const root=new T.Group(),body=new T.Group(),skin=townSkin(),b=new Mason();root.add(body);vanBody(b);const shell=b.mesh(skin,'Shaffer van');shell.matrixAutoUpdate=true;shell.castShadow=true;body.add(shell);
+ // The real logo, right where it is on the real van.
+ for(const s of sides){const d=logoDecal(1.72,{px:1024,rough:.35});d.position.set(s*.976,1.555,-.72);d.rotation.set(0,s*Math.PI/2,0);d.rotateX(-.075);body.add(d);}
+ const wheels:{pivot:T.Group;hub:T.Mesh;front:boolean}[]=[];
+ for(const s of sides)for(const z of [1.44,-1.30]){const w=new Mason();wheel(w,0,0,0,.37,s,true);const hub=w.mesh(skin,'wheel'),pivot=new T.Group();hub.matrixAutoUpdate=true;hub.castShadow=true;pivot.position.set(s*.86,.37,z);pivot.add(hub);root.add(pivot);wheels.push({pivot,hub,front:z>0});}
+ let last=0,spin=0,lean=0,dive=0,was=0,bob=0;
+ return {root,animate(t:number,speed:number,steer:number){
+  const dt=Math.min(.09,Math.max(0,t-last));last=t;spin=(spin+speed*dt/.37)%(Math.PI*2);
+  for(const w of wheels){if(w.front)w.pivot.rotation.y=steer*.45;w.hub.rotation.x=spin;}
+  // Weight moves the way it does with a thousand pounds of copper in the back.
+  const go=Math.min(1,Math.abs(speed)*.095),push=dt>0?(speed-was)/dt:0;was=speed;lean+=(steer*.062*go-lean)*(1-Math.exp(-dt*6));dive+=(Math.max(-.05,Math.min(.05,-push*.0032))-dive)*(1-Math.exp(-dt*5));bob+=dt*(4+Math.abs(speed)*1.4);
+  body.rotation.z=lean;body.rotation.x=-dive;body.position.y=.010*go*Math.sin(bob*2.1)+.006*go*Math.sin(bob*3.7);
+ }};
+}
+
+const paints=[0xf2f3f3,0x23262b,0x9aa1a7,0x5d6b78,0xb3352c,0x2f5f8f,0x3f6b57,0xd9c9a8,0xe0a63a,0x6c3f52];
+/** kind: 0 sedan, 1 hatchback, 2 SUV, 3 pickup, 4 old convertible, 5 city bus. */
+export function carBody(b:Mason,n:number,still=false){
+ const r=dice(n*31+7),kind=n%16===7?5:[0,2,1,3,0,2,1,0,4,2][n%10],col=kind===4?[0x7fc4c0,0xd8574a,0xf0d9a0][n%3]:paints[Math.floor(r()*paints.length)],R=kind===2||kind===3?.35:.31;
+ if(kind===5){
+  const c=n%32===7?0xe0662c:0x2f7f9a,rows=[-2.9,-2.84,0,2.80,2.9].map((z,i)=>slice({z,y0:.36,y1:i%4?2.62:2.54,w:i%4?1.02:.97,t:i%4?.98:.93,b:.14}));b.sheet(rows,0xf3f1ea,M.metal);cap(b,rows[0],false,0xf3f1ea,M.metal);cap(b,rows[4],true,0xf3f1ea,M.metal);
+  for(const s of sides){face(b,s,[s*1.026,.40,2.8],[s*1.026,.40,-2.8],[s*1.026,1.15,-2.8],[s*1.026,1.15,2.8],c,M.metal);for(let i=0;i<6;i++){const z=2.62-i*.91;face(b,s,[s*1.03,1.30,z],[s*1.03,1.30,z-.80],[s*1.022,2.22,z-.80],[s*1.022,2.22,z],glassy,M.glass,i*20);}for(const z of [1.75,-1.8]){arch(b,s*1.031,.37,z,.46,s);wheel(b,s*.92,.37,z,.37,s,true);}badge(b,2.908,s*.72,.70,.30,.16,0xfff4dc,M.lamp);badge(b,-2.908,s*.78,.80,.18,.40,0xc42a22,M.lamp);}
+  badge(b,2.905,0,1.72,1.72,.95,glassy,M.glass);badge(b,2.91,0,2.36,1.2,.20,0xffb52e,M.lamp);badge(b,2.905,0,.95,1.9,.5,c,M.metal);badge(b,-2.905,0,1.8,1.4,.7,glassy,M.glass);b.box(0,2.62,-.6,1.3,.16,2.4,0xc9ced2,{kind:M.metal});return;
+ }
+ const tall=kind===2?.10:kind===3?.08:0,w=.84,belt=.90+tall,L=kind===4?2.02:1.84;
+ const cuts:Cut[]=kind===3?[{z:-L,y0:.40,y1:belt-.02,w:.78},{z:-L+.08,y0:.34,y1:belt,w},{z:-.35,y0:.32,y1:belt,w},{z:.75,y0:.32,y1:belt-.01,w},{z:1.35,y0:.32,y1:belt-.06,w:.83},{z:L-.12,y0:.36,y1:belt-.12,w:.80},{z:L,y0:.44,y1:belt-.24,w:.72}]
+  :[{z:-L,y0:.40,y1:belt-.12,w:.72},{z:-L+.10,y0:.32,y1:belt-.02,w:.80},{z:-1.1,y0:.28+tall*.4,y1:belt,w},{z:.65,y0:.28+tall*.4,y1:belt-.01,w},{z:1.25,y0:.28+tall*.4,y1:belt-.10,w:.83},{z:L-.12,y0:.32,y1:belt-.20,w:.79},{z:L,y0:.40,y1:belt-.32,w:.70}];
+ const rows=cuts.map(c=>slice({...c,t:c.w*.90,b:.09}));b.sheet(rows,col,M.metal);cap(b,rows[0],false,col,M.metal);cap(b,rows[rows.length-1],true,col,M.metal);
+ // The cabin: four panes, a roof and the posts between them.
+ const top=belt+(kind===2?.52:kind===4?.30:.46),[zb,zf,tb,tf]=kind===0?[-1.22,.86,-.74,.22]:kind===1?[-1.62,.90,-1.22,.24]:kind===2?[-1.66,.82,-1.48,.30]:kind===3?[-.30,.86,-.18,.28]:[-.10,.78,.30,.40],wb=.755,wt=.60,y=belt-.03;
+ if(kind!==4){
+  b.quad([-wb,y,zf],[wb,y,zf],[wt,top,tf],[-wt,top,tf],glassy,M.glass,{s:[0,0,0,n&255]});b.quad([wb,y,zb],[-wb,y,zb],[-wt,top,tb],[wt,top,tb],glassy,M.glass,{s:[0,0,0,n&255]});
+  for(const s of sides){face(b,s,[s*wb,y,zf],[s*wb,y,zb],[s*wt,top,tb],[s*wt,top,tf],glassy,M.glass,(n*7)&255);
+   const post=(a:number,t0:number,k=.05)=>face(b,s,[s*(wb+.006),y,a+k],[s*(wb+.006),y,a-k],[s*(wt+.006),top,t0-k],[s*(wt+.006),top,t0+k],col,M.metal);post(zf-.05,tf-.05);post(zb+.05,tb+.05,kind===0?.09:.06);post((zf+zb)/2-.05,(tf+tb)/2-.02,.03);}
+  const roof=[[tb-.03,0],[tb+.12,.045],[tf-.12,.045],[tf+.03,0]].map(([z,u])=>slice({z,y0:top-.02,y1:top+.02+u,w:wt+.015,t:wt-.02,b:.03}));b.sheet(roof,kind===2&&n%3===0?black:col,M.metal);
+ }else{b.quad([-wb,y,zf],[wb,y,zf],[wt+.05,top,tf],[-wt-.05,top,tf],glassy,M.glass);b.quad([wb,y,zf-.02],[-wb,y,zf-.02],[-wt-.05,top,tf-.02],[wt+.05,top,tf-.02],glassy,M.glass);b.box(0,belt-.05,-.30,1.36,.10,1.5,0x6b2f28);for(const s of sides)b.box(s*.36,belt-.02,-.45,.56,.32,.16,0xf3ead6);}
+ if(kind===3){b.box(0,belt-.06,-1.08,1.44,.05,1.36,0x3a3d41);b.quad([.70,belt-.015,-.36],[-.70,belt-.015,-.36],[-.70,belt-.015,-1.78],[.70,belt-.015,-1.78],0x24262a,0,{n:[0,1,0]});if(n%4===1){b.box(.2,belt,-1.1,.7,.3,.9,0xd9b23a);b.box(-.45,belt,-.9,.3,.42,.5,0x8a5f3f);}}
+ if(kind===2)for(const s of sides)b.box(s*.50,top+.06,-.55,.035,.05,1.4,black);
+ if(n%9===4){b.box(0,top+.05,-.2,.5,.13,.24,0xffc83a,{kind:M.lamp});}
+ for(const s of sides){
+  const f=L+.004;badge(b,f,s*.52,belt-.36,.26,.10,0xfff4dc,M.lamp,.02);badge(b,-f,s*.54,belt-.26,.26,.12,0xc42a22,M.lamp,.02);b.box(s*.80,belt-.33,L-.19,.03,.09,.20,0xfff4dc,{kind:M.lamp});b.box(s*.81,belt-.22,-L+.17,.03,.10,.18,0xc42a22,{kind:M.lamp});
+  b.box(s*.40,.32,L-.02,.72,.13,.10,black);b.box(s*.40,.34,-L+.02,.72,.13,.10,black);if(kind!==4)b.box(s*.90,belt+.02,zf-.30,.15,.11,.09,col,{kind:M.metal});
+  for(const z of [1.14,-1.12]){arch(b,s*(w+.012),R,z,R+.075,s);if(still||true)wheel(b,s*.75,R,z,R,s);}
+  for(const z of [.52,-.35])face(b,s,[s*(w+.004),.42,z+.006],[s*(w+.004),.42,z-.006],[s*(w-.03),belt-.10,z-.006],[s*(w-.03),belt-.10,z+.006],0x16181b);for(const z of [.12,-.75])b.box(s*(w-.01),belt-.20,z,.03,.03,.14,chrome,{kind:M.metal});
+ }
+ badge(b,L+.006,0,belt-.37,.62,.12,black);badge(b,-L-.006,0,belt-.34,.32,.13,0xf4f1e8);
+}
+const made=new Map<number,T.BufferGeometry>();
+export function car(n:number){
+ let g=made.get(n);if(!g){const b=new Mason();carBody(b,n);const m=b.mesh(townSkin(),'car');g=m.geometry;made.set(n,g);}
+ const m=new T.Mesh(g,townSkin()),root=new T.Group();m.castShadow=true;root.add(m);return root;
+}

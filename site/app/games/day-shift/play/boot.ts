@@ -20,16 +20,20 @@ function press(e:Event){
   // A slow line gets a street to skate down instead of a bar to stare at.
   let ride:ReturnType<typeof commute>|null=null;const box=frame.querySelector<HTMLElement>('[role=status]')!;
   const t=setInterval(()=>{slow++;if(slow===1&&!ride){ride=commute(box,()=>false);box.dataset.ride='';if(say)say.textContent='LA is on its way';}if(say&&slow===9)say.textContent='Traffic is bad. Still coming.';if(say&&slow===20)say.textContent='Taking side streets. Almost there.';},900);
-  void go(()=>new Promise<void>(enter=>{
-   clearInterval(t);hears.delete(show);if(!ride){enter();return;}
-   const off=()=>{const n=ride!.bolts;ride!.stop();if(n)try{sessionStorage.setItem('day-shift-bolts',String(n));}catch{}enter();};if(!ride.played){off();return;}
+  // The city gets built behind this screen. When it is standing, the door opens.
+  let open=()=>{};const w=window as Window&{__dayShiftGate?:Promise<void>};const city=picked!=='gigs';if(city){w.__dayShiftGate=new Promise<void>(d=>{open=d;});frame.style.zIndex='9102';}
+  window.addEventListener('day-shift-playing',()=>{w.__dayShiftGate=undefined;frame.remove();},{once:true});
+  const enter=()=>{clearInterval(t);const n=ride?.bolts;ride?.stop();if(n)try{sessionStorage.setItem('day-shift-bolts',String(n));}catch{}open();};
+  window.addEventListener('day-shift-built',()=>{
+   hears.delete(show);show(1);clearInterval(t);if(!ride?.played){enter();return;}
    // Mid-trick? Finish it. The door stays open.
-   if(say)say.textContent='LA is ready';const b=document.createElement('button');b.type='button';b.textContent='Drop in';b.addEventListener('click',off,{once:true});box.append(b);
-  }));
+   if(say)say.textContent='LA is ready';const b=document.createElement('button');b.type='button';b.textContent='Drop in';b.addEventListener('click',enter,{once:true});box.append(b);
+  },{once:true});
+  void go(city).then(()=>{if(!city){clearInterval(t);ride?.stop();}});
  }else void go();
 }
-async function go(done?:()=>Promise<void>){
- for(;;)try{const m=await open();await done?.();home!.removeEventListener('click',press,true);m.mount(home!,picked);break;}
+async function go(behind=false){
+ for(;;)try{const m=await open();home!.removeEventListener('click',press,true);m.mount(home!,picked,behind);break;}
  catch{const say=home?.querySelector<HTMLElement>('[data-say]');if(say)say.textContent='No signal. Trying again.';await new Promise(d=>setTimeout(d,2500));}
 }
 /** Somebody who has played before should not be asked to start over. */
