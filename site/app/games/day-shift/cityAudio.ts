@@ -517,11 +517,12 @@ export class CityAudio {
     if(skid){m.hit(t,'slide',on==='grass'?.9:1.5,.11,.28);if(on==='tile'||on==='wood')m.hit(t+.01,'squeak',.86,.075,.17);}
   }
   /** Something loose got knocked over. */
-  knock(kind:'cone'|'can'|'box'|'ball'|'flamingo'|'gnome',force:number){
+  knock(kind:'cone'|'can'|'box'|'ball'|'flamingo'|'gnome'|'snowman',force:number){
     const m=this.bus();if(!m)return;const t=this.ctx!.currentTime+.002,r=.92+.16*Math.random(),v=.35+.65*force;
     if(kind==='can'){m.hit(t,'clank',.62*r,.26*v,.5);m.hit(t+.04,'clank',.9*r,.14*v,.35);m.hit(t,'kick',1.2,.22*v,.12);}
     else if(kind==='ball'){m.hit(t,'kick',2.0*r,.26*v,.12);m.hit(t,'step',1.6*r,.12*v,.08);}
     else if(kind==='box'){m.hit(t,'step',.62*r,.30*v,.14);m.hit(t,'kick',1.1,.16*v,.1);}
+    else if(kind==='snowman'){m.hit(t,'kick',1.9*r,.17*v,.13);m.hit(t+.01,'whoosh',.9*r,.16*v,.22);m.hit(t+.05,'squeak',.52*r,.05*v,.2);}
     else if(kind==='gnome'){m.hit(t,'deck',.9*r,.26*v,.12);m.hit(t+.03,'glaze',1.2*r,.14*v,.2);}
     else{m.hit(t,'deck',1.35*r,.24*v,.09);m.hit(t+.05,'step',1.5*r,.12*v,.1);}
   }

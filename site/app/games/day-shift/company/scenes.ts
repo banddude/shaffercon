@@ -41,6 +41,7 @@ export const barks={
  mess:['That was a perfectly good trash can.','I JUST set those up!','My flamingo! HAROLD!','The city is going to hear about this.','Do you feel better now?','That box had my name on it. Literally.','Who’s going to pick that up? You? No?'],
  rain:['What IS this?','It’s coming from the SKY!','I just washed my car. Of course.','Do we... go home?','My convertible is open. It’s always been open.','I moved here so this wouldn’t happen.','Is this legal?','Everybody drive slower! No, SLOWER!'],
  spout:['That’s a plumber’s problem!','Free car wash!','We’re in a DROUGHT!','My shoes. My SHOES.','Finally, a water feature!'],
+ snow:['He’s inflatable. My feelings aren’t.','It took me an HOUR to blow him up.','He’s fine. He’s full of air. Like my cousin.','That was my best snowman. My only snowman.'],
  season:['Are you here about the lights?','Nine strings. One outlet. What could go wrong?','He’s been on the roof since Thanksgiving.','Happy holidays! It’s 74 degrees.','I never take mine down. That’s called planning.','My inflatable snowman passed out again.','The reindeer lights up and the microwave dies.','We have snow at home. It’s in the freezer.'],
  combo:['WHAT.','That was SICK!','Somebody film this!','Free taco if you do it again!']};
 export const phoneTips=['Test before you touch.','Black to brass. White to silver. Green to green.','The breaker protects the wire. You protect the people.','Six inches of free wire. Always.','If it’s warm, it’s wrong.','Label it so a stranger can read it.','Measure twice. Then ask Tala.'];

@@ -9,8 +9,9 @@ import {clear} from '../travel';
 import type {Near} from '../crew/walk';
 import {townSkin} from './look';
 import {dice,M,Mason} from './mason';
+import {festive} from '../strings';
 
-export type Junk='cone'|'can'|'box'|'ball'|'flamingo'|'gnome';
+export type Junk='cone'|'can'|'box'|'ball'|'flamingo'|'gnome'|'snowman';
 export type Knock={kind:Junk;force:number;first:boolean;/** A ball that went a long way. */far?:boolean};
 type Make={h:number;r:number;m:number;bounce:number;build:(b:Mason)=>void};
 const kinds:Record<Junk,Make>={
@@ -20,6 +21,9 @@ const kinds:Record<Junk,Make>={
  ball:{h:.36,r:.18,m:.35,bounce:.72,build:b=>{b.blob(0,0,0,.18,.18,.18,0xf3f1ea,{n:14});for(let i=0;i<6;i++){const a=i*1.05,y=i%2?.09:-.09,q=Math.sqrt(.0324-y*y);b.blob(Math.cos(a)*q*.93,y*.93,Math.sin(a)*q*.93,.055,.055,.055,i%2?0xc94034:0x2b7fbd,{n:7});}}},
  flamingo:{h:.92,r:.16,m:.3,bounce:.35,build:b=>{for(const s of [-1,1])b.rod([s*.05,-.46,0],[s*.04,.02,0],.012,0x3a3d41,{n:4});b.blob(0,.12,-.02,.13,.13,.23,0xf0608f,{n:10});b.blob(0,.15,-.24,.05,.06,.10,0xe0447a,{n:7});b.rod([0,.18,.16],[0,.36,.24],.032,0xf0608f);b.rod([0,.36,.24],[0,.44,.17],.03,0xf0608f);b.blob(0,.45,.18,.055,.055,.07,0xf0608f,{n:8});b.rod([0,.44,.24],[0,.38,.29],.018,0x23262b);}},
  gnome:{h:.52,r:.15,m:.7,bounce:.25,build:b=>{b.drum(0,-.26,0,.15,.12,.22,9,0x2f5f8f);b.blob(0,-.02,0,.105,.10,.10,0xe8b48a,{n:9});b.blob(0,-.09,.05,.10,.12,.08,0xf4f1e8,{n:8});b.drum(0,.02,0,.13,.0,.26,9,0xc0352b);b.blob(0,-.01,.10,.025,.025,.025,0xe09070,{n:5});}},
+ // Inflatable. It is Los Angeles, so there is no other kind.
+ snowman:{h:1.30,r:.33,m:.32,bounce:.66,build:b=>{const w=0xf7f9fb,k=0x23262b;b.blob(0,-.34,0,.36,.33,.35,w,{n:14});b.blob(0,.08,0,.26,.24,.25,w,{n:13});b.blob(0,.40,0,.195,.185,.19,w,{n:12});b.drum(0,.255,0,.205,.195,.075,14,0xc9342a);b.box(.13,.02,.20,.09,.26,.045,0xc9342a);b.drum(0,.535,0,.215,.215,.025,14,k);b.drum(0,.555,0,.145,.135,.19,14,k);b.drum(0,.565,0,.149,.147,.04,14,0x2b7fbd,{cap:false});
+  b.rod([0,.40,.17],[0,.385,.34],.030,0xf0682a,{n:7});b.rod([0,.385,.34],[0,.382,.37],.012,0xf0682a,{n:5});for(const s of [-1,1]){b.blob(s*.07,.455,.165,.024,.028,.018,k,{n:6});b.rod([s*.22,.14,.02],[s*.50,.30,.06],.018,0x6b4a2c,{n:5});b.rod([s*.40,.245,.04],[s*.46,.35,.02],.012,0x6b4a2c,{n:4});}for(let i=0;i<4;i++)b.blob(-.075+i*.05,.33-.018*(i===1||i===2?1:0),.180,.014,.014,.012,k,{n:5});for(let i=0;i<3;i++)b.blob(0,.17-i*.10,.245-.004*i,.022,.022,.016,k,{n:6});}},
 };
 type Thing={k:Junk;x0:number;z0:number;yaw:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;q:T.Quaternion;w:T.Vector3;live:boolean;still:number;hit:boolean;gone?:boolean;slot:number};
 export type Mover={x:number;z:number;vx:number;vz:number;air:number;r:number;/** The van is a box. */box?:{angle:number;w:number;d:number}};
@@ -29,9 +33,9 @@ export class Clutter{
  readonly group=new T.Group();private all:Thing[]=[];private meshes={} as Record<Junk,T.InstancedMesh>;private shown={} as Record<Junk,Thing[]>;private lx=1e9;private lz=1e9;readonly knocks:Knock[]=[];
  constructor(private floor:(x:number,z:number)=>number){
   const put=(k:Junk,x:number,z:number,yaw=0)=>{if(Math.abs(x)>HALF_W-3||Math.abs(z)>HALF_H-4||onWater(x,z,.6)||!clear(x,z,.3)||footing(x,z,o).d<.32||this.all.some(a=>Math.abs(a.x0-x)<.42&&Math.abs(a.z0-z)<.42))return;this.all.push({k,x0:x,z0:z,yaw,x,y:0,z,vx:0,vy:0,vz:0,q:new T.Quaternion(),w:new T.Vector3(),live:false,still:0,hit:false,slot:-1});};
-  for(const l of town){
+  const snow=festive();for(const l of town){
    const r=dice(l.seed*13+Math.round(l.x)),c=Math.cos(l.turn),s=Math.sin(l.turn),w=l.w/2,d=l.d/2,here=(k:Junk,u:number,v:number,yaw=l.turn)=>put(k,l.x+u*c+v*s,l.z-u*s+v*c,yaw);
-   if(l.kind==='house'){const q=r(),e=r()<.5?-1:1;if(q<.30){here('flamingo',e*(w-.9),d+1.35,l.turn+.5);here('flamingo',e*(w-1.6),d+1.75,l.turn-.6);if(q<.12)here('flamingo',e*(w-1.0),d+2.1,l.turn+2);}else if(q<.52)here('gnome',e*1.35,d+1.1);if(r()<.28)here('ball',-e*(w-1.2),d+1.6);if(r()<.5){here('can',-e*(w-.4),d+2.2);if(r()<.5)here('can',-e*(w-1.1),d+2.25);}}
+   if(l.kind==='house'){const q=r(),e=r()<.5?-1:1;if(q<.30){here('flamingo',e*(w-.9),d+1.35,l.turn+.5);here('flamingo',e*(w-1.6),d+1.75,l.turn-.6);if(q<.12)here('flamingo',e*(w-1.0),d+2.1,l.turn+2);}else if(q<.52)here('gnome',e*1.35,d+1.1);if(snow&&(q>.62||q<.10))here('snowman',-e*(w-1.5),d+1.45,l.turn+(q-.7)*.8);if(r()<.28)here('ball',-e*(w-1.2),d+1.6);if(r()<.5){here('can',-e*(w-.4),d+2.2);if(r()<.5)here('can',-e*(w-1.1),d+2.25);}}
    else if(l.kind==='shop'){const e=r()<.5?-1:1;if(r()<.55){here('box',e*(w-.4),d+.85);here('box',e*(w-1.0),d+.95,l.turn+.3);if(r()<.5)here('box',e*(w-.55),d+1.4,l.turn-.4);}if(r()<.4)here('can',-e*(w-.3),d+1.05);if(r()<.25)for(let i=0;i<3;i++)here('cone',-e*(w-1.4-i*.9),d+1.3);}
    else{const e=r()<.5?-1:1;if(r()<.6){here('can',e*(w-.5),d+.8);here('can',e*(w-1.2),d+.8);}if(r()<.3)here('ball',0,d+1.2);if(r()<.35)here('box',-e*(w-.6),d+.7,l.turn+.5);}
   }

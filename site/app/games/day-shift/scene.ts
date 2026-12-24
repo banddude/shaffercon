@@ -483,7 +483,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    // Anything loose on the sidewalk finds out who is coming.
    if(!intro&&!game.boating&&!game.flight&&!race){
     const vx=dt>0?clamp((p.x-went.x)/dt,-30,30):0,vz=dt>0?clamp((p.z-went.z)/dt,-30,30):0;Object.assign(hitter,{x:p.x,z:p.z,vx:snap?0:vx,vz:snap?0:vz,air:game.driving?0:jump+lifted,r:.32,box:game.driving?{angle:a.angle,w:1.95,d:4.3}:undefined});
-    junk.step(dt,hitter);for(const k of junk.knocks){knocks.push(k);if(k.first&&k.force>.35&&t>quiet-5)shout('mess',t,12,'shrug');}if(knocks.length>14)knocks.splice(0,knocks.length-14);
+    junk.step(dt,hitter);for(const k of junk.knocks){knocks.push(k);if(k.first&&k.force>.35&&t>quiet-5)shout(k.kind==='snowman'?'snow':'mess',t,12,'shrug');}if(knocks.length>14)knocks.splice(0,knocks.length-14);
     // Pigeons, plumbing and air support.
     wild.step(t,dt,{x:p.x,z:p.z,pace:snap?0:game.speed,r:game.driving?2.3:.35,air:game.driving?0:jump+lifted},hour);
     for(const f of wild.fuss.splice(0)){if(f.kind==='flock')game.deed('pigeons');if(f.kind==='lights'){if(t-shone>90){shone=t;game.note('The helicopter lost interest.');}continue;}fuss.push(f);}if(fuss.length>14)fuss.splice(0,fuss.length-14);
