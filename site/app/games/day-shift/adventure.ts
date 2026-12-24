@@ -67,6 +67,8 @@ function read(raw?:string|null):Log{
  return {fish:Array.isArray(value?.fish)?catches.map(c=>c.id).filter(id=>value!.fish.includes(id)):[],rig:readRig(value?.rig),lifts:(n=>({n,stars:Math.min(n*5,Math.max(n,Math.floor(amount(value?.lifts?.stars))))}))(Math.floor(amount(value?.lifts?.n,99999))),tape:stuck,air,list,tally,goals,coach:Math.floor(amount(value?.coach,99)),trickBook,switched:value?.switched===true,activities:pending,activeGig,gigWins,spots:spots(value?.spots),lab,onLab:!!lab&&value?.onLab===true,lessons:Math.floor(amount(value?.lessons)),jam,high:amount(value?.high,1e7),fixes:Math.floor(amount(value?.fixes)),records,scores,call,onCall:!!call&&value?.onCall===true,
   rally:!!race&&Number.isInteger(race.id)&&courses[race.id]?new Rally(race.id,race).data:null};
 }
+/** What to say when you get there, if the list hasn’t said it already. */
+const here:Record<string,string>={fish:'This is the spot. Tap Magnet fish.',fishall:'This is the spot. Throw it far.',stops:'Here it is.',help:'Tap Help. They’ll be so happy.',swan:'There’s June. Go say hi.',dog:'There’s Kai. Ask about the dog.',photo:'Good spot. Pause, then Camera.'};
 export class Adventure extends City{
  override feedback:(event:Sound)=>void=()=>{};
  log=read();
@@ -316,9 +318,11 @@ export class Adventure extends City{
    if(this.trail.length&&this.strayed<.8)return;
    // Halfway up a lawn there is no route. Point back to the street first.
    const open=clear(p.x,p.z,van?vanRadius:.43),from=open?p:recoverPosition(p,van),way=path(from,to,van);this.trail=open||!way.length?way:[from,...way];this.strayed=0;if(!way.length)this.trailAt=1.6;
+   // Asked for directions: turn the view so the first dots are in it.
+   if(this.asked&&way.length){this.asked=false;const q=this.trail.find(t=>distance(p,t)>3)??this.trail[this.trail.length-1];if(!van)this.facing=Math.PI-Math.atan2(q.x-p.x,q.z-p.z);}
  }
  private cab(dt:number){
-   this.lead(dt);this.near();
+   this.lead(dt);this.near();this.swing(dt);
    const l=this.lifts;if(this.race||this.jam||this.boating){l.bail();return;}
    if(l.ride&&!this.driving&&distance(this.player,this.data.van)>42){this.note(l.ride.who.name+' got tired of waiting and walked');this.hold=4;l.bail();}
    const w=this.wheel,led=this.route.length>0;l.step(dt,{x:this.player.x,z:this.player.z,driving:this.driving,pace:led?this.speed:w.pace,slip:led?0:w.slip,hit:led?0:w.hit,landed:led?0:w.landed,led},this.folk.map(f=>f.favor.look));
@@ -344,12 +348,17 @@ export class Adventure extends City{
    }
    return null;
  }
- follow(id:string){const w=this.where(id);if(!w||this.boating)return false;this.stop();this.mark={...w,id};this.markCall=this.call?.name??'';this.trail=[];this.trailAt=0;return true;}
+ follow(id:string){const w=this.where(id);if(!w||this.boating)return false;this.stop();this.mark={...w,id};this.markCall=this.call?.name??'';this.trail=[];this.trailAt=0;this.asked=true;return true;}
+ private asked=false;private facing:number|null=null;
+ override orbit(dx:number,dy:number){this.facing=null;super.orbit(dx,dy);}
+ private swing(dt:number){
+   if(this.facing===null)return;const d=Math.atan2(Math.sin(this.facing-this.look),Math.cos(this.facing-this.look));this.look+=d*(1-Math.exp(-dt*4.2));this.swung=0;if(Math.abs(d)<.05||this.speed>1.5||this.driving)this.facing=null;
+ }
  private near(){
    const m=this.mark;if(!m)return;if(this.log.list.includes(m.id)||(this.call?.name??'')!==this.markCall){this.mark=null;return;}
    // A van can't pull up to a duck pond. Close enough counts.
    if(distance(this.player,m)>(this.driving?m.id==='ramp'||m.id==='ramps'?4:9:this.data.ride==='skate'?3.4:2.1))return;
-   this.mark=null;this.route=[];this.note(deedOf(m.id)!.how);this.hold=4.6;
+   this.mark=null;this.route=[];this.note(here[m.id]??deedOf(m.id)!.how);this.hold=4.2;
  }
  override select(id:string){this.mark=null;super.select(id);}
  override accept(id:string){this.mark=null;super.accept(id);}

@@ -7,6 +7,7 @@ import {ramps} from './ramps';
 import type {Near} from './crew/walk';
 import {boots} from './travel';
 import {parked,poles,sites,stoops} from './infill';
+import {banks} from './fishing';
 
 export type Shape={k:0;x:number;z:number;w:number;d:number;c:number;s:number;h:number;/** A launch ramp. Wheels go up it. */ramp?:true}|{k:1;x:number;z:number;r:number;h:number}|{k:2;x:number;z:number;u:number;v:number;l:number;r:number;h:number};
 export const block=(x:number,z:number,w:number,d:number,turn=0,h=9):Shape=>({k:0,x,z,w:w/2,d:d/2,c:Math.cos(turn),s:Math.sin(turn),h});
@@ -27,6 +28,8 @@ function survey(){
  for(const l of sites)add(block(l.x,l.z,l.w,l.d,l.turn));
  for(const l of poles)add(post(l.x,l.z,.17));
  for(const l of stoops)add(post(l.x,l.z,.09));
+ // The magnet signs stand to the side of where you throw.
+ for(const b of banks())add(post(b.x-1.5*Math.cos(b.face)-.1*Math.sin(b.face),b.z+1.5*Math.sin(b.face)-.1*Math.cos(b.face),.05));
  for(const l of parked)add(block(l.x,l.z,1.9,4.1,l.turn,1.5));
  for(const p of places)add(p.id==='river'?block(p.x,p.z-1.14,12,6.72):block(p.x,p.z,12,9));
  for(const q of skateSolids())add(post(q.x,q.z,q.radius+.02,q.height));

@@ -515,7 +515,7 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
   for(const van of [false,true]){
    g.data.ride=van?'van':'foot';g.data.position={...from};g.data.van={...from,angle:0};if(van)g.wheel.place(from.x,from.z,0);const w=g.where(d.id);if(!w)continue;assert.ok(g.follow(d.id));assert.equal(g.goal.name,w.name);g.tick(.1,0,0);if(!g.mark)continue;
    assert.ok(g.trail.length,d.id+' has a line to follow '+(van?'by van':'on foot'));g.guide();assert.ok(g.route.length,d.id+' can be reached');
-   const end=g.route[g.route.length-1];g.route=[];g.data.position={x:end.x,z:end.z};if(van){g.data.van={x:end.x,z:end.z,angle:0};g.wheel.place(end.x,end.z,0);}g.tick(.02,0,0);assert.equal(g.mark,null,d.id+' lets go at the end '+(van?'by van ':'on foot ')+distance(end,w).toFixed(1));assert.equal(g.message,d.how);
+   const end=g.route[g.route.length-1];g.route=[];g.data.position={x:end.x,z:end.z};if(van){g.data.van={x:end.x,z:end.z,angle:0};g.wheel.place(end.x,end.z,0);}g.tick(.02,0,0);assert.equal(g.mark,null,d.id+' lets go at the end '+(van?'by van ':'on foot ')+distance(end,w).toFixed(1));assert.ok(g.message&&g.message.length<70,g.message);
   }
  }
  assert.ok(some>=24,some);const g=new Adventure();g.follow('swan');g.call={x:0,z:0,name:'Somebody called'};g.tick(.1,0,0);assert.equal(g.mark,null,'work comes first');g.follow('swan');g.select('tacos');assert.equal(g.mark,null);assert.equal(g.goal.name,byId.tacos.name);assert.equal(g.follow('mess'),false);
