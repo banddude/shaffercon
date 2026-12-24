@@ -253,6 +253,7 @@ export class Adventure extends City{
  }
  /** People on the sidewalk who need a hand today. */
  folk:Folk[]=[];
+ protected override get about(){return [...super.about,...(this.driving||this.boating?[]:this.folk.flatMap(f=>[{x:f.x,z:f.z,r:.30},{x:f.cart.x,z:f.cart.z,r:.98}]))];}
  /** Nobody walks through a coffee cart. */
  private yieldTo(){
    if(this.driving||this.boating||this.race||this.jam||this.camera)return;const p=this.data.position;

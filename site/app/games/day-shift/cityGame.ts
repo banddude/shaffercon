@@ -1,7 +1,7 @@
 import {byId,lakes,places} from './cityMap';
 import {rampAt,rampBlocks,ramps} from './ramps';
-import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point} from './travel';
-import {block,footing,type Shape} from './footing';
+import {garageCurb,canPark,recoverPosition,curbPickup,vanRadius,clamp,distance,nearby,path,clear,visible,type Point,type Spot} from './travel';
+import {block,footing,measure,type Shape} from './footing';
 import {Drive} from './crew/drive';
 import {Walker,type Solid} from './crew/walk';
 import type {JobKind} from './jobLogic';
@@ -249,17 +249,21 @@ export class City {
    if(!valid(id)||this.boating)return;
    this.stop();this.data.track=id;this.tracking='place';this.save();
  }
+ /** What is parked or standing around today. Walking routes go around it. */
+ protected get about():Spot[]{
+  const v=this.data.van,s=Math.sin(v.angle),c=Math.cos(v.angle);return this.driving||this.boating?[]:[-1.35,0,1.35].map(o=>({x:v.x+s*o,z:v.z+c*o,r:1.12}));
+ }
  go(p:Point){
    if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return;
    // Tucked in close to a wall, the van backs out to the street first.
    const tight=this.driving&&!clear(this.player.x,this.player.z,vanRadius)?recoverPosition(this.player,true):null;
-   this.route=this.boating?[lakePoint(p)]:tight?[tight,...path(tight,p,true)]:path(this.player,p,this.driving);
+   this.route=this.boating?[lakePoint(p)]:tight?[tight,...path(tight,p,true)]:path(this.player,p,this.driving,this.about);
    if(!this.route.length){
     const safe=recoverPosition(this.player,this.driving);
     if(!this.boating&&distance(safe,this.player)>.001){
      this.data.position=safe;
      if(this.driving)this.data.van={...safe,angle:this.data.angle};
-     this.route=path(this.player,p,this.driving);
+     this.route=path(this.player,p,this.driving,this.about);
      this.note('Back on the closest street');
     }
     if(!this.route.length){this.stop();this.note('Try a spot on the street');}
@@ -457,12 +461,48 @@ export class City {
  private readonly solid:Solid=(x,z,o)=>footing(x,z,o,this.jump>0?1.27*Math.sin(Math.PI*this.jump/.62):0,this.bumps);
  private readonly parked=block(0,0,2.06,4.6,0,2.4);
  /** On foot. Push the stick a little to stroll and all the way to run. */
+ private around={x:0,z:0,side:-1};
+ /** Where a line from the feet first meets something, or Infinity. */
+ private meets(b:Shape,x:number,z:number,ux:number,uz:number,far:number,room:number){
+  const dx=b.x-x,dz=b.z-z;
+  if(b.k===1){const r=b.r+room,along=dx*ux+dz*uz,off=dx*uz-dz*ux;return along<0||Math.abs(off)>=r?Infinity:Math.max(0,along-Math.sqrt(r*r-off*off));}
+  if(b.k===2)return Infinity;
+  const lx=dz*b.s-dx*b.c,lz=-dx*b.s-dz*b.c,vx=ux*b.c-uz*b.s,vz=ux*b.s+uz*b.c;let t0=0,t1=far;
+  for(const [o,v,h] of [[lx,vx,b.w+room],[lz,vz,b.d+room]] as const){if(Math.abs(v)<1e-5){if(Math.abs(o)>h)return Infinity;continue;}const a=(-h-o)/v,e=(h-o)/v;t0=Math.max(t0,Math.min(a,e));t1=Math.min(t1,Math.max(a,e));}
+  return t0<t1?t0:Infinity;
+ }
+ /** Routes are drawn on the map. Coffee carts, parked vans and people with questions are not on the map. Walk around them. */
+ private skirt(x:number,z:number,norm:number):Point{
+  const p=this.player,ux=x/norm,uz=z/norm;let hit:Shape|null=null,first=Math.min(norm,6);
+  for(const b of this.bumps){const t=this.meets(b,p.x,p.z,ux,uz,first,.38);if(t<first){first=t;hit=b;}}
+  if(!hit)return {x,z};
+  const b=hit,goal=this.route[0],last=this.route.length===1;measure(b,goal.x,goal.z,this.close);
+  if(this.close.d<.42){
+   // The mark itself is taken. Close enough, or on to the next one.
+   if(!last){this.route.shift();const q=this.route[0];return {x:q.x-p.x,z:q.z-p.z};}
+   measure(b,p.x,p.z,this.close);if(this.close.d<.6){this.stop();return {x:0,z:0};}
+  }
+  const ways:Point[]=[];
+  if(b.k===1)for(const s of [1,-1])ways.push({x:b.x+uz*s*(b.r+.60),z:b.z-ux*s*(b.r+.60)});
+  else if(b.k===0)for(const [i,j] of [[1,1],[1,-1],[-1,-1],[-1,1]]){const u=i*(b.w+.55),v=j*(b.d+.55);ways.push({x:b.x+u*b.c+v*b.s,z:b.z-u*b.s+v*b.c});}
+  const again=Math.hypot(this.around.x-b.x,this.around.z-b.z)<1.5;let best=0,least=Infinity;
+  const wall=(a:Point,c:Point)=>{const d=distance(a,c)||.01;return this.meets(b,a.x,a.z,(c.x-a.x)/d,(c.z-a.z)/d,d,.25)<d-.05?30:0;};
+  ways.forEach((w,i)=>{const d=distance(p,w);if(d<.3)return;
+   // From that corner, straight on or around one more.
+   let rest=distance(w,goal)+wall(w,goal);if(rest>=30)for(const q of ways)if(q!==w)rest=Math.min(rest,distance(w,q)+wall(w,q)+distance(q,goal)+wall(q,goal));
+   let cost=d+wall(p,w)+rest;if(footing(w.x,w.z,this.close).d<.33)cost+=20;
+   for(const o of this.bumps)if(o!==b){measure(o,w.x,w.z,this.close);if(this.close.d<.34)cost+=20;}
+   if(again&&this.around.side===i)cost-=2;if(cost<least){least=cost;best=i;}});
+  this.around.x=b.x;this.around.z=b.z;this.around.side=best;const w=ways[best];return w?{x:w.x-p.x,z:w.z-p.z}:{x,z};
+ }
+ private readonly close={d:9,nx:0,nz:1};
  private hike(dt:number,x:number,z:number,norm:number,guided:boolean){
    const a=this.data,p=this.player,l=this.legs;
    if(Math.hypot(l.x-p.x,l.z-p.z)>.02)l.place(p.x,p.z,a.angle);else if(Math.abs(Math.atan2(Math.sin(l.yaw-a.angle),Math.cos(l.yaw-a.angle)))>.02)l.yaw=a.angle;
    const top=(a.owned.includes('sprint')?8.3:6.6)*(a.lunchBoost>0?1.2:1),push=guided?1:Math.min(1,norm);
    let pace=norm<1e-4?0:push<.5?.8+push*2.6:Math.min(1,.42+push*.62)*top;if(this.run&&pace)pace=Math.max(pace,top*1.28);
    if(guided&&this.route.length===1&&norm<1.6)pace=Math.min(pace*(.35+.65*norm/1.6),Math.max(.7,norm/Math.max(dt,.001)*.9));
+   if(guided&&norm>.01){const w=this.skirt(x,z,norm);x=w.x;z=w.z;if(!this.route.length)pace=0;}
    // Lined up with a trunk or a pole: step around it.
    if(guided&&l.stuck>.08&&norm>.01){const s=Math.floor(this.time/.9)%2?1:-1,q=1.15*s,cx=x*Math.cos(q)+z*Math.sin(q),cz=z*Math.cos(q)-x*Math.sin(q);x=cx;z=cz;}
    const v=a.van;Object.assign(this.parked,{x:v.x,z:v.z,c:Math.cos(v.angle),s:Math.sin(v.angle)});if(!this.bumps.includes(this.parked))this.bumps.push(this.parked);

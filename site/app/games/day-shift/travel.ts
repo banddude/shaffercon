@@ -162,15 +162,20 @@ export function curbPickup(p:Point){
   approach:{x:q.x+2*Math.sin(bearing),z:q.z+2*Math.cos(bearing)}
  };
 }
-export function path(start:Point,end:Point,drive:boolean):Point[]{
+/** Something standing on the map that was not there when it was printed. */
+export type Spot=Point&{r:number};
+export function path(start:Point,end:Point,drive:boolean,busy:readonly Spot[]=[]):Point[]{
  if(![start,end].every(p=>Math.abs(p.x)<=HALF_W&&Math.abs(p.z)<=HALF_H))return [];
  const radius=drive?vanRadius:.43;
  // Honor short taps exactly, without turning toward an unrelated grid point first.
- if(distance(start,end)<8&&step(end.x,end.z,radius)&&visible(start,end,radius,step))return [{x:end.x,z:end.z}];
- const route=findPath(start,end,radius,mesh(drive,drive?vanRadius:.74));
- return drive||route.length?route:findPath(start,end,radius,mesh(false,radius));
+ // Wherever you already stand, or want to stand, stays open.
+ const list=busy.filter(b=>distance(b,start)>b.r+radius+.1&&distance(b,end)>b.r+radius+.1),free=list.length?(x:number,z:number,r:number)=>step(x,z,r)&&!list.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+r):step;
+ if(distance(start,end)<8&&free(end.x,end.z,radius)&&visible(start,end,radius,free))return [{x:end.x,z:end.z}];
+ const shut=new Set<number>();for(const b of list)for(let z=Math.floor(b.z-b.r-1);z<=b.z+b.r+1;z++)for(let x=Math.floor(b.x-b.r-1);x<=b.x+b.r+1;x++)if(Math.hypot(b.x-x,b.z-z)<b.r+radius+.08&&Math.abs(x)<=HALF_W&&Math.abs(z)<=HALF_H)shut.add(index(x,z));
+ for(const m of drive?[mesh(true,vanRadius)]:[mesh(false,.74),mesh(false,radius)]){const route=findPath(start,end,radius,m,shut,free);if(route.length)return route;}
+ return list.length?path(start,end,drive):[];
 }
-function findPath(start:Point,end:Point,r:number,m:Uint8Array){
+function findPath(start:Point,end:Point,r:number,m:Uint8Array,shut:Set<number>,free:typeof step){
  const from=closest(start,m,r),to=closest(end,m);
  if(from<0||to<0)return [];
  const goal=point(to),cost=new Float32Array(m.length).fill(Infinity),prior=new Int32Array(m.length).fill(-1);
@@ -209,15 +214,15 @@ function findPath(start:Point,end:Point,r:number,m:Uint8Array){
       previous=direction;
     }
     route.reverse();
-    if(step(end.x,end.z,r)&&visible(goal,end,r,step)&&distance(goal,end)>.001)
+    if(free(end.x,end.z,r)&&visible(goal,end,r,free)&&distance(goal,end)>.001)
      route.push({x:end.x,z:end.z});
-    return soften(start,route,r);
+    return soften(start,route,r,free);
   }
   if(done[i])continue;
   done[i]=1;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
    const j=i+dy*W+dx;
-   if(!m[j]||done[j]||!m[i+dx]||!m[i+dy*W])continue;
+   if(!m[j]||done[j]||!m[i+dx]||!m[i+dy*W]||shut.size&&(shut.has(j)||shut.has(i+dx)||shut.has(i+dy*W)))continue;
    const price=cost[i]+(dx&&dy?1.414:1)*(m[j]===1?1:m[j]===2?1.19:2.8);
    if(price>=cost[j])continue;
    cost[j]=price;prior[j]=i;
@@ -229,7 +234,7 @@ function findPath(start:Point,end:Point,r:number,m:Uint8Array){
 
 // Remove staircase turns while retaining street preference and checking
 // both sides of the path. Avoid shortcuts over parks on long guided drives.
-function soften(start:Point,route:Point[],r:number){
+function soften(start:Point,route:Point[],r:number,free:typeof step){
  const output:Point[]=[];
  let base=start;
  for(let i=0;i<route.length;i++){
@@ -245,7 +250,7 @@ function soften(start:Point,route:Point[],r:number){
     }
     if(onRoad<count*.8)continue;
    }
-   if(visible(base,to,r,step)){take=n;break;}
+   if(visible(base,to,r,free)){take=n;break;}
   }
   base=route[take];output.push(base);i=take;
  }
