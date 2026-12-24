@@ -2,7 +2,7 @@
 // skinny posts, storefronts with parapets, brick lofts and glass towers. `raise` is what you see
 // from down the street. `finish` adds everything you notice from the sidewalk.
 import {dice,M,Mason,S,W,type P} from './mason';
-import type {Site} from '../infill';
+import {raised,type Site} from '../infill';
 import {art,type Panel} from './art';
 
 const stucco=[0xf1e4cd,0xefcba6,0xe5a98f,0xc3d6c0,0xf0d695,0xf4efe4,0xd58a62,0xb4cbd3,0xb7bf9e,0xdcb68f,0xe8c3bd,0xf3ead6];
@@ -94,7 +94,7 @@ function houseTrim(l:Site,b:Mason){
 }
 
 // ---------------------------------------------------------------- stucco apartments
-function flatsPlan(l:Site){const p=start(l),floors=Math.max(2,Math.round(l.h/2.75)),up=l.style%2===0&&p.D>6;return {...p,floors,up,fh:p.h/floors,back:up?p.D/2-2.5:p.D/2,accent:[0x2f6f78,0xd8703c,0x7b3f56,0xe2b13c,0x3a4c63,0x9fb8a0][Math.floor(p.r()*6)]};}
+function flatsPlan(l:Site){const p=start(l),floors=Math.max(2,Math.round(l.h/2.75)),up=raised(l);return {...p,floors,up,fh:p.h/floors,back:up?p.D/2-2.5:p.D/2,accent:[0x2f6f78,0xd8703c,0x7b3f56,0xe2b13c,0x3a4c63,0x9fb8a0][Math.floor(p.r()*6)]};}
 function flats(l:Site,b:Mason){
  const p=flatsPlan(l),{W:w,D:d,h,fh,floors,up,back}=p,x=w/2,k=l.seed,c=(n:number)=>Math.max(2,Math.round(n/2.5)),win=l.style%3===0?W.sash:W.slider;
  if(up){
@@ -177,6 +177,11 @@ function tower(l:Site,b:Mason){
  part(i,g+.3,mid);b.box(0,mid,0,w-2*i,.2,d-2*i,0xb8ae9d,{skip:'b',topKind:M.flat});part(i+.9,mid+.2,h);
  b.box(0,h,0,w-2*i-1.5,.5,d-2*i-1.5,0xd8d0c0,{topKind:M.flat});b.box(0,h+.5,0,w*.42,1.3,d*.36,0x9aa1a5);b.box(0,h+.52,0,w-2*i-1.4,.10,d-2*i-1.4,0xffe0a0,{kind:M.glow});
  if(l.style%2){b.rod([w*.12,h+1.8,0],[w*.12,h+6.4,0],.07,0xd9dde0);b.blob(w*.12,h+6.5,0,.16,.16,.16,0xff4a3a,{kind:M.lamp,n:6});}
+}
+/** What sticks out over the sidewalk, as wide and as deep as it is. */
+export function eave(l:Site){
+ if(l.kind==='shop'){const p=shopPlan(l);return p.awn?{w:p.W*.98,d:1.05}:{w:p.W*.96,d:.8};}
+ return l.kind==='loft'?{w:l.w*.5,d:1.05}:l.kind==='flats'&&!raised(l)?{w:2.1,d:1.2}:null;
 }
 export function raise(l:Site,b:Mason){b.at(l.x,l.z,l.turn);({house,flats,shop,loft,tower})[l.kind](l,b);}
 export function finish(l:Site,b:Mason){b.at(l.x,l.z,l.turn);({house:houseTrim,flats:flatsTrim,shop:shopTrim,loft:loftTrim,tower:()=>{}})[l.kind](l,b);}

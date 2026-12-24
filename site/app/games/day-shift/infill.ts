@@ -81,6 +81,9 @@ for(const pass of [0,1])for(const lane of streetLines){
 }
 build(sites);
 export const town:readonly Site[]=[...settled,...sites];
+/** Two skinny posts hold up the little roof over an apartment door. The other kind of building stands on its own legs. */
+export const raised=(l:Site)=>l.style%2===0&&l.d>6;
+export const stoops=town.flatMap(l=>{if(l.kind!=='flats'||raised(l))return [];const s=Math.sin(l.turn),c=Math.cos(l.turn),z=l.d/2+1.05;return [-.9,.9].map(q=>({x:l.x+q*c+z*s,z:l.z-q*s+z*c}));});
 // Somebody is home. A car in the drive, where there is still room to walk around it.
 export const parked:Parked[]=[];const cars=new Uint8Array(W*H);
 for(const l of town)rect(l,1.25,k=>{cars[k]++;});

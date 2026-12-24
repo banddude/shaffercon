@@ -20,6 +20,8 @@ import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
 import {puppy} from './motion';
 import {van,car} from './town/vehicles';
+import {eave} from './town/houses';
+import {town as buildings} from './infill';
 import {Clutter,type Knock,type Mover} from './town/clutter';
 import {Wild,type Fuss} from './town/wild';
 import {Skids} from './town/skids';
@@ -37,7 +39,7 @@ import {railArt} from './railArt';
 import {raceArt} from './rallyArt';
 import type {Adventure} from './adventure';
 import {door,shoreline} from './cityGame';
-import {backup,block,measure,peek,post} from './footing';
+import {awnings,backup,block,ducking,measure,peek,post} from './footing';
 import {grinds} from './skate';
 import {distance,clamp,clear,sightline,type Point,type Spot} from './travel';
 
@@ -88,6 +90,7 @@ function badge(done:boolean){
 /** How bright the camera is set outdoors. */
 const outside=.72;
 const vanGap={d:9,nx:0,nz:1};
+for(const l of buildings){const e=eave(l),z=l.d/2+(e?.d??0)/2;if(e)awnings.push(block(l.x+Math.sin(l.turn)*z,l.z+Math.cos(l.turn)*z,e.w,e.d,l.turn));}
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
 export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve()){
  const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});slow.shade=!compares(r);const film=new Film(r),air=surroundings(r);
@@ -394,7 +397,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      // Your own van counts as a wall when you are standing next to it.
      const wall=!game.driving&&Math.hypot(p.x-a.van.x,p.z-a.van.z)<far+3.2?block(a.van.x,a.van.z,2.0,4.5,a.van.angle):null;
      const open=(yaw:number)=>{
-      const sx=Math.sin(yaw),cz=-Math.cos(yaw),room=sightline(p,sx,cz,far,rise);
+      const sx=Math.sin(yaw),cz=-Math.cos(yaw),room=Math.min(sightline(p,sx,cz,far,rise),ducking(p.x,p.z,-sx,-cz,far,1.28,1.28+rise));
       if(wall)for(let d=.4;d<=room&&1.18+rise*d/far<2.25;d+=.2)if(measure(wall,p.x-sx*d,p.z-cz*d,vanGap).d<.28)return Math.max(.7,d-.35);
       return room;
      };

@@ -6,7 +6,7 @@ import {skateLines,skateSolids} from './rails';
 import {ramps} from './ramps';
 import type {Near} from './crew/walk';
 import {boots} from './travel';
-import {parked,poles,sites} from './infill';
+import {parked,poles,sites,stoops} from './infill';
 
 export type Shape={k:0;x:number;z:number;w:number;d:number;c:number;s:number;h:number;/** A launch ramp. Wheels go up it. */ramp?:true}|{k:1;x:number;z:number;r:number;h:number}|{k:2;x:number;z:number;u:number;v:number;l:number;r:number;h:number};
 export const block=(x:number,z:number,w:number,d:number,turn=0,h=9):Shape=>({k:0,x,z,w:w/2,d:d/2,c:Math.cos(turn),s:Math.sin(turn),h});
@@ -26,6 +26,7 @@ function survey(){
  for(const l of lots)add(block(l.x,l.z,l.w,l.d));
  for(const l of sites)add(block(l.x,l.z,l.w,l.d,l.turn));
  for(const l of poles)add(post(l.x,l.z,.17));
+ for(const l of stoops)add(post(l.x,l.z,.09));
  for(const l of parked)add(block(l.x,l.z,1.9,4.1,l.turn,1.5));
  for(const p of places)add(p.id==='river'?block(p.x,p.z-1.14,12,6.72):block(p.x,p.z,12,9));
  for(const q of skateSolids())add(post(q.x,q.z,q.radius+.02,q.height));
@@ -56,9 +57,16 @@ export function footing(x:number,z:number,o:Near,over=0,extra:readonly Shape[]=[
  const ex=HALF_W-1-Math.abs(x),ez=HALF_H-2-Math.abs(z);if(ex<o.d){o.d=ex;o.nx=-Math.sign(x);o.nz=0;}if(ez<o.d){o.d=ez;o.nx=0;o.nz=-Math.sign(z);}
  return o;
 }
+/** Awnings and little roofs over doors. Boots walk right under them. A camera has to stop short. The scene fills this in. */
+export const awnings:Shape[]=[];
+export function ducking(x:number,z:number,dx:number,dz:number,far:number,from:number,to:number){
+ let best=far;
+ for(const a of awnings)if(Math.hypot(a.x-x,a.z-z)<far+9)for(let d=.4;d<best;d+=.2){const y=from+(to-from)*d/far;if(y<1.85||y>3.3)continue;measure(a,x+dx*d,z+dz*d,tmp);if(tmp.d<.28){best=Math.max(.7,d-.35);break;}}
+ return best;
+}
 /** How far a lens can back away before a wall, a ramp or a parked van taller than the view gets in front of it. */
 export function backup(x:number,z:number,dx:number,dz:number,far:number,from:number,to:number){
- if(!ready)survey();
+ if(!ready)survey();far=ducking(x,z,dx,dz,far,from,to);
  for(let d=.5;d<=far;d+=.17){const px=x+dx*d,pz=z+dz*d,y=from+(to-from)*d/far-.12;
   for(const a of grid.get(key(Math.floor(px/CELL),Math.floor(pz/CELL)))??[])if(a.k===0&&a.h>y){measure(a,px,pz,tmp);if(tmp.d<.3)return Math.max(.7,d-.3);}}
  return far;
