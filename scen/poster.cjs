@@ -16,7 +16,7 @@ module.exports=async({p,shot,url,wait,W,H})=>{
    const rig=w.rig,film=rig.film;if(!film.__r)film.__r=film.render.bind(film);
    film.render=(scene,camera,look)=>{
     const {actor,dog,deck,truck}=rig;scene.traverse(q=>{if(q.isSprite)q.visible=false;});scene.children.forEach(c=>{if(c.geometry?.type==='RingGeometry'||c.geometry?.type==='TorusGeometry')c.visible=false;});
-    actor.mood=o.mood||'happy';for(let i=0;i<20;i++)actor.face(2,.05);actor.bone.head.rotation.y+=o.turn??0;actor.bone.head.rotation.x+=o.nod??0;actor.root.updateMatrixWorld(true);
+    actor.mood=o.mood||'happy';for(let i=0;i<20;i++)actor.face(2,.05);if(o.arm){actor.armTo(1,...o.arm);}actor.bone.head.rotation.y+=o.turn??0;actor.bone.head.rotation.x+=o.nod??0;actor.root.updateMatrixWorld(true);
     if(o.dog){dog.root.visible=true;dog.root.position.set(P[0]+o.dog[0],o.dog[4]??0,P[1]+o.dog[1]);dog.root.rotation.y=o.dog[2]??0;dog.root.scale.setScalar(o.dog[3]??1);}
     const c=o.cam,a=o.at;camera.fov=o.fov??42;camera.updateProjectionMatrix();camera.position.set(P[0]+c[0],c[1],P[1]+c[2]);camera.lookAt(P[0]+a[0],a[1],P[1]+a[2]);if(o.roll)camera.rotateZ(o.roll);
     rig.fill.position.copy(camera.position);rig.fill.target.position.set(P[0],1.5,P[1]);if(o.fill)rig.fill.intensity=o.fill;
