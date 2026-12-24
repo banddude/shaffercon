@@ -14,7 +14,9 @@ module.exports=async({p,shot,url,wait})=>{
   const tick=g.tick.bind(g);let want=null;g.tick=(dt,x,z)=>{tick(dt,want?want.x:x,want?want.z:z);};
   while(performance.now()-t0<ms){await new Promise(r=>setTimeout(r,60));if(!l.ride){out.time=((performance.now()-t0)/1000).toFixed(1);out.stars=g.log.lifts.stars;break;}
    if(g.trail!==first){replans++;first=g.trail;}
-   const q=g.trail[0]??l.ride.to,dx=q.x-g.player.x,dz=q.z-g.player.z,d=Math.hypot(dx,dz)||1,end=Math.hypot(l.ride.to.x-g.player.x,l.ride.to.z-g.player.z);want=end<7?{x:0,z:0}:{x:dx/d,z:dz/d};
+   const q=g.trail[0]??l.ride.to,dx=q.x-g.player.x,dz=q.z-g.player.z,d=Math.hypot(dx,dz)||1,end=Math.hypot(l.ride.to.x-g.player.x,l.ride.to.z-g.player.z);{const h=g.data.angle,to=Math.atan2(dx,dz),off=Math.atan2(Math.sin(to-h),Math.cos(to-h)),stuck=performance.now()-(window.__mv??=performance.now())>1400&&Math.abs(g.wheel.pace)<.6;if(Math.abs(g.wheel.pace)>1)window.__mv=performance.now();
+    // Turn around like a person: swing the nose, and back off a wall when you hit one.
+    if(stuck)window.__back=performance.now()+900;const back=performance.now()<(window.__back||0),aim=back?h+Math.PI+Math.sign(off)*.5:h+Math.max(-1.25,Math.min(1.25,off));want=end<7?{x:0,z:0}:{x:Math.sin(aim),z:Math.cos(aim)};}
    const k=Math.round((performance.now()-t0)/3000);if(k!==last){last=k;out.log.push([Math.round(end),+g.wheel.pace.toFixed(1),g.trail.length,+l.ride.mood.toFixed(1)].join('/'));}}
   g.tick=tick;out.replans=replans;if(l.ride)out.stuck={x:g.player.x,z:g.player.z,to:l.ride.to};return out;
  },[Number(process.env.LONG||30000),process.env.WHO||'']).catch(e=>String(e).slice(0,300));
