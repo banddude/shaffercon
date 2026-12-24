@@ -29,7 +29,7 @@ export class Stage{
  get angle(){return this.legs.yaw;}set angle(v:number){this.legs.yaw=v;}get speed(){return this.legs.speed;}set speed(v:number){if(!v)this.legs.stop();}
  cast=new Map<string,Actor>();
  /** 0 when the power is off and the headlamp takes over. */
- power=1;private lit=1;shake=0;
+ power=1;private lit=1;private dim=1;shake=0;
  private key=new T.DirectionalLight(0xffe3bd,2.3);private sky=new T.HemisphereLight(0xeaf2ff,0xc2a187,1.35);private fill=new T.DirectionalLight(0xe5eeff,.55);
  private bulbs=[new T.PointLight(0xffd7a1,0,9,1.7),new T.PointLight(0xffd7a1,0,9,1.7)];
  private torch=new T.SpotLight(0xfff0cf,0,14,.52,.75,1.1);
@@ -164,7 +164,8 @@ export class Stage{
   // A bulb right next to what you are looking at would wash it out, so it dims for the close-up.
   const q=this.shot?.kind==='spot'?s.spots[this.shot.id]?.look:null;
   this.bulbs.forEach((b,i)=>{const near=q?clamp((Math.hypot(b.position.x-q[0],b.position.y-q[1],b.position.z-q[2])-.45)/1.5,.12,1):1,to=out||!s.lamps[i]?0:3.6*L*near;b.intensity+=(to-b.intensity)*(this.snap||!q&&b.intensity<to*.2?1:1-Math.exp(-dt*9));});
-  const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);this.torch.target.position.set(this.x+fx*4,.75,this.z+fz*4);this.torch.intensity=out?0:36*(1-L)-32*chat;
+  const fx=Math.sin(this.angle),fz=Math.cos(this.angle);this.torch.position.set(this.x+fx*.2,1.72,this.z+fz*.2);const look=q?new T.Vector3(...q):new T.Vector3(this.x+fx*4,.75,this.z+fz*4);this.torch.target.position.lerp(look,this.snap||!q&&this.dim>.97?1:1-Math.exp(-dt*9));// Up close it would burn the picture out, so it turns down the nearer the thing is.
+  const beam=q?clamp(Math.pow(Math.hypot(this.torch.position.x-q[0],this.torch.position.y-q[1],this.torch.position.z-q[2])/3.4,1.9),.07,1):1;this.dim+=(beam-this.dim)*(this.snap?1:1-Math.exp(-dt*7));this.torch.intensity=out?0:(36*(1-L)-32*chat)*this.dim;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
   // Markers.
   const g=this.goal;this.mark.visible=!!g&&!this.shot;
@@ -216,7 +217,7 @@ function contact(s:Set,f:Floor){
   const x=-s.w/2+(i+.5)/W*s.w,z=front-(j+.5)/D*(front-back),d=f.at(x,z),n=(i+j*W)*4;
   // The open side of the set is not a wall, and neither is any side of a yard.
   const edge=Math.min(front-z,s.out?Math.min(s.w/2-Math.abs(x),z-back):9),real=clamp((edge-d-.02)/.10,0,1);
-  px[n]=30;px[n+1]=18;px[n+2]=12;px[n+3]=255*real*(.52*Math.exp(-Math.max(0,d)/.07)+.30*Math.exp(-Math.max(0,d)/.24));
+  px[n+3]=255*real*(.52*Math.exp(-Math.max(0,d)/.07)+.30*Math.exp(-Math.max(0,d)/.24));
  }
  const t=new T.DataTexture(px,W,D);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;
  const m=new T.Mesh(new T.PlaneGeometry(s.w,front-back).rotateX(-pi/2),new T.MeshBasicMaterial({map:t,transparent:true,opacity:s.out?.6:.72,depthWrite:false}));

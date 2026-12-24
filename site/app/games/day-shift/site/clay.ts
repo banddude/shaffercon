@@ -94,7 +94,7 @@ let fade:T.Texture|null=null;
 export function crease(w:number,d:number,o=.34){
  if(!fade){
   const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d')!,l=g.createLinearGradient(0,0,0,64);
-  l.addColorStop(0,'rgba(30,18,12,1)');l.addColorStop(.35,'rgba(30,18,12,.38)');l.addColorStop(1,'rgba(30,18,12,0)');g.fillStyle=l;g.fillRect(0,0,4,64);fade=new T.CanvasTexture(c);
+  l.addColorStop(0,'rgba(7,4,3,1)');l.addColorStop(.35,'rgba(7,4,3,.38)');l.addColorStop(1,'rgba(7,4,3,0)');g.fillStyle=l;g.fillRect(0,0,4,64);fade=new T.CanvasTexture(c);
  }
  const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:fade,transparent:true,opacity:o,depthWrite:false}));m.renderOrder=2;return m;
 }
@@ -102,7 +102,7 @@ let blobTex:T.Texture|null=null;
 export function blob(w:number,d:number,o=.4){
  if(!blobTex){
   const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!,l=g.createRadialGradient(32,32,2,32,32,32);
-  l.addColorStop(0,'rgba(25,15,12,1)');l.addColorStop(.55,'rgba(25,15,12,.5)');l.addColorStop(1,'rgba(25,15,12,0)');g.fillStyle=l;g.fillRect(0,0,64,64);blobTex=new T.CanvasTexture(c);
+  l.addColorStop(0,'rgba(6,4,3,1)');l.addColorStop(.55,'rgba(6,4,3,.5)');l.addColorStop(1,'rgba(6,4,3,0)');g.fillStyle=l;g.fillRect(0,0,64,64);blobTex=new T.CanvasTexture(c);
  }
  const m=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:blobTex,transparent:true,opacity:o,depthWrite:false}));m.renderOrder=2;return m;
 }
