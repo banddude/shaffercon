@@ -97,7 +97,7 @@ export class Skater{
  roll=0;tip=0;
  private readonly want:Pose=new Float32Array(N);private readonly held:Pose=new Float32Array(N);private readonly tmp:Pose=new Float32Array(N);private readonly mir:Pose=new Float32Array(N);
  private readonly knees=new Spring(0,9.5,.62);private readonly sway=new Spring(0,11,.7);private readonly back=new Spring(0,9,.75);
- private was=0;private turning=0;private aloft=false;private fell=0;private look=1;private fresh=true;
+ private was=0;private turning=0;private aloft=false;private fell=0;private felt=0;private look=1;private fresh=true;
  private plant=NaN;private off=0;private offAt=0;private shoe=0;/** How far the pushing shoe has come. */private gone=0;
  private after=9;private parked=0;private waited=0;
  reset(){this.fresh=true;}
@@ -114,6 +114,8 @@ export class Skater{
   if(dt>0){const d=wrap(p.yaw-this.was)/dt;this.turning+=((Math.abs(d)>40?0:d)-this.turning)*(1-Math.exp(-dt*22));}this.was=p.yaw;
   if(this.aloft&&!flying){this.knees.v-=this.fell*.78;this.after=0;}
   if(!this.aloft&&flying)this.knees.set(0);
+  // Rolled into something: the board stops and the rest of him has not heard yet.
+  if(!flying&&!this.aloft&&p.landing>this.felt+.4){this.back.v+=1.2+4.6*p.thud;this.knees.v-=2.6*p.thud;this.after=.06;}this.felt=p.landing;
   this.aloft=flying;if(flying)this.fell=clamp(p.fall,0,6.4);this.after+=dt;
   // ---- on the wheels
   w.set(cruise);blendAll(w,quick,fast*.85+.15*Math.min(1,speed/3));blendAll(w,load,smooth(p.crouch));

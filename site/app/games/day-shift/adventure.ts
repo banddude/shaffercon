@@ -297,14 +297,19 @@ export class Adventure extends City{
    if(st.bailed){v*=Math.exp(-dt*4.5);if(v<.12)v=0;st.skid=st.foot=0;}
    else if(!air){
      const r=rampAt(p);slope=r?r.slope*Math.cos(h-r.ramp.angle):0;
-     const off=Math.atan2(side,fwd),still=v<1.2&&Math.abs(slope)<.05&&!st.manual,free=!st.manual&&!st.charging;let want=0,go=false,spun=0;
+     const still=v<1.2&&Math.abs(slope)<.05&&!st.manual,free=!st.manual&&!st.charging;let want=0,go=false,spun=0;
      // Pull back to stop: a shoe on the ground when you are slow, all four wheels sideways when you are not.
      const brake=fwd<-.5&&(v>.9||this.halted&&v>0)&&!point&&!st.manual&&!st.charging,slide=brake&&(v>4.6||st.skid>.2&&v>1.8);
      if(slide){if(st.skid<.05)st.skidSide=side>0?-1:1;st.skid=Math.min(1,st.skid+dt*8);v-=9.2*st.skid*dt;}else st.skid=Math.max(0,st.skid-dt*6);
      st.foot+=((brake&&!slide?1:0)-st.foot)*(1-Math.exp(-dt*12));if(brake){this.halted=true;if(!slide)v-=5.4*dt;v=Math.max(0,v);}
      if((point||still)&&held>.35&&!brake){
        // From a standstill the stick says where to go. Still holding the brake is not going anywhere.
-       if(!(this.halted&&fwd<-.3)){const quick=Math.min(5.6,3.4+9/Math.max(1,v*v))*dt;h-=clamp(off,-quick,quick);spun=v<1.6?clamp(Math.abs(off)*2.2,0,1):0;want=clamp(off*1.5,-1,1)*.55;go=free&&held>.5&&Math.abs(off)<.75;}
+       if(!(this.halted&&fwd<-.3)){
+         // Pointed at a wall on a slant, he goes along it instead of staring at it.
+         let ux=x/held,uz=z/held;const free2=(q:number,w:number)=>clear(p.x+q*.5,p.z+w*.5,.40,false);
+         if(!free2(ux,uz)){const i=Math.abs(ux)>.3&&free2(Math.sign(ux),0)?Math.abs(ux):0,j=Math.abs(uz)>.3&&free2(0,Math.sign(uz))?Math.abs(uz):0;if(i||j){ux=i>=j?Math.sign(ux):0;uz=i>=j?0:Math.sign(uz);}}
+         const aim=Math.atan2(uz*Math.sin(h)-ux*Math.cos(h),ux*Math.sin(h)+uz*Math.cos(h)),quick=Math.min(5.6,3.4+9/Math.max(1,v*v))*dt;
+         h-=clamp(aim,-quick,quick);spun=v<1.6?clamp(Math.abs(aim)*2.2,0,1):0;want=clamp(aim*1.5,-1,1)*.55;go=free&&held>.5&&Math.abs(aim)<.75;}
      }else{
        // Rolling, it is your weight. The faster you go the wider you turn, because you can only lean so far.
        want=held>.1&&!brake?clamp(side*1.12,-1,1):0;go=free&&fwd>.62&&Math.abs(side)<.8;
@@ -314,7 +319,8 @@ export class Adventure extends City{
      st.turning+=(spun-st.turning)*(1-Math.exp(-dt*(spun>st.turning?20:12)));
      this.carve+=(want-this.carve)*(1-Math.exp(-dt*(Math.abs(want)>Math.abs(this.carve)?8:12)));
      // Holding the stick forward keeps him pushing up to a good cruise. After that he just rolls.
-     if(go&&v<7.4||this.pushing&&v<8.8)st.kick();
+     // Nobody pushes against a wall.
+     if((go&&v<7.4||this.pushing&&v<8.8)&&(v>1.5||clear(p.x+Math.sin(h)*.55,p.z+Math.cos(h)*.55,.38,false)))st.kick();
      v+=st.thrust(dt,v)-Math.min(v,drag(v)*dt)-9.81*Math.sin(slope)*dt;
      // Not enough speed for the ramp: back down you go, facing the same way.
      if(v<0){if(slope>.03){h+=Math.PI;v=-v;st.fakie();this.carve=-this.carve;}else v=0;}
@@ -328,8 +334,8 @@ export class Adventure extends City{
      const gx=p.x-fx,gz=p.z-fz,got=Math.hypot(gx,gz),share=Math.min(1,got/go);
      if(share<.985){
        // Along a wall you lose what was going into it and keep the rest.
-       this.wallImpact=v*Math.sqrt(Math.max(0,1-share*share));v*=share<.12?0:share;
-       if(!air&&share>.12){const d=Math.atan2(gx,gz)-a.angle;a.angle+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*14));}
+       this.wallImpact=v*Math.sqrt(Math.max(0,1-share*share));if(share<.12&&v>1.9&&v<5.4)st.bump(v);v*=share<.12?0:share;
+       if(!air&&!point&&share>.12&&v>.8){const d=Math.atan2(gx,gz)-a.angle;a.angle+=clamp(Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*14)),-4.5*dt,4.5*dt);}
      }
    }
    this.speed=v;

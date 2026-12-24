@@ -81,6 +81,17 @@ export function hopped(from:Point,to:Point,height:number,rigs?:Rig|readonly Rig[
 // Sweep the board along the actual movement, including a low-frame-rate jump.
 // The wheels and rider have different radii. Slide tangentially at a glancing
 // contact and report the largest normal impact to the combo controller.
+/** The shortest way out of anything solid you are standing in, or nothing. */
+export function crowded(p:Point,except:string):Point|null{
+ const area=near(p);if(!area)return null;let best:Point|null=null,deep=.02;
+ const check=(px:number,pz:number,room:number)=>{const x=p.x-px,z=p.z-pz,d=Math.hypot(x,z),in_=room-d;if(in_>deep){deep=in_;best=d>1e-4?{x:x/d*in_,z:z/d*in_}:{x:in_,z:0};}};
+ for(const q of area.posts)if(Math.abs(p.x-q.x)<1.1&&Math.abs(p.z-q.z)<1.1)check(q.x,q.z,q.radius+.30);
+ for(const e of area.edges){
+  const r=e.rail;if(r.kind==='curb'||r.id===except)continue;const x=p.x-r.a.x,z=p.z-r.a.z,u=x*e.dx+z*e.dz;if(u<-.6||u>e.length+.6)continue;
+  const k=clamp(u,0,e.length);check(r.a.x+e.dx*k,r.a.z+e.dz*k,(r.width??.16)*.5+.27);
+ }
+ return best;
+}
 export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=>number,
   landing:string,departing:string,rigs?:Rig|readonly Rig[]){
  const area=near(from),around=fleet(rigs).filter(r=>Math.hypot(r.x-to.x,r.z-to.z)<9);
@@ -96,7 +107,8 @@ export function sweepBoard(from:Point,to:Point,angle:number,heightAt:(t:number)=
    const d=Math.sqrt(d2),ux=d>1e-7?nx/d:-dx/dist,uz=d>1e-7?nz/d:-dz/dist;
    const normal=-(ux*dx+uz*dz)/dist;
    if(normal<-.001)return; // A restored or dismounted rider can always move out.
-   x+=ux*(radius-d);z+=uz*(radius-d);
+   // Coming down on top of a bench slides you off it. It does not beam you to the sidewalk.
+   const out=Math.min(radius-d,.14);x+=ux*out;z+=uz*out;
    if(normal>impact){impact=normal;hit=names[kind]??kind;}
  }
  for(let n=1;n<=steps;n++){

@@ -594,7 +594,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    }
    kicked.tick(dt);const rail=skating?game.skate.lock:null;
    sparkle.visible=!!game.win||!!race?.finished||!!game.jam&&!game.jam.left;
-   sparks.visible=!!rail&&!grinds[rail.kind].slide&&game.speed>.5;if(skating&&game.skate.skid>.3&&game.speed>2){fume+=dt;if(fume>.03){fume=0;kicked.scuff(p.x-hx*.3,p.z-hz*.3,hx*game.speed,hz*game.speed);}}
+   sparks.visible=!!rail&&rail.along>0&&!grinds[rail.kind].slide&&game.speed>.5;if(skating&&game.skate.skid>.3&&game.speed>2){fume+=dt;if(fume>.03){fume=0;kicked.scuff(p.x-hx*.3,p.z-hz*.3,hx*game.speed,hz*game.speed);}}
    if(sparks.visible&&rail){
     const both=rail.kind===0,back=grinds[rail.kind].on<0;
     for(let i=0;i<26;i++){
@@ -656,8 +656,8 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  /** Everybody close enough to have seen the last trick. */
  function react(f:Fx,t:number){
    let fans=0;if(f.kind==='bank'&&f.power>=3&&!game.jam)for(const w of walkers)if(w.npc.root.visible&&distance(w.npc.root.position,game.player)<24){w.npc.play((['cheer','thumbs','wave'] as const)[fans++%3],'happy');w.busy=t+2.3;}
-   if(f.kind==='land'||f.kind==='slam'||f.kind==='rail'){
-     jolt=Math.min(1.5,f.kind==='slam'?1.4:f.kind==='rail'?.4:.28*f.power);if(f.kind!=='rail')kicked.burst(game.player.x,game.lift,game.player.z,f.kind==='slam'?1:.4+.15*f.power);
+   if(f.kind==='land'||f.kind==='slam'||f.kind==='rail'||f.kind==='bump'){
+     jolt=Math.min(1.5,f.kind==='slam'?1.4:f.kind==='rail'?.4:f.kind==='bump'?.12*f.power:.28*f.power);if(f.kind!=='rail'&&f.kind!=='bump')kicked.burst(game.player.x,game.lift,game.player.z,f.kind==='slam'?1:.4+.15*f.power);
    }
    if(f.kind==='slam')shout('bail',t,14,'facepalm');else if(f.kind==='bank'&&f.power>=4)shout('combo',t,16,'cheer');else if((f.kind==='rail'||f.kind==='over')&&t>quiet-4&&Math.random()<.4)shout('skate',t,11,'point');
    return fans;

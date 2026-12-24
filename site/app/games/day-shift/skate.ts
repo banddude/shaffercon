@@ -1,5 +1,5 @@
 import {clamp,clear,distance,type Point} from './travel';
-import {approach,sweepBoard,hopped,apart,type Rig} from './skateCollision';
+import {approach,sweepBoard,hopped,apart,crowded,type Rig} from './skateCollision';
 import {board} from './board';
 export {approach} from './skateCollision';
 
@@ -125,7 +125,7 @@ export function flick(dx:number,dy:number){
  const octant=Math.round(Math.atan2(dy,dx)*4/Math.PI);
  return [1,7,4,8,2,6,3,5,1][octant+4];
 }
-type Lock=NonNullable<ReturnType<typeof approach>>&{kind:number;pace:number;time:number;distance:number;centered:boolean;side:number;hand:number;tip:number};
+type Lock=NonNullable<ReturnType<typeof approach>>&{kind:number;pace:number;time:number;distance:number;centered:boolean;side:number;hand:number;tip:number;slack?:number};
 // Frontside approaches put the rail in front of the toes. The rider
 // slides facing backwards on FS boardslides, forwards on BS ones.
 const crossAngle=(kind:number,side:number,switched:boolean,hand:number)=>grinds[kind].turn*(kind===3?(side===1?1:-1)*(switched?-1:1):hand||1)*Math.PI/2;
@@ -135,7 +135,7 @@ const baseHeight=(height:number,kind:number)=>Math.max(.012,height-(grinds[kind]
 /** How far the board tips in a manual, and how much that lifts the middle of it. */
 const wheelie=.25,wheelieLift=Math.sin(wheelie)*truck;
 export type RideCheckpoint={rail:string;side?:number;hand?:number;travel:number;pace:number;time:number;balance:number;line:number;streak:number};
-export type Fx={kind:'pop'|'land'|'rail'|'slam'|'bank'|'over'|'clean'|'late'|'grab';power:number;text?:string};
+export type Fx={kind:'pop'|'land'|'rail'|'slam'|'bank'|'over'|'clean'|'late'|'grab'|'bump';power:number;text?:string};
 /** One trip of the board around itself. at and dur are seconds since the wheels left the ground. */
 type Flip={dir:number;flip:number;shove:number;at:number;dur:number;late:boolean;run:number};
 const turned=(m:Flip,t:number)=>{const k=clamp((t-m.at)/m.dur,0,1);return k-.055*Math.sin(2*Math.PI*k);};
@@ -187,13 +187,15 @@ export class StreetSkate{
  restoreRide(c:RideCheckpoint|null,player:Point,angle:number){
    if(!c||![c.travel,c.pace,c.time,c.balance,c.line,c.streak].every(Number.isFinite))return;
    const rail=approach(player,angle,c.rail);
-   if(!rail||rail.rail.id!==c.rail||rail.along<0||rail.gap>.06)return;
+   if(!rail||rail.rail.id!==c.rail||rail.along<-1.5||rail.gap>.8)return;
    this.lock={...rail,kind:this.mode,pace:clamp(c.pace,1,13),time:clamp(c.time,0,10),
-     centered:true,side:c.side===1||c.side===-1?c.side:0,hand:c.hand===-1?-1:1,tip:1,distance:clamp(c.travel,0,rail.along)};
+     centered:true,side:c.side===1||c.side===-1?c.side:0,hand:c.hand===-1?-1:1,tip:1,slack:rail.offset,distance:clamp(c.travel,0,Math.max(0,rail.along))};
    this.balance=clamp(c.balance,-1,1);this.line=clamp(c.line,0,this.score);
    this.streak=clamp(Math.floor(c.streak),1,maxStreak);this.chain=lineTime;
  }
  get bailed(){return this.bail>0;}
+ /** Rolled into something hard, but not hard enough to fall. You feel it in the knees. */
+ bump(speed:number){if(this.bail||this.lock)return;this.landing=.24;this.thud=clamp(speed/6,.2,.9);this.cue({kind:'bump',power:speed});}
 
  // ---------------------------------------------------------------- pushing
  /** Kick off the ground. Ask again before the foot is back and another one follows. */
@@ -397,6 +399,10 @@ export class StreetSkate{
    if(!popping){
     this.dropFrom=baseHeight(l.rail.height,l.kind);this.descent=this.fall=clamp(Math.sqrt(2*this.dropFrom/G),.12,.6);
     this.exitSpin=this.cross(l);this.exitPitch=railPitch(l.kind);this.exitShift=this.shiftOf(l.kind,this.exitSpin);
+    // Out of speed halfway along: step down beside it, not into it.
+    if(!failed&&l.along>.3&&l.along<l.length-.1){
+     const off=this.away(l);this.tumble={x:off.x*off.room,z:off.z*off.room,left:.30};
+    }
    }
    if(!this.keep)this.mode=0;this.chose=false;
  }
@@ -405,6 +411,13 @@ export class StreetSkate{
  private shiftOf(kind:number,cross:number){return Math.abs(grinds[kind].turn)<.01?0:grinds[kind].on*Math.sin(cross);}
  /** Which way he came off a rail, so nobody gets up in the middle of one. */
  private tumble={x:0,z:0,left:0};
+ /** Sideways speed in the air, after a pop out of a grind. */
+ private drift={x:0,z:0};private sway=0;
+ /** Which side of the edge to leave on: where the stick points, or else back where you came from. */
+ private away(l:NonNullable<StreetSkate['lock']>){
+   const room=(l.rail.width??.16)*.5+.46,o=l.dir>0?l.rail.a:l.rail.b,x=o.x+l.along*l.ux,z=o.z+l.along*l.uz,ok=(s:number)=>clear(x+l.uz*s*room,z-l.ux*s*room,.40,false),want=Math.abs(this.sway)>.35?-Math.sign(this.sway):l.hand,s=ok(want)||!ok(-want)?want:-want;
+   return {x:l.uz*s,z:-l.ux*s,room};
+ }
  private slip(){
    const l=this.lock,rail=!!l,s=this.balance<0?-1:1;if(l)this.tumble={x:-l.uz*s*.66,z:l.ux*s*.66,left:.30};
    if(this.lock)this.endRail(true);else this.stopManual(true);
@@ -416,7 +429,7 @@ export class StreetSkate{
    this.start={...p};this.airFrom=from;this.rise=up;this.since=0;this.span=flight(from,up);this.left=this.span;
    this.startStance=this.switched;this.perfect=false;this.landing=0;this.bail=0;this.stroke=0;this.again=false;
    this.over=[];this.held=[];this.spins=[];this.around=this.whirling=this.wind=this.goal=this.skew=0;
-   this.grabbing=this.asked=this.grabFor=this.kept=this.more=this.reach=0;this.skid=this.foot=this.turning=0;this.launch=false;
+   this.grabbing=this.asked=this.grabFor=this.kept=this.more=this.reach=0;this.skid=this.foot=this.turning=0;this.launch=false;this.drift={x:0,z:0};
  }
  /** Leave the lip of a ramp, going up as fast as it sent you. The first flick in the air still picks the trick. */
  ramp(p:Point,height:number,up:number,slope=0){
@@ -434,11 +447,13 @@ export class StreetSkate{
   const from=l?baseHeight(l.rail.height,l.kind):this.manual?wheelieLift:this.descent?this.dropFrom*(1-falling*falling):lift;
   this.offAngle=l?this.cross(l):this.exitSpin*smooth(this.descent/this.fall);this.offShift=l?this.shiftOf(l.kind,this.offAngle):this.exitShift*smooth(this.descent/this.fall);
   this.offPitch=l?railPitch(l.kind):this.manual*-wheelie;
-  if(l)this.endRail(false,true);
+  const off=l&&l.length-l.along>.5?this.away(l):null;if(l)this.endRail(false,true);
   if(this.manual)this.stopManual(false);
   this.descent=this.pivot=this.aim=0;
   this.current=resolveTrick(index,this.switched,this.armed);this.armed=0;this.trick=index;
   this.takeOff(p,from,up+popSpeed(power)*(l?.82:1));this.climb=slope;this.launch=lift>.25;
+  // Off the middle of a rail you go to one side of it, or you come down on top of it.
+  if(off){const k=Math.min(1.7,off.room/(this.span*.82));this.drift={x:off.x*k,z:off.z*k};}
   const {flip,shove,turn}=this.current;
   if(turn)this.goal=turn;
   if(flip||shove&&!turn)this.spins=[{dir:index%bank,flip,shove:turn?0:shove,at:.07,dur:goAround(flip,turn?0:shove),late:false,run:1}];
@@ -502,7 +517,7 @@ export class StreetSkate{
  // direction through entry is neutral until the stick first centres.
  grind(dt:number,player:Point,x:number,z:number){
    const l=this.lock!;
-   l.time+=dt;
+   l.time+=dt;this.sway=x;
    if(Math.abs(x)<.24||Math.abs(z)>.58)l.centered=true;
    const lean=this.lean||(l.centered?clamp(x,-1,1):0);
    // The first moment on the edge is steady. After that it wants to tip.
@@ -510,16 +525,21 @@ export class StreetSkate{
    this.balance=clamp(this.balance+dt*(drift+this.balance*.34+lean*2.1),-1,1);
    // Metal lets you go. Concrete and wood hang on.
    const metal=l.rail.kind==='bar'||l.rail.kind==='bridge';l.pace=Math.max(0,l.pace-dt*(g.slide?metal?1.5:2.1:metal?.8:1.35));
-   const delta=Math.min(l.length-l.along,l.pace*dt);
-   l.along+=delta;l.distance+=delta;
+   // Landed a little short: you slide onto it, you do not skip ahead.
+   const delta=Math.min(l.length-l.along,l.pace*dt*(l.along<0?1.5:1));
+   l.along+=delta;if(l.along>0)l.distance+=Math.min(delta,l.along);
    const origin=l.dir>0?l.rail.a:l.rail.b;
-   player.x=origin.x+l.along*l.ux;player.z=origin.z+l.along*l.uz;
+   // Whatever is left to the side closes up over the first few frames.
+   l.slack=Math.abs(l.slack??0)<.004?0:(l.slack??0)*Math.exp(-dt*11);
+   player.x=origin.x+l.along*l.ux+l.slack*l.uz;player.z=origin.z+l.along*l.uz-l.slack*l.ux;
    if(Math.abs(this.balance)>=1)this.slip();
    else if(l.along>=l.length-.001||l.pace<.5)this.endRail(false);
  }
  step(dt:number,remaining:number,player:Point,angle:number,speed:number,moved:number){
    this.pivot=Math.max(0,this.pivot-dt);this.at=player;this.left=remaining;this.proud=this.start||this.lock||this.manual||this.bail||this.charging?0:Math.max(0,this.proud-dt);
-   {const f=this.tumble;if(f.left>0&&this.bail){const k=Math.min(dt,f.left)/.30,x=player.x+f.x*k,z=player.z+f.z*k;f.left-=dt;if(clear(x,z,.40,false)){player.x=x;player.z=z;}}else f.left=0;}
+   {const f=this.tumble;if(f.left>0&&(this.bail||this.descent)){const k=Math.min(dt,f.left)/.30,x=player.x+f.x*k,z=player.z+f.z*k;f.left-=dt;if(clear(x,z,.40,false)){player.x=x;player.z=z;}}else f.left=0;}
+   // Standing in the flower bed is not a place to be. Ease out of it.
+   if(this.grounded&&!this.balancing&&!this.bail){const q=crowded(player,this.ignore);if(q){const k=Math.min(1,1.9*dt/Math.hypot(q.x,q.z)),x=player.x+q.x*k,z=player.z+q.z*k;if(clear(x,z,.40,false)){player.x=x;player.z=z;}}}
    this.landing=Math.max(0,this.landing-dt);this.show=Math.max(0,this.show-dt);
    this.bail=Math.max(0,this.bail-dt);this.descent=Math.max(0,this.descent-dt);this.skew*=Math.exp(-dt*11);
    this.load=clamp(this.load+dt*(this.charging?4.5:-9),0,1);
@@ -531,6 +551,7 @@ export class StreetSkate{
      if(!this.chain){if(this.names.length>1)this.cue({kind:'bank',power:this.names.length,text:String(this.line)});if(this.names.length>2)this.proud=1.25;this.names=[];}
    }
    if(this.start){
+     if(this.drift.x||this.drift.z){const x=player.x+this.drift.x*dt,z=player.z+this.drift.z*dt;if(clear(x,z,.40,false)){player.x=x;player.z=z;}}
      this.spin(dt,remaining);
      // The hand finds the board once it stops going around, and lets go in time to land on it.
      if(this.asked&&!this.grabbing&&!this.busy&&remaining>.24&&this.tau(remaining)>.10){this.grabbing=this.asked;this.asked=0;this.grabFor=0;this.more=0;this.cue({kind:'grab',power:1});}
@@ -543,7 +564,7 @@ export class StreetSkate{
    if(this.start){
      // Lean the whole jump toward the edge, so it lands where you meant to.
      const far=remaining>=.31?this.prey(player,angle,remaining,speed):null;
-     if(far&&far.gap>.05){const k=far.offset*(1-Math.exp(-dt*(3.1+1.2/Math.max(.3,remaining))));player.x-=k*far.uz;player.z+=k*far.ux;}
+     if(far&&far.gap>.05){const k=clamp(far.offset*(1-Math.exp(-dt*(3.1+1.2/Math.max(.3,remaining)))),-2.6*dt,2.6*dt);player.x-=k*far.uz;player.z+=k*far.ux;}
      const rail=this.target(player,angle,remaining,speed);
      if(rail){
        const level=baseHeight(rail.rail.height,this.mode);
@@ -556,12 +577,12 @@ export class StreetSkate{
        // Ease onto the bar over the catch instead of snapping sideways at lock.
        const prior=this.aim,down=this.rise-G*(this.tau(remaining)-this.since)<0;
        this.aim=Math.max(prior,smooth((.31-remaining)/.16),down?smooth((level+.34-this.heightAt(remaining))/.26):0);
-       const shift=rail.offset*(this.aim-prior)/Math.max(.001,1-prior);
+       const shift=clamp(rail.offset*(this.aim-prior)/Math.max(.001,1-prior),-4.5*dt,4.5*dt);
        player.x-=shift*rail.uz;player.z+=shift*rail.ux;
        if(down&&rail.along>=(rail.rail.kind==='bar'||rail.rail.kind==='ledge'?-1.42:-.56)&&this.heightAt(remaining)<=level+.03){
          this.around=Math.round(this.around/Math.PI)*Math.PI;this.land(player);
          const straight=Math.abs(Math.sin(angle)*rail.ux+Math.cos(angle)*rail.uz);
-         this.lock={...rail,side:this.railSide,hand:this.railHand,tip:Math.random()<.5?-1:1,along:Math.max(0,rail.along),kind:this.mode,pace:clamp(speed*Math.max(.7,straight)*.97,1.6,13),time:0,centered:false,distance:0};
+         this.lock={...rail,side:this.railSide,hand:this.railHand,tip:Math.random()<.5?-1:1,along:rail.along,slack:rail.offset-shift,kind:this.mode,pace:clamp(speed*Math.max(.7,straight)*.97,1.6,13),time:0,centered:false,distance:0};
          this.cue({kind:'rail',power:1,text:this.railName});
          this.balance=0;this.grind(0,player,1,0);
          return true;
