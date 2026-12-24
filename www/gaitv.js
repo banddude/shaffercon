@@ -233,8 +233,8 @@
     const uuid = _lut[d0 & 255] + _lut[d0 >> 8 & 255] + _lut[d0 >> 16 & 255] + _lut[d0 >> 24 & 255] + "-" + _lut[d1 & 255] + _lut[d1 >> 8 & 255] + "-" + _lut[d1 >> 16 & 15 | 64] + _lut[d1 >> 24 & 255] + "-" + _lut[d2 & 63 | 128] + _lut[d2 >> 8 & 255] + "-" + _lut[d2 >> 16 & 255] + _lut[d2 >> 24 & 255] + _lut[d3 & 255] + _lut[d3 >> 8 & 255] + _lut[d3 >> 16 & 255] + _lut[d3 >> 24 & 255];
     return uuid.toLowerCase();
   }
-  function clamp(value, min2, max2) {
-    return Math.max(min2, Math.min(max2, value));
+  function clamp(value, min3, max3) {
+    return Math.max(min3, Math.min(max3, value));
   }
   function euclideanModulo(n, m) {
     return (n % m + m) % m;
@@ -258,16 +258,16 @@
   function pingpong(x, length = 1) {
     return length - Math.abs(euclideanModulo(x, length * 2) - length);
   }
-  function smoothstep(x, min2, max2) {
-    if (x <= min2) return 0;
-    if (x >= max2) return 1;
-    x = (x - min2) / (max2 - min2);
+  function smoothstep(x, min3, max3) {
+    if (x <= min3) return 0;
+    if (x >= max3) return 1;
+    x = (x - min3) / (max3 - min3);
     return x * x * (3 - 2 * x);
   }
-  function smootherstep(x, min2, max2) {
-    if (x <= min2) return 0;
-    if (x >= max2) return 1;
-    x = (x - min2) / (max2 - min2);
+  function smootherstep(x, min3, max3) {
+    if (x <= min3) return 0;
+    if (x >= max3) return 1;
+    x = (x - min3) / (max3 - min3);
     return x * x * x * (x * (x * 6 - 15) + 10);
   }
   function randInt(low, high) {
@@ -302,16 +302,16 @@
     return Math.pow(2, Math.floor(Math.log(value) / Math.LN2));
   }
   function setQuaternionFromProperEuler(q, a, b, c, order) {
-    const cos2 = Math.cos;
-    const sin2 = Math.sin;
-    const c2 = cos2(b / 2);
-    const s2 = sin2(b / 2);
-    const c13 = cos2((a + c) / 2);
-    const s13 = sin2((a + c) / 2);
-    const c1_3 = cos2((a - c) / 2);
-    const s1_3 = sin2((a - c) / 2);
-    const c3_1 = cos2((c - a) / 2);
-    const s3_1 = sin2((c - a) / 2);
+    const cos3 = Math.cos;
+    const sin3 = Math.sin;
+    const c2 = cos3(b / 2);
+    const s2 = sin3(b / 2);
+    const c13 = cos3((a + c) / 2);
+    const s13 = sin3((a + c) / 2);
+    const c1_3 = cos3((a - c) / 2);
+    const s1_3 = sin3((a - c) / 2);
+    const c3_1 = cos3((c - a) / 2);
+    const s3_1 = sin3((c - a) / 2);
     switch (order) {
       case "XYX":
         q.set(c2 * s13, s2 * c1_3, s2 * s1_3, c2 * c13);
@@ -921,9 +921,9 @@
      * @param {Vector2} max - The maximum x and y values in the desired range.
      * @return {Vector2} A reference to this vector.
      */
-    clamp(min2, max2) {
-      this.x = clamp(this.x, min2.x, max2.x);
-      this.y = clamp(this.y, min2.y, max2.y);
+    clamp(min3, max3) {
+      this.x = clamp(this.x, min3.x, max3.x);
+      this.y = clamp(this.y, min3.y, max3.y);
       return this;
     }
     /**
@@ -951,9 +951,9 @@
      * @param {number} max - The maximum value the vector length will be clamped to.
      * @return {Vector2} A reference to this vector.
      */
-    clampLength(min2, max2) {
+    clampLength(min3, max3) {
       const length = this.length();
-      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min2, max2));
+      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min3, max3));
     }
     /**
      * The components of this vector are rounded down to the nearest integer value.
@@ -1275,11 +1275,11 @@
       }
       if (w0 !== w1 || x0 !== x1 || y0 !== y1 || z0 !== z1) {
         let s = 1 - t;
-        const cos2 = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1, dir = cos2 >= 0 ? 1 : -1, sqrSin = 1 - cos2 * cos2;
+        const cos3 = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1, dir = cos3 >= 0 ? 1 : -1, sqrSin = 1 - cos3 * cos3;
         if (sqrSin > Number.EPSILON) {
-          const sin2 = Math.sqrt(sqrSin), len = Math.atan2(sin2, cos2 * dir);
-          s = Math.sin(s * len) / sin2;
-          t = Math.sin(t * len) / sin2;
+          const sin3 = Math.sqrt(sqrSin), len = Math.atan2(sin3, cos3 * dir);
+          s = Math.sin(s * len) / sin3;
+          t = Math.sin(t * len) / sin3;
         }
         const tDir = t * dir;
         x0 = x0 * s + x1 * tDir;
@@ -1428,14 +1428,14 @@
      */
     setFromEuler(euler2, update = true) {
       const x = euler2._x, y = euler2._y, z = euler2._z, order = euler2._order;
-      const cos2 = Math.cos;
-      const sin2 = Math.sin;
-      const c1 = cos2(x / 2);
-      const c2 = cos2(y / 2);
-      const c3 = cos2(z / 2);
-      const s1 = sin2(x / 2);
-      const s2 = sin2(y / 2);
-      const s3 = sin2(z / 2);
+      const cos3 = Math.cos;
+      const sin3 = Math.sin;
+      const c1 = cos3(x / 2);
+      const c2 = cos3(y / 2);
+      const c3 = cos3(z / 2);
+      const s1 = sin3(x / 2);
+      const s2 = sin3(y / 2);
+      const s3 = sin3(z / 2);
       switch (order) {
         case "XYZ":
           this._x = s1 * c2 * c3 + c1 * s2 * s3;
@@ -2283,10 +2283,10 @@
      * @param {Vector3} max - The maximum x, y and z values in the desired range.
      * @return {Vector3} A reference to this vector.
      */
-    clamp(min2, max2) {
-      this.x = clamp(this.x, min2.x, max2.x);
-      this.y = clamp(this.y, min2.y, max2.y);
-      this.z = clamp(this.z, min2.z, max2.z);
+    clamp(min3, max3) {
+      this.x = clamp(this.x, min3.x, max3.x);
+      this.y = clamp(this.y, min3.y, max3.y);
+      this.z = clamp(this.z, min3.z, max3.z);
       return this;
     }
     /**
@@ -2315,9 +2315,9 @@
      * @param {number} max - The maximum value the vector length will be clamped to.
      * @return {Vector3} A reference to this vector.
      */
-    clampLength(min2, max2) {
+    clampLength(min3, max3) {
       const length = this.length();
-      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min2, max2));
+      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min3, max3));
     }
     /**
      * The components of this vector are rounded down to the nearest integer value.
@@ -4381,11 +4381,11 @@
      * @param {Vector4} max - The maximum x, y and z values in the desired range.
      * @return {Vector4} A reference to this vector.
      */
-    clamp(min2, max2) {
-      this.x = clamp(this.x, min2.x, max2.x);
-      this.y = clamp(this.y, min2.y, max2.y);
-      this.z = clamp(this.z, min2.z, max2.z);
-      this.w = clamp(this.w, min2.w, max2.w);
+    clamp(min3, max3) {
+      this.x = clamp(this.x, min3.x, max3.x);
+      this.y = clamp(this.y, min3.y, max3.y);
+      this.z = clamp(this.z, min3.z, max3.z);
+      this.w = clamp(this.w, min3.w, max3.w);
       return this;
     }
     /**
@@ -4415,9 +4415,9 @@
      * @param {number} max - The maximum value the vector length will be clamped to.
      * @return {Vector4} A reference to this vector.
      */
-    clampLength(min2, max2) {
+    clampLength(min3, max3) {
       const length = this.length();
-      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min2, max2));
+      return this.divideScalar(length || 1).multiplyScalar(clamp(length, min3, max3));
     }
     /**
      * The components of this vector are rounded down to the nearest integer value.
@@ -4919,10 +4919,10 @@
      * @param {Vector3} [min=(Infinity,Infinity,Infinity)] - A vector representing the lower boundary of the box.
      * @param {Vector3} [max=(-Infinity,-Infinity,-Infinity)] - A vector representing the upper boundary of the box.
      */
-    constructor(min2 = new Vector3(Infinity, Infinity, Infinity), max2 = new Vector3(-Infinity, -Infinity, -Infinity)) {
+    constructor(min3 = new Vector3(Infinity, Infinity, Infinity), max3 = new Vector3(-Infinity, -Infinity, -Infinity)) {
       this.isBox3 = true;
-      this.min = min2;
-      this.max = max2;
+      this.min = min3;
+      this.max = max3;
     }
     /**
      * Sets the lower and upper boundaries of this box.
@@ -4932,9 +4932,9 @@
      * @param {Vector3} max - The upper boundary of the box.
      * @return {Box3} A reference to this bounding box.
      */
-    set(min2, max2) {
-      this.min.copy(min2);
-      this.max.copy(max2);
+    set(min3, max3) {
+      this.min.copy(min3);
+      this.max.copy(max3);
       return this;
     }
     /**
@@ -5209,29 +5209,29 @@
      * @return {boolean} Whether the given plane intersects with this bounding box.
      */
     intersectsPlane(plane) {
-      let min2, max2;
+      let min3, max3;
       if (plane.normal.x > 0) {
-        min2 = plane.normal.x * this.min.x;
-        max2 = plane.normal.x * this.max.x;
+        min3 = plane.normal.x * this.min.x;
+        max3 = plane.normal.x * this.max.x;
       } else {
-        min2 = plane.normal.x * this.max.x;
-        max2 = plane.normal.x * this.min.x;
+        min3 = plane.normal.x * this.max.x;
+        max3 = plane.normal.x * this.min.x;
       }
       if (plane.normal.y > 0) {
-        min2 += plane.normal.y * this.min.y;
-        max2 += plane.normal.y * this.max.y;
+        min3 += plane.normal.y * this.min.y;
+        max3 += plane.normal.y * this.max.y;
       } else {
-        min2 += plane.normal.y * this.max.y;
-        max2 += plane.normal.y * this.min.y;
+        min3 += plane.normal.y * this.max.y;
+        max3 += plane.normal.y * this.min.y;
       }
       if (plane.normal.z > 0) {
-        min2 += plane.normal.z * this.min.z;
-        max2 += plane.normal.z * this.max.z;
+        min3 += plane.normal.z * this.min.z;
+        max3 += plane.normal.z * this.max.z;
       } else {
-        min2 += plane.normal.z * this.max.z;
-        max2 += plane.normal.z * this.min.z;
+        min3 += plane.normal.z * this.max.z;
+        max3 += plane.normal.z * this.min.z;
       }
-      return min2 <= -plane.constant && max2 >= -plane.constant;
+      return min3 <= -plane.constant && max3 >= -plane.constant;
     }
     /**
      * Returns `true` if the given triangle intersects with this bounding box.
@@ -6049,29 +6049,29 @@
       _edge2.subVectors(c, a);
       _normal$1.crossVectors(_edge1, _edge2);
       let DdN = this.direction.dot(_normal$1);
-      let sign;
+      let sign2;
       if (DdN > 0) {
         if (backfaceCulling) return null;
-        sign = 1;
+        sign2 = 1;
       } else if (DdN < 0) {
-        sign = -1;
+        sign2 = -1;
         DdN = -DdN;
       } else {
         return null;
       }
       _diff.subVectors(this.origin, a);
-      const DdQxE2 = sign * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
+      const DdQxE2 = sign2 * this.direction.dot(_edge2.crossVectors(_diff, _edge2));
       if (DdQxE2 < 0) {
         return null;
       }
-      const DdE1xQ = sign * this.direction.dot(_edge1.cross(_diff));
+      const DdE1xQ = sign2 * this.direction.dot(_edge1.cross(_diff));
       if (DdE1xQ < 0) {
         return null;
       }
       if (DdQxE2 + DdE1xQ > DdN) {
         return null;
       }
-      const QdN = -sign * _diff.dot(_normal$1);
+      const QdN = -sign2 * _diff.dot(_normal$1);
       if (QdN < 0) {
         return null;
       }
@@ -9324,17 +9324,17 @@
     getHSL(target, colorSpace = ColorManagement.workingColorSpace) {
       ColorManagement.workingToColorSpace(_color.copy(this), colorSpace);
       const r = _color.r, g = _color.g, b = _color.b;
-      const max2 = Math.max(r, g, b);
-      const min2 = Math.min(r, g, b);
+      const max3 = Math.max(r, g, b);
+      const min3 = Math.min(r, g, b);
       let hue, saturation;
-      const lightness = (min2 + max2) / 2;
-      if (min2 === max2) {
+      const lightness = (min3 + max3) / 2;
+      if (min3 === max3) {
         hue = 0;
         saturation = 0;
       } else {
-        const delta = max2 - min2;
-        saturation = lightness <= 0.5 ? delta / (max2 + min2) : delta / (2 - max2 - min2);
-        switch (max2) {
+        const delta = max3 - min3;
+        saturation = lightness <= 0.5 ? delta / (max3 + min3) : delta / (2 - max3 - min3);
+        switch (max3) {
           case r:
             hue = (g - b) / delta + (g < b ? 6 : 0);
             break;
@@ -17661,9 +17661,9 @@
       }
       sigmas.push(sigma);
       const texelSize = 1 / (sizeLod - 2);
-      const min2 = -texelSize;
-      const max2 = 1 + texelSize;
-      const uv1 = [min2, min2, max2, min2, max2, max2, min2, min2, max2, max2, min2, max2];
+      const min3 = -texelSize;
+      const max3 = 1 + texelSize;
+      const uv1 = [min3, min3, max3, min3, max3, max3, min3, min3, max3, max3, min3, max3];
       const cubeFaces = 6;
       const vertices = 6;
       const positionSize = 3;
@@ -25816,8 +25816,8 @@ void main() {
     }
     return n;
   }
-  function unpackKit(files2) {
-    const raw = files2.map((f) => {
+  function unpackKit(files) {
+    const raw = files.map((f) => {
       const v = new DataView(f.buffer, f.byteOffset, f.byteLength), n = v.getUint32(0, true);
       return { head: JSON.parse(new TextDecoder().decode(f.subarray(4, 4 + n))), body: f.subarray(4 + n) };
     });
@@ -25986,16 +25986,21 @@ void main() {
   // ../shaffercon/site/app/games/day-shift/crew/kit.ts
   var stores = [];
   var first = null;
-  var files = ["/games/day-shift/crew-1.bin?v=3", "/games/day-shift/crew-2.bin?v=3"];
-  async function fetchPart(url, i) {
+  var address = (i) => {
+    const n = "crew-" + (i + 1), k = globalThis.__dayShift;
+    return (k && [...k.now, ...k.story].find((x) => x.f.includes("/" + n))?.f) ?? "/games/day-shift/" + n + ".bin";
+  };
+  async function fetchPart(i) {
     const inline = globalThis.__crewData;
     if (inline) {
       const text = atob(inline[i]), b = new Uint8Array(text.length);
       for (let k = 0; k < text.length; k++) b[k] = text.charCodeAt(k);
       return b;
     }
+    const take = globalThis.__dayShift?.take;
+    if (take) return take(address(i));
     for (let n = 0; ; n++) try {
-      const r = await fetch(url);
+      const r = await fetch(address(i));
       if (!r.ok) throw new Error("Crew models: " + r.status);
       return new Uint8Array(await r.arrayBuffer());
     } catch (e) {
@@ -26004,7 +26009,7 @@ void main() {
     }
   }
   var add = async (i) => {
-    stores[i] = unpackKit([await fetchPart(files[i], i)]);
+    stores[i] = unpackKit([await fetchPart(i)]);
   };
   var loadKit = () => first ?? (first = add(0).catch((e) => {
     first = null;
@@ -26058,7 +26063,7 @@ void main() {
     const list = names.map((n2) => {
       const k = home(n2), p = k?.head.parts[n2];
       if (!k || !p) throw new Error("No crew part " + n2);
-      return { k, slot: slots[p.s], l: p.l[far ? 1 : 0] };
+      return { name: n2, k, slot: slots[p.s], l: p.l[far ? 1 : 0] };
     });
     let nv = 0, ni = 0;
     for (const { l } of list) {
@@ -26069,7 +26074,7 @@ void main() {
     const index = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     const c = new Color(), out = new Color();
     let v = 0, n = 0;
-    for (const { k, slot, l: [va, vc, ia, ic] } of list) {
+    for (const { name, k, slot, l: [va, vc, ia, ic] } of list) {
       c.setHex(colors[slot] ?? (slot === "brow" ? colors.hair ?? defaults.brow : defaults[slot]));
       for (let i = 0; i < vc; i++) {
         const a = va + i, b = v + i;
@@ -26089,6 +26094,19 @@ void main() {
         }
         glow[b] = slot === "lamp" ? 255 : 0;
       }
+      const toe = /^(?:boot|sole|shoe|shoesole)([LR])$/.exec(name);
+      if (toe) for (let i = 0; i < vc; i++) {
+        const b = (v + i) * 4, z = pos[(v + i) * 3 + 2], q = Math.max(0, Math.min(1, (z - 0.088) / 0.034)), k2 = q * q * (3 - 2 * q);
+        if (!k2) continue;
+        let big = 0;
+        for (let j = 1; j < 4; j++) if (weight[b + j] > weight[b + big]) big = j;
+        let free = (big + 1) % 4;
+        for (let j = 0; j < 4; j++) if (j !== big && weight[b + j] < weight[b + free]) free = j;
+        const w = Math.round(weight[b + big] * k2);
+        bone[b + free] = kit().head.bones.length + (toe[1] === "L" ? 0 : 1);
+        weight[b + free] = w;
+        weight[b + big] -= w;
+      }
       for (let i = 0; i < ic; i++) index[n + i] = k.index[ia + i] + v;
       v += vc;
       n += ic;
@@ -26104,6 +26122,20 @@ void main() {
     return g;
   }
   var material = () => shared;
+
+  // ../shaffercon/site/app/games/day-shift/crew/steps.ts
+  var at = { py: [0, 1, 2, 4], px: [5, 0, 1, 3], pz: [9, 1, 2, 4], pyaw: [14, 0, 1, 3], proll: [18, 0, 1, 3], tyaw: [22, 0, 1, 3], troll: [26, 0, 1, 3], lean: [30, 1, 2, 4], tside: [35, 0, 1, 3], az: [39, 1, 1, 2, 3, 4, 5, 6], ax: [52, 1, 1, 2, 3], clr: [59, 1, 1, 2, 3, 4, 5, 6, 7], roll: [74, 1, 1, 2, 3, 4, 5, 6, 7, 8], ex: [91, 1, 1, 2], ey: [96, 1, 1, 2], ez: [101, 1, 1, 2, 3], wx: [108, 1, 1, 2], wy: [113, 1, 1, 2, 3], wz: [120, 1, 1, 2, 3] };
+  var steps = [
+    { u: 0.31, c: 4.25, a: 0.015, b: 0.61, h: 0.968, lean: 0.01, k: [0, -4, -5, 3, -2, -27, 38, -2, -1, 0, -12, 9, -1, -1, 0, -39, -1, -3, -68, 26, -10, -12, 71, -16, -11, -3, -25, 1, 4, -1, 0, 16, -6, 2, 0, 24, -8, 1, 5, -17, 278, 137, 54, -27, 12, -4, 8, -7, -1, -4, 1, -1, 90, -4, 7, 5, 8, 5, -2, 18, 3, -32, -22, -3, -2, 11, 4, 0, 0, -2, -1, -1, -1, 1, 198, -210, -421, -346, 87, -2, 119, 1, -43, -49, -7, -7, 11, -2, -7, -9, -1, 20, -37, 4, 1, -5, -615, 5, 0, 2, -1, -54, -67, 14, 4, -3, -3, -2, 54, -37, 4, -6, -5, -963, -21, 2, 11, -6, -2, 1, 69, -135, 19, 20, -18, -4, -5] },
+    { u: 0.4, c: 3.56, a: 0.015, b: 0.605, h: 0.968, lean: 0.022, k: [0, -10, -4, 1, -2, -10, 21, -1, 0, 0, -12, 8, -1, -1, -56, -25, -1, 0, -83, 37, -12, -7, 66, 20, -6, 2, -27, -10, 4, 0, 0, 18, -4, 3, 0, 20, -9, 1, 2, -17, 290, 133, 49, -24, 17, 1, 10, -7, 2, -3, 3, -2, 53, 7, -7, -1, 2, 4, -2, 18, 1, -32, -23, -1, 1, 13, 5, -2, -3, -1, 0, 2, 0, 0, 205, -244, -408, -303, 112, 8, 67, -41, -34, -33, 14, -7, -6, -17, -3, -5, 4, 28, -48, -12, 6, -5, -592, -1, 0, 3, 1, -22, -67, -18, 4, -2, -3, 1, 88, -50, -12, 4, -6, -963, -38, -15, 12, 2, -2, -1, 140, -149, -57, 14, -12, -3, -1] },
+    { u: 0.545, c: 3.18, a: 0.015, b: 0.585, h: 0.966, lean: 0.04, k: [0, -10, -15, 3, -2, -4, 10, 1, -1, 0, -9, 12, -3, 0, -93, -63, -21, 6, -51, 35, -24, -9, 41, 1, -17, 12, -9, -54, 10, 0, 0, 7, -2, 4, -2, 12, 28, -2, 5, -42, 355, 147, 55, -30, 20, 2, 9, -9, 1, -3, 2, -2, 57, 4, -13, -2, 4, 4, -3, 20, -2, -36, -25, 4, 6, 14, 5, -6, -4, 0, 2, 2, 0, -1, 236, -362, -447, -317, 206, 14, 63, -64, -13, -20, 19, -18, -15, -14, 7, 4, -9, 22, -60, -36, 10, 4, -571, 18, 5, 20, 11, -65, -194, -37, 11, -16, -14, -3, 51, -37, -31, -1, -3, -892, -80, -31, 65, 49, -3, -1, 54, -441, -130, 11, -22, -4, 7] },
+    { u: 0.7, c: 2.72, a: 0.015, b: 0.565, h: 0.955, lean: 0.065, k: [0, -10, -15, 3, -2, -4, 10, 1, -1, 0, -9, 12, -3, 0, -93, -63, -21, 6, -51, 35, -24, -9, 57, 1, -24, 17, -9, -54, 10, 0, 0, 7, -2, 4, -2, 12, 28, -2, 5, -42, 392, 162, 61, -33, 22, 2, 10, -10, 2, -3, 2, -2, 57, 4, -13, -2, 4, 4, -3, 20, -2, -38, -27, 4, 6, 15, 5, -6, -4, 1, 2, 2, 0, -1, 236, -362, -447, -317, 206, 14, 63, -64, -13, -20, 19, -18, -15, -14, 7, 4, -9, 22, -60, -36, 10, 4, -571, 18, 5, 20, 11, -65, -194, -37, 11, -16, -14, -3, 51, -37, -31, -1, -3, -892, -80, -31, 65, 49, -3, -1, 54, -441, -130, 11, -22, -4, 7] },
+    { u: 0.84, c: 2.58, a: 0.065, b: 0.39, h: 0.955, lean: 0.085, k: [0, 36, -18, 0, 1, 2, 2, 0, -1, 0, 17, 5, -2, -1, 65, 38, -6, -6, -46, 47, -18, -20, 202, 19, -11, -7, 0, -33, 3, 4, -1, -21, -6, 5, 1, 0, 12, 2, 6, -172, 325, 5, 45, 1, 16, 6, 4, -6, 2, 0, 0, 0, 56, -22, -47, 9, 5, 1, 0, 88, -50, -84, 3, 26, 2, -6, 4, -7, 0, 1, -1, -3, 2, 1, 477, -509, -278, -72, -72, -46, 142, 4, 0, 11, -19, -20, 6, -4, 3, 3, 4, 31, -62, -15, -9, -2, -517, 68, -32, 16, -7, -251, -145, 72, -14, -9, 0, -9, -57, 39, -15, -5, -4, -569, -53, 59, 18, -31, 2, 0, 120, -127, 79, -21, 2, -2, -12] },
+    { u: 0.98, c: 2.47, a: 0.07, b: 0.375, h: 0.955, lean: 0.105, k: [0, 40, -21, 0, 2, 2, 2, 0, -1, 0, 17, 5, -2, -1, 65, 38, -6, -6, -46, 47, -18, -20, 202, 19, -11, -7, 0, -33, 3, 4, -1, -21, -6, 5, 1, 0, 12, 2, 6, -172, 361, 6, 50, 2, 18, 7, 5, -7, 2, 0, -1, 1, 56, -22, -47, 9, 5, 1, 0, 88, -58, -97, 3, 30, 3, -7, 5, -8, 0, 1, -1, -3, 2, 1, 477, -509, -278, -72, -72, -46, 142, 4, 0, 11, -19, -20, 6, -4, 3, 3, 4, 31, -62, -15, -9, -2, -517, 68, -32, 16, -7, -251, -145, 72, -14, -9, 0, -9, -57, 39, -15, -5, -4, -569, -53, 59, 18, -31, 2, 0, 120, -141, 87, -24, 2, -2, -14] },
+    { u: 1.17, c: 2.34, a: 0.075, b: 0.355, h: 0.95, lean: 0.14, k: [0, 35, -20, 0, 2, -2, -2, -1, -2, 0, 18, 4, -3, -1, 49, 62, -8, -2, -59, 61, -21, -18, 188, 22, -15, -9, -15, -36, 2, 2, 0, -21, -4, 7, 1, 19, 15, 3, 4, -189, 395, -11, 48, 12, 27, 7, 3, -8, 3, -1, 0, 1, 56, -14, -42, 12, -4, 0, 0, 131, -100, -144, 1, 57, 9, -9, 3, -8, 3, 2, -1, -3, 2, -1, 467, -411, -212, -82, -236, -109, 168, 2, 27, 25, -15, -15, -6, -17, -2, 1, 8, 54, -75, -14, -12, 6, -531, 71, -48, 17, -14, -242, -167, 118, -18, -9, -3, -11, -24, 39, -18, -13, 6, -587, -73, 81, 17, -47, 0, -3, 102, -161, 133, -31, 10, -6, -19] },
+    { u: 1.45, c: 2.12, a: 0.07, b: 0.34, h: 0.93, lean: 0.185, k: [0, 24, -10, -2, 0, -7, -2, 0, -2, 0, 22, 3, -1, -1, 64, 57, 7, 1, -91, 67, -21, -21, 185, 58, -5, -15, 2, -31, 3, 1, -2, -22, 5, 4, 1, 38, 20, 2, 5, -219, 446, -16, 59, 5, 22, -1, 5, -6, 1, -3, 0, 0, 54, -26, -43, 13, -3, 0, 1, 95, -87, -99, 9, 41, -1, -6, 2, -11, -1, 8, -3, -7, 3, 5, 379, -442, -177, -164, -135, -35, 212, 2, 18, 22, -35, -20, 24, -12, 6, 21, 10, 36, -82, -40, 1, -15, -423, 156, -69, 36, -16, -351, -176, 82, -6, -16, 2, -6, -24, 36, -47, -4, -4, -557, -63, 61, 76, -87, 2, 4, -57, -237, 125, -26, -4, 1, -37] },
+    { u: 2.4, c: 1.68, a: 0.075, b: 0.305, h: 0.925, lean: 0.215, k: [0, 20, -9, -2, 0, -7, -2, 0, -2, 0, 22, 3, -1, -1, 97, 85, 11, 2, -91, 67, -21, -21, 212, 67, -6, -18, 2, -31, 3, 1, -2, -22, 5, 4, 1, 38, 20, 2, 5, -219, 565, -20, 75, 6, 27, -2, 6, -8, 1, -3, 0, 0, 54, -26, -43, 13, -3, 0, 1, 95, -108, -124, 12, 52, -1, -7, 3, -13, -2, 10, -4, -8, 4, 7, 379, -442, -177, -164, -135, -35, 212, 2, 18, 22, -35, -20, 24, -12, 6, 21, 10, 36, -82, -40, 1, -15, -423, 156, -69, 36, -16, -351, -197, 92, -7, -17, 2, -7, -24, 36, -47, -4, -4, -557, -69, 68, 83, -96, 2, 4, -57, -265, 140, -29, -4, 1, -41] }
+  ];
 
   // ../shaffercon/site/app/games/day-shift/crew/gait.ts
   var { clamp: clamp2, lerp: lerp2, smoothstep: smoothstep2 } = MathUtils;
@@ -26129,32 +26161,43 @@ void main() {
       this.v = 0;
     }
   };
-  var read = (c, x) => {
-    for (let i = 1; i < c.length; i++) if (x < c[i][0]) {
-      const [a, b] = c[i - 1], [p, q] = c[i];
-      return lerp2(b, q, clamp2((x - a) / (p - a), 0, 1));
-    }
-    return c[c.length - 1][1];
-  };
-  var duty = [[0, 0.66], [1.3, 0.6], [2.2, 0.47], [3, 0.39], [4.5, 0.31], [7, 0.25], [10, 0.21]];
-  var travel = [[0, 0.24], [0.6, 0.44], [1.4, 0.64], [2.2, 0.72], [3, 0.76], [7, 0.79]];
-  var LEG = 0.701;
-  var KNEE = 0.045;
+  var LEG = 0.715;
+  var LEN = 0.815;
+  var HIP = 0.045;
   var WIDE = 0.112;
   var TOE = 0.103;
+  var STAND = 0.853;
+  var pace0 = sqrt(9.81 * LEN);
+  var time0 = sqrt(LEN / 9.81);
   function ankle(roll, out) {
     const c = cos(roll), s = sin(roll);
     if (roll >= 0) {
       out.y = 0.1 * c + 0.115 * s;
       out.z = 0.1 * s - 0.115 * c;
     } else {
-      out.y = 0.1 * c - 0.055 * s;
-      out.z = -0.17 + 0.1 * s + 0.055 * c;
+      out.y = 0.1 * c - 0.064 * s;
+      out.z = -0.179 + 0.1 * s + 0.064 * c;
     }
     return out;
   }
   var joint = { y: 0, z: 0 };
-  var boot = (side) => ({ side, x: 0, z: 0, yaw: 0, y: 0, roll: 0, down: true, k: 0, at: 0.5, dur: 0.2, high: 0.05, fx: 0, fz: 0, fyaw: 0, froll: 0, load: 1, lx: side * WIDE, lz: TOE });
+  var boot = (side) => ({ side, x: 0, z: 0, yaw: 0, y: 0, roll: 0, bend: 0, down: true, k: 0, at: 0.5, dur: 0.2, high: 0.05, fx: 0, fz: 0, fyaw: 0, froll: 0, ex: 0, ey: 0, ez: 0, load: 1, lx: side * WIDE, lz: TOE });
+  var Beat = class {
+    constructor() {
+      this.c = new Float32Array(9);
+      this.s = new Float32Array(9);
+    }
+    set(p) {
+      const a = cos(2 * pi * p), b = sin(2 * pi * p);
+      this.c[0] = 1;
+      this.s[0] = 0;
+      for (let i = 1; i < 9; i++) {
+        this.c[i] = this.c[i - 1] * a - this.s[i - 1] * b;
+        this.s[i] = this.s[i - 1] * a + this.c[i - 1] * b;
+      }
+      return this;
+    }
+  };
   var Gait = class {
     constructor() {
       /** Called the moment a boot meets the ground. */
@@ -26164,9 +26207,11 @@ void main() {
       this.run = 0;
       this.lean = 0;
       this.bank = 0;
-      this.twist = 0;
-      this.arms = [0, 0];
-      this.hip = { x: 0, y: 0.85, z: 0, yaw: 0, roll: 0 };
+      this.hip = { x: 0, y: STAND, z: 0, yaw: 0, roll: 0 };
+      /** The rib cage, measured against the way the body faces. */
+      this.chest = { yaw: 0, roll: 0, side: 0 };
+      /** Elbow and wrist from the shoulder, in arm lengths. */
+      this.hang = [{ ex: 0, ey: -0.5, ez: 0, wx: 0, wy: -1, wz: 0 }, { ex: 0, ey: -0.5, ez: 0, wx: 0, wy: -1, wz: 0 }];
       this.phase = 0;
       this.walking = false;
       this.up = false;
@@ -26181,22 +26226,28 @@ void main() {
       this.az = 0;
       this.spun = 0;
       this.rest = { side: 1, next: 3 };
+      this.beats = [new Beat(), new Beat()];
+      this.k = new Float32Array(steps[0].k.length);
+      this.c = 4;
+      this.a = 0;
+      this.b = 0.6;
+      this.h = 0.97;
+      this.tall = 1;
+      this.bow = 0;
       this.s = {
-        x: new Spring(0, 12, 0.72),
-        y: new Spring(0.85, 30, 0.46),
+        x: new Spring(0, 9, 0.8),
+        dip: new Spring(0, 24, 0.42),
         z: new Spring(0, 12, 0.6),
-        yaw: new Spring(0, 24, 0.8),
-        roll: new Spring(0, 16, 0.6),
-        lean: new Spring(0, 10.5, 0.4),
-        bank: new Spring(0, 9.5, 0.48),
-        twist: new Spring(0, 15, 0.52),
-        arms: [new Spring(0, 15, 0.5), new Spring(0, 15, 0.5)]
+        roll: new Spring(0, 9, 0.8),
+        lean: new Spring(0, 10.5, 0.46),
+        bank: new Spring(0, 9.5, 0.55),
+        arms: [new Spring(0, 12, 0.45), new Spring(0, 12, 0.45)]
       };
     }
     /** Set both boots under the body, for a cut or a first frame. */
     place(x, z, yaw, size) {
       const sx = cos(yaw), sz = -sin(yaw), fx = sin(yaw), fz = cos(yaw);
-      for (const f of this.feet) Object.assign(f, { x: x + (sx * WIDE * f.side + fx * TOE) * size, z: z + (sz * WIDE * f.side + fz * TOE) * size, yaw: yaw + f.side * 0.1, y: 0, roll: 0, down: true, k: 0, at: 0.5 });
+      for (const f of this.feet) Object.assign(f, { x: x + (sx * WIDE * f.side + fx * TOE) * size, z: z + (sz * WIDE * f.side + fz * TOE) * size, yaw: yaw + f.side * 0.1, y: 0, roll: 0, bend: 0, down: true, k: 0, at: 0.5 });
       this.vx = this.vz = this.ax = this.az = this.spun = 0;
       this.pyaw = yaw;
       this.walking = false;
@@ -26209,26 +26260,45 @@ void main() {
       f.fyaw = f.yaw;
       f.froll = f.roll;
     }
-    plant(f, x, z, yaw, force) {
-      f.x = x;
-      f.z = z;
-      f.yaw = yaw;
+    plant(f, force) {
       f.y = 0;
       f.down = true;
       f.at = 0;
-      this.s.y.v -= force * 0.55;
-      this.land?.({ x, z, side: f.side, force });
+      this.land?.({ x: f.x, z: f.z, side: f.side, force });
+    }
+    /** Mix the two recorded speeds on either side of this one. */
+    tune(u) {
+      let i = 0;
+      while (i < steps.length - 2 && u > steps[i + 1].u) i++;
+      const p = steps[i], q = steps[i + 1], t = clamp2((u - p.u) / (q.u - p.u), 0, 1.25), k = this.k;
+      for (let j = 0; j < k.length; j++) k[j] = (p.k[j] + (q.k[j] - p.k[j]) * t) * 1e-3;
+      this.a = lerp2(p.a, q.a, t);
+      this.b = lerp2(p.b, q.b, t);
+      this.h = lerp2(p.h, q.h, t);
+      this.bow = lerp2(p.lean, q.lean, t);
+      this.c = u < p.u ? p.c + (p.u - u) * 2.2 : max(1.35, lerp2(p.c, q.c, t));
+      this.tall = u * this.c / lerp2(p.u * p.c, q.u * q.c, t);
+    }
+    wave(w, b) {
+      const k = this.k;
+      let i = w[0], r = w[1] ? k[i++] : 0;
+      for (let j = 2; j < w.length; j++) {
+        const h = w[j];
+        r += k[i++] * b.c[h];
+        r += k[i++] * b.s[h];
+      }
+      return r;
     }
     /** speed is what the controls asked for. The rest is measured, so a wall really stops you. */
     update(dt, x, z, yaw, size, speed, air, heavy) {
       if (!(dt > 0)) return;
       dt = min(dt, 0.1);
       this.clock += dt;
-      const { feet, s } = this;
+      const { feet, s, beats } = this;
       const dx = x - this.px, dz = z - this.pz;
       if (!(hypot(dx, dz) < max(0.3, 15 * dt))) this.place(x, z, yaw, size);
       else {
-        const cap = (speed * 1.25 + 0.35) * dt, d = hypot(dx, dz), g = d > cap ? cap / d : 1, k = 1 - exp(-dt * 22), q = 1 - exp(-dt * 13), ux2 = this.vx, uz2 = this.vz;
+        const cap = (speed * 1.25 + 0.35) * dt, d = hypot(dx, dz), g = d > cap ? cap / d : 1, k = 1 - exp(-dt * 22), q = 1 - exp(-dt * 11), ux2 = this.vx, uz2 = this.vz;
         this.vx += (dx * g / dt - this.vx) * k;
         this.vz += (dz * g / dt - this.vz) * k;
         this.ax += ((this.vx - ux2) / dt - this.ax) * q;
@@ -26238,11 +26308,11 @@ void main() {
       this.px = x;
       this.pz = z;
       this.pyaw = yaw;
-      const fx = sin(yaw), fz = cos(yaw), sx = cos(yaw), sz = -sin(yaw), pace = hypot(this.vx, this.vz), v = pace / size;
+      const fx = sin(yaw), fz = cos(yaw), sx = cos(yaw), sz = -sin(yaw), pace = hypot(this.vx, this.vz), v = pace / size, u = v / pace0;
       const push = (this.ax * fx + this.az * fz) / size, shove = (this.ax * sx + this.az * sz) / size;
-      const m = this.move = smoothstep2(v, 0.1, 0.95), r = this.run = smoothstep2(v, 2.5, 5.4), stay = read(duty, v), stride = read(travel, v) * (1 - 0.14 * heavy);
-      const ux = pace > 0.01 ? this.vx / pace : fx, uz = pace > 0.01 ? this.vz / pace : fz;
-      const off = lerp2(0.6, 0.96, r) * m, strike = lerp2(-0.36, -0.06, r) * m;
+      this.tune(u);
+      const m = this.move = smoothstep2(v, 0.08, 0.7), r = this.run = smoothstep2(u, 0.7, 0.96), { a, b, tall } = this;
+      const ux = pace > 0.2 ? this.vx / pace : fx, uz = pace > 0.2 ? this.vz / pace : fz;
       if (air) {
         this.up = true;
         this.walking = false;
@@ -26252,64 +26322,111 @@ void main() {
         this.place(x, z, yaw, size);
         this.vx = vx;
         this.vz = vz;
-        s.y.v -= 1.9;
+        s.dip.v -= 2.1;
         for (const f of feet) this.land?.({ x: f.x, z: f.z, side: f.side, force: 0.75 });
       }
       if (!air) {
-        if (!this.walking && v > 0.26) {
+        if (!this.walking && v > 0.24) {
           const back = feet.map((f) => (f.x - x) * ux + (f.z - z) * uz + (f.down ? 0 : -9)), i = back[0] <= back[1] ? 0 : 1;
           this.walking = true;
-          this.phase = (stay + (feet[i].down ? 0 : (1 - stay) * feet[i].k) + 1 - i * 0.5) % 1;
+          this.phase = (b + (i ? 0 : 0.5)) % 1;
         } else if (this.walking && v < 0.14) {
           this.walking = false;
           for (const f of feet) if (!f.down) {
-            f.dur = 0.21;
+            f.dur = 0.24;
             f.high = 0.05;
+            this.raise(f);
           }
         }
       }
-      let phaseLeft = 1;
       if (this.walking && !air) {
-        const cycle = clamp2(stride / (max(v, 0.05) * stay), 0.33, 1.02);
         let hurry = 1;
         for (const f of feet) if (f.down) {
-          const late = -((f.x - x) * ux + (f.z - z) * uz) / size - stride * 0.5 - 0.05;
-          if (late > 0) hurry = max(hurry, 1 + late * 8);
+          const late = -((f.x - x) * ux + (f.z - z) * uz) / size - 0.52 * max(0.7, tall) - 0.12 * r;
+          if (late > 0) hurry = max(hurry, 1 + late * 7);
         }
-        this.phase = (this.phase + dt / cycle * hurry) % 1;
+        this.phase = (this.phase + dt / (this.c * time0) * hurry) % 1;
+      }
+      beats[1].set(this.phase);
+      beats[0].set(this.phase + 0.5);
+      const top = (this.h + this.wave(at.py, beats[1]) * tall) * LEN;
+      if (this.walking && !air) {
         feet.forEach((f, i) => {
-          const p = (this.phase + i * 0.5) % 1, left = p < stay ? 0 : (1 - p) * cycle, ty = yaw + this.spun * left * 0.75 + f.side * 0.1 * (1 - r);
-          const wide = lerp2(WIDE, 0.064, m) * f.side * size, far = (stride * 0.5 + lerp2(0.055, 5e-3, r)) * size, tx = x + this.vx * left + ux * far + cos(ty) * wide, tz = z + this.vz * left + uz * far - sin(ty) * wide;
-          if (p < stay) {
-            if (!f.down) this.plant(f, tx, tz, ty, lerp2(0.3, 0.95, r) * lerp2(0.5, 1, m) * (1 + 0.35 * heavy));
-            f.at = p / stay;
-          } else {
-            if (f.down) this.raise(f);
-            const k = f.k = (p - stay) / (1 - stay), e = k * k * (3 - 2 * k);
-            phaseLeft = min(phaseLeft, 1 - p);
-            f.x = lerp2(f.fx, tx, e);
-            f.z = lerp2(f.fz, tz, e);
-            f.yaw = f.fyaw + wrap(ty - f.fyaw) * e;
-            const tuck = sin(pi * min(1, k / 0.74));
-            f.y = lerp2(0.055, 0.15, r) * clamp2(v / 1.2, 0.4, 1) * sin(pi * Math.pow(k, 0.82)) + r * 0.17 * tuck * tuck;
-            f.roll = lerp2(f.froll, strike, smoothstep2(k, 0.22, 0.94)) + r * 0.62 * tuck;
+          const p = (this.phase + (i ? 0 : 0.5)) % 1, down = p >= a && p < b, w = beats[i], roll = this.wave(at.roll, w);
+          const tip = down ? roll * clamp2((abs(roll) - 0.05) / 0.12, 0, 1) : roll, ty = yaw + f.side * lerp2(0.11, 0.03, r) + this.spun * 0.05;
+          if (down) {
+            if (!f.down) this.plant(f, lerp2(0.26, 0.95, r) * lerp2(0.5, 1, m) * (1 + 0.35 * heavy));
+            f.at = (p - a) / (b - a);
+            let lift = tip;
+            const back = ((f.x - x) * ux + (f.z - z) * uz) / size;
+            if (back < 0 && tip >= 0) {
+              let lo = tip, hi = 1.15;
+              const fits = (q4) => {
+                ankle(q4, joint);
+                return hypot(back + joint.z, top - joint.y) <= 0.985 * LEG;
+              };
+              if (!fits(lo)) {
+                for (let n = 0; n < 7; n++) {
+                  const q4 = (lo + hi) / 2;
+                  if (fits(q4)) hi = q4;
+                  else lo = q4;
+                }
+                lift = hi;
+              }
+            }
+            f.roll += (lift - f.roll) * (1 - exp(-dt * 60));
+            f.bend = max(0, f.roll);
+            return;
           }
-          if (f.down) f.roll = f.at < 0.17 ? strike * (1 - f.at / 0.17) : off * Math.pow(max(0, (f.at - 0.54) / 0.46), 1.5);
+          ankle(tip, joint);
+          const wide = lerp2(f.side * this.wave(at.ax, w) * LEN, f.side * WIDE, (1 - m) * 0.6) * size, along = this.wave(at.az, w) * tall * LEN * size;
+          const gx = x + ux * along + sx * wide, gz = z + uz * along + sz * wide, gy = max(0, this.wave(at.clr, w) * LEN * lerp2(0.55, 1, m)) + joint.y;
+          if (f.down) {
+            this.raise(f);
+            ankle(f.roll, joint);
+            f.ex = f.x + sin(f.yaw) * joint.z * size - gx;
+            f.ez = f.z + cos(f.yaw) * joint.z * size - gz;
+            f.ey = joint.y - gy;
+            f.froll = f.roll;
+            f.at = tip;
+            f.fyaw = wrap(f.yaw - ty);
+          }
+          const k = f.k = ((p < b ? p + 1 : p) - b) / (1 - b + a), e = 1 - smoothstep2(k, 0, 0.85), q = 1 - smoothstep2(k, 0, 0.45);
+          let qx = gx + f.ex * e, qz = gz + f.ez * e, qy = gy + f.ey * q;
+          f.yaw = ty + f.fyaw * e;
+          f.roll = clamp2(tip + (f.froll - f.at) * q, min(tip, f.froll), max(tip, f.froll));
+          const far = ((qx - x) * ux + (qz - z) * uz) / size;
+          let got = far;
+          if (far > 0) got = min(far, sqrt(max(0.01, (0.985 * LEG) ** 2 - (top - qy) ** 2)));
+          else if (-far > 0.44) got = -0.44 - 0.17 * (1 - exp((0.44 + far) / 0.17));
+          qx += ux * (got - far) * size;
+          qz += uz * (got - far) * size;
+          if (got < 0) {
+            const R = LEG * lerp2(0.985, 0.955, smoothstep2(k, 0, 0.2));
+            qy = max(qy, top - sqrt(R * R - got * got));
+          }
+          ankle(f.roll, joint);
+          f.x = qx - sin(f.yaw) * joint.z * size;
+          f.z = qz - cos(f.yaw) * joint.z * size;
+          f.y = max(0, qy - joint.y);
+          f.bend = max(0, f.roll) * (1 - smoothstep2(k, 0, 0.3));
         });
       } else if (!air) {
         const wants = feet.map((f) => {
-          const tx = x + (sx * WIDE * f.side + fx * TOE) * size, tz = z + (sz * WIDE * f.side + fz * TOE) * size, ty = yaw + f.side * 0.1, d = hypot(f.x - tx, f.z - tz) / size, a = abs(wrap(ty - f.yaw));
-          return { tx, tz, ty, d, a, bad: d + a * 0.24 };
+          const lead = TOE + clamp2(((f.down ? f.x : f.fx) - x) * fx / size + ((f.down ? f.z : f.fz) - z) * fz / size - TOE, -0.07, 0.1);
+          const tx = x + (sx * WIDE * f.side + fx * lead) * size, tz = z + (sz * WIDE * f.side + fz * lead) * size, ty = yaw + f.side * 0.1, d = hypot(f.x - tx, f.z - tz) / size, q = abs(wrap(ty - f.yaw));
+          return { tx, tz, ty, d, q, bad: d + q * 0.24 };
         });
         feet.forEach((f, i) => {
           const w = wants[i], o = 1 - i;
           if (f.down) {
             f.at = 0.5;
-            f.roll *= exp(-dt * 16);
-            if (feet[o].down && (w.d > 0.07 || w.a > 0.4) && w.bad >= wants[o].bad) {
+            f.roll *= exp(-dt * 14);
+            f.bend = max(0, f.roll);
+            if (feet[o].down && (w.d > 0.07 || w.q > 0.4) && w.bad >= wants[o].bad) {
               this.raise(f);
-              f.dur = 0.18 + 0.14 * min(1, w.d / 0.45);
-              f.high = 0.03 + 0.1 * min(1, w.d / 0.45);
+              f.dur = 0.22 + 0.16 * min(1, w.d / 0.45);
+              f.high = 0.025 + 0.08 * min(1, w.d / 0.45);
             }
           } else {
             f.k = min(1, f.k + dt / f.dur);
@@ -26318,66 +26435,66 @@ void main() {
             f.z = lerp2(f.fz, w.tz, e);
             f.yaw = f.fyaw + wrap(w.ty - f.fyaw) * e;
             f.y = max(f.y * (1 - k), f.high * sin(pi * k));
-            f.roll = lerp2(f.froll, 0, smoothstep2(k, 0.1, 0.9)) + 0.28 * sin(pi * k);
+            f.roll = lerp2(f.froll, 0, smoothstep2(k, 0.1, 0.9)) + 0.3 * sin(pi * k);
+            f.bend *= exp(-dt * 14);
             if (k >= 1) {
+              f.x = w.tx;
+              f.z = w.tz;
+              f.yaw = w.ty;
               f.roll = 0;
-              this.plant(f, w.tx, w.tz, w.ty, 0.22);
+              this.plant(f, 0.22);
             }
           }
         });
       }
-      if (this.walking && v > 2.8 && push < -15 && this.clock > this.skidAt) {
+      if (this.walking && v > 2.8 && push < -11 && this.clock > this.skidAt) {
         this.skidAt = this.clock + 0.7;
         const f = feet.find((q) => q.down) ?? feet[0];
         this.land?.({ x: f.x, z: f.z, side: f.side, force: 1, skid: true });
       }
-      let weight = 0, lean = 0, limit = 9, held = -1;
-      feet.forEach((f, i) => {
+      let limit = 9;
+      for (const f of feet) {
         f.lx = ((f.x - x) * sx + (f.z - z) * sz) / size;
         f.lz = ((f.x - x) * fx + (f.z - z) * fz) / size;
-        f.load = !f.down ? 0 : this.walking ? smoothstep2(f.at, 0, 0.24) * (1 - smoothstep2(f.at, 0.78, 1)) + 0.03 : 1;
-        weight += f.load;
-        lean += f.load * f.lx;
-        if (f.down) {
+        f.load = f.down ? 1 : 0;
+        if (f.down && !air) {
           ankle(f.roll, joint);
-          const d = hypot(f.lz + joint.z, f.lx - f.side * 0.098);
-          limit = min(limit, joint.y + sqrt(max(0.05, LEG * LEG - d * d)) + KNEE);
-          if (this.walking) held = i;
+          const d = hypot(f.lz + joint.z - this.hip.z, f.lx - f.side * 0.098 - this.hip.x);
+          limit = min(limit, joint.y + sqrt(max(0.05, LEG * LEG - d * d)) + HIP);
         }
-      });
+      }
       if (!this.walking && this.clock > this.rest.next) {
         this.rest.side *= -1;
         this.rest.next = this.clock + 3.2 + Math.random() * 4.5;
       }
-      limit = max(limit, 0.63);
-      const both2 = weight || 1, hang = 1 - smoothstep2(stay, 0.34, 0.5), idle = 1 - m;
-      let bounce = 0;
-      if (this.walking && hang > 0) {
-        const gap = 0.5 - stay;
-        if (held >= 0) bounce = -lerp2(0.04, 0.066, r) * sin(pi * feet[held].at) * hang;
-        else if (gap > 0) {
-          const q = clamp2(1 - phaseLeft / gap, 0, 1);
-          bounce = lerp2(0.026, 0.058, r) * 4 * q * (1 - q) * hang;
-        }
+      const idle = 1 - m, B = beats[1], go = this.walking ? m : 0, h = this.hip, brake = clamp2(-push * 34e-4, 0, 0.075) * m;
+      h.y = max(0.6, min(lerp2(STAND, HIP + top, go) - 0.018 * heavy - brake + s.dip.to(0, dt), limit + 4e-3));
+      h.x = this.wave(at.px, B) * LEN * go + s.x.to(idle * this.rest.side * 0.034, dt);
+      h.z = this.wave(at.pz, B) * LEN * go + s.z.to(clamp2(push * 36e-4, -0.055, 0.05), dt);
+      h.yaw = this.wave(at.pyaw, B) * go;
+      h.roll = this.wave(at.proll, B) * go + s.roll.to(idle * this.rest.side * 0.045, dt);
+      const t = this.chest;
+      t.yaw = this.wave(at.tyaw, B) * go;
+      t.roll = this.wave(at.troll, B) * go;
+      t.side = this.wave(at.tside, B) * go;
+      this.lean = s.lean.to(this.bow * go + clamp2(push * 0.022, -0.26, 0.3) - 0.085 * heavy, dt) + this.wave(at.lean, B) * go;
+      this.bank = s.bank.to(clamp2(-shove * 0.03, -0.26, 0.26), dt);
+      for (const i of [0, 1]) {
+        const w = beats[i], g = this.hang[i], o = feet[i].side, late = s.arms[i].to(clamp2(-push * 0.016, -0.22, 0.34), dt) * go;
+        g.ex = this.wave(at.ex, w) * o;
+        g.ey = this.wave(at.ey, w);
+        g.ez = this.wave(at.ez, w) + late * 0.5;
+        g.wx = this.wave(at.wx, w) * o;
+        g.wy = this.wave(at.wy, w);
+        g.wz = this.wave(at.wz, w) + late;
       }
-      const stand = 0.853 - 0.022 * m - 0.026 * r - 0.018 * heavy - clamp2(-push * 32e-4, 0, 0.062) * m, goal = min(stand + bounce, limit), h = this.hip;
-      h.y = min(s.y.to(goal, dt), limit + 0.01);
-      h.x = s.x.to(m * (lean / both2) * lerp2(0.62, 0.26, r) + idle * this.rest.side * 0.03, dt);
-      h.z = s.z.to(clamp2(push * 42e-4, -0.055, 0.05), dt);
-      const apart = clamp2((feet[1].lz - feet[0].lz) / 0.8, -1, 1);
-      h.yaw = s.yaw.to(-apart * lerp2(0.16, 0.27, r) * m, dt);
-      h.roll = s.roll.to((feet[1].load - feet[0].load) / both2 * 0.06 * m + idle * this.rest.side * 0.038, dt);
-      this.twist = s.twist.to(apart * lerp2(0.34, 0.62, r) * m, dt);
-      this.lean = s.lean.to(0.035 * m + 0.125 * r + clamp2(push * 0.03, -0.32, 0.36) - 0.085 * heavy, dt);
-      this.bank = s.bank.to(clamp2(-shove * 0.028, -0.24, 0.24), dt);
-      for (const i of [0, 1]) this.arms[i] = s.arms[i].to(clamp2((feet[1 - i].lz - 0.06) / 0.42, -1.1, 1.1) * lerp2(0.46, 1, r) * m + clamp2(-push * 0.026, -0.34, 0.55), dt);
     }
     /** The ankle a boot needs, measured from the body, and which way the toes point. */
     reach(i, yaw) {
       const f = this.feet[i];
       ankle(f.roll, joint);
       const a = wrap(f.yaw - yaw);
-      return { x: f.lx + sin(a) * joint.z, y: f.y + joint.y, z: f.lz + cos(a) * joint.z, yaw: a, roll: f.roll };
+      return { x: f.lx + sin(a) * joint.z, y: f.y + joint.y, z: f.lz + cos(a) * joint.z, yaw: a, roll: f.roll, bend: f.bend };
     }
   };
 
@@ -26597,10 +26714,10 @@ void main() {
       this.cell = null;
       this.prints = [];
       const list = [];
-      for (const [name, parent, at] of kit().head.bones) {
+      for (const [name, parent, at2] of kit().head.bones) {
         const b = new Bone();
         b.name = name;
-        const here = new Vector3(...at);
+        const here = new Vector3(...at2);
         this.rest[name] = here;
         if (parent >= 0) {
           const up = list[parent];
@@ -26612,6 +26729,15 @@ void main() {
         }
         list.push(b);
         this.bone[name] = b;
+      }
+      for (const [n, s] of [["L", 1], ["R", -1]]) {
+        const b = new Bone(), here = new Vector3(s * 0.118, 0.03, 0.103);
+        b.name = "toe" + n;
+        this.rest[b.name] = here;
+        b.position.copy(here).sub(this.rest["foot" + n]);
+        this.bone["foot" + n].add(b);
+        list.push(b);
+        this.bone[b.name] = b;
       }
       this.mesh = new SkinnedMesh(assemble(style.parts, style.colors, style.far), material());
       this.root.add(this.mesh);
@@ -26806,16 +26932,16 @@ void main() {
       this.root.updateWorldMatrix(true, false);
       const e = this.root.matrixWorld.elements, yaw = Math.atan2(e[8], e[10]), g = this.gait;
       g.update(dt, e[12], e[14], yaw, Math.max(0.5, Math.hypot(e[0], e[2])), speed, air >= 0, f.carry);
-      const m = g.move, r = g.run, h = g.hip, breathe = Math.sin(t * 2.1);
+      const m = g.move, r = g.run, h = g.hip, c = g.chest, breathe = Math.sin(t * 2.1), lean = g.lean * 1.15;
       const low = this.squat;
-      b.hips.position.set(h.x, h.y + breathe * 25e-4 - 0.3 * f.kneel - 0.23 * low, h.z - 0.05 * low);
-      b.hips.rotation.set(g.lean * 0.3, h.yaw, h.roll + g.bank * 0.4, "YXZ");
-      b.spine.rotation.set(g.lean * 0.42 + 0.3 * f.kneel + 0.42 * low + breathe * 6e-3, g.twist * 0.42, -h.roll * 0.9 + g.bank * 0.35);
-      b.chest.rotation.set(g.lean * 0.28 - breathe * 0.012, g.twist * 0.58, -h.roll * 0.45 + g.bank * 0.25);
+      b.hips.position.set(h.x, h.y + breathe * 25e-4 * (1 - m) - 0.3 * f.kneel - 0.23 * low, h.z - 0.05 * low);
+      b.hips.rotation.set(lean * 0.3, h.yaw, h.roll + g.bank * 0.45, "YXZ");
+      b.spine.rotation.set(lean * 0.48 + 0.3 * f.kneel + 0.42 * low + breathe * 6e-3, (c.yaw - h.yaw) * 0.45, -c.side - h.roll + g.bank * 0.3, "YXZ");
+      b.chest.rotation.set(lean * 0.22 - breathe * 0.012, (c.yaw - h.yaw) * 0.55, c.roll + c.side + g.bank * 0.2, "YXZ");
       this.lookAt(dt, 0);
-      b.head.rotation.x -= g.lean * 0.78 + (h.y - 0.85) * 0.5 - 0.1 * f.kneel + 0.34 * low;
-      b.head.rotation.y -= (h.yaw + g.twist) * 0.86;
-      b.head.rotation.z -= g.bank * 0.6;
+      b.head.rotation.x -= lean * 0.86 - 0.1 * f.kneel + 0.34 * low;
+      b.head.rotation.y -= c.yaw * 0.8;
+      b.head.rotation.z -= g.bank * 0.75 + c.roll * 0.8;
       this.legs.forEach((leg, i) => {
         const s = leg.side, q = g.reach(i, yaw), goal = new Vector3(q.x, q.y, q.z);
         let roll = q.roll, turn = q.yaw;
@@ -26833,10 +26959,17 @@ void main() {
         }
         q3.setFromEuler(euler.set(roll, turn, 0, "YXZ"));
         this.reach(leg, goal, new Vector3(s * 0.1 + Math.sin(turn) * 0.6, 0.05, 1), q3.clone());
+        b[s > 0 ? "toeL" : "toeR"].rotation.x = -Math.min(1.1, lerp3(q.bend, i ? 0 : 1.15, f.kneel)) * (1 - f.air);
       });
       this.arms.forEach((a, i) => {
-        const swing = g.arms[i];
-        this.arm(i, swing + 0.03 * breathe * (1 - m) - 0.1 * r, 0.075 + 0.05 * r + 0.012 * breathe + Math.abs(g.bank) * 0.5, 0.16 + lerp3(0.14, 1.36, r) * m + Math.max(0, swing) * 0.3, 0, 0.06);
+        this.arm(i, 0.03 * breathe * (1 - m), 0.085 + 0.012 * breathe + Math.abs(g.bank) * 0.4, 0.2, 0, 0.06);
+        if (m > 0.01) {
+          const w = g.hang[i], k = a.la + a.lb, from = this.at(a.upper, new Vector3()), u = a.upper.quaternion.clone(), l = a.lower.quaternion.clone(), out = a.side * (0.035 + 0.02 * r);
+          this.reach(a, new Vector3(from.x + w.wx * k + out, from.y + w.wy * k, from.z + w.wz * k), new Vector3(w.ex + out, w.ey, w.ez));
+          a.upper.quaternion.slerp(u, 1 - m);
+          a.lower.quaternion.slerp(l, 1 - m);
+          a.end.quaternion.multiply(q1.setFromEuler(euler.set(-0.1 * r, 0, -a.side * (0.2 - 0.08 * r) * m)));
+        }
         if (f.air > 0.02) this.arm(i, 0.35, 0.62 + 0.3 * Math.sin(pi2 * clamp3(air, 0, 1)), 0.55, 0, 0, f.air * 0.85);
         if (f.carry > 0.01) this.armTo(i, a.side * 0.155, 1.075 + (h.y - 0.85), 0.33, f.carry, 0.9);
         if (low > 0.01) this.arm(i, -0.95, 0.22, 0.3, 0, 0, low);
@@ -27070,6 +27203,114 @@ void main() {
     }
   };
 
+  // ../shaffercon/site/app/games/day-shift/crew/walk.ts
+  var { hypot: hypot2, sin: sin2, cos: cos2, atan2: atan22, abs: abs2, min: min2, max: max2, exp: exp2, ceil, sign } = Math;
+  var wrap2 = (a) => atan22(sin2(a), cos2(a));
+  var hit = { d: 9, nx: 0, nz: 1 };
+  var Walker = class {
+    constructor(r = 0.3) {
+      this.r = r;
+      this.x = 0;
+      this.z = 0;
+      this.vx = 0;
+      this.vz = 0;
+      this.yaw = 0;
+      /** How fast you are really getting anywhere. */
+      this.speed = 0;
+      /** Seconds spent leaning on something that will not move. */
+      this.stuck = 0;
+      /** True while the boots are sliding to turn around. */
+      this.skid = false;
+    }
+    stop() {
+      this.vx = this.vz = this.speed = this.stuck = 0;
+      this.skid = false;
+    }
+    place(x, z, yaw = this.yaw) {
+      this.x = x;
+      this.z = z;
+      this.yaw = yaw;
+      this.stop();
+    }
+    /** `dx,dz` is where to, `pace` is how fast, `grip` below 1 is heavy or slippery. */
+    step(dt, dx, dz, pace, solid, others = [], grip = 1) {
+      if (!(dt > 0)) return;
+      const n = hypot2(dx, dz), want = n > 1e-4 ? pace : 0;
+      let v = hypot2(this.vx, this.vz);
+      if (want) {
+        dx /= n;
+        dz /= n;
+        const to = atan22(dx, dz);
+        let way = v > 0.25 ? atan22(this.vx, this.vz) : to;
+        const off = wrap2(to - way);
+        if (v > 2.2 && abs2(off) > 2 || this.skid && v > 0.7 && abs2(off) > 1.2) {
+          this.skid = true;
+          v = max2(0, v - (30 + v * 3) * grip * dt);
+        } else {
+          this.skid = false;
+          const turn = (v < 2 ? 20 : max2(9.5, 17 - v * 0.95)) * grip * dt, q = abs2(off) <= turn ? off : sign(off) * turn;
+          way += q;
+          const face = v < 1.2 ? max2(0.3, cos2(wrap2(way - this.yaw))) : 1, goal = want * (1 - 0.22 * min2(1, abs2(off) / 1.6)) * face;
+          v = v < goal ? min2(goal, v + (19 + goal * 1.6) * grip * dt) : max2(goal, v - 26 * grip * dt);
+        }
+        this.vx = sin2(way) * v;
+        this.vz = cos2(way) * v;
+      } else {
+        this.skid = false;
+        const w = max2(0, v - (17 + v * 2.6) * grip * dt);
+        if (v) {
+          this.vx *= w / v;
+          this.vz *= w / v;
+        }
+        v = w;
+      }
+      if (v > 0.05 || want) {
+        const to = v > 0.35 ? atan22(this.vx, this.vz) : atan22(dx, dz), q = wrap2(to - this.yaw);
+        this.yaw = wrap2(this.yaw + q * (1 - exp2(-dt * (this.skid ? 5 : v < 1.5 ? 15 : 13))));
+      }
+      const ox = this.x, oz = this.z, far = v * dt, steps2 = max2(1, ceil(far / (this.r * 0.45))), h = dt / steps2;
+      for (let i = 0; i < steps2; i++) {
+        this.x += this.vx * h;
+        this.z += this.vz * h;
+        for (const o of others) {
+          const ax = this.x - o.x, az = this.z - o.z, d = hypot2(ax, az), gap = this.r + o.r - d;
+          if (gap <= 0) continue;
+          const ux = d > 0.01 ? ax / d : sin2(this.yaw + 1.57), uz = d > 0.01 ? az / d : cos2(this.yaw + 1.57);
+          o.push(-ux * gap * 0.8, -uz * gap * 0.8);
+          this.x += ux * gap * 0.3;
+          this.z += uz * gap * 0.3;
+        }
+        for (let k = 0; k < 4; k++) {
+          solid(this.x, this.z, hit);
+          if (hit.d >= this.r) break;
+          const { nx, nz } = hit, out = this.r - hit.d;
+          this.x += nx * out;
+          this.z += nz * out;
+          const into = this.vx * nx + this.vz * nz;
+          if (into >= 0) continue;
+          this.vx -= nx * into;
+          this.vz -= nz * into;
+          const slide = hypot2(this.vx, this.vz), keep = v * (slide > v * 0.34 ? 0.9 : 0);
+          if (slide > 0.01 && slide < keep) {
+            this.vx *= keep / slide;
+            this.vz *= keep / slide;
+          }
+        }
+      }
+      const got = hypot2(this.x - ox, this.z - oz) / dt;
+      this.speed = want || v > 0.05 ? got : 0;
+      this.stuck = want && got < want * 0.18 ? this.stuck + dt : 0;
+      if (this.stuck > 0.12) {
+        const w = hypot2(this.vx, this.vz);
+        if (w > 0.6) {
+          this.vx *= 0.6 / w;
+          this.vz *= 0.6 / w;
+        }
+      }
+      if (!want && this.speed < 0.04) this.stop();
+    }
+  };
+
   // ../shaffercon/site/app/games/day-shift/crew/looks.ts
   var both = (...n) => n.flatMap((x) => [x + "L", x + "R"]);
   var faceParts = ["head", ...both("eye", "iris", "pupil", "glint", "lid", "brow"), "mouth", "teeth", "tongue", "smile"];
@@ -27097,7 +27338,7 @@ void main() {
       hat: ["hat_beanie"],
       skate: true
     },
-    { id: "night", name: "Night crew", how: "Reach Journey level", parts: work, colors: { shirt: 2763825, vest: 14282298, pants: 2369067, stripe: 16053994, glove: 3356220, boot: 3354670, belt: 3814706, hat: 15987957 }, hat: lamp },
+    { id: "night", name: "Night crew", how: "Reach Journey level", parts: work, colors: { shirt: 2763825, vest: 14282298, pants: 2369067, stripe: 16053994, glove: 3356220, boot: 3354670, belt: 3814706, hat: 14737888 }, hat: lamp },
     {
       id: "aloha",
       name: "Friday shirt",
@@ -27111,7 +27352,7 @@ void main() {
       name: "Contractor",
       how: "Pass the C-10 exam",
       parts: ["shirt", "collar", ...both("sleeve", "cuff", "bare"), "tie", "pants", "belt", "buckle", ...both("hand", "boot", "sole"), "watch"],
-      colors: { shirt: 16053490, pants: 2764083, accent: 2850749, boot: 3024418, hat: 16777215 },
+      colors: { shirt: 16053490, pants: 2764083, accent: 2850749, boot: 3024418, hat: 14934490 },
       hat: lamp
     },
     {
@@ -27122,11 +27363,11 @@ void main() {
       colors: { shirt: 16743340, trim: 16769914, pants: 15986662, belt: 7031340, metal: 16762414, boot: 8014378, hat: 16743340 },
       hat: lamp
     },
-    { id: "block", name: "Block captain", how: "Help all 12 people on the street", parts: work, colors: { shirt: 2850749, vest: 16777215, stripe: 2850749, pants: 2369067, hat: 16777215, glove: 2850749, boot: 3354670, belt: 3814706 }, hat: lamp },
+    { id: "block", name: "Block captain", how: "Help all 12 people on the street", parts: work, colors: { shirt: 2850749, vest: 16777215, stripe: 2850749, pants: 2369067, hat: 14934490, glove: 2850749, boot: 3354670, belt: 3814706 }, hat: lamp },
     { id: "legend", name: "Solid gold", how: "Become an LA Legend", parts: work, colors: { shirt: 16774096, vest: 15247644, stripe: 16776166, pants: 3878684, hat: 16762414, glove: 15247644, boot: 12090648, belt: 7031320 }, hat: lamp }
   ];
   var outfitOf = (id) => outfits.find((o) => o.id === id) ?? outfits[0];
-  var rankHats = [16761372, 2850749, 16119543, 2303531, 16762414];
+  var rankHats = [16761372, 2850749, 14935007, 2303531, 16762414];
   function dress(m, rank = 0, board = false) {
     const o = outfitOf(m.outfit), hat = board && !o.skate ? ["hat_beanie"] : o.hat ?? [];
     const colors = { ...o.colors, skin: skins2[m.skin] ?? skins2[2], hair: hairs[m.hair] ?? hairs[1] };
@@ -27149,7 +27390,7 @@ void main() {
     kai: { parts: ["hair_quiff", "specs", ...base, "watch"], colors: { skin: 14921863, hair: 1579036, shirt: 2850749, pants: 2763827, boot: 16118248 }, height: 1 },
     sam: { parts: ["hair_crop", "shirt", "collar", ...both("long", "hand", "shoe", "shoesole"), "tie", "pants"], colors: { skin: 5648674, hair: 1314831, shirt: 16053490, pants: 3224636, accent: 2850749, boot: 2892576 }, height: 1.05 },
     larry: { parts: ["hair_quiff", "shades", "tash", "belly", "collar", ...both("short", "barearm", "hand", "boot", "sole"), "pants", "belt", "buckle", "watch"], colors: { skin: 15117184, hair: 14725194, shirt: 16743340, trim: 16769914, pants: 15986662, belt: 7031340, metal: 16762414, boot: 8014378 }, height: 1.04 },
-    pell: { parts: ["hair_crop", "specs", "tash", "shirt", "collar", ...both("long", "hand", "shoe", "shoesole"), "tie", "pants", "belt", "hat_hard"], colors: { skin: 15778972, hair: 7828332, hat: 16777215, shirt: 14673642, pants: 6117968, accent: 8004656, boot: 3352863 }, height: 1.07 },
+    pell: { parts: ["hair_crop", "specs", "tash", "shirt", "collar", ...both("long", "hand", "shoe", "shoesole"), "tie", "pants", "belt", "hat_hard"], colors: { skin: 15778972, hair: 7828332, hat: 14934490, shirt: 14673642, pants: 6117968, accent: 8004656, boot: 3352863 }, height: 1.07 },
     tala: { parts: ["hair_long", "hat_hard", "shirt", "collar", ...both("sleeve", "cuff", "bare", "glove", "boot", "sole"), "vest", "stripe", "pants", "belt", "buckle", "pouches", "handles"], colors: { skin: 13077082, hair: 1774610, hat: 2850749, shirt: 3817808, pants: 2962496 }, height: 0.95 },
     bix: { parts: ["hair_curls", "hat_hard", "shirt", "collar", ...both("short", "barearm", "glove", "boot", "sole"), "vest", "stripe", "pants", "belt", "buckle", "pouches", "handles2"], colors: { skin: 15251600, hair: 12075820, hat: 16761372, shirt: 4173436, pants: 4869980 }, height: 1.06 },
     marisol: { parts: ["hair_long", ...base.filter((p) => p !== "pants"), "skirt", "legs"], colors: { skin: 13077082, hair: 2759446, shirt: 16107596, pants: 3112858, boot: 15986662 }, height: 0.95 },
@@ -27210,23 +27451,27 @@ void main() {
     const p = new Person(dress(me()));
     sc.add(p.root);
     if (o.act) p.play(o.act);
+    const L = new Walker();
+    L.place(0, 0, Math.PI / 2);
     let x = 0, z = 0, vx = 0, vz = 0, yaw = Math.PI / 2, t = 0, shots = 0;
-    const dt = 1 / 60, steps = [];
-    let worst = 0, late = 0;
+    const dt = 1 / 60, steps2 = [];
+    let worst = 0, late = 0, where = "";
+    const heads = [], missed = {};
     const last = [null, null];
     const notes = [];
-    p.gait.land = (l) => steps.push(t.toFixed(2) + (l.skid ? " SKID" : l.side > 0 ? " L " : " R ") + l.force.toFixed(2));
+    p.gait.land = (l) => steps2.push(t.toFixed(2) + (l.skid ? " SKID" : l.side > 0 ? " L " : " R ") + l.force.toFixed(2));
     const every = (o.to - o.from) / Math.max(1, n - 1);
     while (t < o.to + 0.01) {
-      const want = [...o.plan].reverse().find((q) => q[0] <= t), wx = want[1] - vx, wz = want[2] - vz, d = Math.hypot(wx, wz), grip = (want[1] || want[2] ? o.grip ?? 14 : o.brake ?? 19) * dt, k = d > grip ? grip / d : 1;
-      vx += wx * k;
-      vz += wz * k;
-      x += vx * dt;
-      z += vz * dt;
-      if (want[1] || want[2]) {
-        const a = Math.atan2(want[1], want[2]), q = Math.atan2(Math.sin(a - yaw), Math.cos(a - yaw)), lim = (o.turnRate ?? 10) * dt;
-        yaw += Math.max(-lim, Math.min(lim, q));
-      }
+      const want = [...o.plan].reverse().find((q) => q[0] <= t);
+      L.step(dt, want[1], want[2], Math.hypot(want[1], want[2]), (x2, z2, o2) => {
+        o2.d = 9;
+        return o2;
+      }, [], o.grip ?? 1);
+      x = L.x;
+      z = L.z;
+      vx = L.vx;
+      vz = L.vz;
+      yaw = L.yaw;
       const j = o.jump !== void 0 && t >= o.jump && t < o.jump + 0.62 ? (t - o.jump) / 0.62 : -1;
       p.root.position.set(x, j >= 0 ? 1.27 * Math.sin(Math.PI * j) : 0, z);
       p.root.rotation.y = yaw;
@@ -27239,8 +27484,16 @@ void main() {
           worst = Math.max(worst, s / dt);
         }
         last[i] = f.down && f.at > 0.2 && f.at < 0.52 ? w2 : null;
-        const q = p.gait.reach(i, yaw), goal = new Vector3(q.x, q.y, q.z), at = p.at(b, new Vector3());
-        late = Math.max(late, j < 0 ? goal.distanceTo(at) : 0);
+        const q = p.gait.reach(i, yaw), goal = new Vector3(q.x, q.y, q.z), at2 = p.at(b, new Vector3());
+        const q0 = j < 0 ? goal.distanceTo(at2) : 0;
+        if (t > 0.9) {
+          if (q0 > late) {
+            late = q0;
+            where = [t.toFixed(2), i, f.down ? 1 : 0, (f.down ? f.at : f.k).toFixed(2), q.z.toFixed(2), q.y.toFixed(2), p.gait.hip.y.toFixed(3)].join(" ");
+          }
+          heads.push(p.gait.hip.y);
+          if (q0 > 0.01) missed[(f.down ? "d" : "u") + ((f.down ? f.at : f.k) * 10 | 0)] = Math.max(missed[(f.down ? "d" : "u") + ((f.down ? f.at : f.k) * 10 | 0)] ?? 0, +q0.toFixed(3));
+        }
       });
       t += dt;
       if (t >= o.from + shots * every && shots < n) {
@@ -27260,7 +27513,7 @@ void main() {
         shots++;
       }
     }
-    return { steps: steps.join(" | "), slide: +worst.toFixed(3), miss: +late.toFixed(3) };
+    return { steps: steps2.join(" | "), slide: +worst.toFixed(3), miss: +late.toFixed(3), where, missed: JSON.stringify(missed), bob: +(Math.max(...heads) - Math.min(...heads)).toFixed(3) };
   };
 })();
 /*! Bundled license information:
