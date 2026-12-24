@@ -11,5 +11,5 @@ module.exports=async({p,shot,url,wait})=>{
   await wait(night==='1'?3300:1500);await shot('t'+i);
  }
  const fps=await p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;if(performance.now()-t>1500)r(Math.round(n/1.5));else requestAnimationFrame(f);};requestAnimationFrame(f);}));
- console.log('fps',fps,JSON.stringify(await p.evaluate(()=>{const i=__ds.world.current.rig.r.info;return {calls:i.render.calls,tris:i.render.triangles,geo:i.memory.geometries,tex:i.memory.textures};})));
+ console.log('fps',fps,JSON.stringify(await p.evaluate(async()=>{const i=__ds.world.current.rig.r.info;i.autoReset=false;const f=()=>new Promise(r=>requestAnimationFrame(r));await f();i.reset();await f();await f();const o={calls:Math.round(i.render.calls/2),tris:Math.round(i.render.triangles/2),geo:i.memory.geometries,tex:i.memory.textures};i.autoReset=true;return o;})));
 };
