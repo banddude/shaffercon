@@ -25984,8 +25984,8 @@ void main() {
   }
 
   // ../shaffercon/site/app/games/day-shift/crew/kit.ts
-  var ready = null;
-  var pending = null;
+  var stores = [];
+  var first = null;
   var files = ["/games/day-shift/crew-1.bin?v=3", "/games/day-shift/crew-2.bin?v=3"];
   async function fetchPart(url, i) {
     const inline = globalThis.__crewData;
@@ -26003,16 +26003,18 @@ void main() {
       await new Promise((d) => setTimeout(d, 600 * 2 ** n));
     }
   }
-  function loadKit() {
-    return pending ?? (pending = Promise.all(files.map(fetchPart)).then((list) => ready = unpackKit(list)).catch((e) => {
-      pending = null;
-      throw e;
-    }));
-  }
-  var kit = () => {
-    if (!ready) throw new Error("Crew models are still loading");
-    return ready;
+  var add = async (i) => {
+    stores[i] = unpackKit([await fetchPart(files[i], i)]);
   };
+  var loadKit = () => first ?? (first = add(0).catch((e) => {
+    first = null;
+    throw e;
+  }));
+  var kit = () => {
+    if (!stores[0]) throw new Error("Crew models are still loading");
+    return stores[0];
+  };
+  var home = (name) => stores.find((k) => k && k.head.parts[name]);
   var defaults = {
     skin: 13206871,
     hair: 2957082,
@@ -26052,11 +26054,11 @@ void main() {
   var shared = clay();
   shared.name = "shared";
   function assemble(names, colors, far = false) {
-    const k = kit(), { parts, slots } = k.head;
+    const { slots } = kit().head;
     const list = names.map((n2) => {
-      const p = parts[n2];
-      if (!p) throw new Error("No crew part " + n2);
-      return { name: n2, slot: slots[p.s], l: p.l[far ? 1 : 0] };
+      const k = home(n2), p = k?.head.parts[n2];
+      if (!k || !p) throw new Error("No crew part " + n2);
+      return { k, slot: slots[p.s], l: p.l[far ? 1 : 0] };
     });
     let nv = 0, ni = 0;
     for (const { l } of list) {
@@ -26067,7 +26069,7 @@ void main() {
     const index = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     const c = new Color(), out = new Color();
     let v = 0, n = 0;
-    for (const { slot, l: [va, vc, ia, ic] } of list) {
+    for (const { k, slot, l: [va, vc, ia, ic] } of list) {
       c.setHex(colors[slot] ?? (slot === "brow" ? colors.hair ?? defaults.brow : defaults[slot]));
       for (let i = 0; i < vc; i++) {
         const a = va + i, b = v + i;
@@ -26440,10 +26442,10 @@ void main() {
   function lay(s, key) {
     const old = shapes.get(key);
     if (old !== void 0) return old;
-    const k = kit(), nx = 10, ny = 6, z = new Float32Array((nx + 1) * (ny + 1)).fill(-9), ax = (i) => s.x + (i / nx - 0.5) * s.w, ay = (j) => s.y + (j / ny - 0.5) * s.h;
+    const nx = 10, ny = 6, z = new Float32Array((nx + 1) * (ny + 1)).fill(-9), ax = (i) => s.x + (i / nx - 0.5) * s.w, ay = (j) => s.y + (j / ny - 0.5) * s.h;
     for (const name of s.parts) {
-      const p = k.head.parts[name];
-      if (!p) continue;
+      const k = home(name), p = k?.head.parts[name];
+      if (!k || !p) continue;
       const [va, , ia, ic] = p.l[0], v = (i) => {
         const a = (va + k.index[ia + i]) * 3;
         return [k.pos[a] / 16e3, k.pos[a + 1] / 16e3, k.pos[a + 2] / 16e3 * s.dir];
@@ -26520,7 +26522,9 @@ void main() {
     for (const s of list) {
       const key = [s.bone, s.dir, s.part, s.x, ...s.parts].join();
       if (s.bone === "head") {
-        const p = kit().head.parts.hat_hard.l[0], k = kit();
+        const k = home("hat_hard");
+        if (!k) continue;
+        const p = k.head.parts.hat_hard.l[0];
         let top = -9;
         for (let i = 0; i < p[1]; i++) top = Math.max(top, k.pos[(p[0] + i) * 3 + 1] / 16e3);
         s.y = top - 0.052;
