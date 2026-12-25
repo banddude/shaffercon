@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core');const path=require('path'),fs=requir
  const done=async c=>{try{await b.close();}catch{}srv.kill();process.exit(c);};
  setTimeout(()=>{console.log('TIMEOUT');done(1);},+(process.env.MAX||150)*1000);
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:dpr,hasTouch:W<900,isMobile:W<900});const p=await ctx.newPage();
+ if(process.env.SLOWCHIP)await p.addInitScript(()=>{const P=WebGL2RenderingContext.prototype,li=P.linkProgram,gp=P.getProgramParameter,when=new WeakMap();let free=0;P.linkProgram=function(pr){const t=Math.max(performance.now(),free)+110;free=t;when.set(pr,t);return li.call(this,pr);};P.getProgramParameter=function(pr,k){const left=(when.get(pr)||0)-performance.now();if(k===0x91B1)return left<=0;if(left>4){const t=performance.now();while(performance.now()-t<Math.min(left,1500));}return gp.call(this,pr,k);};});
  const cov=process.env.COVER?await ctx.newCDPSession(p):null;if(cov){await cov.send('Profiler.enable');await cov.send('Profiler.startPreciseCoverage',{callCount:false,detailed:false});}
  const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('LOG'))errs.push(m.type()+' '+m.text().slice(0,300));});
  await p.exposeFunction('__save',(n,b64)=>{fs.writeFileSync(OUT+'/'+n,Buffer.from(b64,'base64'));});
