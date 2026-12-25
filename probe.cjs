@@ -12,6 +12,10 @@
  addEventListener('error',e=>say('UNCAUGHT '+(e.message||'')+' '+((e.error&&e.error.stack)||e.filename||(e.target&&e.target.src)||'').toString().split('\n').slice(0,4).join(' < ').slice(0,400)),true);
  addEventListener('unhandledrejection',e=>say('REJECTED '+((e.reason&&(e.reason.message+' '+e.reason.stack))||e.reason).toString().slice(0,400)));
  for(const e of ['day-shift-here','day-shift-ready','day-shift-built','day-shift-playing'])addEventListener(e,()=>say(e));document.addEventListener('visibilitychange',()=>say('visible '+!document.hidden));
+ if(q.get('bust')){ // a chip that has never seen any of this: every shader gets a number of its own
+  const P=WebGL2RenderingContext.prototype,ss=P.shaderSource,N=1000+Math.floor(Math.random()*8e6);say('NEW CHIP '+N);
+  P.shaderSource=function(sh,code){const frag=this.getShaderParameter(sh,this.SHADER_TYPE)===this.FRAGMENT_SHADER;return ss.call(this,sh,code.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/,m=>m+(frag?'if(gl_FragCoord.x<-'+N+'.0)discard;':'if(gl_VertexID<-'+N+'){gl_Position=vec4(float('+N+'));return;}')));};
+ }
  if(q.get('prog')){ // when does each paint job finish on the chip?
   const P=WebGL2RenderingContext.prototype,src=new Map(),jobs=[];const ss=P.shaderSource,at=P.attachShader,li=P.linkProgram;let busy=0;
   P.shaderSource=function(sh,code){src.set(sh,code);return ss.call(this,sh,code);};P.attachShader=function(pr,sh){(pr.__s??=[]).push(src.get(sh)||'');return at.call(this,pr,sh);};
