@@ -4,6 +4,8 @@
 const NAME='day-shift-__VERSION__',FILES=__FILES__,HOME='/games/day-shift/',LIST=HOME+'app/manifest.json',YEAR='/_next/static/day-shift/';
 /** Every file has a second address, for when the network remembers a "not found" at the first one. */
 const other=f=>!f.startsWith(YEAR)?'':/^crew-\d-/.test(f.slice(YEAR.length))?f.slice(YEAR.length).replace(/^(crew-\d)-(\w+)\.bin$/,HOME+'$1.bin?v=$2'):HOME+'app/'+f.slice(YEAR.length);
+/** And back: what a file at the second address is called at the first one, where the copies are kept. */
+const first=u=>u.pathname.startsWith(HOME+'app/')?YEAR+u.pathname.slice((HOME+'app/').length):u.searchParams.has('v')&&/\/crew-\d\.bin$/.test(u.pathname)?YEAR+u.pathname.split('/').pop().replace('.bin','-'+u.searchParams.get('v')+'.bin'):'';
 const get=async(q,f)=>{const r=await fetch(q);if(r.status!==404||!other(f))return r;const s=await fetch(other(f));return s.ok?s:r;};
 /** The copies of older versions, the oldest one first. */
 const older=async()=>(await caches.keys()).filter(k=>k.startsWith('day-shift-')&&k!==NAME);
@@ -36,5 +38,5 @@ self.addEventListener('fetch',e=>{
  }
  if(u.pathname===LIST)return;
  if(u.pathname.startsWith('/_next/static/')||u.pathname.startsWith('/games/day-shift/app/')||u.pathname.startsWith('/games/covers/')||u.pathname.startsWith('/fonts/')||u.pathname.startsWith('/games/day-shift/crew-'))
-  e.respondWith(caches.match(e.request).then(r=>r||get(e.request,u.pathname).then(r=>save(e.request,r))));
+  e.respondWith(caches.match(e.request).then(r=>r||first(u)&&caches.match(first(u))).then(r=>r||get(e.request,u.pathname).then(r=>save(e.request,r))));
 });

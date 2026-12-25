@@ -2,7 +2,7 @@
 // Each hands-on step lives in steps.ts and only describes its own objects.
 import * as T from 'three';
 import {prop} from '../crew/kit';
-import {discard,finish} from '../site/clay';
+import {discard,finish,swatches} from '../site/clay';
 import {tool,type Tool} from './parts';
 import type {Step} from '../company/jobs';
 import type {Look} from '../film';
@@ -68,6 +68,8 @@ export class Bench{
   this.clear();this.wallMat.color.setHex(e.wall);this.power=e.dark?0:1;this.lit=this.power;this.backdrop(true);this.frame(4.3,6.6);this.zoom=this.zoomed=0;
   this.run=make(this,s,e);
  }
+ /** Every kind of paint the jobs use. */
+ readonly kinds=swatches;
  /** Middle and half size of the opening in the wall. */
  private hole={value:new T.Vector4()};
  cut(x:number,y:number,w:number,h:number){this.hole.value.set(x,y,w/2,h/2);}

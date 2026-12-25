@@ -691,7 +691,7 @@ export default function DayShift({auto}:{auto?:string}){
    <div ref={holder} className={s.world} onPointerDown={e=>touch(e,'press')} onPointerMove={e=>touch(e,'drag')} onPointerUp={e=>touch(e,'release')} onPointerCancel={e=>touch(e,'release')} onLostPointerCapture={e=>touch(e,'release')} onWheel={wheel} onContextMenu={e=>e.preventDefault()}/>
    {screen==='site'&&ready&&<OpsView ops={ops} progress={progress} pause={()=>show('pause')}/>}
    {screen==='site'&&ready&&ops.mode==='site'&&!ops.talk&&!ops.card&&!ops.panel&&<div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>}
-   {(!ready&&['play','jam','rush','site'].includes(screen)||knock&&ready)&&<Loading share={.98} say={knock&&ready&&screen==='site'?'Unlocking the door':undefined}/>}
+   {(!ready&&['play','jam','rush','site'].includes(screen)||knock&&ready)&&<Loading share={.98} say={knock&&ready&&screen==='site'?ops.mode==='bench'?'Getting your tools out':'Unlocking the door':undefined}/>}
    {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>

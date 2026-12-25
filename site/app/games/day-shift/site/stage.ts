@@ -8,7 +8,7 @@ import {parrot,perch,tapeBlob} from './props';
 import type {Room} from '../company/jobs';
 import {Puffs,type Ground} from '../crew/puffs';
 import type {Landing} from '../crew/gait';
-import {Floor,Walker,type Other} from '../crew/walk';
+import {Floor,Trail,Walker,type Other} from '../crew/walk';
 import type {Look} from '../film';
 
 const pi=Math.PI,{clamp}=T.MathUtils;
@@ -33,7 +33,7 @@ export class Stage{
  private key=new T.DirectionalLight(0xffe3bd,2.3);private sky=new T.HemisphereLight(0xeaf2ff,0xc2a187,1.35);private fill=new T.DirectionalLight(0xe5eeff,.55);
  private bulbs=[new T.PointLight(0xffd7a1,0,9,1.7),new T.PointLight(0xffd7a1,0,9,1.7)];
  private torch=new T.SpotLight(0xfff0cf,0,14,.52,.75,1.1);
- private mark=new T.Group();private arrow:T.Object3D;private halo:T.Mesh;private goal:{at:[number,number,number];stand:[number,number];kind:Marker}|null=null;
+ private mark=new T.Group();private arrow:T.Object3D;private halo:T.Mesh;private goal:{at:[number,number,number];stand:[number,number];kind:Marker;who?:string}|null=null;
  private tips:T.Group[]=[];private load:T.Group|null=null;private heroShade:T.Mesh;
  private eye=new T.Vector3();private aim=new T.Vector3();private snap=true;
  /** A camera shot for talking or for showing something off. */
@@ -57,13 +57,13 @@ export class Stage{
  squawk(){this.hop=1;}
  enter(room:Room,d:Dress,o:{client?:string;at?:[number,number,number];parrot?:boolean;tape?:boolean;dark?:boolean}={}){
   this.leave();const s=this.set=setRoom(room,d);this.scene.add(s.group);this.ground=floors[room]??'stone';
-  const at=o.at??s.start;this.legs.place(at[0],at[1],at[2]);this.snap=true;this.power=this.lit=1;this.yaw=this.pitch=0;this.zoom=1;
+  const at=o.at??s.start;this.legs.place(at[0],at[1],at[2]);this.hero.gait.cut();this.snap=true;this.power=this.lit=1;this.yaw=this.pitch=0;this.zoom=1;
   s.lamps.slice(0,2).forEach((p,i)=>this.bulbs[i].position.set(...p));if(s.sky)this.bg.setHex(s.sky);else this.bg.setHex(s.wall).multiplyScalar(.16);
     this.sunbeam=s.out||o.dark?null:windowLight(s.w,s.d);if(this.sunbeam)s.group.add(this.sunbeam.g);
   this.bird=null;if(o.parrot){const x=clamp(s.client[0]+.95,-s.w/2+.6,s.w/2-.6),z=Math.max(-s.d/2+.75,s.client[1]-.75),p=model(perch);p.position.set(x,0,z);this.bird=model(parrot);this.bird.position.set(x-.04,1.24,z);s.group.add(p,this.bird);}
   // Somebody with a pink shirt has been here.
   if(o.tape)s.group.add(model(b=>{for(let i=0;i<6;i++)tapeBlob(b,(i/5-.5)*(s.w-1.6)+.25*Math.sin(i*5),.55+.5*((i*2)%3)+.1*Math.sin(i*3),-s.d/2+(s.out?.46:.07),.05+.012*(i%2));}));
-  this.floor=measure(s);s.group.add(contact(s,this.floor));for(const q of Object.values(s.spots))q.stand=this.floor.open(q.stand[0],q.stand[1],BODY+.02);
+  this.floor=measure(s);s.group.add(contact(s,this.floor));this.floor.seal(s.start[0],s.start[1],BODY+.01);for(const q of Object.values(s.spots))q.stand=this.floor.open(q.stand[0],q.stand[1],BODY+.02);
   [this.x,this.z]=this.floor.open(this.x,this.z,BODY+.02);if(o.client)this.add(o.client,...this.floor.open(s.client[0],s.client[1],.3),s.client[2]);
  }
  leave(){this.stray();for(const id of [...this.cast.keys()])this.remove(id);if(this.set){discard(this.set.group);this.set=null;}this.target(null);this.hint([]);this.carry(false);this.shot=null;this.hero.play('none','calm');this.hero.gaze=null;}
@@ -78,6 +78,14 @@ export class Stage{
  act(id:string,act:Act,mood?:Mood){const p=id==='you'?this.hero:this.cast.get(id)?.p;p?.play(act,mood);}
  // ---------------------------------------------------------------- pointers
  target(at:{stand:[number,number];look:[number,number,number]}|null,kind:Marker='go'){this.goal=at?{at:at.look,stand:at.stand,kind}:null;}
+ /** Go see somebody. People get bumped around, so meet them where they belong and not where they happen to be right now. */
+ seek(id:string){const a=this.cast.get(id);this.goal=a?{at:[a.x,1.9,a.z],stand:this.before(id),kind:'talk',who:id}:null;}
+ /** The spot right in front of somebody. */
+ before(id:string,d=.8):[number,number]{const [x,z,q]=this.cast.get(id)!.home,at:[number,number]=[x+Math.sin(q)*d,z+Math.cos(q)*d];return this.floor?.open(at[0],at[1],BODY+.02)??at;}
+ /** You are here and they are still on their way back. */
+ get early(){const g=this.goal,a=g?.who?this.cast.get(g.who):null;return !!a&&!this.nearPerson(a.id)&&Math.hypot(a.x-a.home[0],a.z-a.home[1])>.05&&Math.hypot(this.x-g!.stand[0],this.z-g!.stand[1])<.4;}
+ /** Put the hero somewhere there is room for one. */
+ put(x:number,z:number){[this.x,this.z]=this.floor?.open(x,z,BODY+.02)??[x,z];this.hero.gait.cut();}
  hint(list:[number,number,number][]){for(const t of this.tips)discard(t);this.tips=list.map(p=>{const g=model(b=>{b.ball(0xffffff,0,0,0,.055,{f:'glow'});b.ring(blue,0,0,0,.09,.014,{f:'glow'});});g.position.set(...p);this.scene.add(g);return g;});}
  carry(on:boolean){
   if(on&&!this.load){this.load=model(b=>{b.box(0xc79a63,0,0,0,.42,.26,.32,{r:.015});b.box(0xe5cfa0,0,.131,0,.06,.004,.322,{r:0});b.ring(tone.yellow,.02,.17,0,.14,.04,{rx:pi/2});b.box(tone.blue,-.13,.17,.05,.09,.1,.14,{r:.01});});this.scene.add(this.load);this.hero.play('carry');}
@@ -99,9 +107,9 @@ export class Stage{
   this.legs.step(dt,sx,sz,pace,this.floor.solid,others,this.load?.7:1);
  }
  // ---------------------------------------------------------------- tap to walk
- private path:[number,number][]=[];private flag=new T.Mesh(new T.RingGeometry(.15,.21,30).rotateX(-pi/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false,depthWrite:false}));
- get going(){return this.path.length>0;}
- stray(){this.path=[];this.flag.visible=false;}
+ private trail=new Trail(this.legs);private flag=new T.Mesh(new T.RingGeometry(.15,.21,30).rotateX(-pi/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false,depthWrite:false}));
+ get going(){return this.trail.path.length>0;}
+ stray(){this.trail.stop();this.flag.visible=false;}
  /** Which way the blue marker is from here, for the arrow in the goal bar. A narrow screen often cannot show it. */
  get way(){const g=this.goal;return g?{stand:g.stand,turn:Math.atan2(g.stand[0]-this.x,this.z-g.stand[1])}:null;}
  /** What a tap means: a person, a thing worth looking at or a patch of floor. */
@@ -114,21 +122,14 @@ export class Stage{
  }
  /** Walk around the furniture to the closest spot you can stand. */
  walkTo(x:number,z:number){
-  const f=this.floor;if(!f)return false;const s=this.set!,at=f.open(clamp(x,-s.w/2,s.w/2),clamp(z,-s.d/2,s.d/2),BODY+.02),out=f.route(this.x,this.z,at[0],at[1],BODY+.01);
-  this.path=out;this.legs.stuck=0;const end=out[out.length-1]??[this.x,this.z];this.flag.position.set(end[0],.028,end[1]);this.flag.visible=out.length>0;return out.length>0;
+  const f=this.floor;if(!f)return false;const s=this.set!,go=this.trail.go(f,...f.open(clamp(x,-s.w/2,s.w/2),clamp(z,-s.d/2,s.d/2),BODY+.02)),end=this.trail.path[this.trail.path.length-1];
+  if(end)this.flag.position.set(end[0],.028,end[1]);this.flag.visible=go;return go;
  }
  /** Which way to walk next, or null once you are there. */
- lead(dt:number):[number,number]|null{
-  while(this.path.length){
-   const [x,z]=this.path[0],dx=x-this.x,dz=z-this.z,d=Math.hypot(dx,dz);
-   if(d<(this.path.length>1?.16:.07)){this.path.shift();if(!this.path.length){this.stray();return null;}continue;}
-   if(this.legs.stuck>.6){this.stray();return null;}
-   const ease=this.path.length===1?Math.min(.89,.22+d/.7):.89;return [dx/d*ease,dz/d*ease];
-  }return null;
- }
+ lead(dt:number):[number,number]|null{if(!this.going)return null;const v=this.trail.lead(this.floor!,dt);if(!v)this.stray();return v;}
  face(x:number,z:number){this.angle=Math.atan2(x-this.x,z-this.z);}
  /** Put the hero across from someone for a conversation. */
- meet(id:string){const a=this.cast.get(id);if(!a)return;const f=[Math.sin(a.yaw),Math.cos(a.yaw)];const at=this.floor?.open(a.x+f[0]*1.15+f[1]*.35,a.z+f[1]*1.15-f[0]*.35,BODY)??[a.x,a.z+1];this.legs.place(at[0],at[1]);this.face(a.x,a.z);}
+ meet(id:string){const a=this.cast.get(id);if(!a)return;const f=[Math.sin(a.yaw),Math.cos(a.yaw)];const at=this.floor?.open(a.x+f[0]*1.15+f[1]*.35,a.z+f[1]*1.15-f[0]*.35,BODY)??[a.x,a.z+1];this.legs.place(at[0],at[1]);this.hero.gait.cut();this.face(a.x,a.z);}
  // ---------------------------------------------------------------- frame
  /** How much of the screen the words cover, from the bottom. Close-ups sit above them. */
  low=0;private lowNow=0;private view=[0,0,0,0];
@@ -168,7 +169,7 @@ export class Stage{
   const beam=q?clamp(Math.pow(Math.hypot(this.torch.position.x-q[0],this.torch.position.y-q[1],this.torch.position.z-q[2])/3.4,1.9),.07,1):1;this.dim+=(beam-this.dim)*(this.snap?1:1-Math.exp(-dt*7));this.torch.intensity=out?0:(36*(1-L)-32*chat)*this.dim;
   this.scene.background=this.bg.clone().multiplyScalar(out?1:.35+.65*L);
   // Markers.
-  const g=this.goal;this.mark.visible=!!g&&!this.shot;
+  const g=this.goal,seen=g?.who?this.cast.get(g.who):null;if(g&&seen)g.at=[seen.x,1.9,seen.z];this.mark.visible=!!g&&!this.shot;
   if(g){this.arrow.position.set(g.at[0],g.at[1]+.42+.07*Math.sin(t*5),g.at[2]+(g.at[2]<-s.d/2+.9?.2:0));this.arrow.rotation.y=t*2;this.halo.position.set(g.stand[0],.03,g.stand[1]);this.halo.scale.setScalar(1+.08*Math.sin(t*5));}
   if(this.flag.visible)this.flag.scale.setScalar(1+.14*Math.sin(t*9));
   this.tips.forEach((m,i)=>{m.scale.setScalar(1+.18*Math.sin(t*4+i));m.visible=!this.shot;m.lookAt(this.camera.position);});

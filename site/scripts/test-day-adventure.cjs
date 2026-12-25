@@ -36,6 +36,30 @@ const {courses,medal}=load('rally');
 const {tricks,flick}=load('skate');
 const {canPark,clear}=load('travel');
 const {byId,places,lots,roads}=load('cityMap');
+// Rooms full of junk: wherever your legs can take you, Go can take you back out.
+{
+  const {Floor,Trail,Walker}=load('crew/walk'),cell=.05,W=150,D=120;let seed=5,walks=0,wedged=0;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let room=0;room<40;room++){
+    const shut=new Uint8Array(W*D);for(let i=0;i<W;i++)for(let j=0;j<D;j++)if(i<4||j<4||i>=W-4||j>=D-4)shut[i+j*W]=1;
+    for(let k=0;k<16;k++){
+      const x=rnd()*W*cell,z=rnd()*D*cell,w=.15+rnd()*.7,d=.15+rnd()*.5,a=rnd()*3;
+      for(let i=0;i<W;i++)for(let j=0;j<D;j++){const u=(i+.5)*cell-x,v=(j+.5)*cell-z;if(Math.abs(u*Math.cos(a)+v*Math.sin(a))<w&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<d)shut[i+j*W]=1;}
+    }
+    const floor=new Floor(0,0,W*cell,D*cell,shut,cell),home=floor.open(W*cell/2,D*cell/2,.31),legs=new Walker(.29),trail=new Trail(legs);floor.seal(...home,.30);
+    for(let run=0;run<30;run++){
+      // Wander off with the stick, into every corner there is.
+      const to=floor.open(rnd()*W*cell,rnd()*D*cell,.31);legs.place(...home,0);let a=0;
+      if(trail.go(floor,...to))for(let k=0;k<900;k++){const v=trail.lead(floor,1/30);if(!v)break;legs.step(1/30,...v,1.9,floor.solid);}
+      for(let k=0;k<90;k++){if(k%18===0)a=rnd()*6.283;legs.step(1/30,Math.sin(a),Math.cos(a),run%3?2.1:3.7,floor.solid);}
+      const from=[legs.x,legs.z],room=floor.at(...from);if(room<.295)wedged++;legs.stop();trail.go(floor,...home);
+      for(let k=0;k<900;k++){const v=trail.lead(floor,1/30);legs.step(1/30,...(v??[0,0]),1.9,floor.solid);if(!v)break;}
+      walks++;assert.ok(Math.hypot(legs.x-home[0],legs.z-home[1])<.3,'Go must lead out of every corner: room '+room.toFixed(3)+' at '+from.map(v=>v.toFixed(2)));
+    }
+  }
+  assert.ok(wedged>150,'the test has to get into tight corners');
+  console.log(walks+' walks out of '+wedged+' tight corners');
+}
 const g=new Adventure();
 const home={...g.player};
 g.tick(.05,0,0);g.save();

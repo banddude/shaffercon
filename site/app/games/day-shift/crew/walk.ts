@@ -93,22 +93,66 @@ export class Floor{
   for(let j=0;j<this.d;j++)for(let i=0;i<this.w;i++)if(this.grid[i+j*this.w]>=r){const a=this.x0+(i+.5)*this.cell,b=this.z0+(j+.5)*this.cell,q=(a-x)**2+(b-z)**2;if(q<least){least=q;best=[a,b];}}
   return best;
  }
+ /** Can you walk straight there? */
+ clear(ax:number,az:number,bx:number,bz:number,r:number){const n=ceil(hypot(bx-ax,bz-az)/.05);for(let i=1;i<=n;i++)if(this.at(ax+(bx-ax)*i/n,az+(bz-az)*i/n)<r)return false;return true;}
  /** Around the furniture, corners cut. */
  route(ax:number,az:number,bx:number,bz:number,r:number):[number,number][]{
-  const {w,d,cell}=this,c=2,W=ceil(w/c),D=ceil(d/c),mid=(i:number):[number,number]=>[this.x0+(i%W+.5)*cell*c,this.z0+(Math.floor(i/W)+.5)*cell*c];
+  const out=this.way(ax,az,bx,bz,r,2,r),short=(q:[number,number][])=>{const e=q[q.length-1]??[ax,az];return hypot(e[0]-bx,e[1]-bz);};
+  if(short(out)<.3||this.at(bx,bz)<r)return out;
+  // Wedged in beside the workbench, where there is only just room for you. You came in through that gap, so it will do for the way out.
+  const slim=this.way(ax,az,bx,bz,r,1,r-.03);return short(slim)<.3?slim:out;
+ }
+ /** Close off every corner nobody could walk into from here, so that nothing ever gets put there. */
+ seal(x:number,z:number,r:number){
+  const {w,d}=this,seen=new Uint8Array(w*d),[sx,sz]=this.open(x,z,r),first=Math.floor((sx-this.x0)/this.cell)+w*Math.floor((sz-this.z0)/this.cell),todo=[first];seen[first]=1;
+  while(todo.length){const i=todo.pop()!,a=i%w;for(const j of [a?i-1:i,a<w-1?i+1:i,i-w,i+w])if(j>=0&&j<seen.length&&!seen[j]&&this.grid[j]>=r-.03){seen[j]=1;todo.push(j);}}
+  for(let i=0;i<seen.length;i++)if(!seen[i])this.grid[i]=min(this.grid[i],r-.03);
+ }
+ /** `c` cells to a step, through anything with `least` room to it. */
+ private way(ax:number,az:number,bx:number,bz:number,r:number,c:number,least:number):[number,number][]{
+  const {w,d,cell}=this,W=ceil(w/c),D=ceil(d/c),mid=(i:number):[number,number]=>[this.x0+(i%W+.5)*cell*c,this.z0+(Math.floor(i/W)+.5)*cell*c];
   const at=(x:number,z:number)=>max(0,min(W-1,Math.floor((x-this.x0)/cell/c)))+W*max(0,min(D-1,Math.floor((z-this.z0)/cell/c)));
   const room=new Float32Array(W*D);for(let i=0;i<room.length;i++)room[i]=this.at(...mid(i));
   const from=at(ax,az),cost=new Float32Array(W*D).fill(1e9),back=new Int32Array(W*D).fill(-1);cost[from]=0;let edge=[from];
   while(edge.length){const next:number[]=[];for(const i of edge)for(let q=0;q<9;q++){
-   const dx=q%3-1,dz=Math.floor(q/3)-1,a=i%W+dx,b=Math.floor(i/W)+dz,j=a+b*W;if(!dx&&!dz||a<0||b<0||a>=W||b>=D||room[j]<r)continue;
+   const dx=q%3-1,dz=Math.floor(q/3)-1,a=i%W+dx,b=Math.floor(i/W)+dz,j=a+b*W;if(!dx&&!dz||a<0||b<0||a>=W||b>=D||room[j]<least)continue;
    // A little extra to squeeze past things, so the path keeps to the open floor.
-   const k=cost[i]+(dx&&dz?1.414:1)*(1+max(0,r+.22-room[j])*3);if(k<cost[j]-1e-4){cost[j]=k;back[j]=i;next.push(j);}}edge=next;}
-  let goal=from,least=1e9;for(let i=0;i<cost.length;i++)if(cost[i]<1e8){const [a,b]=mid(i),q=hypot(a-bx,b-bz)+cost[i]*.002;if(q<least){least=q;goal=i;}}
+   const k=cost[i]+(dx&&dz?1.414:1)*(1+max(0,r+.22-room[j])*3+max(0,r-room[j])*90);if(k<cost[j]-1e-4){cost[j]=k;back[j]=i;next.push(j);}}edge=next;}
+  let goal=from,near=1e9;for(let i=0;i<cost.length;i++)if(cost[i]<1e8){const [a,b]=mid(i),q=hypot(a-bx,b-bz)+cost[i]*.002;if(q<near){near=q;goal=i;}}
   const line:[number,number][]=[];for(let i=goal;i!==from&&i>=0;i=back[i])line.unshift(mid(i));
   if(this.at(bx,bz)>=r&&hypot(line.length?line[line.length-1][0]-bx:ax-bx,line.length?line[line.length-1][1]-bz:az-bz)<.6)line.push([bx,bz]);
-  const see=(a:[number,number],b:[number,number])=>{const n=ceil(hypot(b[0]-a[0],b[1]-a[1])/.05);for(let i=1;i<=n;i++)if(this.at(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)<r-.01)return false;return true;};
-  const out:[number,number][]=[];let here:[number,number]=[ax,az],i=0;while(i<line.length){let j=line.length-1;while(j>i&&!see(here,line[j]))j--;out.push(line[j]);here=line[j];i=j+1;}
+    const out:[number,number][]=[];let here:[number,number]=[ax,az],i=0;while(i<line.length){let j=line.length-1;while(j>i&&!this.clear(...here,...line[j],r-.01))j--;out.push(line[j]);here=line[j];i=j+1;}
   return out;
+ }
+}
+/** Following a route on your own feet: around the corners, and another look at the way when something catches a shoulder. */
+export class Trail{
+ path:[number,number][]=[];private to:[number,number]=[0,0];private tries=0;private near=1e9;private idle=0;private body:number;
+ constructor(private legs:Walker){this.body=legs.r;}
+ stop(){this.path=[];this.legs.r=this.body;}
+ /** False when you are as close as you can get. */
+ go(f:Floor,x:number,z:number){
+  const l=this.legs;this.stop();this.to=[x,z];this.tries=0;this.near=1e9;this.idle=l.stuck=0;this.look(f);
+  // Shut in for good. Nobody should ever be, so squeeze out to the nearest open floor.
+  if(!this.path.length&&hypot(x-l.x,z-l.z)>.5){[l.x,l.z]=f.open(l.x,l.z,this.body+.05);this.look(f);}
+  return this.path.length>0;
+ }
+ private look(f:Floor){this.path=f.route(this.legs.x,this.legs.z,...this.to,this.body+.01);}
+ /** Which way to walk next, or null once you are there. */
+ lead(f:Floor,dt:number):[number,number]|null{
+  const l=this.legs;this.idle+=dt;
+  while(this.path.length){
+   const [x,z]=this.path[0],dx=x-l.x,dz=z-l.z,d=hypot(dx,dz),last=this.path.length===1;
+   // Cut the corner once you can see around it. In a gap barely as wide as you are, get to the middle of it first.
+   const snug=!last&&f.at(l.x,l.z)<this.body+.006;
+   if(d<(snug?.03:.07)||!last&&d<.16&&(!snug&&d<.09||f.clear(l.x,l.z,...this.path[1],l.r-.004))){this.path.shift();this.near=1e9;this.idle=0;continue;}
+   if(d<this.near-.02){this.near=d;this.idle=0;}
+   if(l.stuck>.3||this.idle>.8){
+    // Caught on something. Shoulders in, and another look at the way from here.
+    if(++this.tries>4)break;l.r=this.body-.04;l.stuck=this.idle=0;this.near=1e9;this.look(f);continue;
+   }
+   const ease=last||snug?min(.89,.22+d/.7):.89;return [dx/d*ease,dz/d*ease];
+  }this.stop();return null;
  }
 }
 /** Exact distance, in cells, from every cell to the nearest one that is `to`. */

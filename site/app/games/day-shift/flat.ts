@@ -66,7 +66,7 @@ export function flat(canvas:HTMLCanvasElement, game:Adventure) {
     oval(.4,.45,1.18,.91,shadow);
     for(let i=0;i<7;i++){
       c.rotate(tau/7);
-      poly([[0,0],[.46,-.31],[.88,-.27],[1.32,.16],[.74,.05],[.6,.19],[.21,.26]],i%2?mint:steel,.075);
+      poly([[0,0],[.46,-.31],[.88,-.27],[1.32,.16],[.74,.05],[.6,.19],[.21,.26]],i%2?mint:steel,.08);
       line([[.08,0],[.72,-.09]],.08,white+'86');
     }
     oval(0,0,.21,.21,gold,.06);c.restore();

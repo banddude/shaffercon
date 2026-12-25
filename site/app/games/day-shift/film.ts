@@ -183,6 +183,10 @@ export class Film{
  }
  /** Rooms get furnished while you are at the door. Whatever the chip has not seen before gets mixed first, and the door stays shut until most of it is.
   * Says whether there is something to look at yet. Small things that turn up later just appear when they are ready. */
+ /** Ask for the paint of a room, or of the workbench, long before the first time it is on the screen. */
+ hint(scene:T.Scene,camera:T.Camera,more:readonly T.Object3D[]){
+  const all:Drawn[]=[];for(const root of [scene,...more])root.traverse(q=>{const o=q as Drawn;if((o.isMesh||o.isPoints)&&o.geometry&&o.material)all.push(o);});this.order(all,scene,camera);this.keep();
+ }
  private rooms=new WeakMap<T.Scene,{film:boolean;seen:WeakSet<Drawn>;wait:Drawn[];since:number;shut:boolean}>();
  prepare(scene:T.Scene,camera:T.Camera){
   let q=this.rooms.get(scene);
@@ -272,11 +276,14 @@ export class Film{
   try{r.setRenderTarget(this.ready?this.main:null);r.render(scene,eye);}catch{this.waiting.length=0;}
   r.setRenderTarget(null);for(const f of undo)f();
  }
+ /** A shader that nobody wears anymore gets thrown out, and mixing the same one again takes just as long. So every one of them stays. */
+ private readonly kept=new WeakSet<Mix>();private count=0;
+ private keep(){const all=(this.r.info.programs??[]) as unknown as Mix[];if(all.length===this.count)return;this.count=all.length;for(const p of all)if(!this.kept.has(p)){this.kept.add(p);p.usedTimes++;}}
  private readonly chores:(()=>void)[]=[];
  /** Painting that goes somewhere else than the screen, while somebody is looking at the screen. It happens right before a real frame, one at a time. */
  chore(job:()=>void){return new Promise<void>(done=>{this.chores.push(()=>{try{job();}finally{done();}});});}
  render(scene:T.Scene,camera:T.PerspectiveCamera,look:Look){
-  const r=this.r,town=this.city;this.chores.shift()?.();
+  const r=this.r,town=this.city;this.keep();this.chores.shift()?.();
   if(town){
    // The streets keep getting ready while you are in a room, too.
    if(scene===town)this.meet(town,camera);if(this.held.length&&++this.beat%4===0)this.release(town,camera);

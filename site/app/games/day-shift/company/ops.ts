@@ -139,17 +139,17 @@ export class Ops{
   if(this.talk||this.card||this.busy)return;
   if(this.where==='hq'){
    const exam=L.examReady(c);this.objective=exam?'Jo has your exam papers':c.worked?'Good work today. Rest up on the couch.':c.active&&!this.atShop?'Head out to '+L.areaOf(c.active.call):'Check the board for today’s calls';
-   if(exam){const j=s.cast.get('jo')!;s.target({stand:[j.x,j.z+.7],look:[j.x,1.85,j.z]},'talk');}else if(c.worked)s.target(spot('couch'));else if(!c.active)s.target(spot('board'));else s.target({stand:s.set.exit,look:[s.set.exit[0],1.2,s.set.exit[1]]});
+   if(exam)s.seek('jo');else if(c.worked)s.target(spot('couch'));else if(!c.active)s.target(spot('board'));else s.target({stand:s.set.exit,look:[s.set.exit[0],1.2,s.set.exit[1]]});
    return;
   }
-  if(!a)return;const j=jobOf(a.call.job),client=()=>{const p=s.cast.get(a.call.client);return p?{stand:[p.x+Math.sin(p.yaw)*.8,p.z+Math.cos(p.yaw)*.8] as [number,number],look:[p.x,1.9,p.z] as [number,number,number]}:null;};
-  if(a.beat==='meet'){this.objective='Say hello to '+nameOf(a.call.client);s.target(client(),'talk');}
+  if(!a)return;const j=jobOf(a.call.job),client=()=>s.seek(a.call.client);
+  if(a.beat==='meet'){this.objective='Say hello to '+nameOf(a.call.client);client();}
   else if(a.beat==='find'){
    const left=j.finds.filter(f=>!a.found.includes(f.id)),bad=j.finds.filter(f=>f.bad),got=bad.filter(f=>a.found.includes(f.id)).length;
-   if(L.allFound(c)){this.objective='Tell '+nameOf(a.call.client)+' what you found';s.target(client(),'talk');}
+   if(L.allFound(c)){this.objective='Tell '+nameOf(a.call.client)+' what you found';client();}
    else{this.objective='Look around. Problems found: '+got+' of '+bad.length;s.hint((L.has(c,'meter')?left.filter(f=>f.bad):left).map(f=>spot(f.id).look));}
-  }else if(a.beat==='quote'){this.objective='Write the estimate';s.target(client(),'talk');}
-  else if(a.beat==='permit'){this.objective='Pull the permit';s.target(client(),'talk');}
+  }else if(a.beat==='quote'){this.objective='Write the estimate';client();}
+  else if(a.beat==='permit'){this.objective='Pull the permit';client();}
   else if(a.beat==='load'){
    if(s.carrying){this.objective='Bring the materials to the work';s.target(spot(j.steps[0].spot));}
    else{this.objective='Get your materials from the van';s.target({stand:s.set.exit,look:[s.set.exit[0],.9,s.set.exit[1]]});}
@@ -162,7 +162,7 @@ export class Ops{
  run=false;
  tap(nx:number,ny:number){
   const s=this.stage;if(this.mode!=='site'||!s?.set||s.shot||this.talk||this.card||this.panel||this.busy)return;
-  const set=s.set,list:{at:[number,number,number];stand:[number,number]}[]=[...[...s.cast.values()].map(a=>({at:[a.x,1.15,a.z] as [number,number,number],stand:[a.x+Math.sin(a.yaw)*.95,a.z+Math.cos(a.yaw)*.95] as [number,number]})),...Object.values(set.spots).map(q=>({at:q.look,stand:q.stand})),{at:[set.exit[0],.7,set.exit[1]],stand:set.exit}];
+  const set=s.set,list:{at:[number,number,number];stand:[number,number]}[]=[...[...s.cast.values()].map(a=>({at:[a.x,1.15,a.z] as [number,number,number],stand:s.before(a.id,.95)})),...Object.values(set.spots).map(q=>({at:q.look,stand:q.stand})),{at:[set.exit[0],.7,set.exit[1]],stand:set.exit}];
   const p=s.pick(nx,ny,list);if(!p)return;this.sfx('tick');const moved=s.walkTo(...p.to);this.eager=p.thing;if(!moved&&this.eager)this.arrive();
  }
  /** The goal bar walks you to whatever is next, the same as it does in the city. */
@@ -171,7 +171,7 @@ export class Ops{
   if(s.going){s.stray();this.eager=false;}else{this.sfx('tick');this.eager=true;if(!s.walkTo(...g.stand))this.arrive();}
   this.change();
  }
- private arrive(){this.eager=false;const a=this.actions[0];if(a&&!['leave','bed','skate'].includes(a.icon))a.run();}
+ private arrive(){if(this.stage?.early)return;this.eager=false;const a=this.actions[0];if(a&&!['leave','bed','skate'].includes(a.icon))a.run();}
  private choices():Action[]{
   const s=this.stage!,c=this.c,a=c.active,set=s.set!,at=(id:string,r?:number)=>!!set.spots[id]&&s.near(set.spots[id],r),out:Action[]=[],exit=Math.hypot(s.x-set.exit[0],s.z-set.exit[1])<1.0;
   if(this.talk||this.card||this.panel||this.busy)return [];
@@ -238,7 +238,7 @@ export class Ops{
  /** A helper takes this one. You get to stand there with your arms crossed. */
  private handOff(id:L.HelperId){
   const s=this.stage!,q=L.stepNow(this.c)!,spot=s.set!.spots[q.spot];if(!s.cast.has(id))s.add(id,s.set!.start[0]+.85,s.set!.start[1],Math.PI);
-  this.wipe=1;this.sfx('whoosh');s.cut();this.busy=true;this.actions=[];s.target(null);const side=s.x>=spot.stand[0]?1:-1;s.x=spot.stand[0]+side*1.0;s.z=Math.min(s.z+.25,spot.stand[1]+.5);s.face(spot.look[0],spot.look[2]);s.act('you','arms','smug');this.change();
+  this.wipe=1;this.sfx('whoosh');s.cut();this.busy=true;this.actions=[];s.target(null);const side=s.x>=spot.stand[0]?1:-1;s.put(spot.stand[0]+side*1.0,Math.min(s.z+.25,spot.stand[1]+.5));s.face(spot.look[0],spot.look[2]);s.act('you','arms','smug');this.change();
   s.walk(id,spot.stand[0]-side*.1,spot.stand[1],()=>{
    const a=s.cast.get(id);if(a)a.yaw=Math.atan2(spot.look[0]-a.x,spot.look[2]-a.z);s.act(id,q.kind==='hammer'?'hammer':'work','calm');
    const noise:Sfx[]=({pull:['drill','drill','slide'],strip:['snap','zip','zip'],hammer:['hammer','hammer','hammer'],box:['saw','saw','thud']} as Record<string,Sfx[]>)[q.kind]??['click','ratchet','clunk'];noise.forEach((n,i)=>setTimeout(()=>{if(this.busy)this.sfx(n);},250+i*620));

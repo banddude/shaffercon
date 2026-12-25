@@ -329,14 +329,22 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  function equip(m:typeof import('./town/tackle')){if(tackle)return;tackle=new m.Tackle();scene.add(tackle.group);live(tackle.group);}
  const sky=new Overhead();scene.add(sky.group);
  const skids=new Skids();scene.add(skids.mesh);let fume=0;
- let w=0,h=0,lastTitle=true,first=true,groundLift=0;
+ let w=0,h=0,lastTitle=true,first=true,afloat=false,groundLift=0;
  let posed=false,stance=0,facing=false,lens:Look=street;
  const focus=new T.Vector3(),eye=new T.Vector3(),chase={d:6.6,h:3.15,y:1.32,f:55,r:1};let pull=1,side=1,jolt=0,swing=0,lean=0,hidden=0,cut=0,spare=0,vault=0,tuck=0,tucked=0,arm2=0,parkedAt:Point|null=null,droppedAt=-9;
  // Sharp when the phone can keep up, a little softer when it can't.
- let sharp=[1,.78,.6][diet],was=1,lag=.016,slowFor=0;
+ let sharp=[1,.78,.6][diet],was=1,lag=.016,slowFor=0,/** The slowest frame that still counts as keeping up. Saving battery, a phone draws 30 pictures a second no matter how easy they are. The title screen noticed. */fine=((globalThis as {__dayShiftPace?:number}).__dayShiftPace??0)>29?.0365:.0235;
+ /** How good the picture was the last time that getting softer helped, and how slow it was then. */
+ let best:{sharp:number;level:number;lag:number}|null=null;
  function pacing(dt:number){
-   if(dt<=0||dt>=.1)return;lag+=(dt-lag)*.04;slowFor=lag>.0235?slowFor+dt:0;
-   if(slowFor>1.6&&(sharp>.5||film.level>1)){slowFor=0;lag=.018;if(sharp<.9&&film.level>2)film.level=2;else if(sharp<.6&&film.level>1)film.level=1;else sharp=Math.max(.5,sharp*.82);}
+   if(dt<=0||dt>=.1)return;lag+=(dt-lag)*.04;if(lag<.019)fine=.0235;slowFor=lag>fine?slowFor+dt:0;if(slowFor<1.6)return;
+   if(!best||lag<best.lag*.9)best={sharp,level:film.level,lag};
+   if(sharp<=.5&&film.level<=1){
+     // As soft as it gets, and still exactly 30 a second? Then it was never the picture. The good one comes back.
+     if(lag>.031&&lag<.0355&&best.lag<.0355){sharp=best.sharp;film.level=best.level;best=null;fine=.0365;slowFor=0;}return;
+   }
+   slowFor=0;lag=.018;
+   if(sharp<.9&&film.level>2)film.level=2;else if(sharp<.6&&film.level>1)film.level=1;else sharp=Math.max(.5,sharp*.82);
  }
  function draw(t:number,dt:number,intro:boolean){
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
@@ -488,7 +496,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    const style=game.skate?.pose(game.jump);
       const jump=skating&&style?style.height:game.hop;
    const riding=skating&&!!style&&!intro,down=riding&&game.skate.bailed,hx=Math.sin(a.angle),hz=Math.cos(a.angle),off=riding?style.shift??0:0,lifted=riding?game.lift:0;
-   actor.root.visible=!game.driving||intro;
+   {const here=!game.driving||intro;if(snap||here&&!actor.root.visible||afloat!==game.boating)actor.gait.cut();actor.root.visible=here;afloat=game.boating;}
    // Hold still for the camera, and turn to face it when it wanders off.
    const selfie=!!shot&&!shot.at&&!shot.van&&!intro;if(selfie){const off=Math.atan2(Math.sin(shot.yaw-stance),Math.cos(shot.yaw-stance));if(!posed)stance=shot.yaw;else{if(Math.abs(off)>1.15)facing=true;if(facing){stance+=off*(1-Math.exp(-dt*6));if(Math.abs(off)<.06)facing=false;}}}
    const lock=riding?game.skate.lock:null,sink=intro||game.boating?0:lock?lock.rail.kind==='curb'?-DIP:0:step(p.x,p.z);
@@ -688,8 +696,10 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  // The rooms and the workbench come in their own file. The city never waits for them.
  let stage:Stage|undefined,bench:Bench|undefined,/** Ready for the first picture of a room. */polished=!inside;
  function furnish(m:typeof import('./indoors')){
-  if(stage)return;stage=api.stage=new m.Stage(who,rank);bench=api.bench=new m.Bench();for(const q of [stage.scene,bench.scene])q.environment=air;
+  if(stage)return;stage=api.stage=new m.Stage(who,rank);bench=api.bench=new m.Bench();for(const q of [stage.scene,bench.scene])q.environment=air;if(!inside)hint();
  }
+ /** The jobs come up a while after the city does. Enough time to mix their paint, so no step ever waits for it. */
+ function hint(){if(stage&&bench)for(const q of [bench,stage])film.hint(q.scene,q.camera,bench.kinds());}
  function style(m:Me,k:number){who=m;rank=k;actor.restyle(dress(who,rank,boarding));}
  /** Draw a room or the workbench with the same renderer. */
  /** Says no while the room is still being set up. */
@@ -715,7 +725,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  const board=(n:number)=>deck.paint(deckFor(n).color);
  /** Build the block around the player and compile everything while the loading screen is still up. */
  async function warm(){
-  yours.push(actor.root,deck,feet,...(game.driving?[truck.root]:[]),...(game.data.companion?[dog.root]:[]));frame0();if(inside)easel.ask();
+  yours.push(actor.root,deck,feet,...(game.driving?[truck.root]:[]),...(game.data.companion?[dog.root]:[]));frame0();if(inside){hint();easel.ask();}
   await film.warm(scene,camera,closeBy,async()=>{await easel.paint(inside?job=>film.chore(job):undefined);shine();const p=game.player;town.step(p.x,p.z,0);},inside);
  }
  /** The real reflections take the place of the blank card. */

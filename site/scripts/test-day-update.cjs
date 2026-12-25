@@ -49,7 +49,7 @@ async function workers(){
  web.live='E';const f=worker('F',c);await assert.rejects(f.install(),/Missing/);assert.equal(await w.visit(),'E');
  // The network remembers a "not found" for a new file. The worker finds it at its other address and keeps it under its own name.
  web.live='G';web.stuck=new Set(files('G').slice(2));const g=worker('G',c);assert.equal((await fetchIt(files('G')[2])).status,404);await g.install();await g.activate();
- for(const q of files('G'))assert.equal(await (await g.ask(q)).text(),'file '+q);web.stuck.clear();
+ for(const q of files('G')){assert.equal(await (await g.ask(q)).text(),'file '+q);web.down=true;assert.equal(await (await g.ask(second(q))).text(),'file '+q,'one copy answers to both names');web.down=false;}web.stuck.clear();
  console.log('PASS: an update never takes the files away from an open game, and copies of 3 versions at most stay on the device.');
 }
 async function pages(){

@@ -132,6 +132,15 @@ export function windowLight(w:number,d:number){
  dust.frustumCulled=false;dust.renderOrder=6;g.add(dust);
  return {g,time,power};
 }
+let pieces:T.Object3D[]|null=null;
+/** One small piece of every kind of paint the jobs use. The chip mixes all of it while you are still on your way, so no step has to wait for its paint. */
+export function swatches(){
+ if(pieces)return pieces;
+ const box=new T.BoxGeometry(.1,.1,.1),dot=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1),one=(m:T.Material,cast=false)=>{const o=new T.Mesh(box,m);o.castShadow=cast;return o;};dot.colorSpace=T.SRGBColorSpace;dot.needsUpdate=true;
+ const inked=model(b=>{for(const f of ['matte','glass','glow'] as const)b.add(new T.BoxGeometry(.1,.1,.1),0xffffff,0,0,0,{f});});
+ return pieces=[...inked.children,...windowLight(1,1).g.children,one(new T.MeshStandardMaterial(),true),one(new T.MeshStandardMaterial({transparent:true})),one(new T.MeshStandardMaterial({map:dot}),true),
+  one(new T.MeshBasicMaterial()),one(new T.MeshBasicMaterial({transparent:true})),one(new T.MeshBasicMaterial({map:dot,transparent:true})),one(new T.MeshBasicMaterial({side:T.DoubleSide}))];
+}
 export function discard(o:T.Object3D){
  o.traverse(x=>{
   if(x instanceof T.Mesh||x instanceof T.Points||x instanceof T.Line){

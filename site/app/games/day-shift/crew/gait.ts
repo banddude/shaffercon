@@ -65,6 +65,8 @@ export class Gait{
   for(const f of this.feet)Object.assign(f,{x:x+(sx*WIDE*f.side+fx*TOE)*size,z:z+(sz*WIDE*f.side+fz*TOE)*size,yaw:yaw+f.side*.1,y:0,roll:0,bend:0,down:true,k:0,at:.5});
   this.vx=this.vz=this.ax=this.az=this.spun=0;this.pyaw=yaw;this.walking=false;
  }
+ /** You are somewhere else now. The boots come along at once instead of reaching back for the old spot. */
+ cut(){this.px=NaN;}
  private raise(f:Foot){f.down=false;f.k=0;f.fx=f.x;f.fz=f.z;f.fyaw=f.yaw;f.froll=f.roll;}
  private plant(f:Foot,force:number){f.y=0;f.down=true;f.at=0;this.land?.({x:f.x,z:f.z,side:f.side,force});}
  /** Mix the two recorded speeds on either side of this one. */

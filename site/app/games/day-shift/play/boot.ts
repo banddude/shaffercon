@@ -52,6 +52,11 @@ if(home){
  if(!lean)open().then(m=>{if(!picked){home.removeEventListener('click',press,true);m.mount(home,'');}}).then(rest).then(()=>{window.dispatchEvent(new Event('day-shift-ready'));keep();}).catch(()=>{});
  window.addEventListener('day-shift-playing',()=>{void rest().then(()=>{window.dispatchEvent(new Event('day-shift-ready'));keep();});},{once:true});
  // On a slow line the copy on this device goes up first, and it can be an old one. If the new game arrives before you press anything, you get that one.
- const mind=navigator.serviceWorker;if(mind?.controller)mind.addEventListener('controllerchange',()=>{if(!home.querySelector('[data-start]')||picked||window.scrollY>innerHeight*.6)return;void check().then(q=>{if(q==='new'&&!picked&&home.querySelector('[data-start]'))renew();});},{once:true});
+ const idle=()=>!picked&&!!home.querySelector('[data-start]')&&window.scrollY<innerHeight*.6,fresh=()=>{if(idle())void check().then(q=>{if(q==='new'&&idle())renew();});};
+ const mind=navigator.serviceWorker;if(mind?.controller)mind.addEventListener('controllerchange',fresh,{once:true});
+ // The same when you come back to a page that has been sitting there for a while.
+ let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>600000)fresh();});
+ // How often does this phone draw when there is nothing to do? Saving battery, it is half as often, and then the game should not blame its own pictures.
+ let last=0;const gaps:number[]=[],beat=(t:number)=>{if(last)gaps.push(t-last);last=t;if(gaps.length<25)requestAnimationFrame(beat);else (window as Window&{__dayShiftPace?:number}).__dayShiftPace=gaps.sort((a,b)=>a-b)[12];};requestAnimationFrame(beat);
  const back=resume();if(back)home.querySelector<HTMLElement>('[data-start='+back+']')?.click();
 }
