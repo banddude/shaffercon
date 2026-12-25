@@ -9,5 +9,8 @@ case "$1" in
  cold) I=$(id);xcrun simctl shutdown "$I" >/dev/null 2>&1;xcrun simctl erase "$I";xcrun simctl boot "$I";xcrun simctl bootstatus "$I" -b >/dev/null 2>&1;xcrun simctl openurl "$I" http://127.0.0.1:$P/fonts/;sleep 14;echo cold;;
  log) cat $S/sim-$2.log 2>/dev/null;;
  shot) I=$(id);xcrun simctl io "$I" screenshot --type=jpeg $S/$2.jpg >/dev/null 2>&1;sips -Z ${3:-900} -s formatOptions 60 $S/$2.jpg >/dev/null 2>&1;echo "@@BEGIN sheet.jpg";base64 -i $S/$2.jpg;echo "@@END";;
- down) I=$(id);xcrun simctl shutdown "$I";xcrun simctl delete "$I";pkill -f "simserver.cjs $P";;
+ upd) I=$(id);[ -z "$I" ]&&exit 1;curl -s -o /dev/null http://127.0.0.1:8398/__log||(cd $S&&PORT=8398 AGE=no-store ROOTS='{"eefbac0":"'$S'/updsets/eefbac0","4fc8a9a":"'$S'/updsets/4fc8a9a","next":"'$S'/updsets/next"}' nohup node updserver.cjs >/tmp/ds-sim-upd.log 2>&1 &);sleep 1;H=http://127.0.0.1:8398;O=$H/games/day-shift/
+  curl -s "$H/__use?v=$2" >/dev/null;curl -s "$H/__slow?ms=0" >/dev/null;rm -f $S/sim-u*.log;go(){ xcrun simctl terminate "$I" com.apple.mobilesafari >/dev/null 2>&1;sleep 1;xcrun simctl openurl "$I" "$1";}
+  go "$O?run=u1&for=9&wait=90000&sound=off";sleep 13;go "$O?run=u2&for=5&wait=90000&sound=off";sleep 8;curl -s "$H/__use?v=$3" >/dev/null;curl -s "$H/__slow?ms=2500" >/dev/null;go "$O?run=u3&for=24&wait=9000&sound=off&start=roam&skate=no";sleep 27;cat $S/sim-u3.log|cut -c1-190;xcrun simctl io "$I" screenshot --type=jpeg $S/upd-$2-$3.jpg >/dev/null 2>&1;curl -s $H/__log|tail -8;;
+ down) I=$(id);xcrun simctl shutdown "$I";xcrun simctl delete "$I";pkill -f "simserver.cjs $P";pkill -f updserver.cjs;;
 esac
