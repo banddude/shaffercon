@@ -159,6 +159,12 @@ export default function DayShift({auto}:{auto?:string}){
    const p=ops.from;game.stop();game.data.position={x:p.x,z:p.z};game.data.ride='foot';game.data.angle=0;game.call=pinned();game.tracking='call';world.current?.style?.(ops.c.me,ops.c.rank);
    if(!curtain())show('play');
  }
+ /** Back to the title. Leave the house first, or nobody will know which room you are in when you come back. */
+ function quit(){
+   const f=ops.favor,inside=ops.mode!=='city'&&!f;ops.finale=false;
+   if(inside||f||ops.talk||ops.panel){if(f&&!f.done)f.mood='ask';ops.favor=null;ops.leave();if(inside)outside();game.save();}
+   setReady(false);show('title');
+ }
  /** The ending, the first time or on request. */
  function curtain(){
    if(!ops.finale)return false;
@@ -233,7 +239,7 @@ export default function DayShift({auto}:{auto?:string}){
    if(action==='leave'||action==='dispatch'){
     if(game.race||game.jam)game.leave();
     show(action==='leave'?'play':'dispatch');
-   }else if(action==='quit'){setReady(false);show('title');}
+   }else if(action==='quit')quit();
    else if(action==='resume')show(game.race?'rush':game.jam?'jam':'play');
    else if(action==='break'||action==='moves')show(action);
    else if(action==='jam'||action==='practice'){game.session(undefined,action==='practice');show('jam');}
@@ -796,7 +802,7 @@ export default function DayShift({auto}:{auto?:string}){
        {a.completed.includes('station')&&<button aria-pressed={a.companion} onClick={()=>{a.companion=!a.companion;game.save();update();}}><PawPrint/>{a.companion?'Leave Pancake home':'Bring Pancake'}</button>}
        {a.completed.includes('downtown')&&<button onClick={()=>{a.night=!a.night;game.save();back();}}>{a.night?<Sun/>:<Moon/>}{a.night?'Play by day':'Play at night'}</button>}
        <button onClick={openDesk}><Cloud/>Game saves</button>
-       <button onClick={()=>{setReady(false);show('title');}}><LogOut/>{game.saving?'Save and exit':'Back to title'}</button>
+       <button onClick={quit}><LogOut/>{game.saving?'Save and exit':'Back to title'}</button>
       </div>
       <p>{ops.mode==='city'?'Drag anywhere on the left to move. Tap a street to walk there. The blue pin is today’s job.':'Tap something to walk over and use it. On the workbench, your finger is your hand.'}</p>
       <small>{done} of 11 city stops · {a.visited.length} places visited · {game.saving?'Saved in this browser.':'Storage unavailable. Closing this tab can lose progress.'}</small>

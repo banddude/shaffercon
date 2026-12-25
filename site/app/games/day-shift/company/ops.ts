@@ -109,11 +109,13 @@ export class Ops{
   s.enter(j.room,this.dress(false),{client:a.call.client,parrot:a.call.twist==='parrot',tape:a.call.twist==='larry',dark:a.call.twist==='dark'});if(!this.atShop){const q=s.set!;this.c.crew.filter(id=>id!==a.call.client).slice(0,2).forEach((id,i)=>s.add(id,q.start[0]+(i?-.9:.85),q.start[1]-.1,Math.PI));}
   const list=j.steps,at=a.back??a.step,off=list.findIndex(x=>x.kind==='lockout'),on=list.map(x=>x.kind).lastIndexOf('energize');
   s.power=a.beat==='work'&&off>=0&&at>off&&at<=on||twistOf(a.call.twist).blind&&a.beat!=='pay'&&a.beat!=='inspect'?0:1;
-  if(a.call.twist==='parrot')setTimeout(()=>{if(this.mode==='site'&&!this.talk&&!this.panel&&!this.card)this.heckle();},2200);
+  if(a.call.twist==='parrot')this.later(()=>{if(this.mode==='site'&&!this.talk&&!this.panel&&!this.card)this.heckle();},2200);
   this.refresh();
   if(a.beat==='quote')this.panel='quote';if(a.beat==='permit')this.panel='permit';if(a.beat==='inspect'||a.beat==='pay')this.inspect(a.beat==='pay');
  }
- leave(){this.stage?.leave();this.bench?.clear();this.panel=null;this.talk=null;this.card=null;this.script=[];this.begin('city');this.hooks.exit();this.change();}
+ /** Whatever was about to happen in this room only happens if you are still in it. */
+ private visit=0;private later(f:()=>void,ms:number){const n=this.visit;setTimeout(()=>{if(n===this.visit)f();},ms);}
+ leave(){this.visit++;this.busy=false;this.step=null;this.stage?.leave();this.bench?.clear();this.panel=null;this.talk=null;this.card=null;this.cardDone=null;this.then=null;this.script=[];this.begin('city');this.hooks.exit();this.change();}
 
  // ---------------------------------------------------------------- talking
  say(lines:Line[],then?:()=>void){if(!lines.length){then?.();return;}this.script=[...lines];this.then=then??null;this.actions=[];const s=this.stage;this.wire=!!s?.set&&!s.cast.has('jo')&&lines.some(l=>l[0]==='jo')&&!lines.some(l=>l[0]==='larry');this.advance(true);}
@@ -232,7 +234,7 @@ export class Ops{
   const q=L.stepNow(this.c)!;this.step=q;this.stage!.hero.play('none');
   if(q.kind==='loadcalc'||q.kind==='demand'){this.open(q.kind);return;}
   const a=this.c.active!,e:Env={laser:L.has(this.c,'laser'),driver:L.has(this.c,'driver'),tala:this.c.crew.includes('tala'),dark:this.stage!.power<.5,wall:this.stage!.set!.wall,wiring:this.wiring??'ok',glove:0,look:dress(this.c.me,this.c.rank),loot:L.nextLoot(this.c),voice:()=>{}};
-  this.begin('bench');this.toast='';this.bench!.start(this.makers[q.kind]!,q,e);if(a.call.twist==='parrot'&&Math.random()<.65)setTimeout(()=>{if(this.mode==='bench')this.heckle();},2600);this.change();
+  this.begin('bench');this.toast='';this.bench!.start(this.makers[q.kind]!,q,e);if(a.call.twist==='parrot'&&Math.random()<.65)this.later(()=>{if(this.mode==='bench')this.heckle();},2600);this.change();
  }
  private heckle(){this.stage?.squawk();this.sfx('squeak',1.5);this.pop('“SQUAWK! '+pick(S.parrot)+'”',false,.5,.24);}
  /** A helper takes this one. You get to stand there with your arms crossed. */
@@ -241,8 +243,8 @@ export class Ops{
   this.wipe=1;this.sfx('whoosh');s.cut();this.busy=true;this.actions=[];s.target(null);const side=s.x>=spot.stand[0]?1:-1;s.put(spot.stand[0]+side*1.0,Math.min(s.z+.25,spot.stand[1]+.5));s.face(spot.look[0],spot.look[2]);s.act('you','arms','smug');this.change();
   s.walk(id,spot.stand[0]-side*.1,spot.stand[1],()=>{
    const a=s.cast.get(id);if(a)a.yaw=Math.atan2(spot.look[0]-a.x,spot.look[2]-a.z);s.act(id,q.kind==='hammer'?'hammer':'work','calm');
-   const noise:Sfx[]=({pull:['drill','drill','slide'],strip:['snap','zip','zip'],hammer:['hammer','hammer','hammer'],box:['saw','saw','thud']} as Record<string,Sfx[]>)[q.kind]??['click','ratchet','clunk'];noise.forEach((n,i)=>setTimeout(()=>{if(this.busy)this.sfx(n);},250+i*620));
-   setTimeout(()=>{
+   const noise:Sfx[]=({pull:['drill','drill','slide'],strip:['snap','zip','zip'],hammer:['hammer','hammer','hammer'],box:['saw','saw','thud']} as Record<string,Sfx[]>)[q.kind]??['click','ratchet','clunk'];noise.forEach((n,i)=>this.later(()=>{if(this.busy)this.sfx(n);},250+i*620));
+   this.later(()=>{
     this.busy=false;if(!this.c.active||L.stepNow(this.c)!==q)return;s.act(id,'none','happy');s.act('you','none','happy');if(q.kind==='device')this.wiring='ok';const before=new Set(this.c.known);this.set(L.lend(this.c,id),true);this.sfx('good');const fresh=this.c.known.find(k=>!before.has(k));if(fresh)this.learned.push(fresh);
     this.say([[id,pick(S.lent[id]),pick(['thumbs','talk','shrug']),'happy']],()=>this.after());
    },2300);
@@ -254,13 +256,13 @@ export class Ops{
   if(q.kind==='device')this.wiring=r.wiring??'ok';
   if(r.trip){
    this.wiring='ok';s.power=0;s.act('you',r.wiring==='short'?'zap':'facepalm',r.wiring==='short'?'zap':'sad');s.shake=r.wiring==='short'?1.6:0;s.angle=.25;s.shot={kind:'hero'};this.busy=true;
-   setTimeout(()=>{this.busy=false;s.act('you','none','calm');this.say([['jo',pick(S.jo.trip),'talk','smug']],()=>{this.set(L.rework(this.c,q.kind==='probe'||q.kind==='energize'||q.kind==='gfci'?'device':q.kind));});},1500);
+   this.later(()=>{this.busy=false;s.act('you','none','calm');this.say([['jo',pick(S.jo.trip),'talk','smug']],()=>{this.set(L.rework(this.c,q.kind==='probe'||q.kind==='energize'||q.kind==='gfci'?'device':q.kind));});},1500);
    this.change();return;
   }
   const paid=this.c.active?.extra??0,before=new Set(this.c.known);this.set(L.finish(this.c,r),true);this.slam(r,(this.c.active?.extra??0)-paid);const fresh=this.c.known.find(k=>!before.has(k));
   if(q.kind==='lockout')s.power=0;
-  if(q.kind==='energize'){s.power=1;s.party();s.act('you','cheer','happy');this.sfx('cheer');s.cast.forEach(p=>p.p.play('cheer','happy'));s.shot={kind:'wide'};this.busy=true;setTimeout(()=>{this.busy=false;s.shot=null;s.act('you','none','happy');s.cast.forEach(p=>p.p.play('none','happy'));this.after(fresh);},2300);this.change();return;}
-  s.act('you','thumbs','happy');setTimeout(()=>{if(s.hero.act==='thumbs')s.act('you','none','calm');},1100);this.after(fresh);
+  if(q.kind==='energize'){s.power=1;s.party();s.act('you','cheer','happy');this.sfx('cheer');s.cast.forEach(p=>p.p.play('cheer','happy'));s.shot={kind:'wide'};this.busy=true;this.later(()=>{this.busy=false;s.shot=null;s.act('you','none','happy');s.cast.forEach(p=>p.p.play('none','happy'));this.after(fresh);},2300);this.change();return;}
+  s.act('you','thumbs','happy');this.later(()=>{if(s.hero.act==='thumbs')s.act('you','none','calm');},1100);this.after(fresh);
  }
  private slam(r:Result,bonus:number){
   const k=r.faults.length?Math.min(r.score,.7):r.score,run=L.streak(this.c.active?.marks??[]),great=k>.94;

@@ -36,6 +36,12 @@ const {courses,medal}=load('rally');
 const {tricks,flick}=load('skate');
 const {canPark,clear}=load('travel');
 const {byId,places,lots,roads}=load('cityMap');
+// Going back to the title from inside a house has to leave the house first, or the game comes back to a room that is gone.
+{
+  const view=fs.readFileSync(path.join(root,'DayShift.tsx'),'utf8');
+  assert.equal(view.split("show('title')").length,2,'there is one way back to the title');
+  assert.ok(/function quit\(\)\{[^}]*\{[^}]*ops\.leave\(\)/.test(view),'and it leaves the room');
+}
 // Rooms full of junk: wherever your legs can take you, Go can take you back out.
 {
   const {Floor,Trail,Walker}=load('crew/walk'),cell=.05,W=150,D=120;let seed=5,walks=0,wedged=0;
