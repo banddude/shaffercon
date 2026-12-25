@@ -1,6 +1,6 @@
 // The first script on the page. It makes the buttons work right away and starts pulling
 // the game in while you are still reading the title.
-import {first,hears,pack,rest,keep,rooms,shell as start,slowLine,take,wear} from './files';
+import {began,check,first,hears,pack,piece,renew,rest,resume,keep,rooms,shell as start,slowLine,take,wear} from './files';
 import {commute} from './commute';
 
 const home=document.getElementById('day-shift'),k=pack();
@@ -14,7 +14,7 @@ function tune(){
 }
 function press(e:Event){
  const b=(e.target as HTMLElement|null)?.closest<HTMLElement>('[data-start]');if(!b||!home||picked)return;
- e.preventDefault();e.stopPropagation();picked=b.dataset.start!;tune();shell=null;const frame=home.querySelector<HTMLElement>(':scope>div');
+ e.preventDefault();e.stopPropagation();picked=b.dataset.start!;began(picked);tune();shell=null;const frame=home.querySelector<HTMLElement>(':scope>div');
  if(frame&&k){frame.dataset.open='true';frame.innerHTML=k.loading;const bar=frame.querySelector<HTMLElement>('[data-bar]'),say=frame.querySelector<HTMLElement>('[data-say]');let slow=0;
   const show=(s:number)=>{if(bar)bar.style.transform='scaleX('+Math.max(.04,s)+')';};hears.add(show);
   // A slow line gets a street to skate down instead of a bar to stare at.
@@ -43,7 +43,7 @@ function welcome(){
   const b=home!.querySelector('[data-start=story]');if(b?.lastChild)b.lastChild.textContent='Continue';}catch{}
 }
 if(home){
- if(k)Object.assign(k,{wear,rooms,take});home.addEventListener('click',press,true);welcome();
+ if(k)Object.assign(k,{wear,rooms,take,piece,began});home.addEventListener('click',press,true);welcome();
  const lean=(navigator as {connection?:{saveData?:boolean}}).connection?.saveData;
  // The cover picture and the typefaces are nice to have. On a slow line the game goes first.
  const dress=()=>{home.dataset.art='';if(k?.fonts&&!document.querySelector('style[data-fonts]')){const s=document.createElement('style');s.dataset.fonts='';s.textContent=k.fonts;document.head.append(s);}};
@@ -51,4 +51,7 @@ if(home){
  // Every second counts on a slow line, so the game starts coming in with the page. With data saver on, wait for a tap.
  if(!lean)open().then(m=>{if(!picked){home.removeEventListener('click',press,true);m.mount(home,'');}}).then(rest).then(()=>{window.dispatchEvent(new Event('day-shift-ready'));keep();}).catch(()=>{});
  window.addEventListener('day-shift-playing',()=>{void rest().then(()=>{window.dispatchEvent(new Event('day-shift-ready'));keep();});},{once:true});
+ // On a slow line the copy on this device goes up first, and it can be an old one. If the new game arrives before you press anything, you get that one.
+ const mind=navigator.serviceWorker;if(mind?.controller)mind.addEventListener('controllerchange',()=>{if(!home.querySelector('[data-start]')||picked||window.scrollY>innerHeight*.6)return;void check().then(q=>{if(q==='new'&&!picked&&home.querySelector('[data-start]'))renew();});},{once:true});
+ const back=resume();if(back)home.querySelector<HTMLElement>('[data-start='+back+']')?.click();
 }

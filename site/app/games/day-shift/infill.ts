@@ -103,11 +103,13 @@ build(parked.map(p=>({x:p.x,z:p.z,w:1.9,d:4.1,h:.4,turn:p.turn})));
 export const poles:{x:number;z:number;turn:number;next:number}[]=[];
 {
  const solids=skateSolids(),near=(x:number,z:number,r:number)=>solids.some(p=>Math.abs(p.x-x)<r&&Math.abs(p.z-z)<r)||poles.some(p=>Math.hypot(p.x-x,p.z-z)<9);
+ // Nobody plants one where people roll up to a rail, or where the lens rides behind them.
+ const runway=(x:number,z:number)=>rails.some(({a,b})=>{const l=Math.hypot(b.x-a.x,b.z-a.z),u=(b.x-a.x)/l,v=(b.z-a.z)/l,along=(x-a.x)*u+(z-a.z)*v;return along>-14&&along<l+9&&Math.abs((z-a.z)*u-(x-a.x)*v)<1.7;});
  for(const lane of streetLines){
   if(main.test(roads[lane.road].name)||downtown(lane.ax,lane.az))continue;const side=lane.road%2?1:-1;let last=-1;
   for(let u=7.7;u<lane.len-2;u+=2.2){
    const v=side*(lane.half+1.72),[x,,z]=at(lane,u,v,0),k=iz(z)*W+ix(x);
-   if(Math.abs(x)>HALF_W-3||Math.abs(z)>HALF_H-4||cars[k]||near(x,z,1.1)||streetDistance(x,z)<1.4)continue;
+   if(Math.abs(x)>HALF_W-3||Math.abs(z)>HALF_H-4||cars[k]||near(x,z,1.1)||runway(x,z)||streetDistance(x,z)<1.4)continue;
    if(last>=0&&Math.hypot(poles[last].x-x,poles[last].z-z)<15)continue;
    if(last>=0)poles[last].next=poles.length;last=poles.length;poles.push({x,z,turn:Math.atan2(lane.dx,lane.dz),next:-1});
   }

@@ -272,7 +272,7 @@ export class Adventure extends City{
  private next:{trick:number;power:number;at:number}|null=null;
  // ---------------------------------------------------------------- rolling
  /** How far over you are leaning. Right is positive. */
- private carve=0;private halted=false;
+ private carve=0;private halted=false;/** How long you have been standing there with the stick still pulled back. */private rested=0;
  /** On the flat map there is no behind you, so the stick points where to go. */
  compass=false;
  /** A direction picked from a standstill, and the view it was picked in. It holds until the stick asks for something else. */
@@ -294,6 +294,8 @@ export class Adventure extends City{
    const st=this.skate,a=this.data,p=this.player,air=this.jump>0;let v=this.speed,h=a.angle,slope=0;
    const side=z*Math.sin(h)-x*Math.cos(h),fwd=x*Math.sin(h)+z*Math.cos(h),held=Math.hypot(x,z);
    const point=this.compass||!!this.pointed;if(held<.2)this.halted=false;
+   // Pull back to stop. Keep pulling, and he gets it: turn around.
+   this.rested=this.halted&&v<.05&&held>.5?this.rested+dt:0;if(this.rested>.45)this.halted=false;
    if(st.bailed){v*=Math.exp(-dt*4.5);if(v<.12)v=0;st.skid=st.foot=0;}
    else if(!air){
      const r=rampAt(p);slope=r?r.slope*Math.cos(h-r.ramp.angle):0;

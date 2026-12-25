@@ -2,7 +2,7 @@
 // for the progress bar and tried again when the line drops.
 import {run,stash,unpack,type Tight} from './tight';
 export type Item={f:string;b:number};
-export type Pack={boot:string;css:Item;now:Item[];story:Item[];later:Item[];loading:string;/** The site's typefaces, held back so they don't race the game. */fonts?:string;/** The same first files in one tight package, for slow lines. */tight?:Tight;/** Styles for the rooms, or for the side gigs, before one of their screens opens. */wear?:(wave:'story'|'later')=>Promise<void>;/** Waits for the rooms' files to be here. */rooms?:()=>Promise<unknown>;/** A character file, once it has arrived. */take?:(f:string)=>Promise<Uint8Array>};
+export type Pack={/** Which version of the game this is. */v?:string;boot:string;css:Item;now:Item[];story:Item[];later:Item[];loading:string;/** The site's typefaces, held back so they don't race the game. */fonts?:string;/** The same first files in one tight package, for slow lines. */tight?:Tight;/** Styles for the rooms, or for the side gigs, before one of their screens opens. */wear?:(wave:'story'|'later')=>Promise<void>;/** Waits for the rooms' files to be here. */rooms?:()=>Promise<unknown>;/** A character file, once it has arrived. */take?:(f:string)=>Promise<Uint8Array>;/** Loads one more piece of the game. */piece?:typeof piece;/** Remembers which button was pressed. */began?:typeof began};
 declare global{interface Window{__dayShift?:Pack}}
 export const pack=()=>typeof window==='undefined'?undefined:window.__dayShift;
 const got=new Map<string,Promise<void>>(),part=new Map<string,number>(),bins=new Map<string,Uint8Array>();
@@ -17,13 +17,43 @@ function judge(){
  const n=performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming|undefined;if(!n?.responseStart||n.transferSize===0||new URL(n.name).pathname!==location.pathname)return false;
  const far=n.responseStart-n.requestStart,took=performance.now()-n.responseStart;return took>100&&(took>200||far>110);
 }
+// ------------------------------------------------ the game got an update while you were here
+const AGAIN='day-shift-again';let start='',leaving=false;
+const never=()=>new Promise<never>(()=>{});
+/** Is this page still the one the game on the server belongs to? An update takes the old files away. */
+export async function check():Promise<'new'|'same'|'lost'>{
+ const k=pack();if(!k)return 'lost';
+ try{const r=await fetch('/games/day-shift/app/manifest.json?at='+Date.now(),{cache:'no-store'});return r.ok?((await r.json()) as Pack).v===k.v?'same':'new':'lost';}catch{return 'lost';}
+}
+const note=()=>sessionStorage.setItem(AGAIN,JSON.stringify({at:Date.now(),start}));
+/** Which button got pressed. A new page picks up from there. */
+export function began(which:string){start=which;if(leaving)try{note();}catch{}}
+/** Get the new page. Once a minute at most, so it can never chase its own tail. */
+export function renew(){
+ if(leaving)return true;
+ try{const was=JSON.parse(sessionStorage.getItem(AGAIN)??'null') as {at:number}|null;if(was&&Date.now()-was.at<60000)return false;note();}catch{return false;}
+ leaving=true;location.replace(location.pathname+'?r='+Date.now().toString(36)+location.hash);return true;
+}
+/** Fresh from the update. What were you about to do? */
+export function resume(){
+ if(!/[?&]r=/.test(location.search))return '';history.replaceState(history.state,'',location.pathname+location.hash);
+ try{const was=JSON.parse(sessionStorage.getItem(AGAIN)??'null') as {at:number;start:string}|null;if(!was?.start||Date.now()-was.at>90000)return '';sessionStorage.setItem(AGAIN,JSON.stringify({at:was.at,start:''}));return was.start;}catch{return '';}
+}
+/** Load one more piece of the game. If its file is gone, the game got an update while this page was open, and the new page takes it from here. */
+export async function piece<T>(load:()=>Promise<T>,patient=false):Promise<T>{
+ for(let n=0;;n++)try{return await load();}catch(e){
+  // Some browsers remember a failed download for as long as the page is open. Then a new page is the only way, too.
+  const q=await check();if((q==='new'||q==='same'&&n>1)&&renew())return never();
+  if(n>=(patient?99:2))throw e;await pause(Math.min(8000,700*1.6**n));
+ }
+}
 let verdict:boolean|undefined;export const slowLine=()=>verdict??=judge();
 /** Pull one file into the browser's cache. */
 export function grab(x:Item,urgent=true){
  if(x.f.endsWith('.css'))return sheet(x);
  let p=got.get(x.f);if(p)return p;
  p=(async()=>{for(let n=0;;n++)try{
-  const r=await fetch(x.f,{priority:urgent?'high':'low'} as RequestInit);if(!r.ok)throw new Error(x.f+' '+r.status);
+  const r=await fetch(x.f,{priority:urgent?'high':'low'} as RequestInit);if(r.status===404&&urgent&&await check()==='new'&&renew())return never();if(!r.ok)throw new Error(x.f+' '+r.status);
   const bin=x.f.includes('.bin');if(!r.body){const b=await r.arrayBuffer();if(bin)bins.set(x.f,new Uint8Array(b));part.set(x.f,x.b);tell();return;}
   // Sizes in the list are compressed, the bytes here are not. Close enough for a bar.
   const read=r.body.getReader(),k=/\.(js|css)/.test(x.f)?.31:1,keep:Uint8Array[]=[];let sum=0;for(;;){const {done,value}=await read.read();if(done)break;if(bin)keep.push(value);sum+=value.length*k;part.set(x.f,Math.min(x.b*.97,sum));tell();}

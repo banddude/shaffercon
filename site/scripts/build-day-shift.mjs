@@ -58,10 +58,11 @@ let tight;if(!dev){
  const f='game-'+hash(small)+'.pack';fs.writeFileSync(path.join(out,f),small);tight={f:base+f,b:n,n:text.length,sum:sum>>>0,parts:parts.map(p=>[p[0],p[1].length]),tool:tool.toString('base64'),shell:entry('play/shell.tsx')};
 }
 const manifest={boot:base+entry('play/boot.ts'),css:item(cssNames.game),now:[...list(now),crew('crew-1.bin')],story:[item(cssNames.story),...list(story),crew('crew-2.bin')],later:[item(cssNames.later),...list(later)],html,loading:wait,critical,tight};
+// The page, the list and the worker all carry the same version, so an open page can tell when the game has moved on.
+const version=manifest.v=hash(JSON.stringify(manifest));
 fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest));
 // The worker that keeps a copy, so the second visit needs no internet at all.
-const version=hash(JSON.stringify(manifest));
-fs.writeFileSync(path.join(site,'public/games/day-shift/sw.js'),fs.readFileSync(path.join(game,'play/sw.js'),'utf8').replace('__VERSION__',version).replace('__FILES__',JSON.stringify([manifest.boot,manifest.css.f,...manifest.now.map(x=>x.f),...manifest.story.map(x=>x.f),...manifest.later.map(x=>x.f),'/fonts/manrope-latin.woff2','/fonts/barlow-condensed-bold-latin.woff2'])));
+fs.writeFileSync(path.join(site,'public/games/day-shift/sw.js'),fs.readFileSync(path.join(game,'play/sw.js'),'utf8').replaceAll('__VERSION__',version).replace('__FILES__',JSON.stringify([manifest.boot,manifest.css.f,...manifest.now.map(x=>x.f),...manifest.story.map(x=>x.f),...manifest.later.map(x=>x.f),'/fonts/manrope-latin.woff2','/fonts/barlow-condensed-bold-latin.woff2'])));
 const kb=l=>Math.round(l.reduce((s,x)=>s+x.b,0)/1024);
 console.log('Day Shift: first '+kb([manifest.css,...manifest.now])+' KB'+(tight?' ('+kb([tight,...manifest.now.filter(x=>x.f.includes('.bin'))])+' on a slow line)':'')+', story '+kb(manifest.story)+' KB, then '+kb(manifest.later)+' KB. '+manifest.now.length+' + '+manifest.story.length+' + '+manifest.later.length+' files, title '+Math.round((html.length+critical.length)/1024)+' KB.');
 if(process.argv.includes('--sizes')){

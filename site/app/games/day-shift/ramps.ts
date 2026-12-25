@@ -10,7 +10,7 @@ export const ramps:Ramp[]=[
  {id:'echo',name:'Echo Park kicker',x:79,z:55,angle:q,...size},
  {id:'elysian',name:'Elysian kicker',x:128,z:23,angle:Math.PI,...size},
  {id:'griffith',name:'Griffith kicker',x:-60,z:-100,angle:0,...size},
- {id:'broadway',name:'Market kicker',x:82,z:129,angle:q,...size},
+ {id:'broadway',name:'Market kicker',x:86.5,z:128.5,angle:-q,...size},
 ];
 const local=(r:Ramp,p:Point)=>{const s=Math.sin(r.angle),c=Math.cos(r.angle),dx=p.x-r.x,dz=p.z-r.z;return {u:dx*s+dz*c,v:dx*c-dz*s};};
 /** Height of the curved face at a share of its length. Flat first, steep last. */

@@ -49,6 +49,7 @@ import {totals,restore} from './jobLogic';
 import MapBook from './MapBook';
 import {loadKit,orderKit,wholeKit} from './crew/kit';
 import type {Pack} from './play/files';
+import {piece} from './load';
 import {Ops} from './company/ops';
 import {earn,ranks} from './company/logic';
 import type {Stage} from './site/stage';
@@ -73,7 +74,7 @@ const palette={
 /** A skateboard, because no icon set has a good one. */
 const Board=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 7.5c1.6 2.3 2.8 3 5 3h10c2.2 0 3.4-.7 5-3"/><circle cx="7.5" cy="15" r="1.9"/><circle cx="16.5" cy="15" r="1.9"/></svg>;
 type Screen=Extra|'fish'|'bulbs'|'site'|'phone'|'street'|'finale'|'old'|'title'|'play'|'map'|'talk'|'job'|'pause'|'kit'|'win'|'camera'|'deeds';
-type World={equip?:(m:typeof import('./town/tackle'))=>void;plunk?:()=>void;warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];paid?:Paid[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(w:'site'|'bench',dt?:number)=>void;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>number;board?:(n:number)=>void};
+type World={equip?:(m:typeof import('./town/tackle'))=>void;plunk?:()=>void;warm?:()=>Promise<void>;furnish?:(m:typeof import('./indoors'))=>void;falls?:(Landing&{on:Ground})[];paid?:Paid[];knocks?:Knock[];fuss?:Fuss[];honks?:{pitch:number;far:number}[];honk?:(t:number)=>number;draw:(t:number,dt:number,intro:boolean)=>void;still?:()=>HTMLCanvasElement|null;spotted?:()=>boolean;pick:(x:number,y:number)=>Point|null;close:()=>void;stage?:Stage;bench?:Bench;show?:(what:'site'|'bench',dt?:number)=>boolean;style?:(m:Me,rank:number)=>void;react?:(f:Fx,t:number)=>number;board?:(n:number)=>void};
 /** 17.67 reads as 5:40 PM. Nobody wears a watch to the minute, so it moves in fives. */
 const clock=(h:number)=>{const m=Math.floor(h*12)*5,q=Math.floor(m/60);return (q%12||12)+':'+String(m%60).padStart(2,'0')+(q<12?' AM':' PM');};
 const help='Drag to run or tap a street. The blue pin is today’s job.';
@@ -84,7 +85,7 @@ export default function DayShift({auto}:{auto?:string}){
  const [screen,setScreen]=useState<Screen>('title'),[saved,setSaved]=useState(false);
  const [ready,setReady]=useState(false),[sound,setSound]=useState(false);
  const [desk,setDesk]=useState(false);
- const [flatView,setFlat]=useState(false),[trouble,setTrouble]=useState(''),rebuild=useRef(()=>{});
+ const [knock,setKnock]=useState(false),[flatView,setFlat]=useState(false),[trouble,setTrouble]=useState(''),rebuild=useRef(()=>{});
  const [ops]=useState(()=>new Ops(game)),opening=useRef(false),plain=useRef(false),roam=useRef(false);
  /** Free roamers who never met Jo have no pin to follow and nobody to call. */
  const hired=()=>ops.c.seen.includes('me'),pinned=()=>plain.current||roam.current&&!hired()?null:ops.call;
@@ -167,7 +168,7 @@ export default function DayShift({auto}:{auto?:string}){
  async function cast(){
    if(!game.bank||!world.current?.equip)return;
    const slow=window.setTimeout(()=>{game.note('Untangling the rope');update();},350);
-   try{const [m]=await Promise.all([import('./town/tackle'),import('./Fish')]);world.current?.equip?.(m);}catch{game.note('No signal. Try the magnet again.');return;}finally{window.clearTimeout(slow);}
+   try{const [m]=await Promise.all([piece(()=>import('./town/tackle')),piece(()=>import('./Fish'))]);world.current?.equip?.(m);}catch{game.note('No signal. Try the magnet again.');return;}finally{window.clearTimeout(slow);}
    if(phase.current==='play'&&game.startFishing()){game.hold=0;audio.tool('zip');show('fish');}
  }
  /** Pulling on the rope, or whatever the big button means right now. */
@@ -178,7 +179,7 @@ export default function DayShift({auto}:{auto?:string}){
  }
  /** Sixteen bulbs, one of them dead. */
  async function lights(){
-   if(!game.strand||!world.current)return;try{await import('./Bulbs');}catch{game.note('No signal. Try that again.');return;}
+   if(!game.strand||!world.current)return;try{await piece(()=>import('./Bulbs'));}catch{game.note('No signal. Try that again.');return;}
    if(phase.current==='play'&&game.startHunt()){game.hold=0;audio.tool('click');show('bulbs');}
  }
  function probe(i:number){
@@ -193,7 +194,7 @@ export default function DayShift({auto}:{auto?:string}){
  /** The rooms load after the city. Usually they are here long before you reach a door. */
  async function furnish(){
    const w=world.current;if(!w?.furnish)return false;if(w.stage)return true;
-   await (window as Window&{__dayShift?:Pack}).__dayShift?.rooms?.();const [m]=await Promise.all([import('./indoors'),wholeKit()]);if(world.current!==w)return false;
+   await (window as Window&{__dayShift?:Pack}).__dayShift?.rooms?.();const [m]=await Promise.all([piece(()=>import('./indoors')),wholeKit()]);if(world.current!==w)return false;
    if(!w.stage){w.furnish(m);ops.ready(w.stage!,w.bench!,m.makers);}return true;
  }
  async function goIn(){
@@ -210,6 +211,7 @@ export default function DayShift({auto}:{auto?:string}){
  }
  /** `free` drops you straight into the city: no story, no first job, board under your arm. */
  function start(free=false){
+   (window as Window&{__dayShift?:Pack}).__dayShift?.began?.(free?'roam':'story');
    if(game.newer()){window.location.reload();return;}
    if(audioOn())soundToggle(true);roam.current=free;
    // Whatever you picked up while the city was loading is yours.
@@ -335,7 +337,7 @@ export default function DayShift({auto}:{auto?:string}){
  useEffect(()=>{
    if(!open||!holder.current)return;
    const div=holder.current;
-   const spill={n:0,at:0},troubles:number[]=[];let runs=0,snags=0,chip:WebGL2RenderingContext|null=null,tried=0,curtainUp=false,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
+   const spill={n:0,at:0},troubles:number[]=[];let shut=0,streets=false,runs=0,snags=0,chip:WebGL2RenderingContext|null=null,tried=0,curtainUp=false,taxi=false,bait=false,passed=-9,drift=0,calm=0,bumped=0,disposed=false,id=0,stamp=0,refresh=0,saveAt=0,old=0,slow=false;
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
    const others=Array.from(document.querySelectorAll<HTMLElement>('body > header, body > footer, body > a, [data-shift-guide]'));
@@ -355,7 +357,7 @@ export default function DayShift({auto}:{auto?:string}){
    function useFlat(why:string){
     if(disposed||slow)return;
     slow=true;runs++;tried=performance.now();plain.current=true;game.call=null;drop();
-    const lay=()=>void import('./flat').then(({flat})=>{if(disposed||!slow)return;setFlat(true);setTrouble(why);world.current=flat(surface(),game);curtainUp=true;world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));}).catch(()=>{if(!disposed&&slow)window.setTimeout(lay,1500);});lay();
+    const lay=()=>void piece(()=>import('./flat'),true).then(({flat})=>{if(disposed||!slow)return;setFlat(true);setTrouble(why);world.current=flat(surface(),game);curtainUp=streets=true;world.current.draw(0,.01,false);setReady(true);window.dispatchEvent(new Event('day-shift-playing'));}).catch(()=>{if(!disposed&&slow)window.setTimeout(lay,1500);});lay();
    }
    /** Something took the 3D away. Phones do that when they are hot, short on memory, or off answering a text. Build it all
     * again and carry on, a little lighter if it keeps happening. */
@@ -364,13 +366,15 @@ export default function DayShift({auto}:{auto?:string}){
     const now=performance.now();troubles.push(now);while(now-troubles[0]>150000)troubles.shift();runs++;snags=0;
     if(troubles.length>5){useFlat(why);return;}
     if(troubles.length>1&&diet<2){diet++;try{localStorage.setItem(lighter,JSON.stringify({n:diet,at:Date.now()}));}catch{}}
-    const room=ops.mode!=='city';drop();curtainUp=false;setReady(false);
+    const room=ops.mode!=='city';drop();curtainUp=streets=false;setReady(false);
     if(room){ops.favor=null;ops.finale=false;ops.leave();opening.current=true;show('play');}else if(game.camera||phase.current==='fish'||phase.current==='bulbs')show('play');
     const go=()=>{if(disposed||slow)return;if(document.hidden)document.addEventListener('visibilitychange',go,{once:true});else void setup();};
     window.setTimeout(go,[300,700,1500,2600,4000][troubles.length-1]);
    }
    /** The way back from the flat map. */
-   rebuild.current=()=>{if(disposed||!slow)return;slow=false;tried=performance.now();plain.current=false;troubles.length=0;game.call=pinned();drop();curtainUp=false;setFlat(false);setTrouble('');setReady(false);void setup();};
+   rebuild.current=()=>{if(disposed||!slow)return;slow=false;tried=performance.now();plain.current=false;troubles.length=0;game.call=pinned();drop();curtainUp=streets=false;setFlat(false);setTrouble('');setReady(false);void setup();};
+   /** A room that is still being set up keeps its door shut. If that takes longer than a blink, say so. */
+   function door(open:boolean,now:number){if(open){if(shut){shut=0;setKnock(false);}}else if(!shut)shut=now;else if(now-shut>140)setKnock(true);}
    /** One bad frame is not the end of the world. A whole row of them is. */
    function snag(e:unknown){if(!snags++)console.error('Day Shift dropped a frame',e);if(snags>24)again('frame: '+said(e));}
    async function setup(){
@@ -384,20 +388,26 @@ export default function DayShift({auto}:{auto?:string}){
      if(!gl||gl.isContextLost()){again('no graphics right now');return;}
      chip=gl;
      // The streets go up while the people are still on their way.
-     const people=loadKit();people.catch(()=>{});const {renderCity}=await import('./scene');
+     const people=loadKit();people.catch(()=>{});const {renderCity}=await piece(()=>import('./scene'),true);
      // Let the loading screen paint before the city takes over the main thread.
      await new Promise<void>(done=>requestAnimationFrame(()=>window.setTimeout(done,40)));
-     if(gone())return;const built=await renderCity(canvas,game,people,diet);if(gone()){try{built.close();}catch{}return;}
-     world.current=built;
-     // The story starts in a room, so that player waits for the rooms. Everyone else gets the city now.
+     // The story starts in a room, so that player waits for the room. Everyone else gets the city now.
      const inside=opening.current&&(!hired()||!!ops.c.active&&ops.c.active.beat!=='meet');
-     const rooms=async()=>{for(let n=0;;n++)try{await furnish();return;}catch(e){if(gone()||n>30)throw e;await rest(1200);}};
+     if(gone())return;const built=await renderCity(canvas,game,people,diet,inside);if(gone()){try{built.close();}catch{}return;}
+     world.current=built;
      // A hot phone needs a while to mix all that paint. Let it. If it takes forever, the door opens anyway.
-     await Promise.all([inside?rooms():null,Promise.race([built.warm?.(),rest(50000)])]);if(gone())return;
+     const mix=()=>Promise.race([Promise.resolve(built.warm?.()),rest(50000)]).then(()=>{if(!gone())streets=true;});
+     let indoors=false;
+     if(inside){
+      for(let n=0;;n++)try{await furnish();break;}catch(e){if(gone()||n>30)throw e;await rest(1200);}
+      if(gone())return;indoors=begin();opening.current=false;
+      for(let n=0;indoors&&n<280&&built.show?.(ops.mode==='bench'?'bench':'site',0)===false;n++){await rest(25);if(gone())return;}
+     }
+     if(!indoors){await mix();if(gone())return;}
      // Somebody may still be skating on the loading screen. Wait for them at the door.
      const gate=(window as Window&{__dayShiftGate?:Promise<void>}).__dayShiftGate;if(gate){window.dispatchEvent(new Event('day-shift-built'));await gate;if(gone())return;}
-     curtainUp=true;try{built.draw(0,.01,false);}catch(e){snag(e);}
-     if(opening.current)begin();opening.current=false;
+     curtainUp=true;
+     if(!indoors){try{built.draw(0,.01,false);}catch(e){snag(e);}if(opening.current)begin();opening.current=false;}
      // The rooms download right away. Building them takes a moment you would feel on a board, so that waits until you stand still or get close to somebody who needs you.
      if(!inside){let tries=0;const calm=()=>{const w=world.current;if(gone()||w!==built||w.stage)return;
        if(!tries++)void Promise.all([(window as Window&{__dayShift?:Pack}).__dayShift?.rooms?.(),import('./indoors'),orderKit()]).catch(()=>{});
@@ -405,6 +415,8 @@ export default function DayShift({auto}:{auto?:string}){
        if(tries>1&&soon&&!game.skate.airborne)void furnish().catch(()=>{});else window.setTimeout(calm,450);};window.setTimeout(calm,700);}
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
+     // The streets get ready while you pick out a hat.
+     if(indoors)void mix().catch(()=>{});
     }catch(e){if(gone())return;console.error('Day Shift could not start in 3D',e);again('start: '+said(e));}
    }
    function draw(now:number){
@@ -413,6 +425,8 @@ export default function DayShift({auto}:{auto?:string}){
     const dt=Math.min(.1,(now-(stamp||now))/1000);stamp=now;
     // Nothing moves until you can see it.
     if(!world.current||!curtainUp||document.hidden)return;
+    // Out the door before the streets are done? Hold on a second.
+    if(ops.mode==='city'){door(streets,now);if(!streets)return;}
     const mode=phase.current;
     pad.read(frame.current,!['play','jam','rush','site','fish'].includes(mode)||mode==='site'&&!!ops.panel,game.driving&&mode==='play',game.data.ride==='skate'&&(mode==='play'||mode==='jam'));
     if(game.stale&&mode!=='old'){show('old');return;}
@@ -423,7 +437,7 @@ export default function DayShift({auto}:{auto?:string}){
      audio.scene(ops.mode==='bench'?'work':ops.where==='hq'?'shop':'site',game.rain);
      if(ops.stage)for(const l of ops.stage.falls.splice(0))audio.boot(ops.stage.ground,l.force,l.skid);
      if(ops.mode==='city'){outside();return;}
-     if(phase.current==='site'){try{world.current.show(ops.mode==='bench'?'bench':'site',dt);snags=0;}catch(e){snag(e);}}
+     if(phase.current==='site'){try{door(world.current.show(ops.mode==='bench'?'bench':'site',dt),now);snags=0;}catch(e){snag(e);}}
      return;
     }
     if(mode==='phone'||mode==='street'){
@@ -676,7 +690,7 @@ export default function DayShift({auto}:{auto?:string}){
    <div ref={holder} className={s.world} onPointerDown={e=>touch(e,'press')} onPointerMove={e=>touch(e,'drag')} onPointerUp={e=>touch(e,'release')} onPointerCancel={e=>touch(e,'release')} onLostPointerCapture={e=>touch(e,'release')} onWheel={wheel} onContextMenu={e=>e.preventDefault()}/>
    {screen==='site'&&ready&&<OpsView ops={ops} progress={progress} pause={()=>show('pause')}/>}
    {screen==='site'&&ready&&ops.mode==='site'&&!ops.talk&&!ops.card&&!ops.panel&&<div className={s.stick} aria-label="Drag to move" onPointerDown={stick} onPointerMove={stick} onContextMenu={e=>e.preventDefault()}><i ref={ring}/><span ref={knob}/></div>}
-   {!ready&&['play','jam','rush'].includes(screen)&&<Loading share={.98}/>}
+   {(!ready&&['play','jam','rush','site'].includes(screen)||knock&&ready)&&<Loading share={.98} say={knock&&ready&&screen==='site'?'Unlocking the door':undefined}/>}
    {(playing||free)&&ride==='skate'&&<SkateSurface game={game}/>}
    {playing&&<>
     <div className={s.hud}>

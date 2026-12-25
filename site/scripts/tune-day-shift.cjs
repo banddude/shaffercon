@@ -42,9 +42,11 @@ if(!html.includes('src="/images/shaffer-logo-header.webp"'))throw new Error('No 
 // The first script travels inside the page. On a slow line that saves a whole trip.
 const starter=fs.readFileSync(path.join(out,pack.boot),'utf8').replace(/(["'])\.\/(?=[\w-]+\.js\1)/g,(_,q)=>q+year);
 if(/<\/script|<!--/i.test(starter)||/["']\.\//.test(starter))throw new Error('The game starter cannot go inside the page');
+// A page from just before an update can miss its own files. Then it asks once for the newest page, by a name no cache has seen.
+const guard="/[?&]r=/.test(location.search)||location.replace(location.pathname+'?r='+Date.now().toString(36)+location.hash)".replace(/&/g,'&amp;');
 // Everything goes inside the game's own box, where the framework does not look. The starter runs
 // the moment it lands, before the rest of the page is here.
-html=html.replace(slot,()=>'<div id="day-shift"><style>'+critical+'</style>'+title+'<script>window.__dayShift='+JSON.stringify(pack).replace(/</g,'\\u003c')+'</script><script type="module" async data-day-shift-boot="">'+starter+'</script></div>');
+html=html.replace(slot,()=>'<div id="day-shift"><style>'+critical+'</style>'+title+'<script>window.__dayShift='+JSON.stringify(pack).replace(/</g,'\\u003c')+'</script><script type="module" async data-day-shift-boot="" onerror="'+guard+'">'+starter+'</script></div>');
 // What the framework needs to know about this page waits with the framework.
 const notes=[];html=html.replace(/<script>((?:\(self\.__next_f|self\.__next_f)[\s\S]*?)<\/script>/g,(_,code)=>{notes.push(code);return '';});
 if(!notes.length)throw new Error('No page data found on the Day Shift page');

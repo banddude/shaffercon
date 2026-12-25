@@ -12,7 +12,7 @@ function job(){
   try{
    const x=(await WebAssembly.instantiate(tool)).instance.exports as unknown as Tool;x.start();let have=0,n=0;
    for(let tries=0;;tries++)try{
-    const r=await fetch(url,have?{headers:{Range:'bytes='+have+'-'}}:{priority:'high'} as RequestInit);if(!r.ok||!r.body)throw 0;
+    const r=await fetch(url,have?{headers:{Range:'bytes='+have+'-'}}:{priority:'high'} as RequestInit);if(r.status===404)tries=99;if(!r.ok||!r.body)throw 0;
     let skip=r.status===206?0:have;const read=r.body.getReader();
     for(;;){const {done,value}=await read.read();if(done)break;const v=value.subarray(Math.min(skip,value.length));skip-=value.length-v.length;if(!v.length)continue;
      if(have+v.length>all)throw 0;new Uint8Array(x.memory.buffer).set(v,x.input()+have);have+=v.length;tries=0;me.postMessage(have);n=x.more(have,all,size);}

@@ -15,7 +15,7 @@ import {streets,setDay,shared,DIP} from './town';
 import {Rain,umbrella} from './town/rain';
 import {Overhead} from './town/overhead';
 import {daylight,shaded,sunDir,slow} from './town/look';
-import {compares} from './town/bake';
+import {compares,easel} from './town/bake';
 import {streetDistance} from './streetLayout';
 import {nightLights} from './nightLights';
 import {landmarks} from './landmarks';
@@ -102,10 +102,11 @@ const outside=.72;
 const vanGap={d:9,nx:0,nz:1},season=festive();
 for(const l of buildings){const e=eave(l),z=l.d/2+(e?.d??0)/2;if(e)awnings.push(block(l.x+Math.sin(l.turn)*z,l.z+Math.cos(l.turn)*z,e.w,e.d,l.turn));}
 const street:Look={ao:.62,reach:.85,glow:.6,warm:.75,rich:.10,edge:.22};
-export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve(),diet=0){
- const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=process.env.NODE_ENV!=='production';slow.shade=!compares(r);const film=new Film(r,diet),air=surroundings(r);
+export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:Promise<unknown>=Promise.resolve(),diet=0,/** You start in a room, so the streets can wait. */inside=false){
+ const r=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'});r.debug.checkShaderErrors=process.env.NODE_ENV!=='production';slow.shade=!compares(r);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=outside;
+ const film=new Film(r,diet),mirror=surroundings(r);let air:T.Texture=mirror.blank;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.08,480);
  scene.fog=new T.Fog(0xe9cfb4,50,420);
  const sun=new T.DirectionalLight(0xffe1b3,2.04);
@@ -113,13 +114,22 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  sun.castShadow=true;sun.shadow.mapSize.set(diet?1024:2048,diet?1024:2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
  Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:70});
  const shop=byId.shop;
- const town=streets(scene,r);landmarks(scene);let light=1;const cool=new T.Color();
+ const town=streets(scene,r,inside);landmarks(scene);let light=1;const cool=new T.Color();
  const highlights=railArt(scene);rampArt(scene);
  const lights=nightLights(scene),circuit=raceArt(scene);let dusk=false;
  const plots=scene.children.filter(o=>o.userData.place);
  scene.environment=air;scene.environmentIntensity=.30;
+ /** What the first second cannot do without: the streets, the trees, the sky, signs within a few steps, and you. Everything else walks in a moment later. */
+ const ball=new T.Sphere(),yours:T.Object3D[]=[],bones=new Set(['town','ground','leaf-palm','leaf-crown','leaf-blade']);
+ const closeBy=(q:T.Object3D)=>{
+  const o=q as T.InstancedMesh;for(let k:T.Object3D|null=q;k;k=k.parent){if(yours.includes(k))return true;if(!k.visible)return false;}
+  const m=o.material as unknown as T.Material;if(o.name==='sky'||bones.has(m.name)&&(m.name!=='town'||!o.isInstancedMesh))return true;
+  if(!o.isMesh||o.isInstancedMesh||m.transparent||!(m instanceof T.MeshStandardMaterial))return false;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();ball.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld);
+  return Math.hypot(ball.center.x-game.player.x,ball.center.z-game.player.z)-ball.radius<24;
+ };
+ const frame0=()=>{const {x,z}=game.player;town.step(x,z,0);camera.position.set(x,3,z+6);camera.lookAt(x,1,z);camera.updateMatrixWorld();scene.updateMatrixWorld();};
  // The people come last. While they are on their way, the graphics driver gets to know the streets.
- {const {x,z}=game.player;town.step(x,z,0);camera.position.set(x,3,z+6);camera.lookAt(x,1,z);camera.updateMatrixWorld();void film.warm(scene,camera);}
+ frame0();if(!inside)film.early(scene,camera,closeBy);
  try{await people;}catch(e){r.dispose();throw e;}
  const target=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster();
  const pivotCorrection=new T.Vector3();
@@ -449,13 +459,13 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
      pull+=(room/far-pull)*(snap?1:1-Math.exp(-(room/far<pull?16:3)*dt));
      const back=vanAt(yaw),over=back<far?clamp(1.34*far/Math.max(1.1,back)-rise,0,4.2):0;vault+=(over-vault)*(snap?1:1-Math.exp(-dt*(over>vault?6:2.4)));
      // With a wall at your back the lens ends up right behind your helmet. Slide it over a shoulder so you still see where you are going.
-     const tight=game.driving||skating||game.boating||vault>.3?0:clamp((.50-pull)/.26,0,1),gap=(k:number)=>sightline(p,dz*k,-dx*k,1.1,.5);
+     const tight=game.driving||game.boating||vault>.3||skating&&(game.skate.airborne||!!game.skate.lock)?0:clamp((.50-pull)/.26,0,1),gap=(k:number)=>sightline(p,dz*k,-dx*k,1.1,.5);
      if(tight&&Math.abs(tuck)<.02)arm2=gap(1)>=gap(-1)-.1?1:-1;{const to=tight?arm2*tight*clamp(gap(arm2)-.4,0,Math.min(.24+.40*wide,.12+.50*far*pull)):0;const k=snap?1:1-Math.exp(-dt*4.5);tuck+=(to-tuck)*k;tucked+=(tight-tucked)*k;}
-     const d=far*pull*(1-.2*vault/4.2),up=chase.y+vault+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9-.6*tucked:.2),ox=-dz*tuck,oz=dx*tuck;
+     const d=far*pull*(1-.2*vault/4.2),up=chase.y+vault+Math.max(rise,.35-chase.y)*(pull*.75+.25)+(1-pull)*(game.driving?3.6:rise>.4?.9-.6*tucked:.2)+(skating?.58*tucked:0),ox=-dz*tuck,oz=dx*tuck;
      camera.position.set(focus.x-dx*d+ox,focus.y+up,focus.z-dz*d+oz);
      jolt=Math.max(0,jolt-dt*(1.6+2.5*jolt));if(jolt>.01){camera.position.x+=Math.sin(t*71)*jolt*.075;camera.position.y+=Math.cos(t*83)*jolt*.10;}
      const near=1-Math.min(1,Math.abs(swing)/.62)*.8;
-     const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*(lead+tucked*2.6)+ox,focus.y+chase.y+tucked*.12,focus.z+dz*(lead+tucked*2.6)+oz);
+     const lead=2.4*pull*near*clamp(1-Math.abs(tilt)*1.6,0,1)*(skating||game.driving?1:.55);camera.lookAt(focus.x+dx*(lead+tucked*2.6)+ox,focus.y+chase.y+tucked*(skating?.56:.12),focus.z+dz*(lead+tucked*2.6)+oz);
      const fov=(chase.f+fast*9)*(1-wide*.16);
      if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
      // Trunks and poles between the lens and you stay out of the picture. It just starts behind them.
@@ -640,6 +650,7 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    fill.position.copy(camera.position);fill.target.position.set(hub.x,1,hub.z);
    // A talk on the sidewalk gets a real lens. Everything else stays sharp, because you are going there.
    const close=shot?.at?camera.position.distanceTo(eye.set(shot.at.x,1.3,shot.at.z)):selfie&&shot.range<7&&!game.driving?camera.position.distanceTo(eye.set(p.x,1.2,p.z)):0;
+   film.calm=game.speed<.3&&!game.jump;
    lens={...street,glow:late?1.25:.6,focus:close?shot?.at?[close+1.4,close+12,.9]:[close+2.6,close+30,clamp((7-shot!.range)/3,0,1)*.62]:undefined};film.render(scene,camera,lens);
  }
  /** Is the blimp in the picture, with nothing in front of it? */
@@ -675,17 +686,18 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
    return {x:target.x,z:target.z};
  }
  // The rooms and the workbench come in their own file. The city never waits for them.
- let stage:Stage|undefined,bench:Bench|undefined;
+ let stage:Stage|undefined,bench:Bench|undefined,/** Ready for the first picture of a room. */polished=!inside;
  function furnish(m:typeof import('./indoors')){
   if(stage)return;stage=api.stage=new m.Stage(who,rank);bench=api.bench=new m.Bench();for(const q of [stage.scene,bench.scene])q.environment=air;
  }
  function style(m:Me,k:number){who=m;rank=k;actor.restyle(dress(who,rank,boarding));}
  /** Draw a room or the workbench with the same renderer. */
+ /** Says no while the room is still being set up. */
  function show(what:'site'|'bench',dt=0){
    pacing(dt);shared.uTown.value=0;r.toneMappingExposure=1.12;
    const W=canvas.clientWidth||1,H=canvas.clientHeight||1;
    if(w!==W||h!==H||sharp!==was){w=W;h=H;was=sharp;r.setPixelRatio(Math.max(.8,Math.min(2,devicePixelRatio||1,Math.sqrt(2600000/(W*H)))*Math.max(.6,sharp)));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-   if(!stage||!bench)return;if(what==='site'){stage.size(w,h);film.render(stage.scene,stage.camera,stage.look);}else{bench.size(w,h);film.render(bench.scene,bench.camera,bench.look);}
+   const s=what==='site'?stage:bench;if(!s)return false;s.size(w,h);if(!film.prepare(s.scene,s.camera)||!polished)return false;film.render(s.scene,s.camera,s.look);return true;
  }
  function close(){
    stage?.dispose();bench?.dispose();film.dispose();air.dispose();
@@ -702,7 +714,14 @@ export async function renderCity(canvas:HTMLCanvasElement,game:Adventure,people:
  }
  const board=(n:number)=>deck.paint(deckFor(n).color);
  /** Build the block around the player and compile everything while the loading screen is still up. */
- async function warm(){const p=game.player;town.step(p.x,p.z,0);camera.position.set(p.x,3,p.z+6);camera.lookAt(p.x,1,p.z);camera.updateMatrixWorld();await film.warm(scene,camera);}
+ async function warm(){
+  yours.push(actor.root,deck,feet,...(game.driving?[truck.root]:[]),...(game.data.companion?[dog.root]:[]));frame0();if(inside)easel.ask();
+  await film.warm(scene,camera,closeBy,async()=>{await easel.paint(inside?job=>film.chore(job):undefined);shine();const p=game.player;town.step(p.x,p.z,0);},inside);
+ }
+ /** The real reflections take the place of the blank card. */
+ function shine(){if(air!==mirror.blank)return;air=mirror.paint();for(const s of [scene,stage?.scene,bench?.scene])if(s)s.environment=air;mirror.blank.dispose();}
+ // You start in a room. The people in there wear the same paint as the people outside, so that gets settled before the chip hears about either of them.
+ if(inside){film.same(scene);void film.settle(shine).then(()=>{polished=true;});}
  const api:{stage?:Stage;bench?:Bench}={};
  return Object.assign(api,{equip,plunk:()=>{if(game.fishing)tackle?.splash(game.fishing,kicked);},spotted,still,knocks,fuss,honks,paid,honk,warm,draw,pick,close,furnish,show,style,react,board,falls,rig:{r,film,scene,camera,actor,deck,truck:truck.root,dog,sun,fill}});
 }

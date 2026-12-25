@@ -438,8 +438,10 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
  // Holding the stick forward keeps pushing, up to a cruise that does not run away.
  g.skate.clear();g.resetLine(0);const wide=()=>{const h=g.data.angle;return [Math.sin(h),Math.cos(h)];};g.data.position={x:-110,z:-72};g.data.angle=Math.PI/2;g.speed=0;let top=0;
  for(let i=0;i<600;i++){g.tick(dt,...wide());top=Math.max(top,g.speed);if(g.player.x>-60){g.data.position={x:-110,z:-72};}}assert.ok(top>7&&top<9.2,'top speed '+top.toFixed(2));
- // Pull back: you stop, and stay stopped until you ask for something else.
- g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=7;let n=0;const h0=g.data.angle;while(g.speed>.02&&n<200){const [x,z]=wide();g.tick(dt,-x,-z);n++;}assert.ok(n>30&&n<110,'stops in '+(n/60).toFixed(2));for(let i=0;i<60;i++){const [x,z]=wide();g.tick(dt,-x,-z);}assert.ok(g.speed<.05&&Math.abs(g.data.angle-h0)<.01,'and waits');
+ // Pull back: you stop, and stay stopped when you let go. Keep pulling and you turn around.
+ g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=7;let n=0;const h0=g.data.angle;while(g.speed>.02&&n<200){const [x,z]=wide();g.tick(dt,-x,-z);n++;}assert.ok(n>30&&n<110,'stops in '+(n/60).toFixed(2));for(let i=0;i<24;i++){const [x,z]=wide();g.tick(dt,-x,-z);}assert.ok(g.speed<.05&&Math.abs(g.data.angle-h0)<.01,'and waits');
+ {const at={...g.player};for(let i=0;i<90;i++)g.tick(dt,0,0);assert.ok(g.speed<.01&&Math.abs(g.data.angle-h0)<.01&&Math.hypot(g.player.x-at.x,g.player.z-at.z)<.05,'and stays when you let go');
+  g.speed=7;while(g.speed>.02){const [x,z]=wide();g.tick(dt,-x,-z);}for(let i=0;i<110;i++)g.tick(dt,-Math.sin(h0),-Math.cos(h0));const d=g.data.angle-h0;assert.ok(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))>3,'keep pulling and he turns around: '+d.toFixed(2));assert.ok(g.player.x<at.x+4,'and comes back');}
  // Lean and it turns, wider the faster you go.
  const turned=v=>{g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=v;let sum=0,last=g.data.angle;for(let i=0;i<36;i++){const h=g.data.angle;g.tick(dt,-Math.cos(h)*.9,Math.sin(h)*.9);const d=g.data.angle-last;sum+=Math.atan2(Math.sin(d),Math.cos(d));last=g.data.angle;}return -sum;};
  const [slow,quick]=[turned(3.5),turned(8.5)];assert.ok(slow>1&&quick>.35&&slow>quick*1.3,'turns '+slow.toFixed(2)+' '+quick.toFixed(2));
@@ -449,7 +451,8 @@ console.log('PASS: '+grinds.length+' grinds called by swipe on every rail, 540s,
   for(const [x,z,to] of [[0,-1,Math.PI/2],[0,1,-Math.PI/2],[1,0,0],[-1,0,Math.PI]]){g.skate.clear();g.data.position={x:-95,z:-66};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=0;go(0,0,.1);go(x,z,1.5);assert.ok(near(g.data.angle,to)<.08,'points '+[x,z]+' '+g.data.angle.toFixed(2));assert.ok(g.speed>3,'and goes '+g.speed.toFixed(1));}
   // Let go, and it rolls on. Then left is a lean to the left, for as long as you hold it.
   g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;go(0,0,.5);const h=g.data.angle,left=()=>Math.atan2(Math.sin(g.data.angle-h),Math.cos(g.data.angle-h));go(-1,0,.4);const one=left();go(-1,0,.4);assert.ok(one>.5&&left()>one+.5,'leaning keeps turning '+one+' '+left());
-  g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;go(0,1,2.5);assert.ok(g.speed<.05,'back is the brake');const facing=g.data.angle;go(0,0,.1);go(0,1,1.4);assert.ok(g.speed>2.5&&near(g.data.angle,facing+Math.PI)<.12,'and after letting go, it is a direction again');}
+  g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;for(let i=0;i<120&&g.speed>.02;i++)go(0,1,1/60);go(0,1,.3);assert.ok(g.speed<.05,'back is the brake');const facing=g.data.angle;go(0,0,.1);go(0,1,1.4);assert.ok(g.speed>2.5&&near(g.data.angle,facing+Math.PI)<.12,'and after letting go, it is a direction again');
+  go(0,0,.1);g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.look=Math.PI/2;g.speed=5;go(0,1,3.4);assert.ok(g.speed>2&&near(g.data.angle,-Math.PI/2)<.12,'hold it long enough and he comes back to you: '+g.speed.toFixed(2)+' '+g.data.angle.toFixed(2)+' '+JSON.stringify(g.player));}
  // In the air nothing speeds up or slows down, and the way up and down is one gravity.
  for(const power of [0,.5,1]){
   g.skate.clear();g.data.position={x:-100,z:-72};g.data.angle=Math.PI/2;g.speed=5;g.jumpNow(0,power);const up=popSpeed(power),v=g.speed;assert.ok(Math.abs(g.jump-flight(0,up))<1e-9);
@@ -684,4 +687,24 @@ console.log('PASS: you can pet the dog.');
   assert(hidden>kept,'most trunks get out of the way: '+hidden+' and '+kept);assert.equal(open,0,'no house gets cut open');
   assert.equal(cutaway(0,0,1,0,.5,.3,1.2,flat,false),0);
   console.log('PASS: '+hidden+' trunks and poles stay out of the way of the camera.');
+}
+{
+  // A clean run up to every rail, and room to roll away after it. A power pole used to stand right in front of your nose at the start of the first one.
+  const {footing}=load('footing'),{rails}=load('rails'),o={d:0,nx:0,nz:0};
+  for(const {id,a,b} of rails){
+    const l=Math.hypot(b.x-a.x,b.z-a.z),u=(b.x-a.x)/l,v=(b.z-a.z)/l;
+    for(let k=-9;k<l+6;k+=.25){if(k>-.8&&k<l+.8)continue;footing(a.x+u*k,a.z+v*k,o);assert(o.d>.45,id+' is clear at '+k.toFixed(2)+': '+o.d.toFixed(2));}
+  }
+  console.log('PASS: nothing stands in the way of any rail.');
+}
+{
+  // Every ramp counts for a van, whatever the frame rate, and even when you come at it a little off center.
+  const {ramps}=load('ramps');let jumps=0;
+  for(const r of ramps)for(const back of [8,10,12])for(const off of [-1.2,0,1.2])for(const fps of [30,60]){
+    const v=new Adventure(),s=Math.sin(r.angle),c=Math.cos(r.angle),p={x:r.x-s*back+c*off,z:r.z-c*back-s*off};
+    v.data.ride='van';v.data.position={...p};v.data.angle=r.angle;v.data.van={...p,angle:r.angle};v.wheel.place(p.x,p.z,r.angle);
+    for(let i=0;i<fps*6&&!v.log.air.length;i++)v.tick(1/fps,s,c);
+    assert.deepEqual(v.log.air,[r.id],r.id+' from '+back+' m, '+off+' m off center, '+fps+' fps');jumps++;
+  }
+  console.log('PASS: '+jumps+' van jumps, every one of them counted.');
 }

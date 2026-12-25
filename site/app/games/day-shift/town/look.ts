@@ -396,21 +396,30 @@ void main(){
 }`});
  Object.assign(m.uniforms,shared);m.name='leaf-'+kind;return m;
 }
-/** Let anything that moves through the city stand in the shade of a building. */
-export function shaded(m:T.Material){
- if(m.userData.shaded||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return;m.userData.shaded=true;
+/** Let anything that moves through the city stand in the shade of a building. Things that never move can have the same paint with that part switched off. */
+export function shaded(m:T.Material,on=true){
+ if(!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return;const mine=m.userData.shaded as {value:number}|undefined;if(mine){if(on)mine.value=1;return;}const own=m.userData.shaded={value:on?1:0};
  const before=m.onBeforeCompile,key=m.customProgramCacheKey;
  m.onBeforeCompile=(sh,r)=>{
-  before.call(m,sh,r);Object.assign(sh.uniforms,{uLamps:shared.uLamps,uPlanBox:shared.uPlanBox,uDay:shared.uDay,uShade:shared.uShade,uShadeM:shared.uShadeM,uShadePx:shared.uShadePx,uTown:shared.uTown});
+  before.call(m,sh,r);Object.assign(sh.uniforms,{uLamps:shared.uLamps,uPlanBox:shared.uPlanBox,uDay:shared.uDay,uShade:shared.uShade,uShadeM:shared.uShadeM,uShadePx:shared.uShadePx,uTown:shared.uTown,uMine:own});
   sh.vertexShader='varying vec3 vTownAt;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    vec4 townAt=vec4(transformed,1.);
    #ifdef USE_INSTANCING
    townAt=instanceMatrix*townAt;
    #endif
    vTownAt=(modelMatrix*townAt).xyz;`);
-  sh.fragmentShader=(slow.shade?'#define RAW_SHADE\n':'')+'varying vec3 vTownAt;uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;uniform float uShadePx,uTown,uDay;\n'+taps+sh.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\(\s*directionalLight,\s*directLight\s*\);/,`getDirectionalLightInfo(directionalLight,directLight);
-   if(uTown>.5){vec3 tq=(uShadeM*vec4(vTownAt+vec3(-.12,.16,.08),1.)).xyz;if(tq.x>.002&&tq.y>.002&&tq.x<.998&&tq.y<.998&&tq.z<.999){float ts=0.;for(int ti=0;ti<4;ti++)ts+=sunTap(vec3(tq.xy+uShadePx*vec2(ti<2?-.8:.8,ti==0||ti==2?-.8:.8),tq.z));directLight.color*=mix(.04,1.,ts*.25);}}`)+`
-   if(uTown>.5&&uDay<.985){vec3 pool=texture2D(uLamps,(vTownAt.xz-uPlanBox.xy)*uPlanBox.zw).rgb;reflectedLight.directDiffuse+=diffuseColor.rgb*pool*pool*(1.-uDay)*1.1;}`);
+  sh.fragmentShader=(slow.shade?'#define RAW_SHADE\n':'')+'varying vec3 vTownAt;uniform mat4 uShadeM;uniform sampler2D uLamps;uniform vec4 uPlanBox;uniform float uShadePx,uTown,uMine,uDay;\n'+taps+sh.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\(\s*directionalLight,\s*directLight\s*\);/,`getDirectionalLightInfo(directionalLight,directLight);
+   if(uTown*uMine>.5){vec3 tq=(uShadeM*vec4(vTownAt+vec3(-.12,.16,.08),1.)).xyz;if(tq.x>.002&&tq.y>.002&&tq.x<.998&&tq.y<.998&&tq.z<.999){float ts=0.;for(int ti=0;ti<4;ti++)ts+=sunTap(vec3(tq.xy+uShadePx*vec2(ti<2?-.8:.8,ti==0||ti==2?-.8:.8),tq.z));directLight.color*=mix(.04,1.,ts*.25);}}`)+`
+   if(uTown*uMine>.5&&uDay<.985){vec3 pool=texture2D(uLamps,(vTownAt.xz-uPlanBox.xy)*uPlanBox.zw).rgb;reflectedLight.directDiffuse+=diffuseColor.rgb*pool*pool*(1.-uDay)*1.1;}`);
  };
  m.customProgramCacheKey=()=>'shaded'+key.call(m);m.needsUpdate=true;
+}
+let blank:T.DataTexture|null=null;
+/** One pot of paint for everything solid. A plain blue pole and a sign with a picture on it only differ in their numbers, so the
+ * chip gets to mix a couple of shaders instead of a dozen that say almost the same thing. Nothing looks any different. */
+export function alike(things:readonly T.Object3D[]){
+ for(const q of things){const o=q as T.Mesh;if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material]){
+  if(!(m instanceof T.MeshStandardMaterial)||m.userData.alike)continue;m.userData.alike=true;shaded(m,false);
+  if(!m.map){if(!blank){blank=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);blank.colorSpace=T.SRGBColorSpace;blank.needsUpdate=true;}m.map=blank;m.needsUpdate=true;}
+ }}
 }

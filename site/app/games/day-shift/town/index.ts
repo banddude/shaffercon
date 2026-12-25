@@ -7,7 +7,7 @@ import {flowerBeds,skateSolids} from '../rails';
 import {at,streetDistance,streetLines} from '../streetLayout';
 import {clear} from '../travel';
 import {paintArt,art} from './art';
-import {lamps,plan,Shade,type Glow,type Yard} from './bake';
+import {easel,lamps,plan,Shade,type Glow,type Yard} from './bake';
 import {finish,raise,wall,board3} from './houses';
 import {grain,groundSkin,setDay,shared,townSkin} from './look';
 import {dice,M,Mason,W,S,type P} from './mason';
@@ -57,7 +57,8 @@ function billboard(b:Mason,l:Site,n:number){
  b.box(0,y+.9,z,w+.24,w/2+.24,.22,0x2b2f34,{skip:''});const p=art.boards[n%4];board3(b,[-w/2,y+1.02,z+.13],[w/2,y+1.02,z+.13],[w/2,y+1.02+w/2,z+.13],[-w/2,y+1.02+w/2,z+.13],p);
  b.box(0,y+.8,z+.45,w+.2,.06,.7,0x4a4f55,{skip:''});for(const q of [-1.6,0,1.6])b.box(q,y+.9,z+.95,.2,.1,.2,0xffe6b4,{kind:M.lamp});
 }
-export function streets(scene:T.Scene,r:T.WebGLRenderer){
+export function streets(scene:T.Scene,r:T.WebGLRenderer,/** Nobody is going out there yet. */later=false){
+ easel.fresh(!later);
  const group=new T.Group();group.name='Los Angeles streets';const skin=townSkin();
  shared.uGrain.value??=grain();shared.uArt.value??=paintArt();
  const yards:Yard[]=town.map(l=>({x:l.x,z:l.z,w:l.w,d:l.d,turn:l.turn,wall:true,lawn:l.kind==='house'?1:l.kind==='flats'?.72:0}));plan(r,yards);
@@ -96,7 +97,7 @@ export function streets(scene:T.Scene,r:T.WebGLRenderer){
  group.add(sky());scene.add(group);
  // One picture from the sun, then the shadows of the whole town cost next to nothing.
  const phone=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,shade=new Shade(r,Math.min(r.capabilities.maxTextureSize,phone?3072:4096));
- const casters=()=>{plants.all();shade.bake(group);plants.look(1e8,1e8);};group.updateMatrixWorld(true);
+ const casters=()=>easel.add(()=>shade.ask(group),()=>{plants.all();shade.bake(group);plants.look(1e8,1e8);});group.updateMatrixWorld(true);
  // The small stuff, a block at a time.
  type Cell={sites:Site[];solids:ReturnType<typeof skateSolids>[number][];beds:typeof flowerBeds[number][];poles:number[];slabs:[number,number,number,number,number][];mesh:T.Mesh|null;x:number;z:number};
  const cells=new Map<number,Cell>(),cell=(x:number,z:number)=>{const i=Math.floor((x+HALF_W)/CELL),j=Math.floor((z+HALF_H)/CELL),k=i*64+j;let c=cells.get(k);if(!c)cells.set(k,c={sites:[],solids:[],beds:[],poles:[],slabs:[],mesh:null,x:(i+.5)*CELL-HALF_W,z:(j+.5)*CELL-HALF_H});return c;};

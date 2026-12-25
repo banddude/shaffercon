@@ -416,13 +416,19 @@ export class City {
  private drive(dt:number,x:number,z:number){
   const a=this.data,p=this.player,w=this.wheel;if(Math.hypot(w.x-p.x,w.z-p.z)>.05||Math.abs(Math.atan2(Math.sin(w.a-a.angle),Math.cos(w.a-a.angle)))>.05)w.place(p.x,p.z,a.angle);
   // Coming at a ramp from the low end, it is a road. From any other side it is a wall.
-  this.lined=ramps.some(r=>{const dx=p.x-r.x,dz=p.z-r.z;if(dx*dx+dz*dz>50)return false;const s=Math.sin(r.angle),c=Math.cos(r.angle);return Math.sin(a.angle)*s+Math.cos(a.angle)*c>.80&&Math.abs(dx*c-dz*s)<1.15&&dx*s+dz*c<r.len/2+.3;});
+  this.lined=ramps.some(r=>{
+   const dx=p.x-r.x,dz=p.z-r.z;if(dx*dx+dz*dz>50)return false;const s=Math.sin(r.angle),c=Math.cos(r.angle),u=dx*s+dz*c,v=dx*c-dz*s;
+   if(Math.sin(a.angle)*s+Math.cos(a.angle)*c<=.80||Math.abs(v)>=1.7||u>=r.len/2+.3)return false;
+   // Close enough to the middle counts, and the tires find the rest of the way.
+   if(u<-r.len/2&&w.pace>0&&Math.abs(v)>.4){const k=Math.sign(v)*Math.min(Math.abs(v)-.4,dt*w.pace*.24);w.x-=k*c;w.z+=k*s;}
+   return true;
+  });
   this.seen.length=0;for(const q of this.bumps)if(q!==this.parked)this.seen.push(q);
   w.step(dt,x,z,this.hand,a.owned.includes('turbo')?23:16.7,this.bump,(u,v)=>{const r=rampAt({x:u,z:v});return r&&Math.sin(w.a)*Math.sin(r.ramp.angle)+Math.cos(w.a)*Math.cos(r.ramp.angle)>.5?{height:r.height,slope:r.slope}:null;});
   p.x=w.x;p.z=w.z;a.angle=w.a;this.speed=Math.abs(w.pace);this.steer=w.steer;
   this.slid=w.slip>.4&&!w.flying&&this.speed>3?this.slid+dt:0;if(this.slid>=2)this.deed('slide',2,true);
   this.clean=w.hit>.14?0:this.clean+this.speed*dt;if(this.clean>=100)this.deed('clean',this.clean,true);
-  const r=w.flying?null:rampAt(p);if(r)this.off=r.ramp.id;else if(w.landed){if(this.off&&w.landed>.45)this.leaped(this.off,w.landed);this.off='';}else if(!w.flying)this.off='';
+  const r=w.flying?null:rampAt(p);if(r)this.off=r.ramp.id;else if(w.landed){if(this.off&&w.landed>.45)this.leaped(this.off,w.landed);this.off='';}else if(w.y<=0)this.off='';
  }
  /** Four little wheels and no motor. The adventure knows how. */
  protected glide(dt:number,x:number,z:number){this.roll(dt,x,z,Math.hypot(x,z),false);}

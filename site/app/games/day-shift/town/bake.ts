@@ -5,6 +5,21 @@ import * as T from 'three';
 import {HALF_H,HALF_W,lakes,parks,places,river,roads} from '../cityMap';
 import {shared,sunDir,slow} from './look';
 
+const jobs:{ask:()=>void;paint:()=>void}[]=[];let soon=true;
+/** Things to paint once, as soon as the chip has finished mixing. It hears about them early and paints them late, so nobody stands around waiting. */
+export const easel={
+ /** Somebody who starts in a room does not need the streets yet. Then the chip hears about them later. */
+ fresh(now:boolean){jobs.length=0;soon=now;},
+ add(ask:()=>void,paint:()=>void){if(soon)ask();jobs.push({ask:soon?()=>{}:ask,paint});},
+ ask(){for(const j of jobs)j.ask();},
+ async paint(turn:(job:()=>void)=>void|Promise<void>=job=>job()){for(const j of jobs.splice(0))await turn(j.paint);}
+};
+/** Tell the chip what is coming, and put the painting itself off until later. */
+function book(r:T.WebGLRenderer,rt:T.WebGLRenderTarget,s:T.Scene,paper:number,done:()=>void){
+ // Rooms carry these pictures around too, so the canvas is there from the start, even while it is blank.
+ const cam=new T.Camera();r.initRenderTarget(rt);
+ easel.add(()=>{const old=r.getRenderTarget();r.setRenderTarget(rt);r.compile(s,cam);r.setRenderTarget(old);},()=>{const was=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha();r.setRenderTarget(rt);r.setClearColor(paper,1);r.clear();r.render(s,cam);r.setRenderTarget(was);r.setClearColor(clear,alpha);done();});
+}
 export type Yard={x:number;z:number;w:number;d:number;turn:number;lawn:number;wall:boolean};
 const EDGE=46,quad=[-1,-1,0,1,-1,0,1,1,0,-1,1,0];
 /** Channels keep the smallest value drawn into them: road, wall, 1 minus lawn, water. */
@@ -40,8 +55,7 @@ void main(){float d=9.;
  else{vec2 q=p-A.xy;float k=length(q/A.zw);d=(k-1.)*k/max(length(q/(A.zw*A.zw)),1e-4);}
  float v=clamp(d/8.+.5,0.,1.),lawn=1.-(C.x>1.5?1.:C.z)*smoothstep(.9,-.9,d);
  gl_FragColor=C.y<.5?vec4(v,1.,1.,1.):C.y<1.5?vec4(1.,v,1.,1.):C.y<2.5?vec4(1.,1.,lawn,1.):vec4(1.,1.,1.,v);}`});
- const s=new T.Scene(),mesh=new T.Mesh(g,m),old=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha();mesh.frustumCulled=false;s.add(mesh);
- r.setRenderTarget(rt);r.setClearColor(0xffffff,1);r.clear();r.render(s,new T.Camera());r.setRenderTarget(old);r.setClearColor(clear,alpha);g.dispose();m.dispose();
+ const s=new T.Scene(),mesh=new T.Mesh(g,m);mesh.frustumCulled=false;s.add(mesh);book(r,rt,s,0xffffff,()=>{g.dispose();m.dispose();});
  shared.uPlan.value=rt.texture;shared.uPlanBox.value.set(-w/2,-h/2,1/w,1/h);return rt;
 }
 
@@ -52,7 +66,7 @@ export function lamps(r:T.WebGLRenderer,list:readonly Glow[]){
  g.setAttribute('position',new T.Float32BufferAttribute(quad,3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('a',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(l=>[l.x,l.z,l.r])),3));
  g.setAttribute('b',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(l=>{c.setHex(l.c);return [c.r,c.g,c.b];})),3));g.instanceCount=list.length;
  const m=new T.ShaderMaterial({uniforms:{half2:{value:new T.Vector2(w/2,h/2)}},depthTest:false,depthWrite:false,transparent:true,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:'attribute vec3 a,b;varying vec2 p;varying vec3 k;uniform vec2 half2;void main(){p=position.xy;k=b;gl_Position=vec4((a.xy+position.xy*a.z)/half2,0.,1.);}',fragmentShader:'varying vec2 p;varying vec3 k;void main(){float d=max(0.,1.-length(p));gl_FragColor=vec4(k*sqrt(d*d*(3.-2.*d))*.8,1.);}'});
- const s=new T.Scene(),mesh=new T.Mesh(g,m),old=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha();mesh.frustumCulled=false;s.add(mesh);r.setRenderTarget(rt);r.setClearColor(0,1);r.clear();r.render(s,new T.Camera());r.setRenderTarget(old);r.setClearColor(clear,alpha);g.dispose();m.dispose();shared.uLamps.value=rt.texture;return rt;
+ const s=new T.Scene(),mesh=new T.Mesh(g,m);mesh.frustumCulled=false;s.add(mesh);book(r,rt,s,0,()=>{g.dispose();m.dispose();});shared.uLamps.value=rt.texture;return rt;
 }
 const solid=`#include <common>
 void main(){vec4 p=vec4(position,1.);
@@ -69,6 +83,8 @@ void main(){vU=uv;vec4 p=vec4(position,1.);
 /** Draw half of a tiny depth map, then ask the texture unit which half is closer. Not every phone gives the right answer. */
 export function compares(r:T.WebGLRenderer){
  const g=r.getContext() as WebGL2RenderingContext,made:(()=>void)[]=[];let good=false;
+ // Every Apple chip gets this right, and asking would hold up the page for a second.
+ try{const x=g.getExtension('WEBGL_debug_renderer_info');if(x&&/apple/i.test(String(g.getParameter(x.UNMASKED_RENDERER_WEBGL))))return true;}catch{}
  try{
   const program=(f:string)=>{const p=g.createProgram()!;made.push(()=>g.deleteProgram(p));for(const [t,s] of [[g.VERTEX_SHADER,'uniform vec2 xr;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(xr.x,xr.y,q.x),q.y*2.-1.,0.,1.);}'],[g.FRAGMENT_SHADER,f]] as const){const h=g.createShader(t)!;g.shaderSource(h,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);g.compileShader(h);g.attachShader(p,h);g.deleteShader(h);}g.linkProgram(p);return p;};
   const texture=(format:number)=>{const t=g.createTexture();made.push(()=>g.deleteTexture(t));g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,format,8,8);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,format===g.DEPTH_COMPONENT16?g.LINEAR:g.NEAREST);return t;};
@@ -91,7 +107,13 @@ export class Shade{
  constructor(private r:T.WebGLRenderer,size:number){
   const depth=new T.DepthTexture(size,size,T.UnsignedShortType);if(slow.shade)depth.minFilter=depth.magFilter=T.NearestFilter;else{depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;}
   this.rt=new T.WebGLRenderTarget(size,size,{format:T.RedFormat,type:T.UnsignedByteType,depthTexture:depth,depthBuffer:true,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
-  shared.uShade.value=depth;shared.uShadePx.value=1/size;this.cam.layers.disableAll();
+  r.initRenderTarget(this.rt);shared.uShade.value=depth;shared.uShadePx.value=1/size;this.cam.layers.disableAll();
+ }
+ /** Let the chip start mixing for this picture. One of each kind of thing is enough. */
+ ask(scene:T.Object3D){
+  const kinds=new Map<string,T.Object3D>(),r=this.r,old=r.getRenderTarget();
+  scene.traverse(q=>{const o=q as T.InstancedMesh;if(!o.isMesh)return;for(const [n,m] of [[1,this.a],[2,this.b]] as const)if(o.layers.isEnabled(n)){const k=n+(o.isInstancedMesh?'i'+!!o.instanceColor:'');if(!kinds.has(k))kinds.set(k,Object.create(o,{material:{value:m}}) as T.Object3D);}});
+  const bag={traverse:(f:(o:T.Object3D)=>void)=>kinds.forEach(f),traverseVisible(){}} as unknown as T.Object3D;r.setRenderTarget(this.rt);r.compile(bag,this.cam,new T.Scene());r.setRenderTarget(old);
  }
  bake(scene:T.Object3D){
   const c=this.cam,r=this.r;c.position.copy(sunDir).multiplyScalar(420);c.up.set(0,1,0);c.lookAt(0,0,0);c.updateMatrixWorld();

@@ -23,7 +23,7 @@ async function main() {
   }
   const browser=await chromium.launch({executablePath,args:['--disable-webgl']});
   try{
-    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
     await page.route('**/*',local);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
