@@ -44,7 +44,7 @@ export function unpack(k:Tight,tell:(bytes:number)=>void):Promise<void>{
 function link(name:string):Promise<string>{
  let p=links.get(name);if(p)return p;
  p=(async()=>{
-  let t=text.get(name);if(t===undefined){const r=await fetch(base+name);if(!r.ok)throw new Error(name);t=await r.text();}
+  let t=text.get(name);if(t===undefined){let r=await fetch(base+name);if(!r.ok)r=await fetch('/games/day-shift/app/'+name);if(!r.ok)throw new Error(name);t=await r.text();}
   const needs=[...new Set([...t.matchAll(/(?:from|import)"\.\/([\w-]+\.js)"/g)].map(m=>m[1]))],at=new Map(await Promise.all(needs.map(async n=>[n,await link(n)] as const)));
   t=t.replace(/(from|import)"\.\/([\w-]+\.js)"/g,(_,w,n)=>w+'"'+at.get(n)+'"').replace(/import\("\.\/([\w-]+\.js)"\)/g,'__dayShiftPart("$1")');
   return URL.createObjectURL(new Blob([t],{type:'text/javascript'}));

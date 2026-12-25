@@ -17,6 +17,13 @@ function judge(){
  const n=performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming|undefined;if(!n?.responseStart||n.transferSize===0||new URL(n.name).pathname!==location.pathname)return false;
  const far=n.responseStart-n.requestStart,took=performance.now()-n.responseStart;return took>100&&(took>200||far>110);
 }
+// ------------------------------------------------ two addresses
+// Every file lives at two addresses. At the first one the network keeps what it saw for a year, and that goes for "not found"
+// too, if somebody asked a moment before the file was there. Then the whole game comes from the other one.
+const YEAR='/_next/static/day-shift/',PLAIN='/games/day-shift/app/',SECOND='day-shift-second';let second=false,/** Where the running game came from. */from=false;try{second=!!sessionStorage.getItem(SECOND);}catch{}
+export const other=(f:string)=>!f.startsWith(YEAR)?f:/^crew-\d-/.test(f.slice(YEAR.length))?f.slice(YEAR.length).replace(/^(crew-\d)-(\w+)\.bin$/,'/games/day-shift/$1.bin?v=$2'):PLAIN+f.slice(YEAR.length);
+const at=(f:string)=>second?other(f):f;
+const turn=(on=true)=>{second=on;try{if(on)sessionStorage.setItem(SECOND,'1');else sessionStorage.removeItem(SECOND);}catch{}};
 // ------------------------------------------------ the game got an update while you were here
 const AGAIN='day-shift-again';let start='',leaving=false;
 const never=()=>new Promise<never>(()=>{});
@@ -43,7 +50,7 @@ export function resume(){
 export async function piece<T>(load:()=>Promise<T>,patient=false):Promise<T>{
  for(let n=0;;n++)try{return await load();}catch(e){
   // Some browsers remember a failed download for as long as the page is open. Then a new page is the only way, too.
-  const q=await check();if((q==='new'||q==='same'&&n>1)&&renew())return never();
+  const q=await check();if(q==='new'&&renew())return never();if(q==='same'&&(n>1||second!==from)){turn(!from);if(renew())return never();turn(from);}
   if(n>=(patient?99:2))throw e;await pause(Math.min(8000,700*1.6**n));
  }
 }
@@ -52,21 +59,24 @@ let verdict:boolean|undefined;export const slowLine=()=>verdict??=judge();
 export function grab(x:Item,urgent=true){
  if(x.f.endsWith('.css'))return sheet(x);
  let p=got.get(x.f);if(p)return p;
- p=(async()=>{for(let n=0;;n++)try{
-  const r=await fetch(x.f,{priority:urgent?'high':'low'} as RequestInit);if(r.status===404&&urgent&&await check()==='new'&&renew())return never();if(!r.ok)throw new Error(x.f+' '+r.status);
+ p=(async()=>{let gone=false;for(let n=0;;n++)try{
+  const ask=()=>fetch(at(x.f),{priority:urgent?'high':'low'} as RequestInit);let r=await ask();
+  if(r.status===404){if(urgent&&await check()==='new'&&renew())return never();if(!second&&other(x.f)!==x.f){turn();r=await ask();}}
+  // Nobody needs it yet, and it is not there. Whoever does need it finds out why.
+  gone=r.status===404&&!urgent;if(!r.ok)throw new Error(x.f+' '+r.status);
   const bin=x.f.includes('.bin');if(!r.body){const b=await r.arrayBuffer();if(bin)bins.set(x.f,new Uint8Array(b));part.set(x.f,x.b);tell();return;}
   // Sizes in the list are compressed, the bytes here are not. Close enough for a bar.
   const read=r.body.getReader(),k=/\.(js|css)/.test(x.f)?.31:1,keep:Uint8Array[]=[];let sum=0;for(;;){const {done,value}=await read.read();if(done)break;if(bin)keep.push(value);sum+=value.length*k;part.set(x.f,Math.min(x.b*.97,sum));tell();}
   if(bin){const b=new Uint8Array(sum);let at=0;for(const v of keep){b.set(v,at);at+=v.length;}bins.set(x.f,b);}
   part.set(x.f,x.b);tell();return;
- }catch(e){if(n>=9)throw e;await pause(Math.min(8000,500*1.8**n));}})();
+ }catch(e){if(gone||n>=9)throw e;await pause(Math.min(8000,500*1.8**n));}})();
  p.catch(()=>got.delete(x.f));got.set(x.f,p);return p;
 }
 /** The styles arrive through a normal stylesheet link, so they are only downloaded once. */
 export function sheet(x:Item):Promise<void>{
  let p=got.get(x.f);if(p)return p;
  p=(async()=>{for(let n=0;;n++){
-  const l=document.createElement('link');l.rel='stylesheet';l.href=x.f;l.dataset.dayShift='';
+  const l=document.createElement('link');l.rel='stylesheet';l.href=n%2?other(x.f):at(x.f);l.dataset.dayShift='';
   const ok=await new Promise<boolean>(d=>{l.onload=()=>d(true);l.onerror=()=>d(false);document.head.append(l);});
   if(ok){part.set(x.f,x.b);tell();return;}l.remove();if(n>=9)throw new Error(x.f);await pause(Math.min(8000,500*1.8**n));
  }})();
@@ -87,7 +97,7 @@ export async function first(story=false){
 export const rooms=()=>Promise.all((pack()?.story??[]).map(x=>grab(x)));
 export const take=async(f:string)=>{const k=pack()!,x=[...k.now,...k.story].find(q=>q.f===f)??{f,b:0};await grab(x);return bins.get(f)!;};
 /** Start the game, from wherever its files ended up. */
-export const shell=async():Promise<typeof import('./shell')>=>await tight?run(pack()!.tight!.shell) as Promise<typeof import('./shell')>:import('./shell');
+export const shell=async():Promise<typeof import('./shell')>=>{from=second;return await tight?run(pack()!.tight!.shell) as Promise<typeof import('./shell')>:second&&pack()?.tight?import(/* @vite-ignore */PLAIN+pack()!.tight!.shell):import('./shell');};
 export const wear=(wave:'story'|'later')=>{const x=pack()?.[wave].find(q=>q.f.endsWith('.css'));return x?sheet(x):Promise.resolve();};
 /** The rest of the game, quietly, a couple of files at a time. */
 export async function rest(){

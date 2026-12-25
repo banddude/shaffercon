@@ -349,8 +349,8 @@ export default function DayShift({auto}:{auto?:string}){
    }
    const walking=()=>game.data.ride==='foot'&&!game.boating;
    const said=(e:unknown)=>String((e as Error)?.message??e).slice(0,80),rest=(ms:number)=>new Promise<void>(done=>{window.setTimeout(done,ms);});
-   /** A phone that had trouble before starts out a little lighter, for a day or two. */
-   const lighter='shaffer-day-shift-light';let diet=0;try{const q=JSON.parse(localStorage.getItem(lighter)??'null');if(q&&Date.now()-q.at<1.7e8)diet=Math.min(2,Math.max(0,q.n|0));}catch{}
+   /** A phone whose graphics gave up before starts out a little lighter, for a day or two. Two quiet minutes earn a step back. */
+   const lighter='shaffer-day-shift-lighter';let diet=0;try{localStorage.removeItem('shaffer-day-shift-light');}catch{}try{const q=JSON.parse(localStorage.getItem(lighter)??'null');if(q&&Date.now()-q.at<1.7e8)diet=Math.min(2,Math.max(0,q.n|0));}catch{}
    /** Let go of the graphics right away instead of whenever the browser gets around to it. */
    function drop(){try{world.current?.close();}catch{}world.current=null;try{chip?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}chip=null;}
    /** The last resort. Without 3D there are no rooms to walk into, only the city and its games. */
@@ -415,6 +415,7 @@ export default function DayShift({auto}:{auto?:string}){
        if(tries>1&&soon&&!game.skate.airborne)void furnish().catch(()=>{});else window.setTimeout(calm,450);};window.setTimeout(calm,700);}
      window.dispatchEvent(new Event('day-shift-playing'));
      world.current.style?.(ops.c.me,ops.c.rank);world.current.board?.(game.log.goals.length);setReady(true);setFlat(false);
+     if(diet)window.setTimeout(()=>{if(gone())return;try{if(diet>1)localStorage.setItem(lighter,JSON.stringify({n:diet-1,at:Date.now()}));else localStorage.removeItem(lighter);}catch{}},120000);
      // The streets get ready while you pick out a hat.
      if(indoors)void mix().catch(()=>{});
     }catch(e){if(gone())return;console.error('Day Shift could not start in 3D',e);again('start: '+said(e));}

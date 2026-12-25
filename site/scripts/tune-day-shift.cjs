@@ -50,13 +50,16 @@ html=html.replace(slot,()=>'<div id="day-shift"><style>'+critical+'</style>'+tit
 // What the framework needs to know about this page waits with the framework.
 const notes=[];html=html.replace(/<script>((?:\(self\.__next_f|self\.__next_f)[\s\S]*?)<\/script>/g,(_,code)=>{notes.push(code);return '';});
 if(!notes.length)throw new Error('No page data found on the Day Shift page');
-const data=notes.join(';\n'),dataFile=year+'page-'+createHash('sha256').update(data).digest('hex').slice(0,8)+'.js';fs.writeFileSync(path.join(out,dataFile),data);
+const data=notes.join(';\n'),dataFile=year+'page-'+createHash('sha256').update(data).digest('hex').slice(0,8)+'.js';for(const f of [dataFile,dataFile.replace(year,'/games/day-shift/app/')])fs.writeFileSync(path.join(out,f),data);
 html=html.replace(/<script src="(\/_next\/static\/[^"]+)"([^>]*)><\/script>/g,(all,src,rest)=>{if(/noModule|nomodule/.test(rest))return all;wait.push(src);return '';});
 html=html.replace(/<link rel="preload" as="script"[^>]*href="\/_next\/static\/[^"]+"[^>]*\/>/g,'');
 if(!wait.length)throw new Error('No framework scripts found on the Day Shift page');
 wait.unshift(dataFile);
 const boot=`(function(){var list=${JSON.stringify(wait)},looks=${JSON.stringify(sheets)},on=0,again=null;
-function load(){if(on)return;on=1;looks.forEach(function(h){var e=document.createElement('link');e.rel='stylesheet';e.href=h;e.setAttribute('data-precedence','next');document.head.appendChild(e);});list.forEach(function(s){var e=document.createElement('script');e.src=s;e.async=false;document.body.appendChild(e);});}
+function load(){if(on)return;on=1;looks.forEach(function(h){var e=document.createElement('link');e.rel='stylesheet';e.href=h;e.setAttribute('data-precedence','next');document.head.appendChild(e);});notes(list[0],function(){notes(list[0].replace('${year}','/games/day-shift/app/'));});}
+function put(s,ok,no){var e=document.createElement('script');e.src=s;e.async=false;e.onload=ok||null;e.onerror=no||null;document.body.appendChild(e);}
+// Without its notes the framework wipes the whole page, game and all. So it only starts once they are here.
+function notes(s,no){put(s,function(){list.slice(1).forEach(function(s){put(s);});},no);}
 function ready(n){for(;n&&n!==document;n=n.parentNode)for(var k in n)if(k.indexOf('__reactFiber$')===0)return true;return false;}
 function touch(e){var t=e.target&&e.target.closest&&e.target.closest('button,summary,input,[role=button]');if(!t||t.closest('#day-shift'))return;load();
  if(e.type==='click'&&!ready(t)&&!again&&t.tagName!=='INPUT'){e.preventDefault();e.stopPropagation();again=t;var n=0,i=setInterval(function(){if(ready(t)||n++>150){clearInterval(i);again=null;if(ready(t))t.click();}},60);}}

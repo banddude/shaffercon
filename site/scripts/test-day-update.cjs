@@ -11,14 +11,15 @@ function shelf(){
  return {open:async n=>{if(!all.has(n))all.set(n,new Map());return box(all.get(n));},keys:async()=>[...all.keys()],delete:async n=>all.delete(n),match:async q=>{for(const m of all.values()){const r=m.get(key(q));if(r)return r.clone();}},all};
 }
 /** A website that only has the files of the version that is live. */
-const web={live:'A',down:false,slow:0,asked:[]};
-const files=v=>['/_next/static/day-shift/boot-'+v+'.js','/_next/static/day-shift/game-'+v+'.css','/_next/static/day-shift/scene-'+v+'.js','/_next/static/day-shift/flat-'+v+'.js','/games/day-shift/crew-1.bin'];
+const web={live:'A',down:false,slow:0,asked:[],/** Files somebody asked for too early. The network keeps saying no at the first address. */stuck:new Set()};
+const year='/_next/static/day-shift/',files=v=>['boot-'+v+'.js','game-'+v+'.css','scene-'+v+'.js','flat-'+v+'.js','crew-1-abc123.bin'].map(f=>year+f);
+const second=f=>f.includes('crew-')?'/games/day-shift/crew-1.bin?v=abc123':'/games/day-shift/app/'+f.slice(year.length);
 const page=v=>'<html><script>window.__dayShift={"v":"'+v+'","boot":"'+files(v)[0]+'"}</script></html>';
 async function fetchIt(q){
  const u=new URL(typeof q==='string'?q:q.url,origin);web.asked.push(u.pathname);if(web.slow)await wait(web.slow);if(web.down)throw new TypeError('Failed to fetch');
  const send=(body,status=200)=>{const r=new Response(body,{status});Object.defineProperty(r,'type',{value:'basic'});return r;};
  if(u.pathname===HOME)return send(page(web.live));if(u.pathname===HOME+'app/manifest.json')return send(JSON.stringify({v:web.live}));
- return files(web.live).includes(u.pathname)?send('file '+u.pathname):send('gone',404);
+ const here=u.pathname+u.search,f=files(web.live).find(f=>f===here&&!web.stuck.has(f)||second(f)===here);return f?send('file '+f):send('gone',404);
 }
 function worker(v,caches){
  const on={},self={addEventListener:(n,f)=>{on[n]=f;},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
@@ -46,6 +47,9 @@ async function workers(){
  assert.deepEqual((await c.keys()).filter(k=>k.startsWith('day-shift-')),['day-shift-C','day-shift-D','day-shift-E']);
  // A file that is missing on the server stops the move. The old game stays.
  web.live='E';const f=worker('F',c);await assert.rejects(f.install(),/Missing/);assert.equal(await w.visit(),'E');
+ // The network remembers a "not found" for a new file. The worker finds it at its other address and keeps it under its own name.
+ web.live='G';web.stuck=new Set(files('G').slice(2));const g=worker('G',c);assert.equal((await fetchIt(files('G')[2])).status,404);await g.install();await g.activate();
+ for(const q of files('G'))assert.equal(await (await g.ask(q)).text(),'file '+q);web.stuck.clear();
  console.log('PASS: an update never takes the files away from an open game, and copies of 3 versions at most stay on the device.');
 }
 async function pages(){
@@ -70,6 +74,10 @@ async function pages(){
  assert.equal(await g.piece(()=>++tries<4?gone():Promise.resolve('scene'),true),'scene');
  // The right version, the line is fine, and it still does not load. A new page is the only way.
  went.length=0;store.clear();g=load('B');g.began('story');await still(g.piece(gone));await wait(60);assert.equal(went.length,1);
+ // The network remembers a "not found". The whole game comes from the other address instead, and the next page starts out there.
+ went.length=0;store.clear();web.asked.length=0;web.stuck=new Set(files('B'));g=load('B');const scene=files('B')[2];assert.equal(g.other(scene),second(scene));assert.equal(g.other(files('B')[4]),second(files('B')[4]));
+ await g.grab({f:scene,b:9});assert.deepEqual(web.asked,[scene,HOME+'app/manifest.json',second(scene)]);web.asked.length=0;await g.grab({f:files('B')[3],b:9});assert.deepEqual(web.asked,[second(files('B')[3])]);
+ web.asked.length=0;g=load('B');await g.grab({f:scene,b:9});assert.deepEqual(web.asked,[second(scene)]);assert.equal(went.length,0);web.stuck.clear();
  console.log('PASS: a page whose files are gone gets the new page and picks up where you were.');
 }
 workers().then(pages).catch(e=>{console.error(e);process.exit(1);});
