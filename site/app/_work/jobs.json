@@ -48,20 +48,21 @@
     "panel": {
       "eyebrow": "Recent panel jobs",
       "heading": "What panel upgrades cost",
-      "intro": "These are finished jobs, with the prices from our own invoices. Yours depends on the size of the service, where the meter has to go and what is already there. Ask whether utility fees, trenching and wall repairs are in the price, because they can sit outside it.",
+      "intro": "A panel upgrade is usually about $4,500. The finished jobs below show what can change that, with the prices from our own invoices. Ask whether utility fees, trenching and wall repairs are in the price, because they can sit outside it.",
       "jobs": [
         {
-          "title": "New 200 amp service with the meter moved",
-          "price": "$6,500",
+          "title": "New 200 amp service",
+          "price": "$4,500",
           "where": "Hollywood, approved by LADWP October 2026",
-          "body": "The new meter main, riser, grounding, whole-house surge protector, permit, inspection and LADWP coordination were $4,500. The meter went to a new spot, so about 50 feet of new wiring back to the panel added $2,000."
+          "body": "This covered the meter main, riser, grounding, whole-house surge protector, permit, inspection and LADWP coordination.",
+          "note": "The meter also went to a new spot. About 50 feet of new wiring back to the panel added $2,000."
         },
         {
-          "title": "Two Federal Pacific panels replaced",
-          "price": "$6,200",
+          "title": "Federal Pacific panel replaced",
+          "price": "$4,500",
           "where": "Santa Monica, passed final inspection December 2026",
-          "body": "A new 200 amp meter and main panel was $4,500, with permits and inspection coordination included. A second panel upstairs with about ten circuits was $1,700.",
-          "note": "Utility fees and wall patching were not included."
+          "body": "We put in a new 200 amp meter and main panel. Permits and inspection coordination were included.",
+          "note": "A second panel upstairs, with about ten circuits, was $1,700 more. Utility fees and wall patching were not included."
         },
         {
           "title": "400 amp service for a house and two rentals",

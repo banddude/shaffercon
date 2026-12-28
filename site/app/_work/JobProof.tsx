@@ -2,8 +2,9 @@ import { ASSET_PATH } from '@/app/config';
 import jobs from './jobs.json';
 import s from './JobProof.module.css';
 
-// Every price here comes from a Shaffer invoice for finished work, every photo
-// from the crew on that job, and the review is copied word for word from Google.
+// Every job price comes from a Shaffer invoice for finished work, every photo from
+// the crew on that job, and the review is copied word for word from Google. The usual
+// panel upgrade price in the panel intro is the figure the owner quotes.
 // Keep customer names, addresses and commercial clients out of this file.
 type Job = { title: string; price: string; where?: string; body?: string; note?: string };
 type Photo = { image: string; width: number; height: number; large?: boolean; alt: string; caption: string };
