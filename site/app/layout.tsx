@@ -100,6 +100,11 @@ export default function RootLayout({
         <link rel="alternate" type="application/rss+xml" href={ASSET_PATH("/rss.xml")} title="Shaffer Construction Industry Insights" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('sc-embed');}}catch(e){}`,
+          }}
+        />
 
         <LocalBusinessSchema />
         <SearchConsoleVerification />

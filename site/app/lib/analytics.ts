@@ -237,7 +237,7 @@ export function trackServiceView(serviceName: string, location: string) {
 }
 
 // Record fixed tool IDs and actions only. Never log file names, inputs or results.
-export function trackTool(tool: string, action: 'use' | 'pdf' | 'link' | 'print' | 'image' | 'share') {
+export function trackTool(tool: string, action: 'use' | 'pdf' | 'link' | 'print' | 'image' | 'share' | 'embed') {
   trackEvent('electrical_tool_' + action, { tool });
 }
 

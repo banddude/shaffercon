@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Download, RotateCcw, Link2, Printer, Share2, ArrowRight } from 'lucide-react';
+import { Download, RotateCcw, Link2, Printer, Share2, ArrowRight, Phone, Code2 } from 'lucide-react';
 import { trackTool } from '../lib/analytics';
 import { lookup, origin, url } from './catalog';
 import { Load, PanelReview, Wire, Voltage, Fill } from './Electrical';
@@ -55,11 +55,39 @@ const quoteLabels: Record<string,string> = {
 };
 type Prepared = { file: File; native: boolean; revision: number; download: (file: File) => void };
 
+const loadStudySlugs = new Set([
+  'load-study-checker',
+  'interval-data-analyzer',
+  'electrical-load-letter-template',
+  'hoa-ev-charging',
+  'ev-charger-capacity',
+  'electrical-load-calculator',
+]);
+
+function buildEmbedCode(slug: string, title: string) {
+  const isLoadStudy = loadStudySlugs.has(slug);
+  const href = isLoadStudy
+    ? 'https://shaffercon.com/electrical-load-studies/'
+    : 'https://shaffercon.com/electrical-services/panel-upgrades/';
+  const anchor = isLoadStudy
+    ? 'Shaffer Construction, Inc. — Los Angeles Electrical Load Studies'
+    : 'Shaffer Construction, Inc. — Los Angeles Electrical Panel Upgrades';
+  const src = `${origin}${url(slug)}?embed=1`;
+  return [
+    '<div style="max-width:100%;margin:1.5rem 0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">',
+    `  <iframe src="${src}" title="${title} — Shaffer Construction, Inc." loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;min-height:820px;border:1px solid #d4d4d8;border-radius:10px;background:#ffffff;"></iframe>`,
+    `  <p style="margin:0.5rem 0 0;font-size:12px;line-height:1.4;text-align:right;">Free tool by <a href="${href}" target="_blank" rel="noopener">${anchor}</a> (CSLB #994593)</p>`,
+    '</div>',
+  ].join('\n');
+}
+
 export default function Workspace({ slug, title }: { slug: string; title: string }) {
   const [edit, setEdit] = useState(0),
     [busy, setBusy] = useState<'download' | 'prepare' | 'share' | null>(null),
     [prepared, setPrepared] = useState<Prepared | null>(null),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState(''),
+    [embedOpen, setEmbedOpen] = useState(false),
+    [embedCopied, setEmbedCopied] = useState(false);
   const ref = useRef<HTMLDivElement>(null),
     used = useRef(false);
   const revision = useRef(0);
@@ -90,6 +118,31 @@ export default function Workspace({ slug, title }: { slug: string; title: string
       attributeFilter:['d', 'points', 'href', 'transform', 'value', 'checked', 'data-block']});
     return () => changes.disconnect();
   }, [edit, slug, invalidate]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !document.documentElement.classList.contains('sc-embed')) return;
+    const postHeight = () => {
+      try {
+        window.parent.postMessage({ type: 'shaffercon-resize', slug, height: document.documentElement.scrollHeight }, '*');
+      } catch { /* ignore cross-origin postMessage restrictions */ }
+    };
+    postHeight();
+    const ro = new ResizeObserver(postHeight);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [slug]);
+
+  const embedSnippet = buildEmbedCode(slug, title);
+  async function copyEmbed() {
+    try {
+      await navigator.clipboard.writeText(embedSnippet);
+      setEmbedCopied(true);
+      trackTool(slug, 'embed');
+      setTimeout(() => setEmbedCopied(false), 2200);
+    } catch {
+      setMessage('Select and copy the embed HTML code above.');
+    }
+  }
 
   function record() {
     if (!used.current) {
@@ -266,11 +319,45 @@ export default function Workspace({ slug, title }: { slug: string; title: string
       <div className={pdf.quote}>
         <div>
           <b>{quoteLabels[service] || 'Electrical work'} in Los Angeles</b>
-          <p>Only the tool name and link carry over. You choose what to send.</p>
+          <p>CSLB #994593 (Class A, B &amp; C-10) · Call for a fast LA scope review, or request a written quote online. Only the tool name and link carry over.</p>
         </div>
-        <Link className="sc-button" prefetch={false} href={'/contact-us/?service=' + service + '&tool=' + slug}>
-          Request a quote <ArrowRight size={17} aria-hidden="true"/>
-        </Link>
+        <div className={pdf.quoteActions}>
+          <a className={pdf.callBtn} href="tel:+13236428509">
+            <Phone size={16} aria-hidden="true"/> Call (323) 642-8509
+          </a>
+          <Link className="sc-button" prefetch={false} href={'/contact-us/?service=' + service + '&tool=' + slug}>
+            Request a quote <ArrowRight size={17} aria-hidden="true"/>
+          </Link>
+        </div>
+      </div>
+      <div className={`${pdf.embedBox} sc-embed-hide`}>
+        <div className={pdf.embedHead}>
+          <div>
+            <b>Embed this free LA tool on your site</b>
+            <p>Real estate blogs, ADU guides, HOA portals and insurance sites can add this interactive tool free — no login, no API key, no ads.</p>
+          </div>
+          <button type="button" onClick={() => setEmbedOpen((v) => !v)} aria-expanded={embedOpen}>
+            <Code2 size={17} aria-hidden="true"/>
+            {embedOpen ? 'Hide embed code' : 'Get free embed code'}
+          </button>
+        </div>
+        {embedOpen && (
+          <div className={pdf.embedDrawer}>
+            <textarea
+              aria-label={`HTML embed code for ${title}`}
+              readOnly
+              rows={6}
+              value={embedSnippet}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <div className={pdf.embedFoot}>
+              <span>Paste into WordPress (Custom HTML), Webflow, Squarespace or Wix.</span>
+              <button type="button" onClick={copyEmbed}>
+                {embedCopied ? 'Copied!' : 'Copy embed code'}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
       <div className={s.printOnly}>Shaffer Construction, Inc. · {link}</div>
       <div className={s.disclaimer}>

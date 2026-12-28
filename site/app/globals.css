@@ -505,3 +505,15 @@
   outline: 3px solid var(--primary);
   outline-offset: -3px;
 }
+
+/* Clean headerless mode when a tool is embedded via ?embed=1 */
+html.sc-embed header,
+html.sc-embed #site-footer,
+html.sc-embed .sc-skip,
+html.sc-embed .sc-embed-hide {
+  display: none !important;
+}
+html.sc-embed main {
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+}

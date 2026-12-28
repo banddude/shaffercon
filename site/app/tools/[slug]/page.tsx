@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Phone } from 'lucide-react';
 import { BreadcrumbSchema } from '../../components/schemas/BreadcrumbSchema';
 import { STUDY_URL, PLANNER_URL, ENGINEER_URL, SAMPLE_CSV } from '../../config';
 import { origin, lookup, toolMeta, publisher, url, hub, published } from '../catalog';
@@ -54,7 +54,7 @@ export default async function ToolPage({ params }: Props) {
           <p>{t.description}</p>
         </div>
         <Workspace key={slug} slug={slug} title={t.title} />
-        <section className={s.more}>
+        <section className={`${s.more} sc-embed-hide`}>
           <div>
             {slug === 'interval-data-analyzer' && (
               <section className={s.finding} id="charging-example">
@@ -134,9 +134,14 @@ export default async function ToolPage({ params }: Props) {
                   t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :
                   'Shaffer Construction handles load studies, EV installations, panel upgrades, rewiring and rebuilds across Greater LA.'}
               </p>
-              <Link prefetch={false} className="sc-button" href={'/contact-us/?service=' + t.service + '&tool=' + slug}>
-                Request a quote <ArrowRight size={17} />
-              </Link>
+              <div className="sc-actions">
+                <a className="sc-button" href="tel:+13236428509">
+                  <Phone size={17} aria-hidden="true" /> Call (323) 642-8509
+                </a>
+                <Link prefetch={false} className="sc-button sc-button--outline" href={'/contact-us/?service=' + t.service + '&tool=' + slug}>
+                  Request a quote <ArrowRight size={17} />
+                </Link>
+              </div>
             </div>
           </div>
           <aside>
@@ -148,7 +153,16 @@ export default async function ToolPage({ params }: Props) {
             </>}
             <h2>Related tools</h2>
             {t.service === 'precon' && <Link prefetch={false} href="/precon/electrical-takeoffs/">Electrical takeoff services <ArrowRight size={17}/></Link>}
-            {t.service === 'panel_upgrades' && <Link prefetch={false} href="/electrical-services/panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}
+            {(t.service === 'panel_upgrades' || [
+              'compare-ev-charger-quotes',
+              'electrical-permits',
+              'ev-charger-installation-cost',
+              'ev-charger-speed',
+              'electrical-load-letter-template',
+              'load-study-checker',
+              'compare-electrical-rebuild-bids',
+              'hoa-ev-charging',
+            ].includes(slug)) && <Link prefetch={false} href="/electrical-services/panel-upgrades/">Los Angeles panel upgrades <ArrowRight size={17}/></Link>}
             {t.service === 'residential_ev_charging' && <Link prefetch={false} href="/residential-ev-charger/">Home EV charger installation <ArrowRight size={17}/></Link>}
             {t.service === 'commercial_ev_charging' && <Link prefetch={false} href="/commercial-electric-vehicle-chargers/">Commercial EV charging <ArrowRight size={17}/></Link>}
             {t.related.map((id) => (
