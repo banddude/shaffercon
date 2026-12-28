@@ -1,0 +1,145 @@
+{
+  "review": {
+    "name": "Holly Fox",
+    "source": "5 stars on Google",
+    "text": "Mike and his team are fantastic. They are fairly priced, deliver outstanding work, and have rescued me in a pinch more than once. I rely on them for both my home and business and truly couldn't have more nice things to say about working with them. Highly recommend, a rare find!"
+  },
+  "pages": {
+    "ev": {
+      "eyebrow": "Recent home charger jobs",
+      "heading": "What home charger jobs cost",
+      "intro": "These are finished jobs, with the prices from our own invoices. Yours depends on how far the car parks from the panel, the route and what is already there. We check all of that before we give you a price.",
+      "jobs": [
+        {
+          "title": "New 50 amp circuit to a garage",
+          "price": "$1,655",
+          "where": "Santa Monica, passed final inspection December 2026",
+          "body": "We ran about 70 feet of cable through the crawl space and 30 feet of conduit in the garage for the customer’s own charger. The circuit and load calculation were $1,200. The disconnect switch their hardwired charger needed was $455.",
+          "note": "The charger and wall patching were not included. The permit was priced with a panel replacement at the same house."
+        },
+        {
+          "title": "Charger outlet for a future car",
+          "price": "$1,043",
+          "where": "Garage, June 2025",
+          "body": "The owner had not bought an electric car yet and wanted the garage ready for one. We ran 40 feet to a new 240 volt outlet on a 50 amp breaker."
+        },
+        {
+          "title": "Burnt outlet replaced with a hardwired charger",
+          "price": "$650",
+          "where": "Echo Park, passed final inspection September 2026",
+          "body": "The outlet feeding the car had burned. We removed it, hardwired the customer’s own charger to the existing 50 amp circuit and added a disconnect switch. The work was $350. The permit and inspection were $300."
+        },
+        {
+          "title": "Load calculation for a charger",
+          "price": "$250",
+          "body": "This tells you whether your existing service can take the charger before you buy anything."
+        }
+      ],
+      "photos": [
+        {
+          "image": "outlet",
+          "width": 480,
+          "height": 640,
+          "alt": "A 240 volt outlet on an exterior wall with the plastic burned around two of its slots",
+          "caption": "The Echo Park outlet before we replaced it. The plastic had burned around two of the slots."
+        }
+      ]
+    },
+    "panel": {
+      "eyebrow": "Recent panel jobs",
+      "heading": "What panel upgrades cost",
+      "intro": "These are finished jobs, with the prices from our own invoices. Yours depends on the size of the service, where the meter has to go and what is already there. Ask whether utility fees, trenching and wall repairs are in the price, because they can sit outside it.",
+      "jobs": [
+        {
+          "title": "New 200 amp service with the meter moved",
+          "price": "$6,500",
+          "where": "Hollywood, approved by LADWP October 2026",
+          "body": "The new meter main, riser, grounding, whole-house surge protector, permit, inspection and LADWP coordination were $4,500. The meter went to a new spot, so about 50 feet of new wiring back to the panel added $2,000."
+        },
+        {
+          "title": "Two Federal Pacific panels replaced",
+          "price": "$6,200",
+          "where": "Santa Monica, passed final inspection December 2026",
+          "body": "A new 200 amp meter and main panel was $4,500, with permits and inspection coordination included. A second panel upstairs with about ten circuits was $1,700.",
+          "note": "Utility fees and wall patching were not included."
+        },
+        {
+          "title": "400 amp service for a house and two rentals",
+          "price": "$11,050",
+          "where": "Three meters on one property, August 2026",
+          "body": "The new service gives the main house 200 amps and each apartment 100 amps. The price covered a new main panel, a new panel for each rental and a surge protector on all three.",
+          "note": "Permits, inspections and load calculations were $575 more."
+        },
+        {
+          "title": "Garage subpanel replaced",
+          "price": "$1,500",
+          "where": "September 2026",
+          "body": "We replaced the panel, reused the existing wiring, then tested and labeled every circuit."
+        }
+      ],
+      "photos": [
+        {
+          "image": "metermain",
+          "width": 480,
+          "height": 640,
+          "alt": "A new gray meter main with two metal risers on a white stucco wall",
+          "caption": "The new meter main in Hollywood."
+        },
+        {
+          "image": "breakers",
+          "width": 480,
+          "height": 640,
+          "alt": "An open breaker panel on an exterior wall with a label beside each circuit",
+          "caption": "The breaker panel on the same job, with every circuit labeled."
+        }
+      ]
+    },
+    "study": {
+      "eyebrow": "Prices from finished studies",
+      "heading": "What a load study costs",
+      "intro": "These prices come from our own invoices. More monitoring points, limited access or extra reporting can change yours, and we confirm the price before we schedule anything.",
+      "jobs": [
+        {
+          "title": "One switchboard or panel for 30 days",
+          "price": "$2,100",
+          "where": "The price of our last four studies this size, April to December 2026",
+          "body": "We install the recorder, take a reading every 15 minutes, remove the equipment and send you the report as a CSV or PDF."
+        },
+        {
+          "title": "Three panels for seven days each",
+          "price": "$3,000",
+          "body": "Each panel had its own week of 15-minute readings and its own report."
+        },
+        {
+          "title": "Load calculation for an EV charger",
+          "price": "$250",
+          "where": "No recorder needed",
+          "body": "For a single charger, a calculation can often show whether the existing service will take it."
+        },
+        {
+          "title": "Circuit tracing",
+          "price": "$125 an hour",
+          "body": "We find and map the circuits when nobody is sure what a panel feeds."
+        }
+      ],
+      "photos": [
+        {
+          "image": "recorder",
+          "width": 960,
+          "height": 720,
+          "large": true,
+          "alt": "A load recorder and its leads connected inside an open commercial switchboard",
+          "caption": "Our recorder, at the upper left, wired into a commercial switchboard in March 2026."
+        },
+        {
+          "image": "livetest",
+          "width": 960,
+          "height": 720,
+          "large": true,
+          "alt": "A Shaffer Construction sign reading Live Test in Progress taped to a closed switchboard",
+          "caption": "The same switchboard with the cover back on. The sign asks people to leave the recorder alone."
+        }
+      ]
+    }
+  }
+}

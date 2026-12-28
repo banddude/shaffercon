@@ -60,15 +60,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Use the editorial revision date, never the time of each new site build.
   const studyRevision = '2026-12-20';
+  // These three pages gained photos and prices from finished jobs.
+  const jobsRevision = '2026-12-27';
+  const revision = (path: string) =>
+    [STUDY_URL, `/${trades.panel.slug}/`, '/residential-ev-charger/'].includes(path) ? jobsRevision : studyRevision;
   sitemap.push(
-    ...Object.values(trades).map(({slug}) => ({url: baseUrl+'/'+slug+'/', lastModified:studyRevision, changeFrequency:'monthly' as const, priority:0.9})),
+    ...Object.values(trades).map(({slug}) => ({url: baseUrl+'/'+slug+'/', lastModified:revision('/'+slug+'/'), changeFrequency:'monthly' as const, priority:0.9})),
     ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
       url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
     })),
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
     ...[STUDY_URL, ENGINEER_URL, PLANNER_URL, '/electrical-load-studies/case-studies/'].map(path => ({
-      url: baseUrl + path, lastModified: studyRevision, changeFrequency: 'monthly' as const, priority: 0.9,
+      url: baseUrl + path, lastModified: revision(path), changeFrequency: 'monthly' as const, priority: 0.9,
     })),
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
   );
@@ -89,7 +93,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   landingPages.forEach(slug => {
     sitemap.push({
       url: `${baseUrl}/${slug}/`,
-      lastModified: studyRevision,
+      lastModified: revision(`/${slug}/`),
       changeFrequency: 'monthly',
       priority: 0.9,
     });
