@@ -33,3 +33,9 @@ temp_analysis/
 
 # Resized versions of approved archive photos
 /public/images/field/
+
+# Generated field resources from scripts/build-field-resources.cjs
+/public/resources/ev-layouts/
+/public/resources/ev-charger-layouts.pdf
+/public/resources/panel-upgrade-quote-checklist.pdf
+/public/resources/electrical-load-letter-worksheet.pdf
