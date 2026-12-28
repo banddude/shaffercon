@@ -1,4 +1,5 @@
 import { BidServices, EVScope } from '@/app/_work/Scope';
+import JobProof from '@/app/_work/JobProof';
 import { notFound } from "next/navigation";
 import { ASSET_PATH, COMPANY_SHARE_IMAGE, EV_EXAMPLE_URL, PLANNER_URL } from "@/app/config";
 import { getDb } from "@/lib/db";
@@ -404,6 +405,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // All slugs verified to exist as content files.
 // Commercial-intent FAQs grounded in real search queries these pages rank for.
 // Educational/process answers, complete sentences, no invented pricing or claims.
+// Any price here must match a finished job in app/_work/jobs.json.
 const SERVICE_FAQS: Record<string, { question: string; answer: string }[]> = {
   "commercial-electric-vehicle-chargers": [
     { question: "How much does commercial EV charger installation cost in Los Angeles?", answer: "Commercial EV charging costs depend on the number and type of chargers, your building's existing electrical capacity, trenching and conduit runs, and whether a service or panel upgrade is needed. We review capacity first and can monitor demand when the project needs measured data. We can separate equipment, electrical work and site improvements in the quote." },
@@ -420,7 +422,7 @@ const SERVICE_FAQS: Record<string, { question: string; answer: string }[]> = {
     { question: "How long does a commercial LED retrofit take?", answer: "Timeline depends on the size of the property and the number of fixtures, and we can often schedule work in phases or after hours to avoid disrupting your operation. We give you a clear schedule with the estimate so you know what to expect." },
   ],
   "residential-ev-charger": [
-    { question: "How much does home EV charger installation cost in Los Angeles?", answer: "Home EV charger cost depends on the distance from your panel to the parking spot, whether your existing panel has spare capacity, and any wall or conduit work required. We check your panel and electrical capacity first so the quote reflects your actual home. Where a panel is near full, we will tell you honestly whether an upgrade is needed." },
+    { question: "How much does home EV charger installation cost in Los Angeles?", answer: "Three of our finished home charger jobs came to $650, $1,043 and $1,655. Cost depends on the distance from your panel to the parking spot, whether your existing panel has spare capacity, and any wall or conduit work required. We check your panel and electrical capacity first so the quote reflects your actual home. Where a panel is near full, we will tell you honestly whether an upgrade is needed." },
     { question: "Do I need a panel upgrade to install an EV charger?", answer: "Not always. Many homes can add a Level 2 charger on their existing panel, while others need more capacity, especially older Los Angeles homes with smaller services. We review your existing loads and charging requirements first. Ask whether managed charging or a different circuit size fits your driving needs." },
     { question: "What is the difference between Level 1 and Level 2 home charging?", answer: "Level 1 uses a standard household outlet and charges slowly, which works for low-mileage drivers but can take all day. Level 2 runs on a dedicated 240-volt circuit and charges several times faster, so your car is ready overnight. Most homeowners choose Level 2 for the convenience." },
     { question: "Do I need a permit to install an EV charger at home in Los Angeles?", answer: "Yes. EV charger installations require a permit and inspection in Los Angeles, and our C-10 license lets us pull the permit and handle the inspection for you. Permitted work protects your home's value and ensures the installation is safe and code-compliant." },
@@ -547,6 +549,7 @@ export default async function ServiceLandingPage({ params }: PageProps) {
         </aside>
       )}
 
+      {landing === 'residential-ev-charger' && <JobProof id="ev"/>}
       {landing === 'commercial-service' && <BidServices/>}
       {(landing === 'residential-ev-charger' || landing === 'commercial-electric-vehicle-chargers') && <EVScope home={landing==='residential-ev-charger'}/>}
       {/* Dynamic Sections */}

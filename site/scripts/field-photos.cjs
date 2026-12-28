@@ -19,6 +19,12 @@ const files={
   service:'electrical-panel-roof-installation.jpg',
   raceway:'electrical-panel-conduit-installation.jpg',
   cabinets:'tesla-renewable-energy.jpg',
+  // Crew photos from finished jobs, cropped to keep addresses and serial labels out.
+  outlet:'echo-park-burnt-ev-outlet-2026-08.jpg',
+  metermain:'hollywood-200a-meter-main-2026-10.jpg',
+  breakers:'hollywood-breaker-panel-2026-10.jpg',
+  recorder:'load-study-recorder-switchboard-2026-03.jpg',
+  livetest:'load-study-live-test-sign-2026-03.jpg',
 };
 // Require an explicit review of every new or replaced project photograph.
 const reviewed = require('./reviewed-photos.json');

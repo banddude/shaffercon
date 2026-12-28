@@ -5,6 +5,7 @@ import { COMPANY_SHARE_IMAGE } from '@/app/config';
 import { BreadcrumbSchema } from '@/app/components/schemas/BreadcrumbSchema';
 import { ServiceSchema } from '@/app/components/schemas/ServiceSchema';
 import ServiceHero from '@/app/components/ServiceHero';
+import JobProof from './JobProof';
 import trades from './trades.json';
 import s from './Trade.module.css';
 
@@ -39,6 +40,7 @@ export default function Trade({id}:{id:TradeKey}) {
     <BreadcrumbSchema items={[{label:'Home',href:'/'},...(isBid?[{label:'Pre-construction',href:'/precon/'}]:[]),{label:d.label}]}/>
     <ServiceSchema serviceName={d.heading} description={d.description} areaServed="Los Angeles" url={'https://shaffercon.com/'+d.slug+'/'}/>
     <ServiceHero heading={d.heading} intro={d.intro} photo={photos[id]} quoteHref={quote}/>
+    {id==='panel' && <JobProof id="panel"/>}
     <section className="sc-shell sc-section">
       <p className="sc-eyebrow">{isBid?'Contractor services':'Residential electrical'}</p>
       <h2 className="sc-heading">{d.question}</h2>

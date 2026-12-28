@@ -12,7 +12,7 @@ const read = target => fs.readFileSync(path.join(out, target), 'utf8');
 const approved = [
   // In-game renders from the seven local game canvases, never job photos.
   /^\/games\/covers\/(?:day-shift(?:-tall|-wide)?|night-shift|sparky-bros|zappy-bird|classic-hopscotch|sparky-hopscotch|electrician-doom)\.webp$|^\/games\/covers\/day-shift-(?:tall|wide)\.avif$/,
-  /^\/images\/field\/(?:(?:pour|trench|conduit|canopy|stalls|garage|rough|equipment|wall|panel|service|raceway|cabinets)-(?:480|960)|crew-(?:760|1278))\.webp$/,
+  /^\/images\/field\/(?:(?:pour|trench|conduit|canopy|stalls|garage|rough|equipment|wall|panel|service|raceway|cabinets|outlet|metermain|breakers|recorder|livetest)-(?:480|960)|crew-(?:760|1278))\.webp$/,
   /^\/images\/field\/(?:commercial|crew|ev|home)\.jpg$/,
   /^\/images\/shaffer-logo-(?:mini\.png|header\.webp)$/,
   /^\/images\/services\/(?:la-electrical-load-study|load-monitoring-engineers|load-study-cost|precon-cad-bim)\.jpg$/,

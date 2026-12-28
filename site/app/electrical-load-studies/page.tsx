@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Building2, Factory, House, Landmark, Plus } f
 import { DemandProfile } from "@/app/components/DemandProfile";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
+import JobProof from "@/app/_work/JobProof";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
 import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
 import { EngineerBand, StudyActions } from "./StudyResources";
@@ -89,7 +90,7 @@ const faqs = [
   },
   {
     question: "How much does a load study cost?",
-    answer: "The biggest factors are the number of monitoring points, site access, recording duration and report requirements. A single accessible main and several tenant panels are different scopes. Share what you know and we’ll confirm the work and price before scheduling.",
+    answer: "A 30-day study of one switchboard or panel was $2,100 on each of our last four jobs that size. The biggest factors are the number of monitoring points, site access, recording duration and report requirements. A single accessible main and several tenant panels are different scopes. Share what you know and we’ll confirm the work and price before scheduling.",
   },
   {
     question: "Can I use the results for LADBS, LADWP or Southern California Edison?",
@@ -196,6 +197,8 @@ export default function LoadStudies() {
           <Link href="/about-us/#contractor-details" prefetch={false} className="sc-link">Check our contractor details <ArrowUpRight size={17} /></Link>
         </div>
       </section>
+      <JobProof id="study" />
+
       <EngineerBand />
       <section id="questions" className={`sc-shell sc-section ${styles.questions}`}>
         <div>
