@@ -9,14 +9,17 @@
 .price { flex-shrink: 0; font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; font-size: clamp(1.9rem,2.7vw,2.6rem); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
 .jobs li > .where { margin-top: .3rem; color: var(--sc-ink); font-weight: 750; }
 .jobs li > .note { font-size: .95rem; }
-.side { display: grid; gap: 2rem; }
+.column { display: grid; gap: 2rem; min-width: 0; }
 .photos { display: grid; gap: 1.5rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.side img { display: block; width: 100%; height: auto; border-radius: 5px; }
-.side figcaption { margin-top: .6rem; color: var(--sc-muted); font-size: .95rem; line-height: 1.5; }
+.column img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.column figcaption { margin-top: .6rem; color: var(--sc-muted); font-size: .95rem; line-height: 1.5; }
 .review { border-left: 4px solid var(--sc-blue); padding-left: 1.35rem; }
 .review blockquote { font-size: 1.08rem; line-height: 1.65; }
 .review blockquote::before { content: "\201C"; }
 .review blockquote::after { content: "\201D"; }
 .review strong { display: block; color: var(--sc-ink); font-weight: 800; }
-@media(max-width: 900px) { .layout { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 900px) {
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .photos, .pair { max-width: 560px; }
+}

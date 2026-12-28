@@ -13,6 +13,14 @@ export type JobPage = keyof typeof jobs.pages;
 export default function JobProof({ id }: { id: JobPage }) {
   const page: Page = jobs.pages[id];
   const { review } = jobs;
+  // Two wide photos fill the right column, so the review goes under the jobs instead.
+  const wide = page.photos.some(photo => photo.large);
+  const quote = (
+    <figure className={s.review}>
+      <blockquote>{review.text}</blockquote>
+      <figcaption><strong>{review.name}</strong> {review.source}</figcaption>
+    </figure>
+  );
   const src = (image: string, width: number) => ASSET_PATH(`/images/field/${image}-${width}.webp`);
   return (
     <section id="prices" className={s.band}>
@@ -21,21 +29,24 @@ export default function JobProof({ id }: { id: JobPage }) {
         <h2 className="sc-heading">{page.heading}</h2>
         <p className={'sc-intro ' + s.intro}>{page.intro}</p>
         <div className={s.layout}>
-          <ul className={s.jobs}>
-            {page.jobs.map(job => (
-              <li key={job.title}>
-                <div className={s.head}>
-                  <h3>{job.title}</h3>
-                  <p className={s.price}>{job.price}</p>
-                </div>
-                {job.where && <p className={s.where}>{job.where}</p>}
-                {job.body && <p>{job.body}</p>}
-                {job.note && <p className={s.note}>{job.note}</p>}
-              </li>
-            ))}
-          </ul>
-          <div className={s.side}>
-            <div className={page.photos.length > 1 && !page.photos[0].large ? s.pair : s.photos}>
+          <div className={s.column}>
+            <ul className={s.jobs}>
+              {page.jobs.map(job => (
+                <li key={job.title}>
+                  <div className={s.head}>
+                    <h3>{job.title}</h3>
+                    <p className={s.price}>{job.price}</p>
+                  </div>
+                  {job.where && <p className={s.where}>{job.where}</p>}
+                  {job.body && <p>{job.body}</p>}
+                  {job.note && <p className={s.note}>{job.note}</p>}
+                </li>
+              ))}
+            </ul>
+            {wide && quote}
+          </div>
+          <div className={s.column}>
+            <div className={page.photos.length > 1 && !wide ? s.pair : s.photos}>
               {page.photos.map(photo => (
                 <figure key={photo.image}>
                   <img src={src(photo.image, photo.large ? 960 : 480)} width={photo.width} height={photo.height}
@@ -46,10 +57,7 @@ export default function JobProof({ id }: { id: JobPage }) {
                 </figure>
               ))}
             </div>
-            <figure className={s.review}>
-              <blockquote>{review.text}</blockquote>
-              <figcaption><strong>{review.name}</strong> {review.source}</figcaption>
-            </figure>
+            {!wide && quote}
           </div>
         </div>
       </div>
