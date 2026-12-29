@@ -33,10 +33,11 @@ function beyond(b:Mason,far:Mason){
   const c=[0x8a8468,0x7f8259,0x74794f][layer],soft=(p:P)=>{const l=Math.hypot(p[0],p[2]);return [-p[0]/l*.62,.78,-p[2]/l*.62] as P;};
   for(let i=0;i<n;i++){const j=(i+1)%n;far.quad(foot[i],foot[j],mid[j],mid[i],c,M.hill,{n:soft(foot[i])});far.quad(mid[i],mid[j],top[j],top[i],c,M.hill,{n:soft(mid[i])});}
  }
- // Mount Lee, the letters and the towers behind them.
- const [sx,sz]=fromLatLng(34.1341,-118.3215),g:Record<string,string>={H:'101101111101101',O:'111101101101111',L:'100100100100111',Y:'101101010010010',W:'1000110001101011010101010',D:'110101101101110'};
+ // Mount Lee, the game's own billboard and the towers behind it. Made up on purpose, so no real sign or logo is in the game.
+ const [sx,sz]=fromLatLng(34.1341,-118.3215),g:Record<string,string>={D:'110101101101110',A:'010101111101101',Y:'101101010010010',S:'011100010001110',H:'101101111101101',I:'11111',F:'111100110100100',T:'111010010010010'};
  for(let i=0;i<5;i++)far.blob(sx+(i-2)*15,-2,sz-17+Math.abs(i-2)*2.5,19,24-Math.abs(i-2)*3.4+r()*2,13,[0x8b8765,0x7f8259][i%2],{kind:M.hill,n:11});
- let left=sx-17.1;for(const letter of 'HOLLYWOOD'){const cells=g[letter],w=cells.length/5;for(let j=0;j<cells.length;j++)if(cells[j]==='1'){const x=left+j%w*.92,y=17.4+(4-Math.floor(j/w))*1.12-Math.abs(x-sx)*.09;far.box(x,y,sz-4.4-(x-sx)**2*.012,.93,1.13,.3,0xffffff);}left+=.92*(w+1);}
+ far.box(sx,16.4,sz-4.9,31.6,7.6,.4,0x2b7fbd,{skip:''});for(const dx of [-11,0,11])far.rod([sx+dx,-1,sz-5.4],[sx+dx,17,sz-5.4],.3,0x4a4f55,{n:4});
+ let left=sx-13.8;for(const letter of 'DAY SHIFT'){if(letter===' '){left+=1.84;continue;}const cells=g[letter],w=cells.length/5;for(let j=0;j<cells.length;j++)if(cells[j]==='1')far.box(left+j%w*.92,17.4+(4-Math.floor(j/w))*1.12,sz-4.4,.93,1.13,.3,0xffffff);left+=.92*(w+1);}
  for(const dx of [-4,3]){far.rod([sx+dx,22,sz-17],[sx+dx,36+dx,sz-17],.28,0xc9b7ae,{n:4});far.rod([sx+dx,36+dx,sz-17],[sx+dx,41+dx,sz-17],.12,0xd8574a,{n:4});}
  // More city past the last street. The tall ones gather around downtown.
  const hall=byId.downtown,ends=roads.flatMap(q=>[[q.points[0],q.points[1]],[q.points[q.points.length-1],q.points[q.points.length-2]]]).filter(([p])=>Math.abs(p[0])>HALF_W-8||Math.abs(p[1])>HALF_H-8);
