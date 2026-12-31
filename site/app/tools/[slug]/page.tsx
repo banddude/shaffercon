@@ -35,9 +35,22 @@ export default async function ToolPage({ params }: Props) {
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
   };
+  const faqSchema = t.question && t.answer ? {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [{
+      '@type': 'Question',
+      name: t.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t.answer,
+      },
+    }],
+  } : null;
   return (
     <main className={'sc-light ' + s.tools}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       <BreadcrumbSchema
         items={[{ label: 'Home', href: '/' }, { label: 'Electrical tools', href: hub }, { label: t.title }]}
       />

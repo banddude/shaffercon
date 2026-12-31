@@ -1,0 +1,200 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, ArrowUpRight, Building2, Factory, House, Landmark, Plus } from "lucide-react";
+import { DemandProfile } from "@/app/components/DemandProfile";
+import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
+import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
+import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
+import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
+import { EngineerBand, StudyActions } from "../StudyResources";
+import regions from "../regions.json";
+import styles from "../Study.module.css";
+
+type Props = { params: Promise<{ region: string }> };
+export const dynamicParams = false;
+export const generateStaticParams = () => regions.map(({ slug }) => ({ region: slug }));
+
+const icons = [Building2, Factory, Landmark, House];
+const steps = [
+  ["Define the scope", "Share the site address, utility provider, proposed equipment and any engineer or plan-check comments so we confirm the exact monitoring points."],
+  ["30-day field recording", "Our licensed California C-10 technicians install calibrated Chauvin Arnoux PEL 103 loggers and capture continuous 15-minute interval readings across 30 full days (2,880 readings per point)."],
+  ["Clean engineer handoff", "We remove the equipment and deliver gap-checked 15-minute CSV data, peak-demand timing summaries and PDF documentation ready for your engineer, building department or utility."],
+];
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { region } = await params;
+  const r = regions.find((item) => item.slug === region);
+  if (!r) notFound();
+  const url = `https://shaffercon.com${STUDY_URL}${r.slug}/`;
+  const images = [{
+    url: ASSET_PATH("/images/services/la-electrical-load-study.jpg"),
+    width: 1200,
+    height: 630,
+    alt: `${r.regionName} 30-day electrical load studies from Shaffer Construction.`,
+  }];
+  return {
+    title: { absolute: r.title },
+    description: r.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: r.title,
+      description: r.description,
+      url,
+      siteName: "Shaffer Construction",
+      type: "website",
+      locale: "en_US",
+      images,
+    },
+    twitter: { card: "summary_large_image", title: r.title, description: r.description, images },
+  };
+}
+
+export default async function RegionalLoadStudyPage({ params }: Props) {
+  const { region } = await params;
+  const r = regions.find((item) => item.slug === region);
+  if (!r) notFound();
+  const url = `https://shaffercon.com${STUDY_URL}${r.slug}/`;
+  const otherRegions = regions.filter((item) => item.slug !== r.slug);
+
+  return (
+    <main className="sc-light">
+      <ServiceLandingSchema
+        name={`Electrical load studies in ${r.regionName}`}
+        url={url}
+        description={r.description}
+      />
+      <FAQPageSchema faqs={r.faqs} />
+      <BreadcrumbSchema
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Electrical load studies", href: STUDY_URL },
+          { label: r.shortName },
+        ]}
+      />
+      <section className={`sc-dark sc-section ${styles.hero}`}>
+        <div className={`sc-shell ${styles.split}`}>
+          <div>
+            <p className="sc-eyebrow">{r.eyebrow}</p>
+            <h1 className="sc-display">{r.h1}</h1>
+            <p className="sc-intro">{r.intro}</p>
+            <StudyActions />
+            <Link prefetch={false} href={ENGINEER_URL} className={`sc-link ${styles.engineerLink}`}>
+              Specifying a study? Scope sheet &amp; sample CSV for engineers <ArrowUpRight size={17} />
+            </Link>
+          </div>
+          <div className={styles.preview}>
+            <DemandProfile />
+            <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
+              View a sample load study report and CSV <ArrowUpRight size={17} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <nav aria-label={`${r.shortName} load study resources`} className={styles.jump}>
+        <div className="sc-shell">
+          <Link prefetch={false} href="/tools/load-study-checker/">Do I need a study? <ArrowUpRight size={16} /></Link>
+          <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
+          <Link prefetch={false} href="/tools/interval-data-analyzer/">Test a meter CSV</Link>
+          <Link prefetch={false} href={STUDY_URL}>Los Angeles hub</Link>
+          <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
+          <Link prefetch={false} href="#questions">Common questions</Link>
+        </div>
+      </nav>
+
+      <section className="sc-section sc-shell" id="projects">
+        <aside className={styles.records} aria-label={`${r.shortName} utility coordination`}>
+          <div>
+            <h2>Local utility coverage: {r.utilities}</h2>
+            <p>{r.utilityNote}</p>
+            <p><strong>Cities served:</strong> {r.cities}.</p>
+          </div>
+          <Link className="sc-link" prefetch={false} href="/tools/load-study-checker/">
+            Check existing records <ArrowRight size={18} />
+          </Link>
+        </aside>
+        <p className="sc-eyebrow">Where we monitor in {r.shortName}</p>
+        <h2 className="sc-heading">What are you adding?</h2>
+        <div className={styles.projects}>
+          {r.sectors.map((sector, idx) => {
+            const Icon = icons[idx % icons.length];
+            return (
+              <article key={sector.title}>
+                <Icon size={32} strokeWidth={1.75} aria-hidden="true" />
+                <h3>{sector.title}</h3>
+                <p>{sector.text}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className={`sc-section ${styles.process}`}>
+        <div className={`sc-shell ${styles.split}`}>
+          <div>
+            <p className="sc-eyebrow">From mobilization to report</p>
+            <h2 className="sc-heading">30-day NEC 220.87 monitoring</h2>
+            <p className="sc-intro">
+              Because a 30-day field study only requires two site visits—day-one logger clamp and day-thirty removal—we mobilize cleanly across {r.regionName} for commercial, industrial, HOA and residential electrical capacity verification.
+            </p>
+            <Link href="/electrical-load-studies/case-studies/" className="sc-link" prefetch={false}>
+              See real anonymized load study findings <ArrowRight size={17} />
+            </Link>
+          </div>
+          <ol className={styles.steps}>
+            {steps.map(([heading, text], index) => (
+              <li key={heading}>
+                <span aria-hidden="true">0{index + 1}</span>
+                <div>
+                  <h3>{heading}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <EngineerBand />
+
+      <section id="questions" className={`sc-shell sc-section ${styles.questions}`}>
+        <div>
+          <p className="sc-eyebrow">Before you book</p>
+          <h2 className="sc-heading">{r.shortName} load study questions</h2>
+        </div>
+        <div>
+          {r.faqs.map(({ question, answer }) => (
+            <details key={question}>
+              <summary>{question} <Plus size={21} aria-hidden="true" /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className={`sc-section ${styles.process}`}>
+        <div className={`sc-shell ${styles.split}`}>
+          <div>
+            <h2 className="sc-heading">Book a {r.shortName} load study</h2>
+            <p className="sc-intro">
+              Send the site address, panel count and deadline. We confirm mobilization dates, 15-minute CSV format and fixed pricing upfront.
+            </p>
+            <StudyActions />
+          </div>
+          <div className={styles.guides}>
+            <h3>Other California load study regions</h3>
+            <Link href={STUDY_URL} prefetch={false}>
+              Los Angeles County load studies <ArrowUpRight size={17} />
+            </Link>
+            {otherRegions.map((item) => (
+              <Link href={`${STUDY_URL}${item.slug}/`} prefetch={false} key={item.slug}>
+                {item.regionName} load studies <ArrowUpRight size={17} />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

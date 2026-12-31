@@ -98,6 +98,7 @@ if (studyPage) {
   studyPage.page_title = "Electrical Load Studies in Los Angeles";
   studyPage.meta_description = "Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.";
 }
+const studyRegions = JSON.parse(fs.readFileSync(path.join(siteDir, "app/electrical-load-studies/regions.json"), "utf8"));
 landingPages.splice(1, 0, {
   slug: "electrical-load-studies/case-studies",
   page_title: "Two anonymous electrical load study case studies",
@@ -110,7 +111,11 @@ landingPages.splice(1, 0, {
   slug: "electrical-load-studies/for-engineers",
   page_title: "Electrical Load Monitoring for Engineers",
   meta_description: "Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.",
-}, {
+}, ...studyRegions.map(r => ({
+  slug: "electrical-load-studies/" + r.slug,
+  page_title: r.title,
+  meta_description: r.description,
+})), {
   slug: "precon",
   page_title: "Electrical Pre-Construction, CAD Drafting & BIM Coordination",
   meta_description: "Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.",

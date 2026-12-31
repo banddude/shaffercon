@@ -100,7 +100,10 @@ export default function RealtorsPage() {
               Whether you&apos;re representing a buyer who wants a realistic repair credit or a seller getting hit with an inflated ask, we can help you get to an honest number before the deal falls apart.
             </Paragraph>
             <Paragraph className="text-lg">
-              We&apos;re licensed electricians and general contractors based in East LA and Silver Lake. We do repair estimates during escrow: a straightforward walkthrough of the property, written up clearly so you and your clients know what things actually cost to fix. No padding, no upselling.
+              We&apos;re licensed electricians and general contractors (CSLB #994593 — Class A, B &amp; C-10) based at 325 N. Larchmont Blvd. #202 in Los Angeles, serving Silver Lake, East LA, Beverly Hills, Pasadena, the Westside and Greater LA. We do repair estimates during escrow: a straightforward walkthrough of the property, written up clearly so you and your clients know what things actually cost to fix. No padding, no upselling.
+            </Paragraph>
+            <Paragraph className="text-lg">
+              Need an urgent escrow quote on a Zinsco, Federal Pacific or Pushmatic panel? <a href="tel:+13236428509" className="underline">Call (323) 642-8509</a> or <a href="sms:+13236428509" className="underline">text us a photo of the closed panel</a> for a 24–48 hour written estimate.
             </Paragraph>
             <Paragraph className="text-lg">
               We handle electrical directly and coordinate with trusted subs for everything else. Fast turnaround so you&apos;re not holding up your close.

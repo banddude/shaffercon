@@ -67,7 +67,9 @@ export function LocalBusinessSchema({
     "Los Angeles", "Culver City", "Santa Monica", "Beverly Hills", "West Hollywood",
     "Hollywood", "Pasadena", "Altadena", "Burbank", "Glendale", "Long Beach",
     "Pacific Palisades", "Malibu", "Venice", "Brentwood", "Silver Lake",
-    "Echo Park", "Los Feliz", "Sherman Oaks", "Studio City", "Encino", "California",
+    "Echo Park", "Los Feliz", "Sherman Oaks", "Studio City", "Encino",
+    "Orange County", "Ventura County", "San Bernardino County", "Riverside County",
+    "Palm Springs", "San Diego County", "Santa Barbara County", "Bakersfield", "California",
   ].map((n) => ({ "@type": n === "California" ? "State" : "Place", name: n }));
 
   const organization = {
@@ -107,6 +109,8 @@ export function LocalBusinessSchema({
       "Residential electrical",
       "Commercial electrical",
       "Electrical load studies",
+      "NEC 220.87 30-day electrical load studies",
+      "Zinsco and Federal Pacific panel replacement",
       "LED retrofit",
       "Facilities maintenance",
       "Altadena fire rebuild",
@@ -137,7 +141,7 @@ export function LocalBusinessSchema({
     hasCredential: {
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "license",
-      name: "California Contractors State License Board (CSLB) License #994593",
+      name: "California Contractors State License Board (CSLB) License #994593 (Class A General Engineering, Class B General Building, Class C-10 Electrical)",
       recognizedBy: {
         "@type": "GovernmentOrganization",
         name: "California Contractors State License Board",
