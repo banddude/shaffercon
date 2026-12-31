@@ -69,7 +69,9 @@ export function LocalBusinessSchema({
     "Pacific Palisades", "Malibu", "Venice", "Brentwood", "Silver Lake",
     "Echo Park", "Los Feliz", "Sherman Oaks", "Studio City", "Encino",
     "Orange County", "Ventura County", "San Bernardino County", "Riverside County",
-    "Palm Springs", "San Diego County", "Santa Barbara County", "Bakersfield", "California",
+    "Palm Springs", "Temecula", "Murrieta", "Lancaster", "Palmdale", "Victorville",
+    "San Diego County", "Santa Barbara County", "San Luis Obispo",
+    "Bakersfield", "Fresno", "San Francisco Bay Area", "San Jose", "Sacramento", "California",
   ].map((n) => ({ "@type": n === "California" ? "State" : "Place", name: n }));
 
   const organization = {

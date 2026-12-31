@@ -5,9 +5,9 @@
     "shortName": "Orange County",
     "title": "Electrical Load Studies in Orange County | 30-Day NEC 220.87 Monitoring",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across Orange County (Irvine, Anaheim, Newport Beach, Costa Mesa, Santa Ana) for SCE and Anaheim Public Utilities.",
-    "eyebrow": "Orange County · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "Orange County \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in Orange County",
-    "intro": "Shaffer Construction deploys calibrated 30-day NEC 220.87 data loggers across Orange County—from Irvine and Anaheim commercial parks to Newport Beach, Costa Mesa and Santa Ana HOAs, restaurants and medical suites.",
+    "intro": "Shaffer Construction deploys calibrated 30-day NEC 220.87 data loggers across Orange County\u2014from Irvine and Anaheim commercial parks to Newport Beach, Costa Mesa and Santa Ana HOAs, restaurants and medical suites.",
     "utilities": "Southern California Edison (SCE) & Anaheim Public Utilities (APU)",
     "cities": "Irvine, Anaheim, Santa Ana, Costa Mesa, Newport Beach, Huntington Beach, Fullerton, Orange, Tustin, Mission Viejo, Laguna Beach",
     "utilityNote": "Most Orange County properties are served by Southern California Edison (SCE), with Anaheim served by Anaheim Public Utilities. Before paying for a multi-month SCE service extension or switchgear upgrade, a 30-day 15-minute load study documents real peak demand under NEC 220.87.",
@@ -32,7 +32,7 @@
     "faqs": [
       {
         "question": "Does Shaffer Construction travel to Orange County for 30-day electrical load studies?",
-        "answer": "Yes. A 30-day NEC 220.87 load study requires two coordinated field visits—installation of calibrated PEL 103 loggers on day one and removal after 30 full days—making Orange County commercial, HOA and residential sites straightforward to mobilize from our Los Angeles headquarters."
+        "answer": "Yes. A 30-day NEC 220.87 load study requires two coordinated field visits\u2014installation of calibrated PEL 103 loggers on day one and removal after 30 full days\u2014making Orange County commercial, HOA and residential sites straightforward to mobilize from our Los Angeles headquarters."
       },
       {
         "question": "Are your Orange County load study deliverables accepted for SCE and city plan check?",
@@ -50,12 +50,12 @@
     "shortName": "Ventura County",
     "title": "Electrical Load Studies in Ventura County | 30-Day NEC 220.87 Monitoring",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across Ventura County (Thousand Oaks, Oxnard, Camarillo, Ventura, Simi Valley) for SCE commercial, EV and ADU permits.",
-    "eyebrow": "Ventura County · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "Ventura County \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in Ventura County",
     "intro": "Get permit-ready 30-day NEC 220.87 field load monitoring across Ventura, Oxnard, Camarillo, Thousand Oaks, Simi Valley and Moorpark before committing to an SCE service upgrade.",
     "utilities": "Southern California Edison (SCE)",
     "cities": "Ventura, Oxnard, Thousand Oaks, Camarillo, Simi Valley, Moorpark, Westlake Village, Ojai, Santa Paula, Fillmore",
-    "utilityNote": "Ventura County sites operate in Southern California Edison (SCE) territory. Under CPUC energization timelines, standard SCE service extensions can take six months or more—making a 30-day measured load study the fastest way to verify whether your existing panel or switchboard already has spare capacity.",
+    "utilityNote": "Ventura County sites operate in Southern California Edison (SCE) territory. Under CPUC energization timelines, standard SCE service extensions can take six months or more\u2014making a 30-day measured load study the fastest way to verify whether your existing panel or switchboard already has spare capacity.",
     "sectors": [
       {
         "title": "Industrial & ag facilities",
@@ -85,7 +85,7 @@
       },
       {
         "question": "Do you work alongside Ventura County MEP engineers and general contractors?",
-        "answer": "Yes. We frequently act as the dedicated C-10 field-metering partner for MEP engineers, architects and commercial GCs—handling electrical room access, logger installation, data verification and clean CSV handoff."
+        "answer": "Yes. We frequently act as the dedicated C-10 field-metering partner for MEP engineers, architects and commercial GCs\u2014handling electrical room access, logger installation, data verification and clean CSV handoff."
       }
     ]
   },
@@ -95,9 +95,9 @@
     "shortName": "Inland Empire",
     "title": "Electrical Load Studies in San Bernardino & Riverside | Inland Empire 30-Day Monitoring",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies in San Bernardino, Riverside, Ontario and Fontana for warehouses, EV fleets, SCE and Riverside Public Utilities.",
-    "eyebrow": "San Bernardino & Riverside · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "San Bernardino & Riverside \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in San Bernardino & Riverside",
-    "intro": "30-day NEC 220.87 electrical load monitoring across the Inland Empire—built for Ontario, Fontana, San Bernardino, Riverside, Corona and Rancho Cucamonga warehouses, EV fleets, cold storage and commercial tenant improvements.",
+    "intro": "30-day NEC 220.87 electrical load monitoring across the Inland Empire\u2014built for Ontario, Fontana, San Bernardino, Riverside, Corona and Rancho Cucamonga warehouses, EV fleets, cold storage and commercial tenant improvements.",
     "utilities": "Southern California Edison (SCE), Riverside Public Utilities (RPU), Colton Electric & Moreno Valley Utility",
     "cities": "San Bernardino, Riverside, Ontario, Fontana, Rancho Cucamonga, Corona, Chino, Redlands, Rialto, Moreno Valley, Upland, Colton",
     "utilityNote": "Logistics hubs along the I-10, I-15 and SR-60 corridors face multi-month switchgear and SCE or municipal utility lead times. A compliant 30-day PEL 103 demand study captures multi-shift warehouse, refrigeration and fleet cycles so engineers can size EV chargers and machinery accurately.",
@@ -130,7 +130,7 @@
       },
       {
         "question": "Can you monitor multiple switchboards or feeders at the same time in a distribution facility?",
-        "answer": "Yes. Share your one-line diagram, panel IDs and permitted access hours—we can deploy concurrent loggers across main switchgear and sub-feeders so your engineer sees coincident peak demand across the entire building."
+        "answer": "Yes. Share your one-line diagram, panel IDs and permitted access hours\u2014we can deploy concurrent loggers across main switchgear and sub-feeders so your engineer sees coincident peak demand across the entire building."
       }
     ]
   },
@@ -140,9 +140,9 @@
     "shortName": "San Diego",
     "title": "Electrical Load Studies in San Diego | 30-Day NEC 220.87 Monitoring (SDG&E)",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across San Diego County (San Diego, Carlsbad, La Jolla, Chula Vista, Sorrento Valley) for SDG&E commercial, biotech and EV projects.",
-    "eyebrow": "San Diego County · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "San Diego County \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in San Diego",
-    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across San Diego County—serving commercial landlords, biotech labs, restaurants, HOAs and MEP engineers in SDG&E territory.",
+    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across San Diego County\u2014serving commercial landlords, biotech labs, restaurants, HOAs and MEP engineers in SDG&E territory.",
     "utilities": "San Diego Gas & Electric (SDG&E)",
     "cities": "San Diego, La Jolla, Sorrento Valley, Carlsbad, Chula Vista, Oceanside, Escondido, Poway, Encinitas, Del Mar, El Cajon, National City",
     "utilityNote": "Across SDG&E territory, service upgrades and transformer replacements can stall commercial tenant improvements and multifamily EV rollouts for months. A continuous 30-day 15-minute load study establishes real building demand under NEC 220.87 before committing capital to new switchgear.",
@@ -171,7 +171,7 @@
       },
       {
         "question": "Can I use SDG&E Green Button or monthly bills instead of a 30-day logger study?",
-        "answer": "Sometimes 12 months of SDG&E 15-minute demand data satisfies NEC 220.87 for a whole-building main, but monthly kWh bills do not show peak kW—and whole-building meter data cannot isolate a specific tenant panel, house meter or garage feeder. We check your existing records first before recommending loggers."
+        "answer": "Sometimes 12 months of SDG&E 15-minute demand data satisfies NEC 220.87 for a whole-building main, but monthly kWh bills do not show peak kW\u2014and whole-building meter data cannot isolate a specific tenant panel, house meter or garage feeder. We check your existing records first before recommending loggers."
       },
       {
         "question": "Do you coordinate directly with San Diego MEP engineers?",
@@ -185,9 +185,9 @@
     "shortName": "Palm Springs",
     "title": "Electrical Load Studies in Palm Springs & Coachella Valley | 30-Day Monitoring",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies in Palm Springs, Palm Desert, Rancho Mirage and Indio for SCE and Imperial Irrigation District (IID) properties.",
-    "eyebrow": "Palm Springs & Coachella Valley · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "Palm Springs & Coachella Valley \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in Palm Springs & the Coachella Valley",
-    "intro": "30-day NEC 220.87 electrical load monitoring across Palm Springs, Palm Desert, Rancho Mirage, Indio and La Quinta—tailored for high desert HVAC loads, resorts, HOAs, commercial kitchens and EV charging.",
+    "intro": "30-day NEC 220.87 electrical load monitoring across Palm Springs, Palm Desert, Rancho Mirage, Indio and La Quinta\u2014tailored for high desert HVAC loads, resorts, HOAs, commercial kitchens and EV charging.",
     "utilities": "Southern California Edison (SCE) & Imperial Irrigation District (IID)",
     "cities": "Palm Springs, Palm Desert, Rancho Mirage, Cathedral City, Indio, La Quinta, Desert Hot Springs, Indian Wells, Coachella",
     "utilityNote": "Coachella Valley properties split between Southern California Edison (western valley) and the Imperial Irrigation District (central and eastern valley), and extreme summer air-conditioning cycles make accurate peak-demand profiling critical before adding EV chargers, pool equipment or commercial kitchens.",
@@ -212,7 +212,7 @@
     "faqs": [
       {
         "question": "Do you cover both SCE and Imperial Irrigation District (IID) areas in the Coachella Valley?",
-        "answer": "Yes. We mobilize across the entire Coachella Valley—including SCE-served Palm Springs and Cathedral City as well as IID-served Palm Desert, Rancho Mirage, La Quinta and Indio—delivering clean 15-minute CSV and PDF demand documentation."
+        "answer": "Yes. We mobilize across the entire Coachella Valley\u2014including SCE-served Palm Springs and Cathedral City as well as IID-served Palm Desert, Rancho Mirage, La Quinta and Indio\u2014delivering clean 15-minute CSV and PDF demand documentation."
       },
       {
         "question": "How do desert summer cooling peaks affect a Palm Springs load study?",
@@ -230,10 +230,10 @@
     "shortName": "Santa Barbara",
     "title": "Electrical Load Studies in Santa Barbara | 30-Day NEC 220.87 Monitoring",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across Santa Barbara, Goleta, Montecito and Carpinteria for SCE commercial, hospitality, estate and EV projects.",
-    "eyebrow": "Santa Barbara County · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "Santa Barbara County \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in Santa Barbara",
     "intro": "Permit-ready 30-day NEC 220.87 electrical load monitoring across Santa Barbara, Goleta, Montecito, Carpinteria and the Santa Ynez Valley before upgrading constrained coastal services.",
-    "utilities": "Southern California Edison (SCE) & Pacific Gas and Electric (PG&E — North County)",
+    "utilities": "Southern California Edison (SCE) & Pacific Gas and Electric (PG&E \u2014 North County)",
     "cities": "Santa Barbara, Goleta, Montecito, Carpinteria, Summerland, Solvang, Buellton, Santa Ynez, Lompoc, Santa Maria",
     "utilityNote": "Coastal Santa Barbara, Montecito and Goleta sites often face tight underground easements, historic facades and long SCE service-upgrade lead times. A 30-day measured load study documents real building demand so architects and engineers can avoid unnecessary trenching or switchgear work.",
     "sectors": [
@@ -275,9 +275,9 @@
     "shortName": "Bakersfield",
     "title": "Electrical Load Studies in Bakersfield & Kern County | 30-Day Monitoring (PG&E)",
     "description": "Licensed C-10 30-day NEC 220.87 electrical load studies in Bakersfield and Kern County for PG&E industrial facilities, cold storage, agriculture, EV fleets and commercial TIs.",
-    "eyebrow": "Bakersfield & Kern County · CSLB #994593 (A, B & C-10)",
+    "eyebrow": "Bakersfield & Kern County \u00b7 CSLB #994593 (A, B & C-10)",
     "h1": "Electrical load studies in Bakersfield & Kern County",
-    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across Bakersfield and Kern County—built for PG&E commercial buildings, logistics warehouses, cold storage, agricultural processing and EV fleet depots.",
+    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across Bakersfield and Kern County\u2014built for PG&E commercial buildings, logistics warehouses, cold storage, agricultural processing and EV fleet depots.",
     "utilities": "Pacific Gas and Electric (PG&E)",
     "cities": "Bakersfield, Shafter, Delano, Wasco, Tehachapi, Arvin, Lamont, Taft, McFarland",
     "utilityNote": "Across PG&E territory in Kern County, utility service upgrades and transformer replacements can stretch well beyond project schedules. A compliant 30-day PEL 103 demand study measures real operating peaks across shifts so engineers can validate existing capacity under NEC 220.87.",
@@ -311,6 +311,276 @@
       {
         "question": "Can you monitor multiple panels or high-amperage switchboards simultaneously?",
         "answer": "Yes. Send your one-line diagram, equipment IDs and access schedule so we can deploy concurrent calibrated PEL 103 loggers across every required switchboard or feeder."
+      }
+    ]
+  },
+  {
+    "slug": "temecula-murrieta",
+    "regionName": "Temecula & Murrieta (Southwest Riverside)",
+    "shortName": "Temecula & Murrieta",
+    "title": "Electrical Load Studies in Temecula & Murrieta | 30-Day NEC 220.87 Monitoring",
+    "description": "Licensed C-10 30-day NEC 220.87 electrical load studies in Temecula, Murrieta, Menifee and Lake Elsinore for SCE wineries, medical clinics, commercial TIs and EV charging.",
+    "eyebrow": "Temecula & Murrieta \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in Temecula & Murrieta",
+    "intro": "Permit-ready 30-day NEC 220.87 electrical load monitoring across Temecula, Murrieta, Menifee, Wildomar and Lake Elsinore\u2014built for wineries, medical suites, restaurants, retail centers and EV charging in SCE territory.",
+    "utilities": "Southern California Edison (SCE)",
+    "cities": "Temecula, Murrieta, Menifee, Wildomar, Lake Elsinore, Fallbrook, Hemet, Winchester",
+    "utilityNote": "Southwest Riverside County commercial projects operate under Southern California Edison (SCE). Measuring continuous 30-day peak demand with calibrated PEL 103 loggers verifies whether existing panels and switchboards already have capacity before paying for a multi-month SCE upgrade.",
+    "sectors": [
+      {
+        "title": "Wineries & hospitality",
+        "text": "Profile seasonal refrigeration, tasting room HVAC, commercial kitchens and visitor EV charging across Temecula Valley."
+      },
+      {
+        "title": "Medical & dental TIs",
+        "text": "Document existing suite feeder headroom for clinics, imaging suites and outpatient centers in Murrieta and Temecula."
+      },
+      {
+        "title": "Retail & restaurants",
+        "text": "Verify capacity before committing to switchgear replacements on Old Town Temecula and I-15 corridor retail build-outs."
+      },
+      {
+        "title": "Industrial & estates",
+        "text": "Log 30-day demand for light industrial parks, warehouses and multi-acre residential electrification."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction travel to Temecula and Murrieta for 30-day electrical load studies?",
+        "answer": "Yes. Because a 30-day NEC 220.87 study requires two scheduled visits\u2014day-one logger installation and day-thirty removal\u2014we mobilize cleanly across Temecula, Murrieta, Menifee and Lake Elsinore."
+      },
+      {
+        "question": "Are your deliverables accepted by City of Temecula, Murrieta and SCE reviewers?",
+        "answer": "We provide complete 15-minute interval CSV exports (2,880 readings per point), peak demand timing summaries and site notes formatted for your electrical engineer, local building department and SCE review."
+      },
+      {
+        "question": "Can you monitor wineries or multi-panel commercial properties simultaneously?",
+        "answer": "Yes. Send your one-line diagram or panel list so we can deploy concurrent loggers across main switchboards and sub-feeders during active operating cycles."
+      }
+    ]
+  },
+  {
+    "slug": "high-desert",
+    "regionName": "High Desert & Antelope Valley",
+    "shortName": "High Desert & Antelope Valley",
+    "title": "Electrical Load Studies in Lancaster, Palmdale & Victorville | 30-Day Monitoring",
+    "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across Lancaster, Palmdale, Victorville, Hesperia and Apple Valley for SCE aerospace, warehouses and EV fleets.",
+    "eyebrow": "Antelope Valley & High Desert \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in the High Desert & Antelope Valley",
+    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across Lancaster, Palmdale, Victorville, Hesperia, Apple Valley and Adelanto\u2014serving aerospace facilities, I-15 logistics hubs, EV truck depots and commercial TIs.",
+    "utilities": "Southern California Edison (SCE)",
+    "cities": "Lancaster, Palmdale, Victorville, Hesperia, Apple Valley, Adelanto, Barstow, Quartz Hill, Rosamond",
+    "utilityNote": "Across the Antelope Valley and Victor Valley, industrial warehouses, aerospace plants and I-15 corridor EV fleet sites run in Southern California Edison territory. Continuous 30-day 15-minute logging captures real multi-shift and extreme-temperature HVAC peaks before ordering new switchgear.",
+    "sectors": [
+      {
+        "title": "Aerospace & manufacturing",
+        "text": "Record multi-shift machinery, compressor and test-bay peaks across Palmdale and Lancaster industrial campuses."
+      },
+      {
+        "title": "I-15 logistics & EV fleets",
+        "text": "Measure switchboard headroom across Victorville, Hesperia and Adelanto warehouses prior to fleet charger installs."
+      },
+      {
+        "title": "Commercial & retail TIs",
+        "text": "Document real existing panel demand for High Desert restaurants, clinics and shopping centers."
+      },
+      {
+        "title": "Solar & heavy HVAC",
+        "text": "Verify true summer cooling and base loads before sizing upgrades or load-management hardware."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do you cover both Antelope Valley (Lancaster/Palmdale) and Victor Valley (Victorville/Hesperia)?",
+        "answer": "Yes. Our licensed California C-10 field team mobilizes across Lancaster, Palmdale, Victorville, Hesperia, Apple Valley, Adelanto and Barstow for single-point and multi-point 30-day load studies."
+      },
+      {
+        "question": "Can you handle high-amperage 480V commercial and industrial switchboards?",
+        "answer": "Yes. Our calibrated Chauvin Arnoux PEL 103 loggers support single-phase and three-phase commercial and industrial switchboards, delivering gap-checked 15-minute interval CSVs."
+      },
+      {
+        "question": "How does a 30-day load study help High Desert fleet and warehouse operators?",
+        "answer": "Measured NEC 220.87 peak demand frequently reveals substantial spare capacity on existing switchboards, letting owners deploy EV chargers or production equipment without a $100k+ SCE upgrade."
+      }
+    ]
+  },
+  {
+    "slug": "san-luis-obispo",
+    "regionName": "San Luis Obispo & Central Coast",
+    "shortName": "San Luis Obispo",
+    "title": "Electrical Load Studies in San Luis Obispo & Paso Robles | 30-Day Monitoring (PG&E)",
+    "description": "Licensed C-10 30-day NEC 220.87 electrical load studies across San Luis Obispo, Paso Robles, Arroyo Grande and Pismo Beach for PG&E wineries, hotels and commercial TIs.",
+    "eyebrow": "San Luis Obispo & Central Coast \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in San Luis Obispo & Paso Robles",
+    "intro": "Permit-ready 30-day NEC 220.87 field load monitoring across San Luis Obispo, Paso Robles, Atascadero, Pismo Beach and Arroyo Grande\u2014tailored for Central Coast wineries, hotels, commercial kitchens and EV charging in PG&E territory.",
+    "utilities": "Pacific Gas and Electric (PG&E)",
+    "cities": "San Luis Obispo, Paso Robles, Atascadero, Arroyo Grande, Pismo Beach, Morro Bay, Grover Beach, Nipomo",
+    "utilityNote": "Central Coast properties face extended Pacific Gas and Electric (PG&E) service upgrade lead times. A 30-day PEL 103 demand study gives your electrical engineer verified 15-minute peak data under NEC 220.87 before ordering new transformers or trenching.",
+    "sectors": [
+      {
+        "title": "Wineries & ag processing",
+        "text": "Log seasonal crush, cooling, bottling and tasting-room loads across Paso Robles and Edna Valley."
+      },
+      {
+        "title": "Hotels & coastal dining",
+        "text": "Verify existing electrical capacity for San Luis Obispo and Pismo Beach hospitality upgrades and guest EV chargers."
+      },
+      {
+        "title": "Commercial & medical TIs",
+        "text": "Document suite feeder capacity for downtown SLO retail, office and clinical tenant improvements."
+      },
+      {
+        "title": "Multifamily & commercial EV",
+        "text": "Establish 30-day baseline demand before deploying managed Level 2 or DC fast charging."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction perform 30-day electrical load studies in San Luis Obispo County?",
+        "answer": "Yes. Holding statewide California CSLB #994593 (Class A, B and C-10), we mobilize up Highway 101 for San Luis Obispo, Paso Robles, Atascadero, Pismo Beach and Arroyo Grande commercial and winery load studies."
+      },
+      {
+        "question": "Are your reports formatted for PG&E and local Central Coast building departments?",
+        "answer": "Yes. You receive timestamped 15-minute interval CSV exports, peak demand summaries and verification notes ready for your engineer of record, city/county plan check and PG&E service planning."
+      },
+      {
+        "question": "Can a 30-day load study help avoid a PG&E service upgrade?",
+        "answer": "Often yes. When real measured demand leaves adequate headroom under NEC 220.87 (especially paired with NEC 625.42 load management for EV chargers), owners frequently avoid long PG&E upgrade queues."
+      }
+    ]
+  },
+  {
+    "slug": "fresno",
+    "regionName": "Fresno & Central Valley",
+    "shortName": "Fresno & Central Valley",
+    "title": "Electrical Load Studies in Fresno & Central Valley | 30-Day Monitoring (PG&E)",
+    "description": "Licensed C-10 30-day NEC 220.87 electrical load studies in Fresno, Clovis, Visalia and Tulare for PG&E cold storage, food processing, warehouses and commercial TIs.",
+    "eyebrow": "Fresno & Central Valley \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in Fresno & the Central Valley",
+    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across Fresno, Clovis, Visalia, Tulare and Madera\u2014built for Central Valley cold storage, food processing, Highway 99 logistics hubs, medical clinics and EV fleets.",
+    "utilities": "Pacific Gas and Electric (PG&E)",
+    "cities": "Fresno, Clovis, Visalia, Tulare, Madera, Hanford, Selma, Kingsburg, Reedley",
+    "utilityNote": "Central Valley industrial and agricultural facilities run in PG&E territory where transformer and switchgear upgrades can take a year or more. Continuous 30-day 15-minute logging measures real shift and refrigeration demand under NEC 220.87.",
+    "sectors": [
+      {
+        "title": "Cold storage & food processing",
+        "text": "Capture continuous compressor, blast-chiller and packing-line peak demand across Fresno, Tulare and Visalia."
+      },
+      {
+        "title": "Highway 99 warehouses & fleets",
+        "text": "Profile existing switchboards before deploying electric yard tractors, delivery vans or workplace EVSE."
+      },
+      {
+        "title": "Medical & commercial TIs",
+        "text": "Verify feeder headroom for Fresno and Clovis healthcare suites, restaurants and retail build-outs."
+      },
+      {
+        "title": "Multi-point plant monitoring",
+        "text": "Deploy concurrent loggers across multiple switchboards to verify coincident facility peaks."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction cover Fresno, Clovis and Visalia for 30-day load studies?",
+        "answer": "Yes. We provide statewide California C-10 field load monitoring along the Highway 99 corridor\u2014including Fresno, Clovis, Madera, Visalia and Tulare\u2014for commercial, industrial and cold-storage sites."
+      },
+      {
+        "question": "What deliverables are included with a Central Valley load study?",
+        "answer": "Every 30-day study includes calibrated PEL 103 field installation and removal, complete 15-minute interval CSV files (2,880 readings per point), peak-demand timestamps and a clean PDF summary for your engineer."
+      },
+      {
+        "question": "Can you monitor multiple refrigeration or production panels at the same time?",
+        "answer": "Yes. Send your one-line diagram and equipment list so we can schedule concurrent multi-point logging across every required service or feeder."
+      }
+    ]
+  },
+  {
+    "slug": "bay-area",
+    "regionName": "San Francisco Bay Area & Silicon Valley",
+    "shortName": "Bay Area & Silicon Valley",
+    "title": "Electrical Load Studies in the Bay Area & Silicon Valley | 30-Day Monitoring (PG&E)",
+    "description": "Statewide California C-10 30-day NEC 220.87 electrical load studies across San Jose, San Francisco, Oakland and Fremont for PG&E commercial, biotech, EV fleet and multi-site portfolios.",
+    "eyebrow": "Bay Area & Silicon Valley \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in the Bay Area & Silicon Valley",
+    "intro": "Multi-site and commercial 30-day NEC 220.87 electrical load monitoring across San Jose, San Francisco, Oakland, Fremont, Santa Clara and the Peninsula\u2014built for commercial TIs, biotech labs, EV fleets and retail portfolios in PG&E territory.",
+    "utilities": "Pacific Gas and Electric (PG&E), Silicon Valley Power (SVP) & Alameda Municipal Power",
+    "cities": "San Jose, San Francisco, Oakland, Fremont, Santa Clara, Sunnyvale, Mountain View, Palo Alto, San Mateo, Redwood City, Walnut Creek",
+    "utilityNote": "Across PG&E and municipal Bay Area utilities, switchgear lead times and utility service upgrades routinely add 9 to 18 months to commercial projects. A verified 30-day NEC 220.87 load study gives your MEP engineer hard field data to unlock existing service capacity.",
+    "sectors": [
+      {
+        "title": "Multi-site retail & commercial",
+        "text": "Consistent statewide field metering for national retail, veterinary, medical and food-service portfolios."
+      },
+      {
+        "title": "Labs, biotech & R&D",
+        "text": "Continuous 15-minute monitoring across South San Francisco, Peninsula and Silicon Valley lab facilities."
+      },
+      {
+        "title": "Commercial EV & fleet depots",
+        "text": "Establish 30-day baseline demand before deploying workplace or commercial fleet charging under NEC 625.42."
+      },
+      {
+        "title": "Multifamily & HOA garages",
+        "text": "Give Bay Area HOA boards verified demand profiles before committing to major switchgear upgrades."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction perform commercial load studies in the Bay Area and Silicon Valley?",
+        "answer": "Yes. Holding statewide California CSLB #994593 (Class A, B and C-10) with multi-site statewide commercial experience, we mobilize for Bay Area commercial, industrial and portfolio 30-day load studies."
+      },
+      {
+        "question": "Which Bay Area utilities do your 30-day load study CSVs support?",
+        "answer": "Our timestamped 15-minute CSV exports and peak-demand summaries are formatted for MEP engineers and local AHJs across PG&E, Silicon Valley Power (Santa Clara), City of Palo Alto Utilities and Alameda Municipal Power."
+      },
+      {
+        "question": "Can you coordinate multi-location load studies across Northern and Southern California?",
+        "answer": "Yes. Multi-site commercial operators and MEP firms can use one standardized PEL 103 field-metering team and CSV format statewide."
+      }
+    ]
+  },
+  {
+    "slug": "sacramento",
+    "regionName": "Sacramento Metro",
+    "shortName": "Sacramento Metro",
+    "title": "Electrical Load Studies in Sacramento | 30-Day NEC 220.87 Monitoring (SMUD & PG&E)",
+    "description": "Statewide California C-10 30-day NEC 220.87 electrical load studies across Sacramento, Roseville, Elk Grove and Folsom for SMUD and PG&E commercial, fleet and electrification projects.",
+    "eyebrow": "Sacramento Metro \u00b7 CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies in Sacramento",
+    "intro": "Calibrated 30-day NEC 220.87 field load monitoring across Sacramento, Roseville, Elk Grove, Folsom and West Sacramento\u2014serving commercial landlords, EV fleets, industrial warehouses and multi-site operators across SMUD and PG&E territory.",
+    "utilities": "Sacramento Municipal Utility District (SMUD), PG&E & Roseville Electric",
+    "cities": "Sacramento, West Sacramento, Roseville, Elk Grove, Folsom, Rancho Cordova, Citrus Heights, Davis, Rocklin",
+    "utilityNote": "Sacramento Metro spans SMUD, PG&E and Roseville Electric, with rapid building electrification and fleet charging rollouts. A 30-day PEL 103 load study documents real building demand so engineers can confirm spare capacity under NEC 220.87.",
+    "sectors": [
+      {
+        "title": "Commercial offices & retail",
+        "text": "Verify existing switchboard capacity for Downtown Sacramento, Rancho Cordova and Roseville TIs and heat-pump retrofits."
+      },
+      {
+        "title": "EV fleets & logistics depots",
+        "text": "Log 30-day baseline demand across West Sacramento and McClellan industrial parks prior to fleet charger installs."
+      },
+      {
+        "title": "Medical & institutional",
+        "text": "Document continuous 15-minute interval peaks for clinics, labs and multi-building commercial campuses."
+      },
+      {
+        "title": "Multi-site portfolios",
+        "text": "Standardized California-wide 30-day field metering for multi-location commercial brands."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction mobilize to Sacramento for 30-day electrical load studies?",
+        "answer": "Yes. Under statewide California CSLB #994593, we handle commercial, industrial and multi-site 30-day PEL 103 load studies across Sacramento, West Sacramento, Roseville, Elk Grove and Folsom."
+      },
+      {
+        "question": "Do your reports work for both SMUD and PG&E service areas?",
+        "answer": "Yes. We deliver gap-checked 15-minute interval CSV exports and peak-demand summaries formatted for your electrical engineer, local building department, SMUD, PG&E or Roseville Electric."
+      },
+      {
+        "question": "How do we request a Sacramento multi-point load study quote?",
+        "answer": "Send the site address, number of switchboards or panels to monitor and target schedule\u2014we confirm access requirements, dates and fixed pricing upfront."
       }
     ]
   }
