@@ -18,12 +18,43 @@
       ]
     ],
     "related": [
+      "hazardous-panel-checker",
       "compare-ev-charger-quotes",
       "ev-charger-speed",
       "los-angeles-electrical-cost-report",
       "electrical-load-calculator",
       "electrical-permits",
       "ev-charger-installation-cost"
+    ]
+  },
+  {
+    "slug": "hazardous-panel-checker",
+    "title": "California hazardous electrical panel & insurance risk identifier",
+    "group": "Home & service",
+    "description": "Check Zinsco, Federal Pacific (FPE Stab-Lok), Challenger, Pushmatic, older Bryant and fuse boxes for fire risk, California insurance non-renewal triggers and 200A/400A upgrade timelines.",
+    "question": "Why do California home and commercial insurers reject Zinsco, Federal Pacific and Challenger panels?",
+    "answer": "Underwriters flag Zinsco/GTE Sylvania, Federal Pacific Electric (FPE Stab-Lok) and certain Challenger panels because documented failure modes—including breakers failing to trip under overload, aluminum busbar arcing or overheating stabs—create elevated fire risk. Many California carriers now require a licensed C-10 electrical contractor to replace the panel with a modern UL-listed load center and provide a signed permit final before binding or renewing coverage.",
+    "service": "panel_upgrades",
+    "sources": [
+      [
+        "California Department of Insurance · residential property insurance",
+        "https://www.insurance.ca.gov/01-consumers/105-type/5-residential/"
+      ],
+      [
+        "LADWP electric service planning & meter spots",
+        "https://www.ladwp.com/construction-services/electric-services-faqs"
+      ],
+      [
+        "LADBS electrical permits & panel replacement",
+        "https://dbs.lacity.gov/services/plan-review-permitting/electrical-permits"
+      ]
+    ],
+    "related": [
+      "panel-upgrade-checker",
+      "los-angeles-electrical-cost-report",
+      "ladwp-panel-finder",
+      "electrical-permits",
+      "nec-220-87-checker"
     ]
   },
   {
@@ -310,10 +341,41 @@
       ]
     ],
     "related": [
+      "nec-220-87-checker",
       "interval-data-analyzer",
       "electrical-load-letter-template",
       "electrical-load-calculator",
       "compare-ev-charger-quotes"
+    ]
+  },
+  {
+    "slug": "nec-220-87-checker",
+    "title": "NEC 220.87 electrical load study eligibility & permit checker",
+    "group": "EV & load studies",
+    "description": "Check if your California building qualifies for a 30-day NEC 220.87 load study to add EV chargers, HVAC, kitchens or ADUs without a $30k–$250k+ main service upgrade.",
+    "question": "How does the NEC 220.87 125% rule determine if I can avoid a service upgrade?",
+    "answer": "Under NEC 220.87, existing maximum demand is verified from either 12 months of 15-minute utility peak demand data or a 30-day continuous recording by a licensed C-10 contractor. Multiply the verified existing peak demand by 1.25 (125%) and add the new planned load. If the combined total stays within the existing service rating and solar or battery storage does not distort the utility meter without separate measurement, most California AHJs allow adding the load without upgrading the main switchgear.",
+    "service": "load-study",
+    "sources": [
+      [
+        "NFPA 70 (NEC) Article 220.87",
+        "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70"
+      ],
+      [
+        "LADBS electrical plan check & permits",
+        "https://dbs.lacity.gov/services/plan-review-permitting/electrical-permits"
+      ],
+      [
+        "LADWP commercial & industrial demand definitions",
+        "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"
+      ]
+    ],
+    "related": [
+      "load-study-checker",
+      "interval-data-analyzer",
+      "electrical-load-letter-template",
+      "ev-charger-capacity",
+      "electrical-permits"
     ]
   },
   {

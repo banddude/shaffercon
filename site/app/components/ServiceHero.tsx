@@ -5,13 +5,13 @@ import { ASSET_PATH, telHref } from "@/app/config";
 import styles from "./ServiceHero.module.css";
 
 const photos = {
-  crew: "pour-960",
-  charging: "canopy-960",
-  commercial: "cabinets-960",
-  home: "panel-960",
-  charger: "wall-960",
-  wiring: "raceway-960",
-  trench: "trench-960",
+  crew: ["pour-960", "Shaffer Construction electrical crew installing underground utility conduit in Los Angeles"],
+  charging: ["canopy-960", "Commercial EV fast charging canopy and stations installed by Shaffer Construction"],
+  commercial: ["cabinets-960", "Commercial electrical distribution cabinets and power equipment installation"],
+  home: ["panel-960", "Residential electrical panel and meter main installation in Los Angeles"],
+  charger: ["wall-960", "Wall-mounted residential Level 2 EV charger installation in Los Angeles"],
+  wiring: ["raceway-960", "Electrical panel conduit and raceway installation by Shaffer Construction"],
+  trench: ["trench-960", "Underground electrical trenching and conduit installation for EV charging"],
 } as const;
 
 interface Props {
@@ -23,9 +23,10 @@ interface Props {
 
 export default function ServiceHero({ heading, intro, photo = "crew", quoteHref = "/contact-us/" }: Props) {
   const { phone } = getSiteConfig().contact;
+  const [image, alt] = photos[photo];
   return (
     <section className={`sc-dark ${styles.hero}`}>
-      <img src={ASSET_PATH(`/images/field/${photos[photo]}.webp`)} alt="" fetchPriority="high" />
+      <img src={ASSET_PATH(`/images/field/${image}.webp`)} alt={alt} fetchPriority="high" />
       <div className={`sc-shell ${styles.inner}`}>
         <p className="sc-eyebrow">Shaffer Construction · CSLB #994593</p>
         <h1 className="sc-display">{heading}</h1>

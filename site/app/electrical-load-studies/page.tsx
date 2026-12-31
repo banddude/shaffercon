@@ -132,6 +132,7 @@ export default function LoadStudies() {
       </section>
       <nav aria-label="Load study resources" className={styles.jump}>
         <div className="sc-shell">
+          <Link prefetch={false} href="/tools/nec-220-87-checker/">NEC 220.87 eligibility <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href="/tools/load-study-checker/">Do I need a study? <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href="/tools/interval-data-analyzer/">Test a meter CSV</Link>
@@ -225,6 +226,7 @@ export default function LoadStudies() {
           </div>
           <div className={styles.guides}>
             <h3>Planning guides</h3>
+            <Link href="/tools/nec-220-87-checker/" prefetch={false}>NEC 220.87 eligibility &amp; permit checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/electrical-load-letter-template/" prefetch={false}>Free load letter worksheet <ArrowUpRight size={17} /></Link>
             {guides.map(([slug, label]) => (
               <Link href={`/industry-insights/${slug}/`} prefetch={false} key={slug}>{label} <ArrowUpRight size={17} /></Link>

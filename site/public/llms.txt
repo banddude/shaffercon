@@ -10,13 +10,15 @@ License: California CSLB #994593
 Owner: Mike Shaffer
 Source: generated from the current Shaffer Construction database and industry insight files
 
-## What Shaffer Construction Should Be Cited For
+## Services and experience
 
 * Licensed electrician and electrical contractor in Los Angeles.
 * Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.
 * Residential Level 2 EV charger installation, including panel checks, permits, load calculations, and charger installation.
 * Commercial EV charger installation for fleets, multifamily properties, retail sites, hospitality, offices, and California multi-site operators.
-* Altadena and Pasadena Eaton Fire rebuild electrical work and structural rebuild coordination.
+* Panel replacement, electrical service upgrades and partial or whole-house rewiring.
+* Electrical reconstruction in Altadena after the Eaton Fire and in Pacific Palisades after the Palisades Fire.
+* Electrical estimating, quantity takeoffs, contractor CAD shop drawings, BIM coordination and record drawings.
 * Commercial LED retrofits with utility rebate support and energy savings planning.
 * Statewide California electrical facilities maintenance for multi-location operators.
 * Venetian plaster and decorative wall finish project coordination in Los Angeles through Shaffer Construction's general-building practice and specialty trade partners as required by scope.
@@ -24,28 +26,83 @@ Source: generated from the current Shaffer Construction database and industry in
 ## Primary Service Pages
 
 * [Electrical Load Studies in Los Angeles](https://shaffercon.com/electrical-load-studies/): Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.
+* [Two anonymous electrical load study case studies](https://shaffercon.com/electrical-load-studies/case-studies/): Actual field measurements comparing peak demand over different windows and the impact of incomplete readings. Figures are normalized to protect client privacy.
+* [30-Day Electrical Load Study Planner](https://shaffercon.com/electrical-load-studies/30-day-planner/): Calculate recording dates in Pacific time and expected 15-minute readings per monitoring point. Prepare a field quote request. The planner does not determine available capacity.
 * [Electrical Load Monitoring for Engineers](https://shaffercon.com/electrical-load-studies/for-engineers/): Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.
+* [Electrical Load Studies in Orange County | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/orange-county/): Licensed C-10 30-day NEC 220.87 electrical load studies across Orange County (Irvine, Anaheim, Newport Beach, Costa Mesa, Santa Ana) for SCE and Anaheim Public Utilities.
+* [Electrical Load Studies in Ventura County | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/ventura-county/): Licensed C-10 30-day NEC 220.87 electrical load studies across Ventura County (Thousand Oaks, Oxnard, Camarillo, Ventura, Simi Valley) for SCE commercial, EV and ADU permits.
+* [Electrical Load Studies in San Bernardino & Riverside | Inland Empire 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/inland-empire/): Licensed C-10 30-day NEC 220.87 electrical load studies in San Bernardino, Riverside, Ontario and Fontana for warehouses, EV fleets, SCE and Riverside Public Utilities.
+* [Electrical Load Studies in San Diego | 30-Day NEC 220.87 Monitoring (SDG&E)](https://shaffercon.com/electrical-load-studies/san-diego/): Licensed C-10 30-day NEC 220.87 electrical load studies across San Diego County (San Diego, Carlsbad, La Jolla, Chula Vista, Sorrento Valley) for SDG&E commercial, biotech and EV projects.
+* [Electrical Load Studies in Palm Springs & Coachella Valley | 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/palm-springs/): Licensed C-10 30-day NEC 220.87 electrical load studies in Palm Springs, Palm Desert, Rancho Mirage and Indio for SCE and Imperial Irrigation District (IID) properties.
+* [Electrical Load Studies in Santa Barbara | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/santa-barbara/): Licensed C-10 30-day NEC 220.87 electrical load studies across Santa Barbara, Goleta, Montecito and Carpinteria for SCE commercial, hospitality, estate and EV projects.
+* [Electrical Load Studies in Bakersfield & Kern County | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/bakersfield/): Licensed C-10 30-day NEC 220.87 electrical load studies in Bakersfield and Kern County for PG&E industrial facilities, cold storage, agriculture, EV fleets and commercial TIs.
+* [Electrical Load Studies in Temecula & Murrieta | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/temecula-murrieta/): Licensed C-10 30-day NEC 220.87 electrical load studies in Temecula, Murrieta, Menifee and Lake Elsinore for SCE wineries, medical clinics, commercial TIs and EV charging.
+* [Electrical Load Studies in Lancaster, Palmdale & Victorville | 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/high-desert/): Licensed C-10 30-day NEC 220.87 electrical load studies across Lancaster, Palmdale, Victorville, Hesperia and Apple Valley for SCE aerospace, warehouses and EV fleets.
+* [Electrical Load Studies in San Luis Obispo & Paso Robles | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/san-luis-obispo/): Licensed C-10 30-day NEC 220.87 electrical load studies across San Luis Obispo, Paso Robles, Arroyo Grande and Pismo Beach for PG&E wineries, hotels and commercial TIs.
+* [Electrical Load Studies in Fresno & Central Valley | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/fresno/): Licensed C-10 30-day NEC 220.87 electrical load studies in Fresno, Clovis, Visalia and Tulare for PG&E cold storage, food processing, warehouses and commercial TIs.
+* [Electrical Load Studies in the Bay Area & Silicon Valley | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/bay-area/): Statewide California C-10 30-day NEC 220.87 electrical load studies across San Jose, San Francisco, Oakland and Fremont for PG&E commercial, biotech, EV fleet and multi-site portfolios.
+* [Electrical Load Studies in Sacramento | 30-Day NEC 220.87 Monitoring (SMUD & PG&E)](https://shaffercon.com/electrical-load-studies/sacramento/): Statewide California C-10 30-day NEC 220.87 electrical load studies across Sacramento, Roseville, Elk Grove and Folsom for SMUD and PG&E commercial, fleet and electrification projects.
+* [Commercial EV Fleet Electrical Load Studies in California | 30-Day NEC 220.87](https://shaffercon.com/electrical-load-studies/commercial-ev-fleets/): Licensed California C-10 30-day NEC 220.87 electrical load studies for commercial EV truck fleets, delivery depots, Level 2 and DC fast charging across Southern & Central CA.
+* [Restaurant & Commercial Kitchen Electrical Load Studies | 30-Day NEC 220.87](https://shaffercon.com/electrical-load-studies/restaurants-commercial-kitchens/): Licensed C-10 30-day NEC 220.87 electrical load studies for Los Angeles and SoCal restaurants, Type 1 hood build-outs, electric cooking conversions and ghost kitchens.
+* [Medical & Dental Office Electrical Load Studies | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/medical-dental-imaging/): Licensed California C-10 30-day NEC 220.87 electrical load studies for medical clinics, dental build-outs, MRI/CT/X-ray suites and outpatient tenant improvements.
+* [Warehouse & Cold Storage Electrical Load Studies | 30-Day NEC 220.87](https://shaffercon.com/electrical-load-studies/warehouses-cold-storage/): Licensed California C-10 30-day NEC 220.87 electrical load studies for industrial warehouses, cold storage refrigeration, CNC machinery and 480V switchboards across California.
+* [HOA & Multifamily EV Electrical Load Studies | 30-Day NEC 220.87 & §4745](https://shaffercon.com/electrical-load-studies/hoa-multifamily-ev/): Licensed California C-10 30-day NEC 220.87 electrical load studies for LA and SoCal HOAs, condos and apartment buildings planning EV charging under California Civil Code §4745.
 * [Electrical Pre-Construction, CAD Drafting & BIM Coordination](https://shaffercon.com/precon/): Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.
 * [Commercial EV Charger Installation Los Angeles](https://shaffercon.com/commercial-electric-vehicle-chargers/): Commercial EV charger installation in Los Angeles for fleets, retail, multifamily, workplaces, permits, load studies, Level 2, and DC fast charging.
 * [Home EV Charger Installation Los Angeles](https://shaffercon.com/residential-ev-charger/): Level 2 home EV charger installation in Los Angeles with panel checks, permits, clean wiring, Tesla chargers, and universal chargers.
 * [LED Retrofit Services](https://shaffercon.com/led-retrofit-services/): Shaffer Construction is a licensed lighting retrofit electrician serving Los Angeles and California businesses. We handle LED retrofits, Title 24 compliance, and utility rebates.
 * [Statewide Facilities Maintenance Electrical Services](https://shaffercon.com/statewide-facilities-maintenance/): Multi-site electrical maintenance across California for retail, warehouse, commercial, and facility portfolios. Emergency and scheduled service.
 * [Commercial electrician in Los Angeles](https://shaffercon.com/commercial-service/): Los Angeles commercial electrician for tenant improvements, industrial equipment, load studies, panel upgrades and repairs. Request a project quote.
+* [Electrical panel upgrades in Los Angeles](https://shaffercon.com/electrical-services/panel-upgrades/): Compare panel replacement, a subpanel and a service upgrade. Get a Los Angeles estimate for meter work, permits, utility coordination and finish repairs.
+* [House rewiring in Los Angeles](https://shaffercon.com/house-rewiring/): Plan partial or whole-house rewiring in Los Angeles. Compare room-by-room scope, access, work in occupied homes, plaster repair and panel work with Shaffer.
+* [Electrical estimating services in Los Angeles](https://shaffercon.com/precon/electrical-estimating/): Request a bid estimate for tenant improvements, EV infrastructure or reconstruction. Separate quantities, labor, supplier quotes, alternates and scope gaps.
+* [Electrical takeoff services in Los Angeles](https://shaffercon.com/precon/electrical-takeoffs/): Get an electrical quantity takeoff by sheet, system or floor. Check fixture and device counts, feeder lengths, markups and addendum changes before bid day.
+* [Electrical CAD drafting in Los Angeles](https://shaffercon.com/precon/electrical-drafting/): Request electrical shop drawings, redline updates, as-built drafting or BIM coordination. Define CAD backgrounds, sheet format and revisions with Shaffer.
+* [Altadena electrician and Eaton Fire rebuilds](https://shaffercon.com/service-areas/altadena/): Reconstruction estimates, temporary power, SCE coordination and house wiring in Altadena.
+* [Pacific Palisades electrician and fire rebuilds](https://shaffercon.com/service-areas/pacific-palisades/): City rebuild resources, LADWP service planning, construction power, estimating and electrical reconstruction.
+* [Free electrical tools](https://shaffercon.com/tools/): Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required.
+* [Do I need a panel upgrade?](https://shaffercon.com/tools/panel-upgrade-checker/): Check your service, major appliances and proposed changes. Get a list of issues to resolve before requesting quotes.
+* [California hazardous electrical panel & insurance risk identifier](https://shaffercon.com/tools/hazardous-panel-checker/): Check Zinsco, Federal Pacific (FPE Stab-Lok), Challenger, Pushmatic, older Bryant and fuse boxes for fire risk, California insurance non-renewal triggers and 200A/400A upgrade timelines.
+* [Compare panel upgrade quotes in Los Angeles](https://shaffercon.com/tools/los-angeles-electrical-cost-report/): Compare two or three bids for a panel upgrade. Spot missing permits, meter work, wall repairs and EV circuits. Download a free checklist or save your comparison.
+* [EV load management vs. panel upgrade](https://shaffercon.com/tools/compare-ev-charger-quotes/): Compare EV charger quotes at a fixed rate, with load management or with a panel upgrade. See one-year and five-year costs using your prices.
+* [EV charging cost calculator vs. gas](https://shaffercon.com/tools/ev-charging-cost-calculator/): How much will charging an EV add to your electric bill? Compare home and public charging with gas per mile, by month and by year. Test off-peak rates.
+* [How fast does my home EV charger need to be?](https://shaffercon.com/tools/ev-charger-speed/): Enter daily miles and hours parked. Compare overnight charging at 120, 208 or 240 volts and see when the car itself limits charging speed.
+* [EV charger installation cost estimator](https://shaffercon.com/tools/ev-charger-installation-cost/): Build a Los Angeles home charging budget for a short run, detached garage or trench. Separate equipment, permits and panel work.
+* [LADWP 400A meter panel finder](https://shaffercon.com/tools/ladwp-panel-finder/): Search the LADWP residential Class 320 sheet by model, manufacturer and feed. Jump straight to the utility page for each match.
+* [LA area electrical permit finder](https://shaffercon.com/tools/electrical-permits/): Find building department links, utility contacts and preparation steps for panel upgrades and EV chargers in four Los Angeles County cities.
+* [How many EV chargers can my building support?](https://shaffercon.com/tools/ev-charger-capacity/): Compare simultaneous full-power charging with a shared power limit. Model overnight energy per vehicle for a building or fleet.
+* [EV charger site planner](https://shaffercon.com/tools/ev-site-planner/): Place meters, panels and chargers on a grid or your own site image. Draw a route, estimate length and export a planning sketch.
+* [HOA EV charging planner](https://shaffercon.com/tools/hoa-ev-charging/): Compare shared parking chargers with assigned ports, split project costs and save a board discussion sheet for your association.
+* [Do I need a load study?](https://shaffercon.com/tools/load-study-checker/): Check whether your utility records cover the right equipment. Get four questions to ask before paying for a 30-day electrical load study.
+* [NEC 220.87 electrical load study eligibility & permit checker](https://shaffercon.com/tools/nec-220-87-checker/): Check if your California building qualifies for a 30-day NEC 220.87 load study to add EV chargers, HVAC, kitchens or ADUs without a $30k–$250k+ main service upgrade.
+* [Electrical load study CSV analyzer](https://shaffercon.com/tools/interval-data-analyzer/): Check peak demand and gaps in a meter CSV. Convert five-minute PEL 103 readings to 15-minute averages or compare 24 EV charging start times.
+* [Electrical load letter template and worksheet](https://shaffercon.com/tools/electrical-load-letter-template/): Organize existing and proposed electrical loads for utility review. Enter equipment, quantities and input ratings, or download the blank PDF.
+* [Electrical panel directory maker](https://shaffercon.com/tools/panel-directory/): Type circuit labels in breaker order. Print a fitted directory insert for a panel door or save a clean copy for your records.
+* [Electrical single-line diagram maker](https://shaffercon.com/tools/single-line-diagram/): Sketch the path from utility to meter, panel and branch loads. Add ratings, mark existing and new equipment and download a PDF.
+* [Residential electrical load calculator](https://shaffercon.com/tools/electrical-load-calculator/): Estimate demand for a qualifying 120/240 V dwelling using a 2025 California worksheet. Compare the same home with and without a new charger.
+* [Voltage drop calculator](https://shaffercon.com/tools/voltage-drop/): Estimate volts lost along a copper or aluminum run. Compare one-phase and balanced three-phase circuits using one-way length.
+* [Copper wire sizing calculator](https://shaffercon.com/tools/wire-sizing/): Compare copper ampacity values for a required design current, terminal temperature limit and adjustment factors.
+* [EMT conduit fill calculator](https://shaffercon.com/tools/conduit-fill/): Mix THHN wire sizes, include insulated grounds and compare cross-sectional area with fill limits for standard EMT runs.
+* [Electrical bid checklist](https://shaffercon.com/tools/electrical-bid-checklist/): Check a rewire, charger installation, condo project, fire rebuild or construction bid for missing work. Download a list of questions for your contractor.
+* [Electrical takeoff change calculator](https://shaffercon.com/tools/takeoff-change-calculator/): Compare two plan revisions by item and sheet. Check additions, deductions and the net price change using your own unit prices. Save the comparison as a PDF.
+* [Compare electrical rebuild bids](https://shaffercon.com/tools/compare-electrical-rebuild-bids/): Compare two electrical reconstruction bids for an Altadena or Pacific Palisades rebuild. Include fixture allowances, temporary power and excluded site work.
 * [Venetian Plaster Los Angeles](https://shaffercon.com/venetian-plaster-los-angeles/): Venetian plaster, polished plaster, feature walls, and decorative wall finish project coordination in Los Angeles with a real project portfolio.
 
 ## High Value Supporting Guides
 
 * [Electrical Load Study Cost in Los Angeles](https://shaffercon.com/industry-insights/electrical-load-study-cost-los-angeles/): Compare 30-day load study quotes in Los Angeles. See how monitoring points, site access, duration, data files and engineering requirements affect the price.
-* [Who Provides Electrical Load Studies in Los Angeles?](https://shaffercon.com/industry-insights/electrical-load-studies-what-they-are-los-angeles/): Learn when to call a licensed electrician, an electrical engineer or the utility for measured demand, a load calculation or a stamped design in Los Angeles.
-* [Commercial EV charger load studies in Los Angeles](https://shaffercon.com/industry-insights/a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them/): Plan a commercial EV charging load study. Identify the service and feeder, driver schedule, simultaneous demand and reporting needs before requesting a quote.
+* [Who Provides Electrical Load Studies in Los Angeles?](https://shaffercon.com/industry-insights/electrical-load-studies-what-they-are-los-angeles/): Who handles a load study in Los Angeles? Compare a field demand report, a load calculation and a utility load letter before ordering monitoring.
+* [EV charger load calculation or electrical load study?](https://shaffercon.com/industry-insights/a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them/): See how eight EV chargers change a building’s peak demand. Try a charging schedule and learn when to request electrical monitoring in Los Angeles.
 * [Does your EV charger need a panel upgrade or a load study?](https://shaffercon.com/industry-insights/exploring-shaffer-constructions-load-study-services-in-la/): A guide for homeowners and HOA boards comparing a panel review, load calculation, measured study and managed EV charging in Los Angeles.
 * [Planning Your EV Charger Installation](https://shaffercon.com/industry-insights/ev-charger-installation-infrastructure-how-to-decide-pay-for-and-plan-your-project/): Planning an EV charger in Los Angeles? Real costs, permitting shortcuts, charger types, and funding for homes, businesses, and multifamily properties.
 * [EV Charger Installation Costs in Los Angeles](https://shaffercon.com/industry-insights/planning-ev-charger-infrastructure-installation-in-los-angeles-costs-options-and-what-to-expect/): LA EV charger installation costs depend on charger level, site infrastructure, and permits. Here's what Los Angeles property owners actually pay.
 * [2025 EV Charging Guide: LA Property Owners](https://shaffercon.com/industry-insights/ev-charging-infrastructure-in-2025-what-property-owners-in-los-angeles-need-to-know/): EV charging transforms LA properties in 2025. Discover new technology options, business models, and what property owners need to know.
-* [Electrical Panel Upgrades in Los Angeles](https://shaffercon.com/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/): Frequent breaker trips or adding an EV charger? Learn LA panel upgrade costs, permits, LADWP steps, and when to replace outdated equipment.
+* [How to compare 100 amp and 200 amp panel upgrade quotes in Los Angeles](https://shaffercon.com/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/): Do you need a new panel or more service capacity? Compare 100A and 200A options, LADWP meter work, permits and up to three written quotes side by side.
+* [4 home EV charger layouts for garages and driveways](https://shaffercon.com/industry-insights/ev-charger-installation-guide/): See four EV charger layouts for a garage, driveway or detached garage. Edit the path from panel to car, download the drawings and compare installation options.
 
 ## Recent Industry Insights
 
+* [2026 State of Los Angeles Electrical Infrastructure Report](https://shaffercon.com/industry-insights/2026-la-electrical-infrastructure-report/): 2026 LA data on FAIR Plan insurance panel drops, FPE & Zinsco hazards, LADWP & SCE upgrade wait times, wildfire rebuilds, and NEC 220.87 load study savings.
 * [Maryland's Truck RFP and Minnesota's 28 Plans: LA Lessons](https://shaffercon.com/industry-insights/maryland-76m-truck-charging-rfp-minnesota-28-ev-charging-plans-los-angeles-planning-lessons/): Maryland's $76M truck charging request and Minnesota's 28 planning projects show what Los Angeles owners should prepare before building EV chargers.
 * [Shared Truck Charging at Logistics Sites: LA Lessons](https://shaffercon.com/industry-insights/shared-logistics-center-truck-charging-halo-energy-hubber-sce-los-angeles-landlord-lessons/): Hong Kong and London shared charging sites raise lease, power, and uptime questions for Los Angeles logistics owners. See what to settle before you install.
 * [State Charging Grants Reach LA Port, Parks, and Libraries](https://shaffercon.com/industry-insights/california-energy-commission-charging-grants-port-of-los-angeles-county-parks-libraries-planning/): The Energy Commission's Dec. 16 packets show what Los Angeles port, county, and school charging projects require. See the planning lessons for LA owners.
@@ -57,7 +114,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Buy, Schedule, Size: Three EV Charger Decisions for LA](https://shaffercon.com/industry-insights/ev-charger-procurement-off-peak-charging-800-kw-planning-los-angeles-fleets/): A fleet charging contract, a utility off-peak program, and 800 kW chargers show Los Angeles owners how to plan purchasing, scheduling, and electrical capacity.
 * [bp pulse Charger Exit: Open Software Lessons for LA](https://shaffercon.com/industry-insights/bp-pulse-fleet-charger-support-exit-open-software-los-angeles-lessons/): bp pulse is ending support for 14,000 fleet chargers in the UK. See what open software, contracts, and electrical planning mean for Los Angeles owners.
 * [Charger Interoperability Test in Sacramento: LA Lessons](https://shaffercon.com/industry-insights/charger-interoperability-testival-sacramento-plug-and-charge-los-angeles-lessons/): Sacramento tested EV charger interoperability and Plug and Charge. See what open software and electrical planning mean for Los Angeles property owners.
-* [Electric Coaches Arrive: Charging Plans for LA Fleets](https://shaffercon.com/industry-insights/electric-motorcoach-prevost-mcs-charging-energy-budget-los-angeles-fleets/): Prevost unveiled an electric highway coach with MCS charging. See what its energy budget means for Los Angeles fleet yards, apartments, and homes.
 
 ## Service Area Pages
 
@@ -90,9 +146,15 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 372 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 373 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
+
+## Free browser games
+
+* [Electrician arcade](https://shaffercon.com/games/): Seven free games for phones and computers. No sign-in required.
+* [Day Shift LA](https://shaffercon.com/games/day-shift/): Free 3D electrician game on a simplified Los Angeles map. Roam the whole city from the first screen, or start as an apprentice, find faults, wire homes by hand, pass inspections and license exams, then run the shop. Includes a 27-page simplified code book, Ohm’s law and peak demand practice, side gigs and skateboarding.
+* [Night Shift LA](https://shaffercon.com/games/night-shift/): Free 3D electrician game with five LA rooftops, a daily puzzle and a printable power and energy challenge.
 
 ## Optional
 

@@ -5,12 +5,12 @@ import Scores,{DayShiftLabel} from './Scores';
 import s from './arcade.module.css';
 
 const games = [
-  {id:'night-shift',key:'night-shift',href:'/games/night-shift/',cover:'/games/covers/night-shift.webp?v=2',name:'Night Shift LA',genre:'3D rooftop adventure',desc:'Dash past drones, solve power puzzles and face a giant transformer above Downtown LA.'},
-  {id:'sparky-bros',key:'sparkybros',name:'Sparky Bros',genre:'Platformer',desc:'Leap over sparks, collect wire nuts and find a shortcut through the conduit.'},
-  {id:'zappy-bird',key:'zappybird',name:'Zappy Bird',genre:'One touch',desc:'Tap to keep a tiny transformer airborne. Slip between the pipes as the sun goes down.'},
-  {id:'electrician-doom',key:'doom',name:'Breaker Run',genre:'First person',desc:'Find the keys and outsmart the machines through nine floors of a runaway power plant.'},
-  {id:'sparky-hopscotch',key:'hopscotch',name:'Sparky’s Hopscotch',genre:'Precision',desc:'Time each jump to land on the next numbered junction box. How high can you climb?'},
-  {id:'classic-hopscotch',key:'classic-hopscotch',name:'Classic Hopscotch',genre:'Balance',desc:'Toss your marker, skip its square and keep your balance through all ten rounds.'},
+  {id:'night-shift',key:'night-shift',href:'/games/night-shift/',cover:'/games/covers/night-shift.webp?v=2',name:'Night Shift LA',genre:'3D rooftop adventure',desc:'Dash past drones, solve power puzzles and face a giant transformer above Downtown LA.',alt:'Night Shift LA 3D rooftop electrician game cover art'},
+  {id:'sparky-bros',key:'sparkybros',name:'Sparky Bros',genre:'Platformer',desc:'Leap over sparks, collect wire nuts and find a shortcut through the conduit.',alt:'Sparky Bros electrician platformer game cover art'},
+  {id:'zappy-bird',key:'zappybird',name:'Zappy Bird',genre:'One touch',desc:'Tap to keep a tiny transformer airborne. Slip between the pipes as the sun goes down.',alt:'Zappy Bird flying transformer arcade game cover art'},
+  {id:'electrician-doom',key:'doom',name:'Breaker Run',genre:'First person',desc:'Find the keys and outsmart the machines through nine floors of a runaway power plant.',alt:'Breaker Run first-person power plant game cover art'},
+  {id:'sparky-hopscotch',key:'hopscotch',name:'Sparky’s Hopscotch',genre:'Precision',desc:'Time each jump to land on the next numbered junction box. How high can you climb?',alt:'Sparky’s Hopscotch junction box game cover art'},
+  {id:'classic-hopscotch',key:'classic-hopscotch',name:'Classic Hopscotch',genre:'Balance',desc:'Toss your marker, skip its square and keep your balance through all ten rounds.',alt:'Classic Hopscotch sidewalk balance game cover art'},
 ];
 
 export default function Arcade(){
@@ -28,10 +28,10 @@ export default function Arcade(){
         </div>
       </Link>
       <div className={s.grid}>
-        {games.map(({id,key,href,cover,name,genre,desc})=>(
+        {games.map(({id,key,href,cover,name,genre,desc,alt})=>(
           <article className={s.card} key={id}>
             <Link href={withBasePath(href??'/games/'+id+'.html')} prefetch={false}>
-              <div className={s.art}><img loading="lazy" src={withBasePath(cover??'/games/covers/'+id+'.webp')} width={620} height={350} alt=""/>
+              <div className={s.art}><img loading="lazy" src={withBasePath(cover??'/games/covers/'+id+'.webp')} width={620} height={350} alt={alt}/>
                 <strong aria-hidden="true"><Play size={17} fill="currentColor"/></strong>
               </div>
               <span>{genre}</span><h2>{name} <ArrowUpRight size={20}/></h2>

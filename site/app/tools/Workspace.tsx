@@ -7,6 +7,8 @@ import { lookup, origin, url } from './catalog';
 import { Load, PanelReview, Wire, Voltage, Fill } from './Electrical';
 import { BidChecklist, TakeoffChanges } from './Bids';
 import { StudyChecker, EVQuotes, RebuildQuotes } from './Decisions';
+import { Nec22087Checker } from './Nec22087';
+import { HazardousPanelChecker } from './HazardousPanel';
 import { Compare } from './Compare';
 import { LoadLetter } from './LoadLetter';
 import { Budget, Capacity, Board } from './Charging';
@@ -21,6 +23,8 @@ import pdf from './PdfShare.module.css';
 const components: Record<string, React.ComponentType> = {
   'compare-electrical-rebuild-bids': RebuildQuotes,
   'load-study-checker': StudyChecker,
+  'nec-220-87-checker': Nec22087Checker,
+  'hazardous-panel-checker': HazardousPanelChecker,
   'compare-ev-charger-quotes': EVQuotes,
   'electrical-bid-checklist': BidChecklist,
   'takeoff-change-calculator': TakeoffChanges,
@@ -57,6 +61,7 @@ type Prepared = { file: File; native: boolean; revision: number; download: (file
 
 const loadStudySlugs = new Set([
   'load-study-checker',
+  'nec-220-87-checker',
   'interval-data-analyzer',
   'electrical-load-letter-template',
   'hoa-ev-charging',

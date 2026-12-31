@@ -23,6 +23,93 @@ function pureModule(name) {
 const { dwelling, drop, wireOptions, fill, chargePlan } = pureModule('math');
 const { panels } = pureModule('panels');
 const { studyReview, compareQuotes, rebuildComparison } = pureModule('decisionLogic');
+const { evaluateNec22087 } = pureModule('nec22087Logic');
+const { evaluateHazardousPanel, brandProfiles } = pureModule('hazardousPanelLogic');
+
+const necBase = evaluateNec22087({
+  propertyType: 'commercial',
+  utility: 'ladwp',
+  serviceAmps: 400,
+  phase: '3p-208',
+  newLoadType: 'ev',
+  loadUnit: 'kw',
+  newLoadValue: 28.8,
+  hasDemandData: 'need-30d',
+  existingPeakKw: null,
+});
+assert.ok(necBase && necBase.qualifiesForStudy);
+assert.ok(Math.abs(necBase.serviceCapacityKw - (208 * 400 * Math.sqrt(3)) / 1000) < 1e-6);
+assert.ok(Math.abs(necBase.maxAllowableExistingKw - (necBase.serviceCapacityKw - 28.8) / 1.25) < 1e-6);
+assert.match(necBase.verdict, /30-day NEC 220\.87/i);
+assert.ok(necBase.checklist.some((item) => /LADBS/i.test(item)));
+
+const necOver = evaluateNec22087({
+  propertyType: 'warehouse',
+  utility: 'sce',
+  serviceAmps: 200,
+  phase: '1p-240',
+  newLoadType: 'ev',
+  loadUnit: 'kw',
+  newLoadValue: 20,
+  hasDemandData: 'interval-12m',
+  existingPeakKw: 30,
+});
+assert.equal(necOver.qualifiesForStudy, false);
+assert.match(necOver.verdict, /Exceeds 125%/i);
+assert.ok(necOver.headroomKw < 0);
+
+const necPass = evaluateNec22087({
+  propertyType: 'restaurant',
+  utility: 'sdge',
+  serviceAmps: 800,
+  phase: '3p-480',
+  newLoadType: 'kitchen',
+  loadUnit: 'amps',
+  newLoadValue: 100,
+  hasDemandData: 'interval-12m',
+  existingPeakKw: 200,
+});
+assert.equal(necPass.qualifiesForStudy, true);
+assert.match(necPass.verdict, /12-month utility data/i);
+assert.ok(necPass.headroomKw > 0);
+assert.equal(
+  evaluateNec22087({
+    propertyType: 'commercial',
+    utility: 'ladwp',
+    serviceAmps: 0,
+    phase: '1p-240',
+    newLoadType: 'ev',
+    loadUnit: 'kw',
+    newLoadValue: 10,
+    hasDemandData: 'need-30d',
+    existingPeakKw: null,
+  }),
+  null,
+);
+
+for (const brand of Object.keys(brandProfiles)) {
+  const res = evaluateHazardousPanel({
+    brand,
+    era: '1960-1979',
+    mainAmps: '100',
+    symptoms: brand === 'modern' ? [] : ['insurance'],
+    utility: 'ladwp',
+  });
+  assert.ok(res.fireRating && res.insuranceRisk && res.scopeChecklist.length >= 4 && res.escrowSummary.length >= 4);
+  if (brand === 'zinsco' || brand === 'fpe') {
+    assert.ok(res.riskScore >= 90);
+    assert.match(res.fireRating, /Critical/i);
+  }
+}
+const warmModern = evaluateHazardousPanel({
+  brand: 'modern',
+  era: '2000-plus',
+  mainAmps: '200',
+  symptoms: ['warm'],
+  utility: 'sce',
+});
+assert.ok(warmModern.urgentSafetyAlert && warmModern.riskScore >= 90);
+console.log('Passed NEC 220.87 headroom math and California hazardous panel risk evaluations.');
 const set = {ABase:'10000',AAllowance:'500',AExpected:'2500',AMissing:'1200',BBase:'12300',BAllowance:'2000',BExpected:'1800',BMissing:'0'};
 const rebuild = rebuildComparison(set);
 assert.equal(rebuild.reversed,true);
