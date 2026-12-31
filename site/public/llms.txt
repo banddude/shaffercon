@@ -90,6 +90,10 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## High Value Supporting Guides
 
+* [LADWP vs. SCE vs. SDG&E: 2026 California 30-Day NEC 220.87 Electrical Load Study Submittal Guide](https://shaffercon.com/industry-insights/ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide/): 2026 California submittal guide for 30-day NEC 220.87 electrical load studies across LADWP/LADBS, SCE, SDG&E, PG&E and municipal utilities using PEL 103 metering.
+* [California Zinsco, Federal Pacific (FPE) & Challenger Panel Insurance Non-Renewal Guide (2026)](https://shaffercon.com/industry-insights/california-zinsco-federal-pacific-panel-insurance-non-renewal-guide/): Received a 30–60 day California insurance non-renewal notice for a Zinsco, Federal Pacific (FPE Stab-Lok), Challenger or Pushmatic panel? Identification, escrow and permit guide.
+* [How 30-Day NEC 220.87 Field Metering Avoids $100K+ Commercial Switchgear Upgrades in Southern California](https://shaffercon.com/industry-insights/how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california/): Anonymized engineering comparison of NEC 220.40 nameplate paper math vs. 30-day PEL 103 field metering across California EV fleet, restaurant and medical suites.
+* [2026 State of Los Angeles Electrical Infrastructure Report](https://shaffercon.com/industry-insights/2026-la-electrical-infrastructure-report/): 2026 LA data on FAIR Plan insurance panel drops, FPE & Zinsco hazards, LADWP & SCE upgrade wait times, wildfire rebuilds, and NEC 220.87 load study savings.
 * [Electrical Load Study Cost in Los Angeles](https://shaffercon.com/industry-insights/electrical-load-study-cost-los-angeles/): Compare 30-day load study quotes in Los Angeles. See how monitoring points, site access, duration, data files and engineering requirements affect the price.
 * [Who Provides Electrical Load Studies in Los Angeles?](https://shaffercon.com/industry-insights/electrical-load-studies-what-they-are-los-angeles/): Who handles a load study in Los Angeles? Compare a field demand report, a load calculation and a utility load letter before ordering monitoring.
 * [EV charger load calculation or electrical load study?](https://shaffercon.com/industry-insights/a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them/): See how eight EV chargers change a building’s peak demand. Try a charging schedule and learn when to request electrical monitoring in Los Angeles.
@@ -102,6 +106,9 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [LADWP vs. SCE vs. SDG&E: 2026 California 30-Day NEC 220.87 Electrical Load Study Submittal Guide](https://shaffercon.com/industry-insights/ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide/): 2026 California submittal guide for 30-day NEC 220.87 electrical load studies across LADWP/LADBS, SCE, SDG&E, PG&E and municipal utilities using PEL 103 metering.
+* [California Zinsco, Federal Pacific (FPE) & Challenger Panel Insurance Non-Renewal Guide (2026)](https://shaffercon.com/industry-insights/california-zinsco-federal-pacific-panel-insurance-non-renewal-guide/): Received a 30–60 day California insurance non-renewal notice for a Zinsco, Federal Pacific (FPE Stab-Lok), Challenger or Pushmatic panel? Identification, escrow and permit guide.
+* [How 30-Day NEC 220.87 Field Metering Avoids $100K+ Commercial Switchgear Upgrades in Southern California](https://shaffercon.com/industry-insights/how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california/): Anonymized engineering comparison of NEC 220.40 nameplate paper math vs. 30-day PEL 103 field metering across California EV fleet, restaurant and medical suites.
 * [2026 State of Los Angeles Electrical Infrastructure Report](https://shaffercon.com/industry-insights/2026-la-electrical-infrastructure-report/): 2026 LA data on FAIR Plan insurance panel drops, FPE & Zinsco hazards, LADWP & SCE upgrade wait times, wildfire rebuilds, and NEC 220.87 load study savings.
 * [Maryland's Truck RFP and Minnesota's 28 Plans: LA Lessons](https://shaffercon.com/industry-insights/maryland-76m-truck-charging-rfp-minnesota-28-ev-charging-plans-los-angeles-planning-lessons/): Maryland's $76M truck charging request and Minnesota's 28 planning projects show what Los Angeles owners should prepare before building EV chargers.
 * [Shared Truck Charging at Logistics Sites: LA Lessons](https://shaffercon.com/industry-insights/shared-logistics-center-truck-charging-halo-energy-hubber-sce-los-angeles-landlord-lessons/): Hong Kong and London shared charging sites raise lease, power, and uptime questions for Los Angeles logistics owners. See what to settle before you install.
@@ -111,9 +118,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Michigan's 71 NEVI Sites: Charger Sizing Lessons for LA](https://shaffercon.com/industry-insights/michigan-nevi-round-3-71-sites-eve-100c-battery-charger-sizing-los-angeles-planning/): Michigan funded 71 NEVI fast-charging sites as a 36-second battery claim made news. See what real charger sizing means for Los Angeles property owners.
 * [EV Charger Fees and Apartment Access: LA Lessons](https://shaffercon.com/industry-insights/salt-lake-county-ev-charger-fees-multifamily-access-los-angeles-apartment-lessons/): Salt Lake County is ending free EV charging while Utah studies apartment access. See what California reports mean for Los Angeles owners planning chargers.
 * [CPUC Grid Ruling and LADWP Rebate Window: LA Plans](https://shaffercon.com/industry-insights/cpuc-flexible-service-connections-ruling-ladwp-rebate-enrollment-los-angeles-planning/): California regulators expanded flexible grid connections on Dec. 3, and LADWP opened its EV charger rebate window. See what both mean for Los Angeles owners.
-* [Buy, Schedule, Size: Three EV Charger Decisions for LA](https://shaffercon.com/industry-insights/ev-charger-procurement-off-peak-charging-800-kw-planning-los-angeles-fleets/): A fleet charging contract, a utility off-peak program, and 800 kW chargers show Los Angeles owners how to plan purchasing, scheduling, and electrical capacity.
-* [bp pulse Charger Exit: Open Software Lessons for LA](https://shaffercon.com/industry-insights/bp-pulse-fleet-charger-support-exit-open-software-los-angeles-lessons/): bp pulse is ending support for 14,000 fleet chargers in the UK. See what open software, contracts, and electrical planning mean for Los Angeles owners.
-* [Charger Interoperability Test in Sacramento: LA Lessons](https://shaffercon.com/industry-insights/charger-interoperability-testival-sacramento-plug-and-charge-los-angeles-lessons/): Sacramento tested EV charger interoperability and Plug and Charge. See what open software and electrical planning mean for Los Angeles property owners.
 
 ## Service Area Pages
 
@@ -146,7 +150,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 373 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 376 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 

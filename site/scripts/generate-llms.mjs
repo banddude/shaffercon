@@ -175,6 +175,10 @@ const locationPageCount = locationPages.length;
 const blogPostCount = posts.length;
 
 const priorityPosts = [
+  "ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide",
+  "california-zinsco-federal-pacific-panel-insurance-non-renewal-guide",
+  "how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california",
+  "2026-la-electrical-infrastructure-report",
   "electrical-load-study-cost-los-angeles",
   "electrical-load-studies-what-they-are-los-angeles",
   "a-closer-look-at-our-load-study-services-and-why-your-ev-business-needs-them",

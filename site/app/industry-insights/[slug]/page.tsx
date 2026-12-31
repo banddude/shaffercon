@@ -59,7 +59,7 @@ function getPostCTA(post: Awaited<ReturnType<typeof getBlogPost>>) {
 
   const text = `${post.slug} ${post.title}`.toLowerCase();
 
-  if (/load[- ]stud(?:y|ies)/.test(text)) {
+  if (/load[- ]stud(?:y|ies)|nec[- ]220[- .]87/.test(text)) {
     const costGuide = "/industry-insights/electrical-load-study-cost-los-angeles/";
     return {
       heading: "Need a load study in Los Angeles?",
