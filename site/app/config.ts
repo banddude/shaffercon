@@ -50,6 +50,8 @@ export const SCOPE_SHEET = "/resources/shaffer-load-study-scope.pdf";
 export const STUDY_VCARD = "/resources/shaffer-load-studies.vcf";
 export const SAMPLE_REPORT = "/resources/sample-load-study-report.pdf";
 export const SAMPLE_CSV = "/resources/sample-load-study-15min.csv";
+export const SAMPLE_30_DAY_REPORT_PDF = "/downloads/shaffer-sample-30-day-nec-220-87-load-study-report.pdf";
+export const PARTNER_SPEC_SHEET_PDF = "/downloads/shaffer-c10-field-metering-partner-spec-sheet.pdf";
 
 export const CSLB_LOOKUP = "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx";
 export const COMPANY_SHARE_IMAGE = {

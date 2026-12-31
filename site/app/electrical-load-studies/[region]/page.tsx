@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Building2, Factory, House, Landmark, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, Factory, FileDown, House, Landmark, Plus } from "lucide-react";
 import { DemandProfile } from "@/app/components/DemandProfile";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
-import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PARTNER_SPEC_SHEET_PDF, PLANNER_URL, SAMPLE_30_DAY_REPORT_PDF, STUDY_URL, withBasePath } from "@/app/config";
 import { EngineerBand, StudyActions } from "../StudyResources";
 import regions from "../regions.json";
+import utilities from "../utilities.json";
 import verticals from "../verticals.json";
 import styles from "../Study.module.css";
 
@@ -34,7 +35,7 @@ interface RegionPageData {
   faqs: Array<{ question: string; answer: string }>;
 }
 
-const allPages: RegionPageData[] = [...regions, ...verticals];
+const allPages: RegionPageData[] = [...regions, ...verticals, ...utilities];
 type Props = { params: Promise<{ region: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => allPages.map(({ slug }) => ({ region: slug }));
@@ -84,6 +85,7 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
   const url = `https://shaffercon.com${STUDY_URL}${r.slug}/`;
   const isVertical = verticals.some((item) => item.slug === r.slug);
   const otherRegions = regions.filter((item) => item.slug !== r.slug).slice(0, 7);
+  const otherUtilities = utilities.filter((item) => item.slug !== r.slug);
   const otherVerticals = verticals.filter((item) => item.slug !== r.slug);
   const capsuleText =
     r.answerCapsule ||
@@ -121,9 +123,14 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
           </div>
           <div className={styles.preview}>
             <DemandProfile />
-            <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
-              View a sample load study report and CSV <ArrowUpRight size={17} />
-            </Link>
+            <div className="sc-actions">
+              <a className="sc-link" href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download>
+                <FileDown size={17} /> Download 3-page sample NEC 220.87 report (PDF)
+              </a>
+              <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
+                Sample CSV &amp; specs <ArrowUpRight size={17} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -207,8 +214,11 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
             <Link prefetch={false} href="/tools/nec-220-87-checker/" className="sc-button">
               Run NEC 220.87 eligibility check <ArrowRight size={17} />
             </Link>
+            <a href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download className="sc-link">
+              <FileDown size={17} /> Download sample 30-day load study PDF
+            </a>
             <Link prefetch={false} href={SUBMITTAL_GUIDE_URL} className="sc-link">
-              Read the California utility submittal guide <ArrowUpRight size={17} />
+              Read the LADWP, SCE &amp; SDG&amp;E submittal guide <ArrowUpRight size={17} />
             </Link>
           </div>
         </section>
@@ -272,13 +282,25 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
             <StudyActions />
           </div>
           <div className={styles.guides}>
-            <h3>NEC 220.87 tools &amp; submittal guides</h3>
+            <h3>NEC 220.87 tools, sample PDF &amp; submittal guides</h3>
             <Link href="/tools/nec-220-87-checker/" prefetch={false}>
               NEC 220.87 load study eligibility checker <ArrowUpRight size={17} />
             </Link>
+            <a href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download>
+              Download sample 30-day NEC 220.87 report (PDF) <FileDown size={17} />
+            </a>
+            <a href={withBasePath(PARTNER_SPEC_SHEET_PDF)} download>
+              Download C-10 field metering partner spec sheet (PDF) <FileDown size={17} />
+            </a>
             <Link href={SUBMITTAL_GUIDE_URL} prefetch={false}>
               LADWP, SCE &amp; SDG&amp;E 30-day submittal guide <ArrowUpRight size={17} />
             </Link>
+            <h3>California municipal utility load studies</h3>
+            {otherUtilities.map((item) => (
+              <Link href={`${STUDY_URL}${item.slug}/`} prefetch={false} key={item.slug}>
+                {item.regionName} load studies <ArrowUpRight size={17} />
+              </Link>
+            ))}
             <h3>{isVertical ? "Load studies by California region" : "Other California load study regions"}</h3>
             <Link href={STUDY_URL} prefetch={false}>
               Los Angeles County load studies <ArrowUpRight size={17} />

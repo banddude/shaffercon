@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ContactRound, FileDown, Phone } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
-import { ENGINEER_URL, SCOPE_SHEET, STUDY_QUOTE, STUDY_VCARD, telHref, withBasePath } from "@/app/config";
+import { ENGINEER_URL, PARTNER_SPEC_SHEET_PDF, SAMPLE_30_DAY_REPORT_PDF, SCOPE_SHEET, STUDY_QUOTE, STUDY_VCARD, telHref, withBasePath } from "@/app/config";
 import styles from "./Study.module.css";
 
 export function StudyActions() {
@@ -21,6 +21,12 @@ export function StudyActions() {
 export function StudyFiles() {
   return (
     <div className={styles.files}>
+      <a href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download className="sc-link">
+        <FileDown size={21} /> Sample 30-day NEC 220.87 report <span>(3-Page PDF)</span>
+      </a>
+      <a href={withBasePath(PARTNER_SPEC_SHEET_PDF)} download className="sc-link">
+        <FileDown size={21} /> C-10 partner &amp; EV spec sheet <span>(1-Page PDF)</span>
+      </a>
       <a href={withBasePath(SCOPE_SHEET)} download className="sc-link">
         <FileDown size={21} /> Download scope sheet <span>(PDF)</span>
       </a>

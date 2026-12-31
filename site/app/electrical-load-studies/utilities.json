@@ -1,0 +1,590 @@
+[
+  {
+    "slug": "pasadena-water-and-power",
+    "regionName": "Pasadena Water & Power (PWP)",
+    "shortName": "Pasadena Water & Power",
+    "title": "Pasadena Water & Power (PWP) Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Pasadena Water & Power (PWP) and City of Pasadena Permit Center commercial, HOA EV, medical and ADU projects.",
+    "eyebrow": "Pasadena Water & Power (PWP) · CSLB #994593 (A, B & C-10)",
+    "h1": "Pasadena Water & Power (PWP) electrical load studies",
+    "answerCapsule": "Under NEC/CEC 220.87, a Pasadena Water & Power (PWP) 30-day electrical load study proves existing service capacity using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) deploys calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF submittals ready for PWP engineering and the City of Pasadena Permit Center.",
+    "intro": "Pasadena operates its own municipal electric utility—Pasadena Water & Power (PWP)—separate from LADWP and Southern California Edison. Before waiting on a PWP transformer or switchgear upgrade, get calibrated 30-day NEC 220.87 field metering formatted for PWP engineering and City of Pasadena Permit Center plan check.",
+    "utilities": "Pasadena Water & Power (PWP)",
+    "cities": "Pasadena, Old Pasadena, Playhouse Village, South Lake Avenue, East Pasadena, Hastings Ranch, Linda Vista, Arroyo Seco",
+    "utilityNote": "Because Pasadena Water & Power (PWP) maintains independent distribution standards and service-upgrade engineering queues inside City of Pasadena boundaries, commercial tenant improvements, medical offices, HOAs and residential ADUs often face costly panel or transformer upgrades when relying on nameplate worksheets alone. Continuous 30-day 15-minute demand logging verifies real existing capacity under NEC/CEC 220.87.",
+    "ahjHeading": "Pasadena Water & Power (PWP) & City of Pasadena Permit Center submittals",
+    "ahjIntro": "Both PWP Electric Service Planning and the City of Pasadena Permit Center (Building & Safety Division) verify existing service load whenever new EV chargers, commercial kitchens, HVAC equipment or ADUs connect to an existing main switchboard or meter-main.",
+    "matrixHeaders": [
+      "Authority / Submittal Path",
+      "When Pasadena Reviewers Require It",
+      "Key Load Study & Deliverable Requirements"
+    ],
+    "matrixRows": [
+      [
+        "City of Pasadena Permit Center (Building & Safety)",
+        "Commercial TIs, restaurant/medical build-outs, multifamily EV chargers and residential ADUs on existing panels.",
+        "Continuous 30-day 15-minute demand log (2,880 readings), peak timestamp summary, verified main breaker rating and engineer-of-record NEC 220.87 calculation."
+      ],
+      [
+        "Pasadena Water & Power (PWP) Electric Service Planning",
+        "Service capacity verification, PWP commercial/multifamily EV charger incentives and transformer headroom checks.",
+        "Clean 15-minute interval CSV export with Pacific timestamps and UTC offsets paired with panel nameplate verification before requesting a PWP service upgrade."
+      ],
+      [
+        "NEC 625.42 EV Load Management (EVEMS)",
+        "Old Pasadena, Playhouse Village and South Lake condo HOAs and commercial garages adding multiple Level 2 ports.",
+        "Diurnal 24-hour demand profile showing afternoon HVAC peaks vs. low overnight demand to support managed EV charging without replacing main gear."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Historic buildings & underground vaults in Old Pasadena",
+        "text": "Upgrading an existing electrical service along Colorado Boulevard, Old Pasadena or South Lake Avenue frequently involves constrained electrical rooms and municipal vault work. Proving spare capacity on existing 200A–1600A switchgear via a 30-day PEL 103 study regularly avoids six-figure civil and switchgear costs."
+      },
+      {
+        "title": "Licensed C-10 field data handoff for Pasadena PE submittals",
+        "text": "Shaffer Construction handles licensed California C-10 electrical room access, non-intrusive Rogowski CT logger installation and 100% gap-checked CSV delivery directly to your electrical engineer of record for PE-stamped Pasadena Permit Center plans."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Old Pasadena & retail TIs",
+        "text": "Verify existing main and tenant feeder capacity for restaurants, cafes, fitness studios and retail build-outs along Colorado Blvd and South Lake."
+      },
+      {
+        "title": "Medical, lab & office suites",
+        "text": "Capture continuous 30-day baseline demand for medical clinics, dental offices and R&D suites across Pasadena without interrupting daily operations."
+      },
+      {
+        "title": "HOA & multifamily EV charging",
+        "text": "Measure shared garage panels and house meters across Pasadena condominiums and apartments before sizing NEC 625.42 EVEMS chargers."
+      },
+      {
+        "title": "Homes, estates & ADUs",
+        "text": "Document real 30-day service demand on 200A and 400A Pasadena homes adding ADUs, heat pumps, pools or Level 2 EV chargers."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Are your 30-day load study reports accepted by Pasadena Water & Power (PWP) and the City of Pasadena Permit Center?",
+        "answer": "We deliver gap-checked 30-day 15-minute interval CSV exports (2,880 continuous readings per monitoring point), peak-demand timestamps, phase-balance summaries and verified main breaker notes formatted for your electrical engineer, PWP service planning and City of Pasadena Building & Safety plan check. Where an engineering seal is required, your PE uses our raw dataset directly."
+      },
+      {
+        "question": "Can I use PWP monthly billing statements instead of a 30-day NEC 220.87 logger study?",
+        "answer": "Monthly kWh utility bills do not satisfy NEC 220.87 because they do not show 15-minute peak kW demand—and even utility-level main meter records cannot isolate an individual tenant feeder, subpanel or HOA garage panel. Share whatever PWP records you have first and we will confirm whether field logging is required."
+      },
+      {
+        "question": "How close is Shaffer Construction to Pasadena for 2-trip load study mobilization?",
+        "answer": "Our headquarters at 325 N. Larchmont Blvd. in Los Angeles is roughly 20 minutes from Pasadena, making Day 1 PEL 103 logger installation, building escort coordination and Day 30 removal fast and cost-effective."
+      },
+      {
+        "question": "Can a 30-day load study help a Pasadena HOA or commercial building qualify for EV charging without a PWP service upgrade?",
+        "answer": "Frequently yes. Measuring actual 30-day demand often uncovers substantial overnight spare amps on existing Pasadena switchboards—allowing engineers to permit managed EV chargers under NEC 625.42 without waiting on a PWP transformer or switchgear upgrade."
+      }
+    ]
+  },
+  {
+    "slug": "glendale-water-and-power",
+    "regionName": "Glendale Water & Power (GWP)",
+    "shortName": "Glendale Water & Power",
+    "title": "Glendale Water & Power (GWP) Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Glendale Water & Power (GWP) and City of Glendale Building & Safety commercial, EV, medical and multifamily projects.",
+    "eyebrow": "Glendale Water & Power (GWP) · CSLB #994593 (A, B & C-10)",
+    "h1": "Glendale Water & Power (GWP) electrical load studies",
+    "answerCapsule": "For Glendale Water & Power (GWP) properties, a 30-day NEC/CEC 220.87 electrical load study proves existing panel or switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) installs calibrated PEL 103 loggers for 2,880 consecutive 15-minute intervals and delivers gap-checked CSV and PDF submittals for GWP and City of Glendale Building & Safety.",
+    "intro": "Properties inside City of Glendale boundaries are served by municipal utility Glendale Water & Power (GWP). Before committing to a GWP service upgrade or switchgear replacement for commercial TIs, medical offices, restaurants or multifamily EV chargers, document real 30-day peak demand under NEC 220.87.",
+    "utilities": "Glendale Water & Power (GWP)",
+    "cities": "Glendale, Downtown Glendale, Brand Boulevard, Montrose, San Fernando Road Industrial Corridor, Tropico, Adams Hill, Verdugo Woodlands",
+    "utilityNote": "Glendale Water & Power (GWP) enforces municipal service planning standards separate from LADWP and SCE, and City of Glendale Building & Safety plan reviewers routinely request verified existing demand data when new HVAC, commercial kitchen, medical or EV charging loads are added to existing buildings.",
+    "ahjHeading": "Glendale Water & Power (GWP) & City of Glendale Building & Safety submittals",
+    "ahjIntro": "Coordinating clean field data early prevents resubmittal cycles between your electrical engineer, City of Glendale Building & Safety plan check and GWP Electric Engineering.",
+    "matrixHeaders": [
+      "Glendale Authority / Scope",
+      "Common Project Triggers",
+      "Submittal & Field Metering Deliverable Notes"
+    ],
+    "matrixRows": [
+      [
+        "City of Glendale Building & Safety Division",
+        "Commercial TIs along Brand Blvd, medical/dental offices, restaurants, Title 24 EV readiness and residential ADUs.",
+        "Gap-checked 30-day 15-minute CSV (2,880 intervals), PDF peak-demand summary, phase balance and verified main OCPD/panel nameplate notes."
+      ],
+      [
+        "Glendale Water & Power (GWP) Electric Engineering",
+        "Commercial service capacity checks, GWP EV charging rebate installations and transformer utilization reviews.",
+        "Timestamped 15-minute kW, kVA and Amp profiles in Pacific time confirming whether existing service rating handles proposed load under NEC 220.87."
+      ],
+      [
+        "Multi-Tenant & San Fernando Rd Industrial Switchboards",
+        "Shared office towers, medical plazas, studio support buildings and light-industrial plants with multiple risers.",
+        "Concurrent multi-point PEL 103 logging across main switchboard and tenant feeders so your PE sees true coincident facility peaks."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "High-density Brand Blvd & Glendale medical/office TIs",
+        "text": "Glendale's dense Downtown office towers, medical office plazas and retail centers often operate with tight electrical room schedules. Our C-10 technicians coordinate off-hours or non-disruptive logger installations with building engineers so tenant operations never pause."
+      },
+      {
+        "title": "Proving overnight EV headroom for Glendale multifamily & fleets",
+        "text": "Commercial garages and apartment buildings across Glendale typically peak during late-afternoon summer cooling hours and drop sharply overnight. A 30-day PEL 103 diurnal profile gives MEP engineers hard proof to permit NEC 625.42 load-managed EV chargers on existing GWP gear."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Brand Blvd commercial & dining",
+        "text": "Measure real 30-day feeder demand for Downtown Glendale restaurants, retail renovations and office tenant improvements."
+      },
+      {
+        "title": "Medical & dental plazas",
+        "text": "Document existing suite and riser capacity for imaging, sterilization and clinical build-outs across Glendale healthcare corridors."
+      },
+      {
+        "title": "San Fernando Rd industrial",
+        "text": "Capture multi-shift 480V switchboard peaks for light manufacturing, automotive, studio support and warehouse facilities."
+      },
+      {
+        "title": "HOAs, condos & ADUs",
+        "text": "Verify garage house-panel capacity for Glendale multifamily EV charging and residential ADU additions before paying for a GWP upgrade."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction perform 30-day load studies for Glendale Water & Power (GWP) buildings?",
+        "answer": "Yes. Located minutes from Glendale in Los Angeles (CSLB #994593, Class A, B & C-10), our crew installs and retrieves calibrated Chauvin Arnoux PEL 103 loggers across Downtown Glendale, Montrose and the San Fernando Road corridor."
+      },
+      {
+        "question": "What deliverables do Glendale Building & Safety and MEP engineers receive?",
+        "answer": "Every 30-day study includes raw 15-minute interval CSV files (2,880 continuous readings per point with Pacific timestamps and UTC offsets), a formatted PDF peak-demand and phase-balance summary, gap verification and panel nameplate/main breaker notes ready for PE review."
+      },
+      {
+        "question": "Can you monitor both a building main switchboard and a tenant panel in Glendale at the same time?",
+        "answer": "Yes. Multi-tenant retail and medical buildings frequently require concurrent logging on both the building main and the tenant feeder to document coincident peak demand. Send your one-line or panel IDs for fixed upfront pricing."
+      },
+      {
+        "question": "How much can a 30-day NEC 220.87 load study save a Glendale property owner?",
+        "answer": "When 30-day measured peak demand × 1.25 plus the proposed addition fits within your existing GWP service rating, owners routinely avoid $50,000 to $250,000+ switchgear replacements and months of utility engineering delays."
+      }
+    ]
+  },
+  {
+    "slug": "burbank-water-and-power",
+    "regionName": "Burbank Water & Power (BWP)",
+    "shortName": "Burbank Water & Power",
+    "title": "Burbank Water & Power (BWP) Electrical Load Studies | Studios, TI & EV",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Burbank Water & Power (BWP) studios, soundstages, post-production suites, commercial EV and TIs.",
+    "eyebrow": "Burbank Water & Power (BWP) · CSLB #994593 (A, B & C-10)",
+    "h1": "Burbank Water & Power (BWP) electrical load studies",
+    "answerCapsule": "Under NEC/CEC 220.87, a Burbank Water & Power (BWP) 30-day electrical load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) installs calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF submittals for BWP engineering, studios, commercial EV sites and City of Burbank plan check.",
+    "intro": "Burbank's Media District, soundstages, post-production facilities, airport industrial parks and commercial corridors operate under municipal utility Burbank Water & Power (BWP). Get clean, non-disruptive 30-day NEC 220.87 demand logging built for BWP service reviews and City of Burbank Building & Safety plan check.",
+    "utilities": "Burbank Water & Power (BWP)",
+    "cities": "Burbank, Media District, Magnolia Park, Downtown Burbank, Empire Center, Airport Industrial District, Rancho Adjacent",
+    "utilityNote": "Burbank Water & Power (BWP) serves one of the highest concentrations of studio, soundstage, post-production and commercial-EV loads in Southern California. High-amperage 480V switchboards, specialized HVAC chillers and studio lighting/edit racks make actual 30-day three-phase demand profiling essential before committing to a BWP transformer or service upgrade.",
+    "ahjHeading": "Burbank Water & Power (BWP) & City of Burbank Building Division submittals",
+    "ahjIntro": "Whether you are expanding a Media District edit bay, electrifying a commercial fleet near Hollywood Burbank Airport or adding EV chargers in Downtown Burbank, clean 15-minute demand data accelerates BWP and City of Burbank review.",
+    "matrixHeaders": [
+      "Burbank Facility / Review Path",
+      "Typical Equipment & Loads",
+      "NEC 220.87 Field Metering & Submittal Notes"
+    ],
+    "matrixRows": [
+      [
+        "Media District Studios, Soundstages & Post-Production",
+        "480V stage power, render/edit racks, dedicated chillers, UPS systems and studio TIs.",
+        "Non-intrusive PEL 103 three-phase logging capturing true kW, kVA, power factor and phase balance across production cycles with zero outage."
+      ],
+      [
+        "City of Burbank Building & Safety Division",
+        "Commercial tenant improvements, Magnolia Park retail/dining, medical suites and Title 24 EV readiness.",
+        "Complete 2,880-interval 15-minute CSV + formatted PDF peak-demand summary and verified main breaker notes ready for your PE's submittal."
+      ],
+      [
+        "Burbank Water & Power (BWP) Commercial EV & Fleet",
+        "Workplace Level 2 arrays, DC fast chargers and Airport District commercial fleet charging.",
+        "Diurnal load profile documenting overnight spare capacity so engineers can pair NEC 220.87 with NEC 625.42 load management."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Zero-downtime installation for active Burbank studios & post houses",
+        "text": "Production stages, color-grading suites and server rooms cannot tolerate unplanned shutdowns. Our licensed California C-10 crew coordinates after-hours electrical room access and uses flexible Rogowski CTs on calibrated AEMC PEL 103 loggers for clean, non-invasive setup."
+      },
+      {
+        "title": "Concurrent multi-switchboard logging & clean PE handoff",
+        "text": "Burbank studio lots and Empire Center commercial complexes frequently split power across multiple 800A–4000A switchboards. We deploy synchronized loggers across every required service or riser and deliver raw CSVs directly to your electrical engineer of record."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Studios & soundstages",
+        "text": "Capture 30-day peak demand, power factor and phase balance on 480V studio main switchboards and production feeders."
+      },
+      {
+        "title": "Post-production & server TIs",
+        "text": "Verify existing feeder headroom for edit bays, render farms, precision CRAC cooling and UPS expansions in the Media District."
+      },
+      {
+        "title": "Commercial EV & airport fleets",
+        "text": "Profile daytime vs. overnight switchboard peaks across Empire Center and Airport District lots prior to EVSE deployment."
+      },
+      {
+        "title": "Retail, dining & multifamily",
+        "text": "Clear City of Burbank plan-check capacity comments for Downtown Burbank and Magnolia Park kitchens, offices and HOAs."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can you install 30-day load loggers in an active Burbank studio or post-production facility without shutting down power?",
+        "answer": "Yes. Our licensed C-10 technicians coordinate access directly with facility engineering, schedule off-hours electrical room windows if needed, and use non-intrusive flexible Rogowski CTs with calibrated PEL 103 loggers."
+      },
+      {
+        "question": "Are your deliverables formatted for Burbank Water & Power (BWP) and City of Burbank plan check?",
+        "answer": "Yes. Every 30-day study includes gap-checked 15-minute interval CSV exports (2,880 readings per point in Pacific time), peak-demand timestamps, phase balance (L1/L2/L3 amps, kW, kVA, PF) and main breaker verification ready for your PE and Burbank reviewers."
+      },
+      {
+        "question": "Can you monitor high-amperage 480V switchboards up to 4000A in Burbank?",
+        "answer": "Yes. Our calibrated Chauvin Arnoux / AEMC PEL 103 power loggers with flexible AmpFlex/MiniFlex current sensors handle both 120/208V commercial panels and 277/480V high-amperage industrial and studio switchboards."
+      },
+      {
+        "question": "How quickly can Shaffer Construction mobilize to Burbank for a 30-day load study?",
+        "answer": "Our Los Angeles office is roughly 15–20 minutes from Burbank. Send the site address, panel list or one-line diagram and access hours so we can confirm fixed upfront pricing and Day 1 installation dates quickly."
+      }
+    ]
+  },
+  {
+    "slug": "anaheim-public-utilities",
+    "regionName": "Anaheim Public Utilities (APU)",
+    "shortName": "Anaheim Public Utilities",
+    "title": "Anaheim Public Utilities (APU) Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Anaheim Public Utilities (APU) industrial corridors, hospitality, Platinum Triangle TIs and commercial EV fleets.",
+    "eyebrow": "Anaheim Public Utilities (APU) · CSLB #994593 (A, B & C-10)",
+    "h1": "Anaheim Public Utilities (APU) electrical load studies",
+    "answerCapsule": "In Anaheim Public Utilities (APU) territory, a 30-day NEC/CEC 220.87 electrical load study verifies existing switchboard capacity using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) installs calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF submittals for APU service planning and the City of Anaheim Building Division.",
+    "intro": "Anaheim is the only city in Orange County with its own municipal electric utility—Anaheim Public Utilities (APU). Before paying for a major 480V switchgear or APU transformer upgrade across Anaheim Canyon, the Platinum Triangle or the Resort District, prove real existing capacity with a 30-day NEC 220.87 load study.",
+    "utilities": "Anaheim Public Utilities (APU)",
+    "cities": "Anaheim, Anaheim Canyon Industrial District, Platinum Triangle, Anaheim Resort District, Downtown Anaheim, West Anaheim, Anaheim Hills",
+    "utilityNote": "Anaheim Public Utilities (APU) operates independent distribution lines, commercial EV incentive programs and service-extension engineering separate from surrounding SCE cities. Measuring continuous 30-day 15-minute demand across industrial switchboards, hotel mains and commercial feeders unlocks verified NEC 220.87 headroom without multi-month utility delays.",
+    "ahjHeading": "Anaheim Public Utilities (APU) & City of Anaheim Building Division submittals",
+    "ahjIntro": "Industrial manufacturers in Anaheim Canyon, Resort District hotels and Platinum Triangle mixed-use developments regularly need documented 15-minute peak demand to clear City of Anaheim Building Division plan check and APU service coordination.",
+    "matrixHeaders": [
+      "Anaheim Corridor / Authority",
+      "Typical Facility & Load Additions",
+      "Submittal & Field Metering Notes"
+    ],
+    "matrixRows": [
+      [
+        "Anaheim Canyon Industrial Corridor",
+        "480V CNC machining, food/beverage processing, cold storage, warehouse robotics and EV truck fleets.",
+        "Multi-shift 30-day PEL 103 logging capturing peak kW, kVA, power factor and phase balance across 800A–4000A switchboards."
+      ],
+      [
+        "Anaheim Resort & Platinum Triangle Hospitality",
+        "Hotels, convention venues, commercial kitchens, rooftop chillers and guest/valet EV charging.",
+        "Captures real weekend/event occupancy peaks and overnight off-peak valleys for NEC 220.87 and NEC 625.42 EVEMS design."
+      ],
+      [
+        "City of Anaheim Building Division & APU Planning",
+        "Commercial TIs, Title 24 EV readiness, APU commercial EV rebates and service capacity letters.",
+        "Gap-checked 2,880-interval CSV (Pacific time + UTC offset), executive PDF peak summary and verified panel nameplate records."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Avoiding 480V switchgear bottlenecks in Anaheim Canyon",
+        "text": "Anaheim Canyon is Orange County's largest industrial hub, where replacing a 1200A–4000A main switchboard can cost $100,000+ and stall production lines for a year. Recording 30 days of actual shift demand routinely shows existing switchgear can support new machinery or fleet chargers."
+      },
+      {
+        "title": "2-trip mobilization & MEP partner handoff across Anaheim",
+        "text": "Because a 30-day study requires only two coordinated site visits—Day 1 C-10 logger installation and Day 30 retrieval—we serve Anaheim industrial parks, hotels and MEP firms cleanly with standardized PEL 103 CSV exports."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Anaheim Canyon industrial",
+        "text": "Log continuous 30-day 480V switchboard peaks for manufacturing plants, CNC shops, cold storage and distribution warehouses."
+      },
+      {
+        "title": "Hotels, resorts & dining",
+        "text": "Document real occupancy, kitchen, HVAC and guest EV charging headroom across the Anaheim Resort District."
+      },
+      {
+        "title": "Commercial EV fleets & depots",
+        "text": "Verify overnight spare capacity for delivery vans, shuttle fleets and workplace chargers on existing APU services."
+      },
+      {
+        "title": "Platinum Triangle TIs & HOAs",
+        "text": "Provide MEP engineers clean 15-minute CSV baselines for retail build-outs, medical clinics and multifamily EV retrofits."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction handle 30-day load studies specifically for Anaheim Public Utilities (APU)?",
+        "answer": "Yes. Holding California CSLB #994593 (Class A, B & C-10) and DIR #1000065014, our team mobilizes straight down I-5 / SR-91 to Anaheim Canyon, the Platinum Triangle and the Resort District for Day 1 PEL 103 installation and Day 30 removal."
+      },
+      {
+        "question": "Are your deliverables accepted by the City of Anaheim Building Division and APU?",
+        "answer": "We deliver complete 30-day 15-minute interval CSV exports (2,880 continuous readings per point), peak-demand timestamps, phase-balance tables and main breaker verification notes formatted for your PE engineer, City of Anaheim plan check and APU service planning."
+      },
+      {
+        "question": "Can you monitor multiple 480V switchboards simultaneously at an Anaheim warehouse or hotel?",
+        "answer": "Yes. Share your single-line diagram and equipment IDs—we install synchronized PEL 103 loggers across main switchboards and distribution feeders so your engineer sees true coincident peak demand."
+      },
+      {
+        "question": "Can a 30-day load study help unlock commercial EV chargers on an existing APU service?",
+        "answer": "Often yes. Comparing daytime commercial or industrial peaks against overnight demand frequently proves enough spare capacity under NEC 220.87 and NEC 625.42 load management to install fleet or guest chargers without upgrading main switchgear."
+      }
+    ]
+  },
+  {
+    "slug": "riverside-public-utilities",
+    "regionName": "Riverside Public Utilities (RPU)",
+    "shortName": "Riverside Public Utilities",
+    "title": "Riverside Public Utilities (RPU) Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Riverside Public Utilities (RPU) warehouses, industrial parks, commercial TIs and EV fleet charging.",
+    "eyebrow": "Riverside Public Utilities (RPU) · CSLB #994593 (A, B & C-10)",
+    "h1": "Riverside Public Utilities (RPU) electrical load studies",
+    "answerCapsule": "For City of Riverside sites served by Riverside Public Utilities (RPU), a 30-day NEC/CEC 220.87 electrical load study proves existing service capacity using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) records 2,880 continuous 15-minute intervals with calibrated PEL 103 loggers and delivers gap-checked CSV and PDF submittals for RPU and City of Riverside plan check.",
+    "intro": "Commercial buildings, distribution warehouses and fleet yards inside City of Riverside limits run on municipal utility Riverside Public Utilities (RPU)—not SCE. Before committing capital to a 480V switchboard or RPU transformer upgrade, measure actual 30-day demand under NEC 220.87.",
+    "utilities": "Riverside Public Utilities (RPU)",
+    "cities": "Riverside, Hunter Industrial Park, Sycamore Canyon Business Park, Downtown Riverside, Canyon Crest, La Sierra, Arlington, Magnolia Center",
+    "utilityNote": "Riverside Public Utilities (RPU) serves major industrial and logistics corridors including Hunter Industrial Park and Sycamore Canyon Business Park alongside Downtown commercial and institutional properties. Documenting continuous 30-day 15-minute demand under NEC 220.87 proves real switchboard headroom for warehouse EV fleets, refrigeration, manufacturing and commercial TIs.",
+    "ahjHeading": "Riverside Public Utilities (RPU) & City of Riverside Building & Safety submittals",
+    "ahjIntro": "Confirming RPU utility boundaries vs. surrounding SCE territories and assembling a gap-free 2,880-interval package keeps City of Riverside plan check and RPU service reviews moving smoothly.",
+    "matrixHeaders": [
+      "Riverside Authority / Corridor",
+      "Typical Project Scope",
+      "Key Load Study & Submittal Deliverables"
+    ],
+    "matrixRows": [
+      [
+        "Hunter Industrial Park & Sycamore Canyon Warehouses",
+        "SCAQMD Warehouse ISR compliance, 480V EV truck/forklift charging, cold storage and production lines.",
+        "Concurrent 30-day PEL 103 logging on 800A–4000A 480V switchboards capturing daytime shift peaks vs. overnight fleet charging capacity."
+      ],
+      [
+        "City of Riverside Building & Safety Division",
+        "Commercial TIs, restaurants, medical suites, institutional buildings and Title 24 EV readiness.",
+        "Complete 2,880-interval 15-minute CSV, executive PDF peak summary, phase balance and verified OCPD/nameplate photos for your PE."
+      ],
+      [
+        "Riverside Public Utilities (RPU) Service Planning",
+        "Existing service capacity verification, commercial EV rebate support and transformer headroom review.",
+        "Timestamped 15-minute kW, kVA, Amps and power-factor export formatted for NEC 220.87 capacity letters prior to requesting new gear."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "SCAQMD Warehouse ISR & overnight EV fleet capacity in Riverside",
+        "text": "Logistics operators across Hunter Industrial Park and Sycamore Canyon facing South Coast AQMD Warehouse ISR requirements frequently discover that daytime material-handling peaks drop sharply after hours—unlocking immediate Phase 1 managed EV fleet charging under NEC 625.42."
+      },
+      {
+        "title": "Industrial motor, refrigeration & VFD three-phase logging",
+        "text": "Manufacturing plants and cold-storage hubs in Riverside carry heavy inductive motor and compressor loads. Our calibrated AEMC PEL 103 loggers capture true three-phase kW, kVA, power factor and phase-by-phase current profiles across full multi-shift operating weeks."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Warehouses & EV fleets",
+        "text": "Measure 30-day 480V switchboard headroom across Hunter Industrial Park and Sycamore Canyon before deploying fleet EVSE."
+      },
+      {
+        "title": "Manufacturing & cold storage",
+        "text": "Log continuous refrigeration, compressor, CNC and shift-changeover peaks across City of Riverside industrial parks."
+      },
+      {
+        "title": "Commercial TIs & medical",
+        "text": "Document existing feeder capacity for Downtown Riverside offices, clinics, restaurants and retail centers."
+      },
+      {
+        "title": "Multifamily & HOA EV charging",
+        "text": "Verify garage panel headroom for Riverside apartment complexes and HOA boards planning managed Level 2 charging."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do you mobilize to City of Riverside facilities for 30-day RPU electrical load studies?",
+        "answer": "Yes. Because a 30-day NEC 220.87 study requires two coordinated visits—Day 1 calibrated PEL 103 installation and Day 30 removal—we mobilize cleanly down SR-60 / I-10 / I-215 for Hunter Industrial Park, Sycamore Canyon and Downtown Riverside sites."
+      },
+      {
+        "question": "How is an RPU load study different from surrounding SCE areas in Riverside County?",
+        "answer": "Properties inside City of Riverside limits are served by municipal utility Riverside Public Utilities (RPU) rather than Southern California Edison. RPU has separate metering, service-upgrade engineering and commercial EV incentive workflows—so verifying your serving utility and delivering clean 15-minute CSV/PDF documentation upfront prevents delays."
+      },
+      {
+        "question": "Can you monitor multiple 480V switchboards concurrently in a Riverside distribution warehouse?",
+        "answer": "Yes. Send your one-line diagram, switchboard IDs and shift access hours. We deploy concurrent calibrated PEL 103 loggers across every required service or feeder so your PE engineer sees true coincident demand."
+      },
+      {
+        "question": "What file format do Riverside MEP engineers receive after Day 30?",
+        "answer": "Engineers receive raw 15-minute interval CSV files (2,880 continuous readings per point with Pacific timestamps and UTC offsets), peak-demand timestamps, phase balance and a clean PDF executive summary ready for PE-stamped City of Riverside plan check."
+      }
+    ]
+  },
+  {
+    "slug": "imperial-irrigation-district",
+    "regionName": "Imperial Irrigation District (IID)",
+    "shortName": "Imperial Irrigation District",
+    "title": "Imperial Irrigation District (IID) Electrical Load Studies | Coachella Valley",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for Imperial Irrigation District (IID) properties in Indio, La Quinta, Palm Desert, Rancho Mirage and Imperial Valley.",
+    "eyebrow": "Imperial Irrigation District (IID) · CSLB #994593 (A, B & C-10)",
+    "h1": "Imperial Irrigation District (IID) electrical load studies",
+    "answerCapsule": "In Imperial Irrigation District (IID) territory across Indio, La Quinta, Palm Desert and Rancho Mirage, a 30-day NEC/CEC 220.87 electrical load study proves existing capacity using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) records 2,880 continuous 15-minute intervals with calibrated PEL 103 loggers and delivers gap-checked CSV and PDF submittals for IID and desert AHJs.",
+    "intro": "Central and eastern Coachella Valley properties—including Indio, La Quinta, Palm Desert, Rancho Mirage and Indian Wells—plus Imperial County operate under the Imperial Irrigation District (IID). Measure real 30-day high-heat HVAC, resort, HOA and commercial demand under NEC 220.87 before paying for switchgear or IID service upgrades.",
+    "utilities": "Imperial Irrigation District (IID Energy)",
+    "cities": "Indio, La Quinta, Palm Desert, Rancho Mirage, Indian Wells, Coachella, Thermal, Bermuda Dunes, Mecca, El Centro, Imperial",
+    "utilityNote": "Imperial Irrigation District (IID Energy) serves one of California's highest-ambient-temperature cooling territories, where summer air-conditioning cycles dominate commercial and hospitality peak demand. Capturing continuous 30-day 15-minute data with calibrated PEL 103 loggers gives MEP engineers, local desert building departments and IID objective capacity proof under NEC 220.87.",
+    "ahjHeading": "Imperial Irrigation District (IID) high-heat HVAC & Coachella Valley AHJ submittals",
+    "ahjIntro": "Desert plan reviewers across Indio, La Quinta, Palm Desert, Rancho Mirage and Imperial County closely evaluate air-conditioning load coincidence and seasonal recording timing whenever resorts, HOAs or commercial suites add EV chargers, kitchens or new equipment.",
+    "matrixHeaders": [
+      "IID Territory / Facility Type",
+      "Cities & Local AHJs",
+      "High-Heat NEC 220.87 & Submittal Considerations"
+    ],
+    "matrixRows": [
+      [
+        "Resorts, Country Clubs & Hospitality",
+        "Palm Desert, Rancho Mirage, La Quinta, Indian Wells",
+        "Profiles afternoon 110°F+ chiller/HVAC peaks against evening kitchen, pool and overnight guest EV charging windows."
+      ],
+      [
+        "HOAs & Gated Multifamily Communities",
+        "La Quinta, Palm Desert, Rancho Mirage, Indio",
+        "Documents house-panel and garage main capacity for Title 24 / Civil Code §4745 EV charging with NEC 625.42 load management."
+      ],
+      [
+        "Industrial, Ag Cold Storage & Commercial TIs",
+        "Indio, Coachella, Thermal, El Centro, Imperial",
+        "Captures continuous 480V refrigeration, cooling and shift peaks in a gap-checked 2,880-interval CSV ready for IID and local plan check."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "High-heat desert HVAC timing & seasonal NEC 220.87 notes",
+        "text": "Because Coachella Valley and Imperial Valley cooling loads surge dramatically in summer months, confirming whether your local building department or engineer requires summer recording or HVAC seasonal adjustment before Day 1 prevents wasted recording windows. Share your plan-check comments upfront so we schedule cleanly."
+      },
+      {
+        "title": "Clean 2-trip mobilization across the IID service map",
+        "text": "Holding statewide California CSLB #994593 (Class A, B & C-10), our crew runs streamlined Day 1 installation and Day 30 retrieval trips down I-10 for IID-served Palm Desert, Rancho Mirage, La Quinta, Indio, Coachella and Imperial Valley sites."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Resorts, hotels & golf clubs",
+        "text": "Measure peak chiller, pool, commercial kitchen and guest EV charging demand across Palm Desert, Indian Wells and La Quinta."
+      },
+      {
+        "title": "Desert HOAs & condos",
+        "text": "Provide HOA boards verified 30-day capacity numbers for shared electrical rooms before committing to IID service upgrades."
+      },
+      {
+        "title": "Commercial TIs & medical",
+        "text": "Document existing suite feeder capacity for El Paseo retail, Indio restaurants and desert outpatient medical offices."
+      },
+      {
+        "title": "Cold storage, ag & logistics",
+        "text": "Record 480V refrigeration, packing and warehouse peaks across Indio, Coachella, Thermal and Imperial Valley."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction cover all IID-served cities in the Coachella Valley?",
+        "answer": "Yes. We mobilize cleanly for 30-day PEL 103 load studies across IID-served Palm Desert, Rancho Mirage, Indian Wells, La Quinta, Indio, Coachella, Thermal and Imperial Valley—as well as neighboring SCE-served Palm Springs."
+      },
+      {
+        "question": "How do extreme Coachella Valley summer temperatures affect an NEC 220.87 load study?",
+        "answer": "High-heat HVAC demand drives peak draw on almost every desert switchboard. Under NEC 220.87, if a 30-day study is recorded outside peak cooling season, the engineer of record or local AHJ may require adding the highest heating/cooling load differential. Share your plan-check notes upfront so we coordinate the right window with your PE."
+      },
+      {
+        "question": "What deliverables are included for IID and desert city plan reviewers?",
+        "answer": "Every 30-day study includes raw 15-minute interval CSV data (2,880 continuous readings per point with Pacific timestamps and UTC offsets), a formatted PDF peak-demand and phase-balance summary, gap verification and panel nameplate/main breaker documentation."
+      },
+      {
+        "question": "Can a 30-day load study help a Palm Desert or La Quinta resort add EV chargers without upgrading switchgear?",
+        "answer": "Frequently yes. While afternoon desert HVAC demand is high, overnight hotel and clubhouse load drops significantly—allowing engineers to prove substantial overnight EV capacity using NEC 220.87 paired with NEC 625.42 load management."
+      }
+    ]
+  },
+  {
+    "slug": "smud-sacramento",
+    "regionName": "SMUD (Sacramento Municipal Utility District)",
+    "shortName": "SMUD Sacramento",
+    "title": "SMUD Electrical Load Studies in Sacramento | 30-Day NEC 220.87 Monitoring",
+    "description": "Statewide California C-10 30-day NEC 220.87 electrical load studies for SMUD commercial building electrification, heat-pump retrofits, EV fleet charging and TIs in Sacramento.",
+    "eyebrow": "SMUD Sacramento · CSLB #994593 (A, B & C-10)",
+    "h1": "SMUD electrical load studies in Sacramento",
+    "answerCapsule": "In SMUD (Sacramento Municipal Utility District) territory, a 30-day NEC/CEC 220.87 electrical load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) deploys calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF submittals for SMUD commercial electrification, EV fleets and Sacramento AHJs.",
+    "intro": "Across Sacramento County, commercial landlords, fleet operators and multi-site portfolios served by the Sacramento Municipal Utility District (SMUD) are electrifying HVAC, water heating and commercial fleets under ambitious decarbonization timelines. Verify real 30-day switchboard headroom under NEC 220.87 before ordering costly new switchgear.",
+    "utilities": "Sacramento Municipal Utility District (SMUD)",
+    "cities": "Sacramento, Downtown Sacramento, Midtown, Natomas, Elk Grove, Folsom, Rancho Cordova, Citrus Heights, Carmichael, Fair Oaks, McClellan Park",
+    "utilityNote": "SMUD's 2030 Zero Carbon Plan and commercial electrification / EV fleet incentives have accelerated heat-pump retrofits, all-electric kitchens and depot charging across Sacramento County. A compliant 30-day NEC 220.87 load study shows engineers exactly how much spare kW already exists on your main switchboard before triggering a SMUD transformer or service upgrade.",
+    "ahjHeading": "SMUD commercial electrification, EV fleet charging & Sacramento AHJ submittals",
+    "ahjIntro": "Coordinating clean 15-minute demand datasets across City of Sacramento, Sacramento County, Elk Grove, Folsom and Rancho Cordova building departments lets MEP engineers validate existing service capacity quickly.",
+    "matrixHeaders": [
+      "SMUD Application / Authority",
+      "Target Sacramento Corridors & Assets",
+      "NEC 220.87 Monitoring & Deliverable Notes"
+    ],
+    "matrixRows": [
+      [
+        "Commercial Building Electrification & Heat Pumps",
+        "Downtown Sacramento, Midtown, Rancho Cordova & Folsom offices, retail and medical buildings.",
+        "Establishes real 30-day baseline demand before swapping gas RTUs, boilers or water heaters to commercial electric heat pumps."
+      ],
+      [
+        "SMUD Commercial EV Fleets & Logistics Depots",
+        "McClellan Park, Power Inn Industrial Corridor, Natomas and Elk Grove fleet yards.",
+        "Captures daytime industrial peaks vs. overnight charging windows so engineers can deploy managed Level 2 or DCFC chargers under NEC 625.42."
+      ],
+      [
+        "City & County of Sacramento Plan Check + SMUD Service",
+        "All SMUD-served commercial TIs, multifamily HOAs and multi-site retail portfolios.",
+        "Gap-checked 2,880-interval CSV (Pacific time + UTC offset), formatted PDF peak & phase-balance summary and verified main breaker notes."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Unlocking SMUD commercial electrification without main gear replacement",
+        "text": "Switching commercial HVAC, kitchens or domestic hot water from natural gas to all-electric heat pumps often fails conservative nameplate load sheets. Measured 30-day PEL 103 data frequently proves existing 400A–2500A switchboards have ample real headroom."
+      },
+      {
+        "title": "Standardized statewide C-10 field metering for multi-site portfolios",
+        "text": "Holding statewide California CSLB #994593 (Class A, B & C-10) and DIR #1000065014, Shaffer Construction gives MEP firms and commercial portfolio owners one consistent 2-trip PEL 103 field-metering standard from Los Angeles to Sacramento."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Commercial electrification",
+        "text": "Verify existing switchboard capacity for SMUD-incentivized heat-pump HVAC, water heating and all-electric commercial kitchen retrofits."
+      },
+      {
+        "title": "EV fleets & industrial yards",
+        "text": "Log 30-day 480V main demand across Power Inn, McClellan Park and Natomas depots before deploying fleet chargers."
+      },
+      {
+        "title": "Offices, retail & medical TIs",
+        "text": "Provide clean 15-minute CSV demand baselines for Downtown Sacramento, Elk Grove, Folsom and Rancho Cordova build-outs."
+      },
+      {
+        "title": "Multifamily & HOA garages",
+        "text": "Measure shared garage and house panels across Sacramento apartments and condos planning managed EV charging."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Shaffer Construction mobilize to Sacramento for SMUD commercial load studies?",
+        "answer": "Yes. Holding statewide California CSLB #994593 (Class A, B & C-10) and DIR #1000065014, we mobilize for commercial, industrial, fleet and multi-site 30-day PEL 103 load studies throughout SMUD territory including Sacramento, Elk Grove, Folsom, Rancho Cordova and Natomas."
+      },
+      {
+        "question": "Can I use SMUD interval billing data instead of a 30-day field logger study?",
+        "answer": "If SMUD already has 12 months of continuous 15-minute demand data on the exact whole-building meter you are adding load to, your engineer may be able to use it under NEC 220.87. However, utility main meter records cannot isolate an individual subpanel, tenant feeder or garage distribution board—which is where calibrated PEL 103 field logging is required."
+      },
+      {
+        "question": "How does a 30-day load study support SMUD fleet EV charging and heat-pump retrofits?",
+        "answer": "By recording 2,880 continuous 15-minute intervals across 30 days, your MEP engineer gets objective proof of real peak demand and overnight spare capacity—often avoiding a $50k–$250k+ switchboard upgrade or lengthy SMUD transformer queue."
+      },
+      {
+        "question": "What deliverables do Sacramento MEP engineers receive at Day 30?",
+        "answer": "Every study delivers raw 15-minute interval CSV files (local Pacific timestamp, UTC offset, point ID, Amps, kW, kVA and PF), a formatted PDF executive summary, 100% gap audit and verified main breaker/panel nameplate notes ready for PE-stamped submittals."
+      }
+    ]
+  }
+]

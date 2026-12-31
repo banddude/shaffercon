@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, CalendarDays, ChartNoAxesCombined, FileDown, Network, Table2, Warehouse } from "lucide-react";
 import { getSiteConfig } from "@/lib/db";
 import { DemandProfile } from "@/app/components/DemandProfile";
-import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL, STUDY_QUOTE, SAMPLE_CSV, SAMPLE_REPORT, withBasePath } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PARTNER_SPEC_SHEET_PDF, PLANNER_URL, SAMPLE_30_DAY_REPORT_PDF, STUDY_URL, STUDY_QUOTE, SAMPLE_CSV, SAMPLE_REPORT, withBasePath } from "@/app/config";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { StudyFiles, StudyActions } from "../StudyResources";
 import ScopeRequest from "./ScopeRequest";
@@ -84,7 +84,9 @@ export default function EngineersPage() {
             <p className="sc-intro">Check your spreadsheet against our June 2026 CSV. It includes 2,880 consecutive 15-minute averages for one sample main, with the interval start, UTC offset and equipment ID. The peak is 86 kW at 2:30 PM Pacific on June 17.</p>
             <p className={styles.note}>This fictional dataset illustrates the file format. It cannot establish site capacity or be used for permitting.</p>
             <div className="sc-actions">
-              <a className="sc-button" href={withBasePath(SAMPLE_REPORT)} download><FileDown size={18} /> Sample report (PDF)</a>
+              <a className="sc-button" href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download><FileDown size={18} /> 3-page NEC 220.87 sample report (PDF)</a>
+              <a className="sc-link" href={withBasePath(PARTNER_SPEC_SHEET_PDF)} download><FileDown size={18} /> C-10 partner spec sheet (PDF)</a>
+              <a className="sc-link" href={withBasePath(SAMPLE_REPORT)} download><FileDown size={18} /> Summary report (PDF)</a>
               <a className="sc-link" href={withBasePath(SAMPLE_CSV)} download><Table2 size={18} /> Sample data (CSV)</a>
             </div>
           </div>

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Building2, Factory, House, Landmark, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, Factory, FileDown, House, Landmark, Plus } from "lucide-react";
 import { DemandProfile } from "@/app/components/DemandProfile";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import JobProof from "@/app/_work/JobProof";
 import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSchema";
-import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
+import { ASSET_PATH, ENGINEER_URL, PARTNER_SPEC_SHEET_PDF, PLANNER_URL, SAMPLE_30_DAY_REPORT_PDF, STUDY_URL, withBasePath } from "@/app/config";
 import { EngineerBand, StudyActions } from "./StudyResources";
 import regions from "./regions.json";
+import utilities from "./utilities.json";
 import verticals from "./verticals.json";
 import styles from "./Study.module.css";
 
@@ -124,9 +125,14 @@ export default function LoadStudies() {
           </div>
           <div className={styles.preview}>
             <DemandProfile />
-            <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
-              View a sample load study report and CSV <ArrowUpRight size={17} />
-            </Link>
+            <div className="sc-actions">
+              <a className="sc-link" href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download>
+                <FileDown size={17} /> Download 3-page sample NEC 220.87 report (PDF)
+              </a>
+              <Link prefetch={false} className="sc-link" href={`${ENGINEER_URL}#example`}>
+                Sample CSV &amp; engineer specs <ArrowUpRight size={17} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -235,6 +241,19 @@ export default function LoadStudies() {
             {verticals.map((v) => (
               <Link href={`${STUDY_URL}${v.slug}/`} prefetch={false} key={v.slug}>
                 {v.regionName} <ArrowUpRight size={17} />
+              </Link>
+            ))}
+            <h3>Downloadable sample &amp; partner PDFs</h3>
+            <a href={withBasePath(SAMPLE_30_DAY_REPORT_PDF)} download>
+              Sample 30-day NEC 220.87 load study report (3-page PDF) <FileDown size={17} />
+            </a>
+            <a href={withBasePath(PARTNER_SPEC_SHEET_PDF)} download>
+              White-label C-10 field metering &amp; EV partner spec sheet (PDF) <FileDown size={17} />
+            </a>
+            <h3>California municipal utility load studies</h3>
+            {utilities.map((u) => (
+              <Link href={`${STUDY_URL}${u.slug}/`} prefetch={false} key={u.slug}>
+                {u.regionName} load studies <ArrowUpRight size={17} />
               </Link>
             ))}
             <h3>Southern &amp; Central California coverage</h3>
