@@ -10,6 +10,8 @@ const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
   { label: "Panel upgrades", href: "/electrical-services/panel-upgrades/" },
+  { label: "Zinsco panel replacement", href: "/electrical-services/zinsco-panel-replacement-los-angeles/" },
+  { label: "Federal Pacific (Stab-Lok)", href: "/electrical-services/federal-pacific-panel-replacement-los-angeles/" },
   { label: "House rewiring", href: "/house-rewiring/" },
   { label: "Estimating, takeoffs & CAD", href: PRECON_URL },
   { label: "Commercial EV charging", href: "/commercial-electric-vehicle-chargers/" },
@@ -21,6 +23,8 @@ const services = [
 
 const resources = [
   { label: "Free electrical tools", href: "/tools/" },
+  { label: "NEC 220.87 load study checker", href: "/tools/nec-220-87-checker/" },
+  { label: "Hazardous panel checker", href: "/tools/hazardous-panel-checker/" },
   { label: "Electrician arcade", href: "/games/" },
   { label: "Load study case studies", href: "/electrical-load-studies/case-studies/" },
   { label: "Altadena rebuilds", href: "/service-areas/altadena/#rebuild" },
@@ -34,6 +38,14 @@ const resources = [
 ];
 
 const POPULAR_AREA_SERVICES: { href: string; label: string }[] = [
+  { href: "/electrical-load-studies/", label: "Los Angeles Electrical Load Studies" },
+  { href: "/electrical-load-studies/orange-county/", label: "Orange County Electrical Load Studies" },
+  { href: "/electrical-load-studies/inland-empire/", label: "Inland Empire & San Bernardino Load Studies" },
+  { href: "/electrical-load-studies/san-diego/", label: "San Diego Electrical Load Studies" },
+  { href: "/electrical-load-studies/ventura-county/", label: "Ventura County Electrical Load Studies" },
+  { href: "/electrical-load-studies/palm-springs/", label: "Palm Springs & Coachella Valley Load Studies" },
+  { href: "/electrical-load-studies/santa-barbara/", label: "Santa Barbara Electrical Load Studies" },
+  { href: "/electrical-load-studies/bakersfield/", label: "Bakersfield & Kern County Load Studies" },
   { href: "/service-areas/silver-lake/residential-ev-charger-installation/", label: "EV Charger Installation in Silver Lake" },
   { href: "/service-areas/los-feliz/residential-electrical-panel-upgrades/", label: "Panel Upgrades in Los Feliz" },
   { href: "/service-areas/pasadena/residential-ev-charger-installation/", label: "EV Charger Installation in Pasadena" },
@@ -85,7 +97,7 @@ export default function Footer({ siteConfig }: { siteConfig: SiteConfig }) {
           </div>
         </div>
         <details className={styles.areas}>
-          <summary>Services by neighborhood<ChevronDown size={18} aria-hidden="true"/></summary>
+          <summary>California load studies &amp; LA neighborhoods<ChevronDown size={18} aria-hidden="true"/></summary>
           <FooterLinks items={POPULAR_AREA_SERVICES} />
         </details>
         <div className={styles.legal}>

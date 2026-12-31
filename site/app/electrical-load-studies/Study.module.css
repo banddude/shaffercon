@@ -90,3 +90,80 @@
 .records p { max-width: 76ch; margin-top: .55rem; color: var(--sc-muted); }
 .records a { min-height: 44px; }
 @media (max-width: 760px) { .records { grid-template-columns: 1fr; gap: .4rem; } }
+
+.capsule {
+  margin-top: 1.2rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--background) 8%, transparent);
+  max-width: 62ch;
+}
+.capsuleLabel {
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: .35rem;
+}
+.capsule p:last-child {
+  font-size: .96rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--background) 92%, var(--text));
+}
+.capsule code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .9em;
+  font-weight: 700;
+}
+.matrixWrap {
+  margin-top: 2rem;
+  overflow-x: auto;
+}
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .96rem;
+}
+.matrix th, .matrix td {
+  text-align: left;
+  vertical-align: top;
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--sc-border);
+}
+.matrix th {
+  font-weight: 800;
+  color: var(--sc-ink);
+  background: var(--sc-pale);
+  border-top: 2px solid var(--primary);
+}
+.matrix td {
+  color: var(--sc-muted);
+  line-height: 1.6;
+}
+.matrix td:first-child {
+  color: var(--sc-ink);
+  font-weight: 750;
+}
+.localNotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 2rem;
+}
+.localNotes article {
+  border-top: 2px solid var(--sc-border);
+  padding-top: 1.15rem;
+}
+.localNotes h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: .45rem;
+}
+.localNotes p {
+  color: var(--sc-muted);
+  line-height: 1.68;
+}
+@media (max-width: 760px) {
+  .localNotes { grid-template-columns: 1fr; }
+}

@@ -52,6 +52,11 @@ export function LocalBusinessSchema({
     "https://www.linkedin.com/company/shaffer-construction",
     "https://www.yelp.com/biz/shaffer-construction-los-angeles",
     "https://maps.google.com/?cid=10835714058578151631",
+    "https://www.buildzoom.com/contractor/shaffer-construction-inc-ca",
+    "https://www.houzz.com/pro/mike-shaffer52/__public",
+    "https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/",
+    "https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071",
+    "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593",
   ];
 
   const openingHoursSpecification = [
@@ -64,15 +69,20 @@ export function LocalBusinessSchema({
   ];
 
   const areaServed = [
+    "Los Angeles County", "Orange County", "Ventura County", "San Bernardino County",
+    "Riverside County", "San Diego County", "Santa Barbara County", "Kern County",
+    "San Luis Obispo County", "Fresno County", "Santa Clara County", "Sacramento County",
     "Los Angeles", "Culver City", "Santa Monica", "Beverly Hills", "West Hollywood",
     "Hollywood", "Pasadena", "Altadena", "Burbank", "Glendale", "Long Beach",
     "Pacific Palisades", "Malibu", "Venice", "Brentwood", "Silver Lake",
     "Echo Park", "Los Feliz", "Sherman Oaks", "Studio City", "Encino",
-    "Orange County", "Ventura County", "San Bernardino County", "Riverside County",
     "Palm Springs", "Temecula", "Murrieta", "Lancaster", "Palmdale", "Victorville",
-    "San Diego County", "Santa Barbara County", "San Luis Obispo",
-    "Bakersfield", "Fresno", "San Francisco Bay Area", "San Jose", "Sacramento", "California",
-  ].map((n) => ({ "@type": n === "California" ? "State" : "Place", name: n }));
+    "San Luis Obispo", "Bakersfield", "Fresno", "San Francisco Bay Area",
+    "San Jose", "Sacramento", "California",
+  ].map((n) => ({
+    "@type": n === "California" ? "State" : n.endsWith("County") ? "AdministrativeArea" : "Place",
+    name: n,
+  }));
 
   const organization = {
     "@type": "Organization",
@@ -101,6 +111,12 @@ export function LocalBusinessSchema({
         propertyID: "CSLB License",
         name: "California Contractors State License Board",
         value: "994593",
+      },
+      {
+        "@type": "PropertyValue",
+        propertyID: "DIR Registration",
+        name: "California Department of Industrial Relations",
+        value: "1000065014",
       },
     ],
     knowsAbout: [

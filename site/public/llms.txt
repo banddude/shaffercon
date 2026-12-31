@@ -5,18 +5,29 @@
 Primary site: https://shaffercon.com
 Phone: (323) 642-8509
 Email: hello@shaffercon.com
-Office: 325 N Larchmont Blvd #202, Los Angeles, CA 90004
-License: California CSLB #994593
+Office: 325 N. Larchmont Blvd. #202, Los Angeles, CA 90004
+License: California CSLB #994593 (Class A General Engineering, Class B General Building, Class C-10 Electrical)
+DIR Registration: California DIR #1000065014
 Owner: Mike Shaffer
 Source: generated from the current Shaffer Construction database and industry insight files
 
+## Verified Credentials & Official Profiles
+
+* California CSLB License #994593 (Class A, B & C-10): https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593
+* California DIR Public Works Registration: #1000065014
+* Better Business Bureau (BBB A+ Rating): https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071
+* BuildZoom (Top 2% of California licensed contractors): https://www.buildzoom.com/contractor/shaffer-construction-inc-ca
+* Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public
+* Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/
+* Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles
+
 ## Services and experience
 
-* Licensed electrician and electrical contractor in Los Angeles.
-* Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.
-* Residential Level 2 EV charger installation, including panel checks, permits, load calculations, and charger installation.
-* Commercial EV charger installation for fleets, multifamily properties, retail sites, hospitality, offices, and California multi-site operators.
-* Panel replacement, electrical service upgrades and partial or whole-house rewiring.
+* Licensed electrician and electrical contractor in Los Angeles and across Southern & Central California.
+* 30-day NEC 220.87 electrical load studies for EV chargers, panel upgrades, machinery, warehouses and tenant improvements across Los Angeles, Orange County, Inland Empire (San Bernardino & Riverside), San Diego, Ventura County, Palm Springs, Santa Barbara and Bakersfield.
+* Zinsco / GTE Sylvania and Federal Pacific Electric (FPE Stab-Lok) hazardous electrical panel replacement in Los Angeles with LADBS permits, LADWP/SCE coordination and California insurance non-renewal clearance documentation.
+* Residential and commercial EV charger installation (Tesla, ChargePoint, BTC Power, Autel, plus EVgo and Volta site work), including panel checks, permits and load studies.
+* Panel replacement, 200A/400A electrical service upgrades and partial or whole-house rewiring.
 * Electrical reconstruction in Altadena after the Eaton Fire and in Pacific Palisades after the Palisades Fire.
 * Electrical estimating, quantity takeoffs, contractor CAD shop drawings, BIM coordination and record drawings.
 * Commercial LED retrofits with utility rebate support and energy savings planning.
@@ -29,13 +40,13 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Two anonymous electrical load study case studies](https://shaffercon.com/electrical-load-studies/case-studies/): Actual field measurements comparing peak demand over different windows and the impact of incomplete readings. Figures are normalized to protect client privacy.
 * [30-Day Electrical Load Study Planner](https://shaffercon.com/electrical-load-studies/30-day-planner/): Calculate recording dates in Pacific time and expected 15-minute readings per monitoring point. Prepare a field quote request. The planner does not determine available capacity.
 * [Electrical Load Monitoring for Engineers](https://shaffercon.com/electrical-load-studies/for-engineers/): Download a monitoring scope sheet, contact card, simulated report and 15-minute CSV example. Stamped engineering calculations are a separate scope.
-* [Electrical Load Studies in Orange County | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/orange-county/): Licensed C-10 30-day NEC 220.87 electrical load studies across Orange County (Irvine, Anaheim, Newport Beach, Costa Mesa, Santa Ana) for SCE and Anaheim Public Utilities.
+* [Electrical Load Studies in Orange County | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/orange-county/): Licensed C-10 30-day NEC 220.87 electrical load studies across Orange County (Irvine, Anaheim, Newport Beach, Costa Mesa, San Clemente) for SCE, APU & South OC SDG&E.
 * [Electrical Load Studies in Ventura County | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/ventura-county/): Licensed C-10 30-day NEC 220.87 electrical load studies across Ventura County (Thousand Oaks, Oxnard, Camarillo, Ventura, Simi Valley) for SCE commercial, EV and ADU permits.
-* [Electrical Load Studies in San Bernardino & Riverside | Inland Empire 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/inland-empire/): Licensed C-10 30-day NEC 220.87 electrical load studies in San Bernardino, Riverside, Ontario and Fontana for warehouses, EV fleets, SCE and Riverside Public Utilities.
+* [Electrical Load Studies in San Bernardino & Riverside | Inland Empire 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/inland-empire/): Licensed C-10 30-day NEC 220.87 load studies in San Bernardino, Riverside, Ontario & Fontana for SCAQMD EV fleets, SCE ESR, RPU, Colton, Moreno Valley & IID.
 * [Electrical Load Studies in San Diego | 30-Day NEC 220.87 Monitoring (SDG&E)](https://shaffercon.com/electrical-load-studies/san-diego/): Licensed C-10 30-day NEC 220.87 electrical load studies across San Diego County (San Diego, Carlsbad, La Jolla, Chula Vista, Sorrento Valley) for SDG&E commercial, biotech and EV projects.
 * [Electrical Load Studies in Palm Springs & Coachella Valley | 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/palm-springs/): Licensed C-10 30-day NEC 220.87 electrical load studies in Palm Springs, Palm Desert, Rancho Mirage and Indio for SCE and Imperial Irrigation District (IID) properties.
-* [Electrical Load Studies in Santa Barbara | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/santa-barbara/): Licensed C-10 30-day NEC 220.87 electrical load studies across Santa Barbara, Goleta, Montecito and Carpinteria for SCE commercial, hospitality, estate and EV projects.
-* [Electrical Load Studies in Bakersfield & Kern County | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/bakersfield/): Licensed C-10 30-day NEC 220.87 electrical load studies in Bakersfield and Kern County for PG&E industrial facilities, cold storage, agriculture, EV fleets and commercial TIs.
+* [Electrical Load Studies in Santa Barbara | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/santa-barbara/): Licensed C-10 30-day NEC 220.87 load studies in Santa Barbara, Goleta, Montecito & Carpinteria for SCE, City of SB load worksheets, SB County Accela & ADU/EV permits.
+* [Electrical Load Studies in Bakersfield & Kern County | PG&E & Eastern Kern SCE](https://shaffercon.com/electrical-load-studies/bakersfield/): Licensed C-10 30-day NEC 220.87 load studies in Bakersfield & Kern County for PG&E & Eastern Kern SCE—ag processing, cold storage, oilfield VFD & motor logging.
 * [Electrical Load Studies in Temecula & Murrieta | 30-Day NEC 220.87 Monitoring](https://shaffercon.com/electrical-load-studies/temecula-murrieta/): Licensed C-10 30-day NEC 220.87 electrical load studies in Temecula, Murrieta, Menifee and Lake Elsinore for SCE wineries, medical clinics, commercial TIs and EV charging.
 * [Electrical Load Studies in Lancaster, Palmdale & Victorville | 30-Day Monitoring](https://shaffercon.com/electrical-load-studies/high-desert/): Licensed C-10 30-day NEC 220.87 electrical load studies across Lancaster, Palmdale, Victorville, Hesperia and Apple Valley for SCE aerospace, warehouses and EV fleets.
 * [Electrical Load Studies in San Luis Obispo & Paso Robles | 30-Day Monitoring (PG&E)](https://shaffercon.com/electrical-load-studies/san-luis-obispo/): Licensed C-10 30-day NEC 220.87 electrical load studies across San Luis Obispo, Paso Robles, Arroyo Grande and Pismo Beach for PG&E wineries, hotels and commercial TIs.
@@ -53,11 +64,13 @@ Source: generated from the current Shaffer Construction database and industry in
 * [LED Retrofit Services](https://shaffercon.com/led-retrofit-services/): Shaffer Construction is a licensed lighting retrofit electrician serving Los Angeles and California businesses. We handle LED retrofits, Title 24 compliance, and utility rebates.
 * [Statewide Facilities Maintenance Electrical Services](https://shaffercon.com/statewide-facilities-maintenance/): Multi-site electrical maintenance across California for retail, warehouse, commercial, and facility portfolios. Emergency and scheduled service.
 * [Commercial electrician in Los Angeles](https://shaffercon.com/commercial-service/): Los Angeles commercial electrician for tenant improvements, industrial equipment, load studies, panel upgrades and repairs. Request a project quote.
-* [Electrical panel upgrades in Los Angeles](https://shaffercon.com/electrical-services/panel-upgrades/): Compare panel replacement, a subpanel and a service upgrade. Get a Los Angeles estimate for meter work, permits, utility coordination and finish repairs.
+* [Electrical panel upgrades in Los Angeles](https://shaffercon.com/electrical-services/panel-upgrades/): Compare 200A service upgrades and Zinsco or Federal Pacific (Stab-Lok) panel replacements in Los Angeles. Permits, LADWP/SCE coordination & insurance clearance.
 * [House rewiring in Los Angeles](https://shaffercon.com/house-rewiring/): Plan partial or whole-house rewiring in Los Angeles. Compare room-by-room scope, access, work in occupied homes, plaster repair and panel work with Shaffer.
 * [Electrical estimating services in Los Angeles](https://shaffercon.com/precon/electrical-estimating/): Request a bid estimate for tenant improvements, EV infrastructure or reconstruction. Separate quantities, labor, supplier quotes, alternates and scope gaps.
 * [Electrical takeoff services in Los Angeles](https://shaffercon.com/precon/electrical-takeoffs/): Get an electrical quantity takeoff by sheet, system or floor. Check fixture and device counts, feeder lengths, markups and addendum changes before bid day.
 * [Electrical CAD drafting in Los Angeles](https://shaffercon.com/precon/electrical-drafting/): Request electrical shop drawings, redline updates, as-built drafting or BIM coordination. Define CAD backgrounds, sheet format and revisions with Shaffer.
+* [Zinsco & GTE Sylvania Panel Replacement in Los Angeles](https://shaffercon.com/electrical-services/zinsco-panel-replacement-los-angeles/): Licensed C-10 Zinsco and GTE Sylvania electrical panel replacement in Los Angeles with LADBS permits, LADWP/SCE coordination and California insurance non-renewal clearance documentation.
+* [Federal Pacific (FPE Stab-Lok) Panel Replacement in Los Angeles](https://shaffercon.com/electrical-services/federal-pacific-panel-replacement-los-angeles/): Licensed C-10 Federal Pacific Electric (FPE Stab-Lok) panel replacement in Los Angeles with 200A UL-listed panels, LADBS permits, LADWP/SCE coordination and California insurance non-renewal proof of replacement.
 * [Altadena electrician and Eaton Fire rebuilds](https://shaffercon.com/service-areas/altadena/): Reconstruction estimates, temporary power, SCE coordination and house wiring in Altadena.
 * [Pacific Palisades electrician and fire rebuilds](https://shaffercon.com/service-areas/pacific-palisades/): City rebuild resources, LADWP service planning, construction power, estimating and electrical reconstruction.
 * [Free electrical tools](https://shaffercon.com/tools/): Compare panel quotes, prepare a utility load letter and download EV charging plans. No sign-in required.
@@ -92,6 +105,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 * [LADWP vs. SCE vs. SDG&E: 2026 California 30-Day NEC 220.87 Electrical Load Study Submittal Guide](https://shaffercon.com/industry-insights/ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide/): 2026 California submittal guide for 30-day NEC 220.87 electrical load studies across LADWP/LADBS, SCE, SDG&E, PG&E and municipal utilities using PEL 103 metering.
 * [California Zinsco, Federal Pacific (FPE) & Challenger Panel Insurance Non-Renewal Guide (2026)](https://shaffercon.com/industry-insights/california-zinsco-federal-pacific-panel-insurance-non-renewal-guide/): Received a 30–60 day California insurance non-renewal notice for a Zinsco, Federal Pacific (FPE Stab-Lok), Challenger or Pushmatic panel? Identification, escrow and permit guide.
+* [Federal Pacific & Zinsco Panel Fire Risks](https://shaffercon.com/industry-insights/federal-pacific-zinsco-panels-replacement-los-angeles/): Federal Pacific or Zinsco panel in LA? Learn fire risks, insurance concerns, replacement costs, permits, and when to schedule a panel inspection.
 * [How 30-Day NEC 220.87 Field Metering Avoids $100K+ Commercial Switchgear Upgrades in Southern California](https://shaffercon.com/industry-insights/how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california/): Anonymized engineering comparison of NEC 220.40 nameplate paper math vs. 30-day PEL 103 field metering across California EV fleet, restaurant and medical suites.
 * [2026 State of Los Angeles Electrical Infrastructure Report](https://shaffercon.com/industry-insights/2026-la-electrical-infrastructure-report/): 2026 LA data on FAIR Plan insurance panel drops, FPE & Zinsco hazards, LADWP & SCE upgrade wait times, wildfire rebuilds, and NEC 220.87 load study savings.
 * [Electrical Load Study Cost in Los Angeles](https://shaffercon.com/industry-insights/electrical-load-study-cost-los-angeles/): Compare 30-day load study quotes in Los Angeles. See how monitoring points, site access, duration, data files and engineering requirements affect the price.

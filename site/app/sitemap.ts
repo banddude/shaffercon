@@ -64,10 +64,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const studyRevision = '2026-12-20';
   // These three pages gained photos and prices from finished jobs.
   const jobsRevision = '2026-12-27';
+  const latestRevision = '2026-12-31';
   const revision = (path: string) =>
-    [STUDY_URL, `/${trades.panel.slug}/`, '/residential-ev-charger/'].includes(path) ? jobsRevision : studyRevision;
+    path === `/${trades.panel.slug}/`
+      ? latestRevision
+      : [STUDY_URL, '/residential-ev-charger/'].includes(path)
+        ? jobsRevision
+        : studyRevision;
   sitemap.push(
     ...Object.values(trades).map(({slug}) => ({url: baseUrl+'/'+slug+'/', lastModified:revision('/'+slug+'/'), changeFrequency:'monthly' as const, priority:0.9})),
+    { url: `${baseUrl}/electrical-services/zinsco-panel-replacement-los-angeles/`, lastModified: latestRevision, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/federal-pacific-panel-replacement-los-angeles/`, lastModified: latestRevision, changeFrequency: 'monthly', priority: 0.9 },
     ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
       url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
     })),

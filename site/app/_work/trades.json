@@ -2,23 +2,23 @@
   "panel": {
     "slug":"electrical-services/panel-upgrades",
     "label":"Panel upgrades",
-    "title":"Electrical Panel Upgrades in Los Angeles | Shaffer",
+    "title":"Electrical Panel Upgrades in Los Angeles | Zinsco, FPE & 200A",
     "heading":"Electrical panel upgrades in Los Angeles",
-    "description":"Compare panel replacement, a subpanel and a service upgrade. Get a Los Angeles estimate for meter work, permits, utility coordination and finish repairs.",
-    "intro":"A full panel tells you how many breaker spaces are in use. It can’t tell you how much power your home needs. We check both before pricing a replacement or a larger service.",
+    "description":"Compare 200A service upgrades and Zinsco or Federal Pacific (Stab-Lok) panel replacements in Los Angeles. Permits, LADWP/SCE coordination & insurance clearance.",
+    "intro":"A full panel tells you how many breaker spaces are in use—not whether your service can safely handle new loads or pass a California homeowners insurance inspection. We replace obsolete Zinsco and Federal Pacific (Stab-Lok) panels and upgrade undersized services across Los Angeles with full LADBS, LADWP and SCE coordination.",
     "quote":"panel_upgrades",
-    "question":"Do I need a 200 amp service?",
-    "answer":"Start with what you want to run. An EV charger, heat pump, kitchen remodel or second dwelling can change the calculation. We review the existing equipment, the proposed loads and the route from the utility before recommending a size.",
+    "question":"Do I need a 200 amp upgrade or a hazardous panel replacement?",
+    "answer":"Start with the existing brand and what you want to run. If your home has a Zinsco, GTE Sylvania or Federal Pacific Electric (FPE Stab-Lok) panel—or you received a California homeowners insurance non-renewal notice—full replacement with a modern UL-listed 200A panel is the safe, compliant path. For modern panels adding an EV charger, heat pump or ADU, we verify existing load and utility clearance before recommending a size.",
     "steps":[
-      ["Keep the existing service","If available power is adequate, ask whether a listed breaker arrangement, a subpanel or a change to the charging plan solves the problem. More breaker spaces alone won’t increase the service rating."],
-      ["Replace the panel","Equipment condition or missing compatible parts can drive a replacement even when the load stays the same. Have the estimate identify the equipment being replaced, retained circuits and any corrections."],
-      ["Increase service capacity","For a larger service, confirm the utility’s meter location and overhead or underground route. Separate the contractor’s work from utility work, trenching, wall repairs and final inspection."]
+      ["Replace Zinsco & FPE Stab-Lok","California insurers routinely issue non-renewal or fix-it notices for Zinsco aluminum-busbar panels and Federal Pacific Stab-Lok breakers. We replace the full panel, install NEC 250 grounding and NEC 230.67 surge protection, and close out final city inspection for your underwriter."],
+      ["Upgrade to 200A or 400A service","For a larger service, we confirm LADWP or SCE meter location, 3-foot gas-meter clearances and overhead or underground routes—separating contractor scope from utility spot fees, trenching and stucco repairs."],
+      ["Keep a modern service when capacity fits","If you already have a safe UL-listed panel with adequate capacity, ask whether a load calculation, a subpanel or EV load management solves the problem without unnecessary meter relocation."]
     ],
     "example":"Two quotes say “200 amp panel.”",
-    "detail":"One replaces the equipment in place. The other moves the meter to a different wall and includes underground conduit. Ask for the service rating after the work, meter location, trench length and who restores the stucco. Those four answers make the two prices easier to compare.",
+    "detail":"One replaces a Zinsco or Federal Pacific (Stab-Lok) panel in place for insurance non-renewal clearance. The other relocates the meter to clear an LADWP or SCE gas-meter separation rule and includes underground conduit. Ask for the final service rating, meter location, trench length, permit sign-off documentation and who restores the stucco so you can compare quotes apples to apples.",
     "tool":["/tools/los-angeles-electrical-cost-report/","Compare two panel quotes"],
-    "request":"Tell us what you’re adding, your city and your utility if known. An existing exterior photo of the closed equipment can help. Leave covers in place.",
-    "links":[["/tools/hazardous-panel-checker/","Check Zinsco, FPE & hazardous panels"],["/tools/panel-upgrade-checker/","Panel planning checklist"],["/tools/compare-ev-charger-quotes/","EV load management vs. a panel upgrade"],["/tools/ladwp-panel-finder/","Look up LADWP meter equipment"],["/residential-ev-charger/","Home charger installation"],["/house-rewiring/","House rewiring"],["/electrical-load-studies/","When to measure demand"]]
+    "request":"Tell us your city, utility, whether you have a California insurance non-renewal or escrow deadline, and what loads you’re adding. An exterior photo of the closed panel door and interior breaker label helps—leave the metal deadfront cover screwed on.",
+    "links":[["/electrical-services/zinsco-panel-replacement-los-angeles/","Zinsco & GTE Sylvania panel replacement"],["/electrical-services/federal-pacific-panel-replacement-los-angeles/","Federal Pacific (FPE Stab-Lok) replacement"],["/tools/hazardous-panel-checker/","Check Zinsco, FPE & insurance non-renewal risk"],["/industry-insights/california-zinsco-federal-pacific-panel-insurance-non-renewal-guide/","California insurance non-renewal panel guide"],["/tools/panel-upgrade-checker/","Panel planning checklist"],["/tools/ladwp-panel-finder/","Look up LADWP meter equipment"],["/realtors/","Escrow & realtor panel quotes"],["/residential-ev-charger/","Home charger installation"],["/house-rewiring/","House rewiring"],["/electrical-load-studies/","When to measure demand"]]
   },
   "rewire": {
     "slug":"house-rewiring",

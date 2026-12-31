@@ -12,10 +12,35 @@ import regions from "../regions.json";
 import verticals from "../verticals.json";
 import styles from "../Study.module.css";
 
-const allPages = [...regions, ...verticals];
+interface RegionPageData {
+  slug: string;
+  regionName: string;
+  shortName: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  h1: string;
+  intro: string;
+  answerCapsule?: string;
+  utilities: string;
+  cities: string;
+  utilityNote: string;
+  ahjHeading?: string;
+  ahjIntro?: string;
+  matrixHeaders?: string[];
+  matrixRows?: string[][];
+  localNotes?: Array<{ title: string; text: string }>;
+  sectors: Array<{ title: string; text: string }>;
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+const allPages: RegionPageData[] = [...regions, ...verticals];
 type Props = { params: Promise<{ region: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => allPages.map(({ slug }) => ({ region: slug }));
+
+const articleFor = (label: string) => (/^[aeiou]/i.test(label.trim()) ? "an" : "a");
+const SUBMITTAL_GUIDE_URL = "/industry-insights/ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide/";
 
 const icons = [Building2, Factory, Landmark, House];
 const steps = [
@@ -60,6 +85,9 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
   const isVertical = verticals.some((item) => item.slug === r.slug);
   const otherRegions = regions.filter((item) => item.slug !== r.slug).slice(0, 7);
   const otherVerticals = verticals.filter((item) => item.slug !== r.slug);
+  const capsuleText =
+    r.answerCapsule ||
+    `Under NEC/CEC 220.87, a compliant 30-day electrical load study in ${r.regionName} verifies existing service capacity using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) installs calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF reports formatted for ${r.utilities} and local AHJ plan check.`;
 
   return (
     <main className="sc-light">
@@ -81,6 +109,10 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
           <div>
             <p className="sc-eyebrow">{r.eyebrow}</p>
             <h1 className="sc-display">{r.h1}</h1>
+            <aside className={styles.capsule} aria-label="NEC 220.87 quick answer">
+              <p className={styles.capsuleLabel}>NEC 220.87 Quick Reference</p>
+              <p>{capsuleText}</p>
+            </aside>
             <p className="sc-intro">{r.intro}</p>
             <StudyActions />
             <Link prefetch={false} href={ENGINEER_URL} className={`sc-link ${styles.engineerLink}`}>
@@ -98,11 +130,11 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
 
       <nav aria-label={`${r.shortName} load study resources`} className={styles.jump}>
         <div className="sc-shell">
-          <Link prefetch={false} href="/tools/load-study-checker/">Do I need a study? <ArrowUpRight size={16} /></Link>
+          <Link prefetch={false} href="/tools/nec-220-87-checker/">NEC 220.87 checker <ArrowUpRight size={16} /></Link>
+          <Link prefetch={false} href={SUBMITTAL_GUIDE_URL}>Utility submittal guide <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href="/tools/interval-data-analyzer/">Test a meter CSV</Link>
           <Link prefetch={false} href={STUDY_URL}>Los Angeles hub</Link>
-          <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
           <Link prefetch={false} href="#questions">Common questions</Link>
         </div>
       </nav>
@@ -114,8 +146,8 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
             <p>{r.utilityNote}</p>
             <p><strong>Cities served:</strong> {r.cities}.</p>
           </div>
-          <Link className="sc-link" prefetch={false} href="/tools/load-study-checker/">
-            Check existing records <ArrowRight size={18} />
+          <Link className="sc-link" prefetch={false} href="/tools/nec-220-87-checker/">
+            Check NEC 220.87 headroom <ArrowRight size={18} />
           </Link>
         </aside>
         <p className="sc-eyebrow">Where we monitor in {r.shortName}</p>
@@ -134,6 +166,54 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
         </div>
       </section>
 
+      {r.ahjHeading && (
+        <section className="sc-section sc-shell" id="local-submittals">
+          <p className="sc-eyebrow">Local utility &amp; AHJ submittals</p>
+          <h2 className="sc-heading">{r.ahjHeading}</h2>
+          {r.ahjIntro && <p className="sc-intro">{r.ahjIntro}</p>}
+          {r.matrixHeaders && r.matrixRows && (
+            <div className={styles.matrixWrap} role="region" aria-label={`${r.shortName} utility and permitting matrix`} tabIndex={0}>
+              <table className={styles.matrix}>
+                <thead>
+                  <tr>
+                    {r.matrixHeaders.map((header) => (
+                      <th key={header} scope="col">{header}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.matrixRows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((cell, idx) => (
+                        <td key={idx}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {r.localNotes && r.localNotes.length > 0 && (
+            <div className={styles.localNotes}>
+              {r.localNotes.map((note) => (
+                <article key={note.title}>
+                  <h3>{note.title}</h3>
+                  <p>{note.text}</p>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="sc-actions">
+            <Link prefetch={false} href="/tools/nec-220-87-checker/" className="sc-button">
+              Run NEC 220.87 eligibility check <ArrowRight size={17} />
+            </Link>
+            <Link prefetch={false} href={SUBMITTAL_GUIDE_URL} className="sc-link">
+              Read the California utility submittal guide <ArrowUpRight size={17} />
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section className={`sc-section ${styles.process}`}>
         <div className={`sc-shell ${styles.split}`}>
           <div>
@@ -142,9 +222,14 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
             <p className="sc-intro">
               Because a 30-day field study only requires two site visits—day-one logger clamp and day-thirty removal—we mobilize cleanly across {r.regionName} for commercial, industrial, HOA and residential electrical capacity verification.
             </p>
-            <Link href="/electrical-load-studies/case-studies/" className="sc-link" prefetch={false}>
-              See real anonymized load study findings <ArrowRight size={17} />
-            </Link>
+            <div className="sc-actions">
+              <Link href="/tools/nec-220-87-checker/" className="sc-link" prefetch={false}>
+                Check NEC 220.87 formula &amp; utility checklist <ArrowRight size={17} />
+              </Link>
+              <Link href="/electrical-load-studies/case-studies/" className="sc-link" prefetch={false}>
+                See real anonymized load study findings <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
           <ol className={styles.steps}>
             {steps.map(([heading, text], index) => (
@@ -180,13 +265,20 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
       <section className={`sc-section ${styles.process}`}>
         <div className={`sc-shell ${styles.split}`}>
           <div>
-            <h2 className="sc-heading">Book a {r.shortName} load study</h2>
+            <h2 className="sc-heading">Book {articleFor(r.shortName)} {r.shortName} load study</h2>
             <p className="sc-intro">
               Send the site address, panel count and deadline. We confirm mobilization dates, 15-minute CSV format and fixed pricing upfront.
             </p>
             <StudyActions />
           </div>
           <div className={styles.guides}>
+            <h3>NEC 220.87 tools &amp; submittal guides</h3>
+            <Link href="/tools/nec-220-87-checker/" prefetch={false}>
+              NEC 220.87 load study eligibility checker <ArrowUpRight size={17} />
+            </Link>
+            <Link href={SUBMITTAL_GUIDE_URL} prefetch={false}>
+              LADWP, SCE &amp; SDG&amp;E 30-day submittal guide <ArrowUpRight size={17} />
+            </Link>
             <h3>{isVertical ? "Load studies by California region" : "Other California load study regions"}</h3>
             <Link href={STUDY_URL} prefetch={false}>
               Los Angeles County load studies <ArrowUpRight size={17} />

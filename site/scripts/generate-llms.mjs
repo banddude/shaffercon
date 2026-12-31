@@ -127,6 +127,8 @@ landingPages.splice(1, 0, {
 const work = JSON.parse(fs.readFileSync(path.join(siteDir, "app/_work/trades.json"), "utf8"));
 landingPages.push(
   ...Object.values(work).map(t => ({slug:t.slug,page_title:t.heading,meta_description:t.description})),
+  {slug:"electrical-services/zinsco-panel-replacement-los-angeles",page_title:"Zinsco & GTE Sylvania Panel Replacement in Los Angeles",meta_description:"Licensed C-10 Zinsco and GTE Sylvania electrical panel replacement in Los Angeles with LADBS permits, LADWP/SCE coordination and California insurance non-renewal clearance documentation."},
+  {slug:"electrical-services/federal-pacific-panel-replacement-los-angeles",page_title:"Federal Pacific (FPE Stab-Lok) Panel Replacement in Los Angeles",meta_description:"Licensed C-10 Federal Pacific Electric (FPE Stab-Lok) panel replacement in Los Angeles with 200A UL-listed panels, LADBS permits, LADWP/SCE coordination and California insurance non-renewal proof of replacement."},
   {slug:"service-areas/altadena",page_title:"Altadena electrician and Eaton Fire rebuilds",meta_description:"Reconstruction estimates, temporary power, SCE coordination and house wiring in Altadena."},
   {slug:"service-areas/pacific-palisades",page_title:"Pacific Palisades electrician and fire rebuilds",meta_description:"City rebuild resources, LADWP service planning, construction power, estimating and electrical reconstruction."}
 );
@@ -177,6 +179,7 @@ const blogPostCount = posts.length;
 const priorityPosts = [
   "ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide",
   "california-zinsco-federal-pacific-panel-insurance-non-renewal-guide",
+  "federal-pacific-zinsco-panels-replacement-los-angeles",
   "how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california",
   "2026-la-electrical-infrastructure-report",
   "electrical-load-study-cost-los-angeles",
@@ -200,18 +203,29 @@ const llmsTxt = `# Shaffer Construction, Inc.
 Primary site: ${baseUrl}
 Phone: (323) 642-8509
 Email: hello@shaffercon.com
-Office: 325 N Larchmont Blvd #202, Los Angeles, CA 90004
-License: California CSLB #994593
+Office: 325 N. Larchmont Blvd. #202, Los Angeles, CA 90004
+License: California CSLB #994593 (Class A General Engineering, Class B General Building, Class C-10 Electrical)
+DIR Registration: California DIR #1000065014
 Owner: Mike Shaffer
 Source: generated from the current Shaffer Construction database and industry insight files
 
+## Verified Credentials & Official Profiles
+
+* California CSLB License #994593 (Class A, B & C-10): https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593
+* California DIR Public Works Registration: #1000065014
+* Better Business Bureau (BBB A+ Rating): https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071
+* BuildZoom (Top 2% of California licensed contractors): https://www.buildzoom.com/contractor/shaffer-construction-inc-ca
+* Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public
+* Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/
+* Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles
+
 ## Services and experience
 
-* Licensed electrician and electrical contractor in Los Angeles.
-* Electrical load studies in Los Angeles for EV chargers, panel upgrades, machinery and tenant improvements.
-* Residential Level 2 EV charger installation, including panel checks, permits, load calculations, and charger installation.
-* Commercial EV charger installation for fleets, multifamily properties, retail sites, hospitality, offices, and California multi-site operators.
-* Panel replacement, electrical service upgrades and partial or whole-house rewiring.
+* Licensed electrician and electrical contractor in Los Angeles and across Southern & Central California.
+* 30-day NEC 220.87 electrical load studies for EV chargers, panel upgrades, machinery, warehouses and tenant improvements across Los Angeles, Orange County, Inland Empire (San Bernardino & Riverside), San Diego, Ventura County, Palm Springs, Santa Barbara and Bakersfield.
+* Zinsco / GTE Sylvania and Federal Pacific Electric (FPE Stab-Lok) hazardous electrical panel replacement in Los Angeles with LADBS permits, LADWP/SCE coordination and California insurance non-renewal clearance documentation.
+* Residential and commercial EV charger installation (Tesla, ChargePoint, BTC Power, Autel, plus EVgo and Volta site work), including panel checks, permits and load studies.
+* Panel replacement, 200A/400A electrical service upgrades and partial or whole-house rewiring.
 * Electrical reconstruction in Altadena after the Eaton Fire and in Pacific Palisades after the Palisades Fire.
 * Electrical estimating, quantity takeoffs, contractor CAD shop drawings, BIM coordination and record drawings.
 * Commercial LED retrofits with utility rebate support and energy savings planning.
@@ -289,14 +303,25 @@ const fullSections = [
   `Primary site: ${baseUrl}`,
   `Phone: (323) 642-8509`,
   `Email: hello@shaffercon.com`,
-  `Office: 325 N Larchmont Blvd #202, Los Angeles, CA 90004`,
-  `License: California CSLB #994593`,
+  `Office: 325 N. Larchmont Blvd. #202, Los Angeles, CA 90004`,
+  `License: California CSLB #994593 (Class A General Engineering, Class B General Building, Class C-10 Electrical)`,
+  `DIR Registration: California DIR #1000065014`,
   `Owner: Mike Shaffer`,
   `Source: generated from the current Shaffer Construction database and industry insight files`,
   ``,
+  `## Verified Credentials & Official Profiles`,
+  ``,
+  `* California CSLB License #994593 (Class A, B & C-10): https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593`,
+  `* California DIR Public Works Registration: #1000065014`,
+  `* Better Business Bureau (BBB A+ Rating): https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071`,
+  `* BuildZoom (Top 2% of California licensed contractors): https://www.buildzoom.com/contractor/shaffer-construction-inc-ca`,
+  `* Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public`,
+  `* Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/`,
+  `* Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles`,
+  ``,
   `## Entity Summary`,
   ``,
-  `Shaffer Construction, Inc. is a Los Angeles electrical and general contractor specializing in EV charger installation, electrical load studies, panel upgrades, commercial electrical service, residential electrical service, LED retrofits, house rewiring, post-fire reconstruction, electrical estimating, takeoffs, drafting and statewide California facilities maintenance. The company is owner operated by Mike Shaffer and holds C-10 Electrical, A General Engineering, and B General Building classifications under California CSLB License #994593.`,
+  `Shaffer Construction, Inc. is a Los Angeles electrical and general contractor specializing in 30-day NEC 220.87 electrical load studies across Southern and Central California, Zinsco and Federal Pacific (FPE Stab-Lok) panel replacements, 200A/400A panel upgrades, EV charger installation (Tesla, ChargePoint, BTC Power, Autel, plus EVgo and Volta site work), commercial and residential electrical service, LED retrofits, house rewiring, post-fire reconstruction, electrical estimating, takeoffs, drafting and statewide California facilities maintenance. The company is owner operated by Mike Shaffer and holds C-10 Electrical, A General Engineering, and B General Building classifications under California CSLB License #994593 and DIR Registration #1000065014.`,
   ``,
   `## Primary Pages`,
   ``,

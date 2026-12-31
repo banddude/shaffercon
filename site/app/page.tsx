@@ -27,16 +27,32 @@ const shortcuts = [
   { title: "Residential electrical", Icon: House, href: "#residential" },
 ];
 
+const loadStudyRegions = [
+  { label: "Los Angeles", href: "/electrical-load-studies/" },
+  { label: "Orange County", href: "/electrical-load-studies/orange-county/" },
+  { label: "Inland Empire", href: "/electrical-load-studies/inland-empire/" },
+  { label: "San Diego", href: "/electrical-load-studies/san-diego/" },
+  { label: "Ventura County", href: "/electrical-load-studies/ventura-county/" },
+  { label: "Palm Springs", href: "/electrical-load-studies/palm-springs/" },
+  { label: "Santa Barbara", href: "/electrical-load-studies/santa-barbara/" },
+  { label: "Bakersfield", href: "/electrical-load-studies/bakersfield/" },
+];
+
 const planning = [
+  {
+    question: "Will your existing service pass NEC 220.87?",
+    answer: "Check whether a 30-day load study or 12-month utility demand history can prove headroom before paying for a switchgear upgrade in LADWP, SCE, SDG&E or PG&E territory.",
+    label: "Check NEC 220.87 eligibility", href: "/tools/nec-220-87-checker/",
+  },
+  {
+    question: "Is a Zinsco or Federal Pacific panel blocking insurance?",
+    answer: "Identify high-risk Zinsco, GTE Sylvania and FPE Stab-Lok panels safely without removing the cover, and download a California underwriting and escrow checklist.",
+    label: "Check hazardous panel risk", href: "/tools/hazardous-panel-checker/",
+  },
   {
     question: "Can I use a power bill for a load study?",
     answer: "A monthly kWh total shows energy use. Look for peak demand in kW or a download of readings with dates and times. Check which meter covers the equipment you want to add.",
     label: "Check my utility records", href: "/tools/load-study-checker/",
-  },
-  {
-    question: "How much will it cost to charge at home?",
-    answer: "A car that uses 30 kWh per 100 miles needs about 9 kWh for a 30-mile commute. Multiply that by your electricity rate during charging hours to price the trip.",
-    label: "Compare charging with gas", href: "/tools/ev-charging-cost-calculator/",
   },
   {
     question: "Why are my panel upgrade quotes so different?",
@@ -76,9 +92,10 @@ const services = [
     text: "Get help with a panel replacement, a dedicated circuit or a rebuild. Our Los Angeles team coordinates the electrical work and permits.",
     links: [
       ["/electrical-services/panel-upgrades/", "Panel & service upgrades"],
+      ["/electrical-services/zinsco-panel-replacement-los-angeles/", "Zinsco panel replacement"],
+      ["/electrical-services/federal-pacific-panel-replacement-los-angeles/", "Federal Pacific (Stab-Lok) replacement"],
       ["/house-rewiring/", "House rewiring"],
-      ["/industry-insights/complete-guide-electrical-panel-upgrades-los-angeles/", "Panel upgrade guide"],
-      ["/tools/panel-upgrade-checker/", "Check your panel"],
+      ["/tools/hazardous-panel-checker/", "Hazardous panel & insurance checker"],
       ["/service-areas/", "Find your neighborhood"],
       ["/contact-us/", "Request a home estimate"],
     ],
@@ -132,6 +149,12 @@ export default function Home() {
             <Link className="sc-link mt-4" prefetch={false} href="/electrical-load-studies/case-studies/">Compare two real load studies <ArrowUpRight size={17}/></Link>
           </div>
         </div>
+        <nav className={`sc-shell ${styles.regionBar}`} aria-label="California electrical load study regions">
+          <span>30-day load studies across California:</span>
+          {loadStudyRegions.map(({ label, href }) => (
+            <Link key={href} href={href} prefetch={false}>{label}</Link>
+          ))}
+        </nav>
       </section>
 
       <section id="planning" className={`sc-shell sc-section ${styles.planning}`}>
