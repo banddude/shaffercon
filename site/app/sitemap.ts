@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import trades from './_work/trades.json';
 import tools from './tools/catalog.json';
 import regions from './electrical-load-studies/regions.json';
+import verticals from './electrical-load-studies/verticals.json';
 import { hub, published, url } from './tools/catalog';
 import { PLANNER_URL, ENGINEER_URL, STUDY_URL } from '@/app/config';
 import { getDb } from '@/lib/db';
@@ -72,8 +73,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${baseUrl}/industry-insights/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/realtors/`, changeFrequency: 'monthly', priority: 0.7 },
-    ...[STUDY_URL, ENGINEER_URL, PLANNER_URL, '/electrical-load-studies/case-studies/', ...regions.map(r => `${STUDY_URL}${r.slug}/`)].map(path => ({
-      url: baseUrl + path, lastModified: path.startsWith(STUDY_URL) && regions.some(r => `${STUDY_URL}${r.slug}/` === path) ? '2026-12-31' : revision(path), changeFrequency: 'monthly' as const, priority: 0.9,
+    ...[STUDY_URL, ENGINEER_URL, PLANNER_URL, '/electrical-load-studies/case-studies/', ...regions.map(r => `${STUDY_URL}${r.slug}/`), ...verticals.map(v => `${STUDY_URL}${v.slug}/`)].map(path => ({
+      url: baseUrl + path, lastModified: path.startsWith(STUDY_URL) && (regions.some(r => `${STUDY_URL}${r.slug}/` === path) || verticals.some(v => `${STUDY_URL}${v.slug}/` === path)) ? '2026-12-31' : revision(path), changeFrequency: 'monthly' as const, priority: 0.9,
     })),
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
   );

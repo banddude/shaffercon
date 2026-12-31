@@ -98,7 +98,10 @@ if (studyPage) {
   studyPage.page_title = "Electrical Load Studies in Los Angeles";
   studyPage.meta_description = "Service, feeder and panel monitoring for commercial buildings, industrial facilities, HOAs and homes. Ask about 30-day recording, PDF reports and timestamped CSV data.";
 }
-const studyRegions = JSON.parse(fs.readFileSync(path.join(siteDir, "app/electrical-load-studies/regions.json"), "utf8"));
+const studyRegions = [
+  ...JSON.parse(fs.readFileSync(path.join(siteDir, "app/electrical-load-studies/regions.json"), "utf8")),
+  ...JSON.parse(fs.readFileSync(path.join(siteDir, "app/electrical-load-studies/verticals.json"), "utf8")),
+];
 landingPages.splice(1, 0, {
   slug: "electrical-load-studies/case-studies",
   page_title: "Two anonymous electrical load study case studies",

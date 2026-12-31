@@ -9,11 +9,13 @@ import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSch
 import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
 import { EngineerBand, StudyActions } from "../StudyResources";
 import regions from "../regions.json";
+import verticals from "../verticals.json";
 import styles from "../Study.module.css";
 
+const allPages = [...regions, ...verticals];
 type Props = { params: Promise<{ region: string }> };
 export const dynamicParams = false;
-export const generateStaticParams = () => regions.map(({ slug }) => ({ region: slug }));
+export const generateStaticParams = () => allPages.map(({ slug }) => ({ region: slug }));
 
 const icons = [Building2, Factory, Landmark, House];
 const steps = [
@@ -24,7 +26,7 @@ const steps = [
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { region } = await params;
-  const r = regions.find((item) => item.slug === region);
+  const r = allPages.find((item) => item.slug === region);
   if (!r) notFound();
   const url = `https://shaffercon.com${STUDY_URL}${r.slug}/`;
   const images = [{
@@ -52,10 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RegionalLoadStudyPage({ params }: Props) {
   const { region } = await params;
-  const r = regions.find((item) => item.slug === region);
+  const r = allPages.find((item) => item.slug === region);
   if (!r) notFound();
   const url = `https://shaffercon.com${STUDY_URL}${r.slug}/`;
-  const otherRegions = regions.filter((item) => item.slug !== r.slug);
+  const isVertical = verticals.some((item) => item.slug === r.slug);
+  const otherRegions = regions.filter((item) => item.slug !== r.slug).slice(0, 7);
+  const otherVerticals = verticals.filter((item) => item.slug !== r.slug);
 
   return (
     <main className="sc-light">
@@ -183,13 +187,19 @@ export default async function RegionalLoadStudyPage({ params }: Props) {
             <StudyActions />
           </div>
           <div className={styles.guides}>
-            <h3>Other California load study regions</h3>
+            <h3>{isVertical ? "Load studies by California region" : "Other California load study regions"}</h3>
             <Link href={STUDY_URL} prefetch={false}>
               Los Angeles County load studies <ArrowUpRight size={17} />
             </Link>
             {otherRegions.map((item) => (
               <Link href={`${STUDY_URL}${item.slug}/`} prefetch={false} key={item.slug}>
                 {item.regionName} load studies <ArrowUpRight size={17} />
+              </Link>
+            ))}
+            <h3>Load studies by building type</h3>
+            {otherVerticals.map((item) => (
+              <Link href={`${STUDY_URL}${item.slug}/`} prefetch={false} key={item.slug}>
+                {item.regionName} <ArrowUpRight size={17} />
               </Link>
             ))}
           </div>

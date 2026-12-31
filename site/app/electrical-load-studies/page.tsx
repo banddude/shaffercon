@@ -9,6 +9,7 @@ import { ServiceLandingSchema } from "@/app/components/schemas/ServiceLandingSch
 import { ASSET_PATH, ENGINEER_URL, PLANNER_URL, STUDY_URL } from "@/app/config";
 import { EngineerBand, StudyActions } from "./StudyResources";
 import regions from "./regions.json";
+import verticals from "./verticals.json";
 import styles from "./Study.module.css";
 
 const title = "Electrical Load Studies in Los Angeles | 30-Day Monitoring";
@@ -227,6 +228,12 @@ export default function LoadStudies() {
             <Link href="/tools/electrical-load-letter-template/" prefetch={false}>Free load letter worksheet <ArrowUpRight size={17} /></Link>
             {guides.map(([slug, label]) => (
               <Link href={`/industry-insights/${slug}/`} prefetch={false} key={slug}>{label} <ArrowUpRight size={17} /></Link>
+            ))}
+            <h3>Load studies by building type</h3>
+            {verticals.map((v) => (
+              <Link href={`${STUDY_URL}${v.slug}/`} prefetch={false} key={v.slug}>
+                {v.regionName} <ArrowUpRight size={17} />
+              </Link>
             ))}
             <h3>Southern &amp; Central California coverage</h3>
             {regions.map((r) => (

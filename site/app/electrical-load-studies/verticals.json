@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "commercial-ev-fleets",
+    "regionName": "Commercial EV Fleets & Depots",
+    "shortName": "Commercial EV Fleets",
+    "title": "Commercial EV Fleet Electrical Load Studies in California | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for commercial EV truck fleets, delivery depots, Level 2 and DC fast charging across Southern & Central CA.",
+    "eyebrow": "Commercial EV Fleets & Depots · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for commercial EV fleets & depots",
+    "intro": "Before committing $100,000+ to a utility transformer or switchboard upgrade for fleet electrification, Shaffer Construction records 30-day 15-minute interval demand across your main switchboard so engineers can size Level 2, DCFC and NEC 625.42 load management accurately.",
+    "utilities": "LADWP, Southern California Edison (SCE), SDG&E, PG&E & SMUD",
+    "cities": "Los Angeles & Long Beach Ports, Vernon, Commerce, Ontario, Fontana, San Bernardino, Irvine, San Diego, Bakersfield, Fresno, Bay Area, Sacramento",
+    "utilityNote": "Fleet operators facing CARB Advanced Clean Fleets timelines and 9 to 24 month utility energization queues use NEC 220.87 30-day load studies to document real overnight off-peak headroom on existing commercial services—often unlocking dozens of managed fleet chargers immediately.",
+    "sectors": [
+      {"title": "Last-mile delivery depots", "text": "Profile overnight charging windows against daytime warehouse HVAC and dock loads to maximize port counts on existing switchgear."},
+      {"title": "Port & drayage yards", "text": "Measure 480V main switchboard peaks across Long Beach, San Pedro, Carson and Inland Empire heavy-duty truck yards."},
+      {"title": "Workplace & municipal fleets", "text": "Provide clean 15-minute CSV demand baselines for city, school-bus and corporate fleet charging design."},
+      {"title": "DCFC & load management", "text": "Simulate charger start times and NEC 625.42 EVEMS curtailment against actual 30-day building peaks."}
+    ],
+    "faqs": [
+      {"question": "How does a 30-day NEC 220.87 load study speed up commercial EV fleet deployment?", "answer": "Utility service and transformer upgrades frequently take 6 to 18+ months in California. A 30-day PEL 103 demand study often proves substantial overnight spare capacity on existing switchboards, letting engineers permit managed Level 2 or DCFC chargers without waiting on a utility upgrade."},
+      {"question": "Can you monitor multiple 480V switchboards simultaneously at a logistics depot?", "answer": "Yes. Our licensed C-10 technicians install calibrated Chauvin Arnoux PEL 103 loggers concurrently across main switchboards and distribution panels, delivering synchronized 15-minute interval CSVs."},
+      {"question": "Can we model different fleet charging schedules against the 30-day data?", "answer": "Yes. You receive raw timestamped 15-minute CSV data (2,880 readings per point) and can also test overnight vs. daytime start windows immediately inside our free browser-based Interval Data Analyzer."}
+    ]
+  },
+  {
+    "slug": "restaurants-commercial-kitchens",
+    "regionName": "Restaurants & Commercial Kitchens",
+    "shortName": "Restaurants & Kitchens",
+    "title": "Restaurant & Commercial Kitchen Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed C-10 30-day NEC 220.87 electrical load studies for Los Angeles and SoCal restaurants, Type 1 hood build-outs, electric cooking conversions and ghost kitchens.",
+    "eyebrow": "Restaurants & Commercial Kitchens · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for restaurants & commercial kitchens",
+    "intro": "Adding combi ovens, induction ranges, walk-in refrigeration or Type 1 hood make-up air to an existing retail suite? A 30-day NEC 220.87 load study proves real building capacity before a surprise $50,000–$250,000 switchgear upgrade stalls your opening date.",
+    "utilities": "LADWP, SCE, SDG&E, Glendale, Burbank, Pasadena & PG&E",
+    "cities": "Los Angeles, Beverly Hills, Santa Monica, West Hollywood, Pasadena, Silver Lake, Orange County, San Diego, Palm Springs, Santa Barbara",
+    "utilityNote": "Restaurant tenant improvements routinely hit LADBS and local plan-check comments requesting proof of existing service capacity. Measuring real 30-day peak demand across both the building main and tenant feeder gives MEP engineers the exact data needed to clear plan check fast.",
+    "sectors": [
+      {"title": "Pre-lease due diligence", "text": "Verify whether a second-generation restaurant space actually has spare panel amps before signing a commercial lease."},
+      {"title": "All-electric kitchen conversions", "text": "Measure existing demand before swapping gas fryers and ranges for commercial induction, combi ovens and heat-pump water heaters."},
+      {"title": "Commissary & ghost kitchens", "text": "Log concurrent multi-suite peaks across shared electrical rooms and main distribution switchboards."},
+      {"title": "Retail-to-restaurant TIs", "text": "Capture 30-day 15-minute CSV profiles for MEP engineers preparing LADBS, health department and utility submittals."}
+    ],
+    "faqs": [
+      {"question": "Why do restaurant build-outs get hit with unexpected panel upgrade costs?", "answer": "Nameplate load calculations assume every oven, hood motor, HVAC unit and refrigerator runs at full draw simultaneously. A 30-day NEC 220.87 measured load study captures actual dinner-rush diversity and often proves the existing service can handle the new kitchen safely."},
+      {"question": "Should we monitor the main building switchboard, the tenant panel, or both?", "answer": "In multi-tenant retail centers, plan checkers frequently require simultaneous 30-day logging on both the building main and the tenant feeder so the engineer can see whether kitchen and center peaks coincide. We quote single-point and multi-point scopes clearly upfront."},
+      {"question": "How long does a restaurant load study take from install to CSV delivery?", "answer": "NEC 220.87 requires a continuous 30-day recording window (720 hours / 2,880 quarter-hour readings per point), followed by removal and prompt delivery of the gap-checked CSV and PDF peak summary."}
+    ]
+  },
+  {
+    "slug": "medical-dental-imaging",
+    "regionName": "Medical, Dental & Imaging Suites",
+    "shortName": "Medical & Dental",
+    "title": "Medical & Dental Office Electrical Load Studies | 30-Day NEC 220.87 Monitoring",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for medical clinics, dental build-outs, MRI/CT/X-ray suites and outpatient tenant improvements.",
+    "eyebrow": "Medical, Dental & Imaging · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for medical, dental & imaging suites",
+    "intro": "Adding CBCT/X-ray units, MRI/CT imaging, sterilization equipment or vacuum/compressor systems in an existing medical building? Shaffer Construction delivers clean 30-day NEC 220.87 demand logs so your MEP engineer can verify capacity without delaying clinic opening.",
+    "utilities": "LADWP, Southern California Edison (SCE), SDG&E & PG&E",
+    "cities": "Los Angeles, Beverly Hills, Santa Monica, Pasadena, Glendale, Orange County, San Diego, Ventura, Inland Empire, Bakersfield",
+    "utilityNote": "Medical and dental tenant improvements frequently operate inside occupied multi-tenant professional buildings where electrical room shutdowns are restricted. We coordinate after-hours or non-disruptive logger installations with building engineering and deliver clean 15-minute CSVs.",
+    "sectors": [
+      {"title": "Dental & orthodontic TIs", "text": "Document existing suite capacity for chairs, compressors, vacuum pumps, autoclaves and 3D CBCT imaging."},
+      {"title": "Radiology & outpatient clinics", "text": "Measure continuous 30-day main and feeder demand prior to installing X-ray, CT, MRI or surgical suite equipment."},
+      {"title": "Veterinary hospitals", "text": "Commercial field experience across multi-site veterinary clinics, imaging rooms and surgical suites statewide."},
+      {"title": "Medical office buildings", "text": "Provide landlords and MEP firms concurrent main-switchboard and riser peak profiles during normal clinical hours."}
+    ],
+    "faqs": [
+      {"question": "Can you install 30-day load loggers in an occupied medical office building without disrupting patients?", "answer": "Yes. We coordinate access directly with building management, schedule off-hours or brief safe installation windows as required by the facility, and use non-intrusive calibrated PEL 103 Rogowski/CT loggers."},
+      {"question": "What file format do medical TI electrical engineers receive?", "answer": "Engineers receive timestamped 15-minute interval CSV files (2,880 readings per monitoring point), peak demand timestamps, phase balance data and a clean PDF summary ready for plan-check review."},
+      {"question": "Can Shaffer Construction also perform the electrical build-out or panel upgrade if capacity is maxed out?", "answer": "Yes. Holding California CSLB #994593 (Class A, B and C-10) with multi-site healthcare and retail experience (including BluePearl Pet Hospital and CVS), we can handle both the 30-day load study and permitted electrical upgrades."}
+    ]
+  },
+  {
+    "slug": "warehouses-cold-storage",
+    "regionName": "Warehouses, Industrial & Cold Storage",
+    "shortName": "Warehouses & Cold Storage",
+    "title": "Warehouse & Cold Storage Electrical Load Studies | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for industrial warehouses, cold storage refrigeration, CNC machinery and 480V switchboards across California.",
+    "eyebrow": "Warehouses, Industrial & Cold Storage · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for warehouses, manufacturing & cold storage",
+    "intro": "Adding CNC production lines, blast chillers, walk-in freezers, forklift chargers or rooftop HVAC to an existing California warehouse? Measure real 30-day multi-shift peak demand on your 480V switchboard before ordering six-figure switchgear.",
+    "utilities": "LADWP, SCE, SDG&E, PG&E, RPU, Vernon & Anaheim Public Utilities",
+    "cities": "Vernon, Commerce, City of Industry, Carson, Torrance, Ontario, Fontana, San Bernardino, Riverside, Oxnard, Bakersfield, Fresno",
+    "utilityNote": "Industrial facilities across Vernon, Commerce, the Inland Empire and Central Valley face 40 to 100+ week lead times on large pad-mount transformers and 480V switchgear. Documenting real 30-day operating peaks under NEC 220.87 is the fastest engineering path to unlock existing capacity.",
+    "sectors": [
+      {"title": "Cold storage & refrigeration", "text": "Capture full 30-day compressor, defrost-cycle and ambient heat-wave peaks across coolers and freezers."},
+      {"title": "CNC & manufacturing lines", "text": "Record real multi-shift machine tool, air compressor and welding peaks before adding new production bays."},
+      {"title": "Forklift & fleet charging", "text": "Profile nighttime battery-charging overlap against shift changeovers on existing 480V distribution gear."},
+      {"title": "Industrial leasing due diligence", "text": "Verify real usable power inside heavy-power industrial buildings before signing long-term leases."}
+    ],
+    "faqs": [
+      {"question": "Can you monitor 480V three-phase industrial switchboards from 800A to 4000A?", "answer": "Yes. Our calibrated Chauvin Arnoux PEL 103 loggers with flexible current sensors handle high-amperage 480V three-phase main switchboards, bus risers and distribution feeders."},
+      {"question": "Why does shift scheduling matter for an industrial 30-day load study?", "answer": "NEC 220.87 requires the 30-day window to reflect normal operating conditions. Tell us upfront if a plant has planned maintenance shutdowns or seasonal production swings so we capture representative peak shifts."},
+      {"question": "Do you travel to Inland Empire, Bakersfield and Fresno industrial corridors?", "answer": "Yes. Because a 30-day study requires two coordinated field trips, we mobilize directly across Greater LA, Orange County, Inland Empire, Ventura, San Diego, Bakersfield and Fresno."}
+    ]
+  },
+  {
+    "slug": "hoa-multifamily-ev",
+    "regionName": "HOA & Multifamily EV Charging",
+    "shortName": "HOA & Multifamily EV",
+    "title": "HOA & Multifamily EV Electrical Load Studies | 30-Day NEC 220.87 & §4745",
+    "description": "Licensed California C-10 30-day NEC 220.87 electrical load studies for LA and SoCal HOAs, condos and apartment buildings planning EV charging under California Civil Code §4745.",
+    "eyebrow": "HOA & Multifamily EV Charging · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for HOAs & multifamily EV charging",
+    "intro": "Before an HOA board shelves EV charging over a $50,000–$150,000 switchgear upgrade bid, measure what the garage and house panels actually draw. Pairing a 30-day NEC 220.87 load study with NEC 625.42 load management frequently unlocks 10 to 50+ chargers on existing service.",
+    "utilities": "LADWP, Southern California Edison (SCE), SDG&E & PG&E",
+    "cities": "Los Angeles, Santa Monica, Beverly Hills, West Hollywood, Brentwood, Pasadena, Marina del Rey, Long Beach, Orange County, San Diego, Palm Springs",
+    "utilityNote": "Under California Civil Code §4745 (Right to Charge), HOA boards and property managers must respond constructively to resident EV charging requests. A 30-day measured load study gives boards objective, defensible numbers for reserve studies, EV policies and utility rebate applications.",
+    "sectors": [
+      {"title": "Condo & HOA boards", "text": "Give boards objective 30-day house-panel and main-switchboard capacity numbers before adopting an EV charging policy."},
+      {"title": "Apartment owners & PMs", "text": "Document existing garage service headroom to unlock LADWP, SCE Charge Ready and utility multifamily EV rebates."},
+      {"title": "Dynamic load management (EVEMS)", "text": "Verify overnight spare kW so load-sharing chargers scale across dozens of stalls without replacing main gear."},
+      {"title": "Multi-meter & podium garages", "text": "Monitor house meters and main bus risers concurrently to isolate true evening and overnight peaks."}
+    ],
+    "faqs": [
+      {"question": "Can a 30-day load study help our HOA avoid a $100,000+ main switchgear upgrade?", "answer": "Frequently yes. Many multifamily buildings peak during afternoon HVAC/elevator cycles and sit lightly loaded overnight when residents charge EVs. Combining a 30-day NEC 220.87 study with NEC 625.42 dynamic load management often supports 10 to 50+ managed chargers on existing service."},
+      {"question": "Does Shaffer Construction provide free HOA board planning tools before we pay for a study?", "answer": "Yes. HOA boards and property managers can use our free HOA EV Charging Planner and Do I Need a Load Study? Checker on shaffercon.com with zero signup to compare shared vs. assigned charging options first."},
+      {"question": "Can you handle both the 30-day load study and the EV charger installation?", "answer": "Yes. Shaffer Construction holds California CSLB #994593 (Class A, B and C-10) and delivers turnkey 30-day load studies, EVEMS load-managed charger installations, permits and utility coordination."}
+    ]
+  }
+]
