@@ -168,7 +168,7 @@ export default function PelControlPage() {
             <div className={styles.statusRow}>
               <span className={styles.statusBadge}>
                 <span className={styles.statusDot} aria-hidden="true" />
-                Submitted to the Apple App Store (In Review — Free on iOS &amp; iPadOS)
+                Submitted to the Apple App Store; release pending — Free on iOS &amp; iPadOS
               </span>
             </div>
             <h1 className="sc-display">PEL Control: Power Logger</h1>
@@ -377,7 +377,7 @@ export default function PelControlPage() {
               </div>
               <div>
                 <dt>Release status</dt>
-                <dd>Submitted to the Apple App Store (In Review)</dd>
+                <dd>Submitted to the Apple App Store; release pending</dd>
               </div>
             </dl>
           </div>
