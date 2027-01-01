@@ -120,6 +120,10 @@ landingPages.splice(1, 0, {
   page_title: r.title,
   meta_description: r.description,
 })), {
+  slug: "pel-control",
+  page_title: "PEL Control: Power Logger for AEMC PEL 103 (iOS & iPadOS App)",
+  meta_description: "Free native SwiftUI iOS & iPadOS companion app for AEMC PEL 103 power loggers built by Shaffer Construction (CSLB #994593). Live 1 Hz telemetry, phasor diagrams, H1–H50 harmonics, .icp downloads & NEC 220.87 load study exports.",
+}, {
   slug: "precon",
   page_title: "Electrical Pre-Construction, CAD Drafting & BIM Coordination",
   meta_description: "Contractor-ready CAD shop drawings, 3D BIM clash coordination, prefab spool sheets, quantity takeoffs and robotic total station layout files in Los Angeles.",
@@ -224,7 +228,8 @@ Source: generated from the current Shaffer Construction database and industry in
 ## Services and experience
 
 * Licensed electrician and electrical contractor in Los Angeles and across Southern & Central California.
-* 30-day NEC 220.87 electrical load studies for EV chargers, panel upgrades, machinery, warehouses and tenant improvements across Los Angeles, Orange County, Inland Empire (San Bernardino & Riverside), San Diego, Ventura County, Palm Springs, Santa Barbara, Bakersfield and California municipal utilities (Pasadena Water & Power, Glendale Water & Power, Burbank Water & Power, Anaheim Public Utilities, Riverside Public Utilities, Imperial Irrigation District and SMUD).
+* 30-day NEC 220.87 electrical load studies for EV chargers, commercial solar/BESS microgrids, ADU & whole-home electrification, panel upgrades, machinery, warehouses and tenant improvements across Los Angeles, Orange County, Inland Empire (San Bernardino & Riverside), San Diego, Ventura County, Palm Springs, Santa Barbara, Bakersfield and California municipal utilities (Pasadena Water & Power, Glendale Water & Power, Burbank Water & Power, Anaheim Public Utilities, Riverside Public Utilities, Imperial Irrigation District and SMUD).
+* PEL Control: Power Logger (/pel-control/), a free native SwiftUI iOS & iPadOS companion app engineered in-house for AEMC PEL 103 power loggers with 1 Hz telemetry, phasor diagrams, H1–H50 harmonics, SD card .icp downloads and NEC 220.87 (125%) PDF/Excel exports (independent third-party app; not affiliated with or endorsed by AEMC Instruments or Chauvin Arnoux).
 * Zinsco / GTE Sylvania and Federal Pacific Electric (FPE Stab-Lok) hazardous electrical panel replacement in Los Angeles with LADBS permits, LADWP/SCE coordination and California insurance non-renewal clearance documentation.
 * Residential and commercial EV charger installation (Tesla, ChargePoint, BTC Power, Autel, plus EVgo and Volta site work), including panel checks, permits and load studies.
 * Panel replacement, 200A/400A electrical service upgrades and partial or whole-house rewiring.

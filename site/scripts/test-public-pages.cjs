@@ -16,6 +16,7 @@ const approved = [
   /^\/images\/field\/(?:commercial|crew|ev|home)\.jpg$/,
   /^\/images\/shaffer-logo-(?:mini\.png|header\.webp)$/,
   /^\/images\/services\/(?:la-electrical-load-study|load-monitoring-engineers|load-study-cost|precon-cad-bim)\.jpg$/,
+  /^\/images\/pel-control\/(?:01_live_dashboard|02_phasor_diagram|03_recordings)\.webp$/,
   /^\/resources\/ev-layouts\/(?:attached|cover|detached|driveway|two-cars)\.png$/,
   /^\/videos\/pmi-poster-(?:wide|tall)\.jpg$/,
 ];
