@@ -142,6 +142,7 @@ export default function LoadStudies() {
           <Link prefetch={false} href="/tools/load-study-checker/">Do I need a study? <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href={PLANNER_URL}>30-day planner <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href="/tools/interval-data-analyzer/">Test a meter CSV</Link>
+          <Link prefetch={false} href="/pel-control/">PEL Control iOS app <ArrowUpRight size={16} /></Link>
           <Link prefetch={false} href="#field-work">Project examples</Link>
           <Link prefetch={false} href="/industry-insights/electrical-load-study-cost-los-angeles/">Cost guide</Link>
           <Link prefetch={false} href="#questions">Common questions</Link>
@@ -232,6 +233,7 @@ export default function LoadStudies() {
           </div>
           <div className={styles.guides}>
             <h3>Planning guides</h3>
+            <Link href="/pel-control/" prefetch={false}>PEL Control iOS &amp; iPadOS app for AEMC PEL 103 loggers <ArrowUpRight size={17} /></Link>
             <Link href="/tools/nec-220-87-checker/" prefetch={false}>NEC 220.87 eligibility &amp; permit checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/electrical-load-letter-template/" prefetch={false}>Free load letter worksheet <ArrowUpRight size={17} /></Link>
             {guides.map(([slug, label]) => (

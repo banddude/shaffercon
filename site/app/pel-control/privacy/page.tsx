@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Section,
   Container,
@@ -37,7 +38,17 @@ export default function PelControlPrivacyPage() {
       <Section>
         <Container>
           <PageTitle>PEL Control: Power Logger Privacy Policy</PageTitle>
-          <Paragraph>Last updated: December 31, 2026.</Paragraph>
+          <Paragraph>
+            Last updated: December 31, 2026.{" "}
+            <Link
+              href="/pel-control/"
+              className="underline"
+              style={{ color: "var(--primary)" }}
+            >
+              Back to PEL Control: Power Logger overview
+            </Link>
+            .
+          </Paragraph>
           <Paragraph>
             PEL Control: Power Logger is an iOS and iPadOS utility developed by
             Shaffer Construction, Inc. (CSLB #994593) for field connection,

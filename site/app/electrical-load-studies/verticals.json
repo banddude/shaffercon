@@ -118,5 +118,173 @@
       {"question": "Does Shaffer Construction provide free HOA board planning tools before we pay for a study?", "answer": "Yes. HOA boards and property managers can use our free HOA EV Charging Planner and Do I Need a Load Study? Checker on shaffercon.com with zero signup to compare shared vs. assigned charging options first."},
       {"question": "Can you handle both the 30-day load study and the EV charger installation?", "answer": "Yes. Shaffer Construction holds California CSLB #994593 (Class A, B and C-10) and delivers turnkey 30-day load studies, EVEMS load-managed charger installations, permits and utility coordination."}
     ]
+  },
+  {
+    "slug": "commercial-solar-battery-bess",
+    "regionName": "Commercial Solar, Microgrids & Battery Storage (BESS)",
+    "shortName": "Commercial Solar & BESS",
+    "title": "Commercial Solar & Battery Storage (BESS) Load Studies in CA | NEC 220.87 & 705",
+    "description": "Licensed California C-10 30-day NEC 220.87 & NEC 705 electrical load studies for commercial solar PV, microgrids and BESS interconnection across LADWP, SCE, SDG&E and PG&E.",
+    "eyebrow": "Commercial Solar, Microgrids & BESS · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for commercial solar, microgrids & battery storage (BESS)",
+    "answerCapsule": "Before adding commercial solar PV, battery energy storage (BESS) or a microgrid to an existing California switchboard, a 30-day NEC 220.87 & NEC 705 electrical load study proves real 15-minute baseline demand and main busbar headroom across LADWP, SCE, SDG&E and PG&E. Shaffer Construction (CSLB #994593) installs calibrated PEL 103 loggers for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF reports ready for Rule 21 interconnection and AHJ plan check.",
+    "intro": "Commercial solar EPCs, battery storage developers and facility owners routinely hit main switchboard busbar limits under NEC 705.12 or costly utility service upgrade flags during interconnection review. Shaffer Construction records continuous 30-day 15-minute demand across 208V and 480V main gear so your PE can size solar PV, BESS peak shaving and microgrid backup without guesswork.",
+    "utilities": "LADWP, Southern California Edison (SCE), SDG&E, PG&E & SMUD",
+    "cities": "Los Angeles, Long Beach, Vernon, Commerce, Anaheim, Irvine, Ontario, Riverside, San Bernardino, San Diego, Ventura, Bakersfield, Fresno, Sacramento",
+    "utilityNote": "Across LADWP, SCE, SDG&E and PG&E commercial interconnection queues, battery storage and solar+EV projects must verify existing load profiles, main busbar ratings and feeder diversity before finalizing load-side vs. supply-side taps. Clean 30-day 15-minute kW, kVA and power-factor intervals let engineers right-size BESS dispatch, microgrid critical-load panels and NEC 705.12 busbar calculations.",
+    "ahjHeading": "California solar PV, BESS & microgrid interconnection submittals",
+    "ahjIntro": "Coordinating field-verified switchboard data before Rule 21 and AHJ electrical plan check avoids surprise main panel replacements, transformer redesigns and months of interconnection rework.",
+    "matrixHeaders": [
+      "Interconnection / Code Scope",
+      "When Commercial Solar & BESS Teams Need It",
+      "30-Day Field Metering & Deliverable Notes"
+    ],
+    "matrixRows": [
+      [
+        "NEC 220.87 & NEC 705.12 Main Busbar Verification",
+        "Load-side PV/BESS interconnection, power control systems (PCS), or stacking solar + battery + commercial EV chargers on an existing 400A–4000A switchboard.",
+        "Continuous 30-day 15-minute demand CSV (2,880 intervals), verified main OCPD and busbar rating notes, peak demand timestamps and phase-balance summary."
+      ],
+      [
+        "LADWP, SCE, SDG&E & PG&E Rule 21 / NBT BESS Sizing",
+        "Sizing commercial battery energy storage for peak-demand shaving, TOU arbitrage and non-export or limited-export interconnection filings.",
+        "Timestamped 15-minute kW, kVA, kvar and power-factor logs in Pacific time showing exact afternoon demand spikes, baseload floors and weekend valleys."
+      ],
+      [
+        "Commercial Microgrid & Critical-Load Backup",
+        "Separating essential circuits (refrigeration, servers, lighting, HVAC) from non-essential feeders prior to installing a microgrid interconnect device (MID).",
+        "Simultaneous multi-point PEL 103 logging across the main service and target distribution panels so engineers size inverter kW and battery kWh accurately."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Avoiding $100K+ main switchgear upgrades on existing buildings",
+        "text": "When commercial properties combine solar PV, BESS and Level 2 or DCFC EV charging (Tesla, ChargePoint, BTC Power or Autel), nameplate load letters often trigger a main switchboard replacement. Measured 30-day NEC 220.87 profiles paired with NEC 705.13 power control systems frequently prove existing busbars have safe capacity."
+      },
+      {
+        "title": "Turnkey licensed C-10 field partner for California solar & BESS EPCs",
+        "text": "Shaffer Construction (CSLB #994593 Class A, B & C-10; DIR #1000065014) mobilizes directly to commercial roofs and 480V electrical rooms statewide—handling safe live-gear CT clamps on Day 1, removal on Day 30 and gap-checked CSV handoff directly to your interconnection engineer."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Commercial solar + BESS retrofits",
+        "text": "Document real 30-day building demand on 208V and 480V switchboards to validate NEC 705.12 busbar headroom and battery peak-shaving ROI."
+      },
+      {
+        "title": "Microgrids & resiliency backups",
+        "text": "Measure critical-load feeders separately from main HVAC or process loads so engineers size battery kWh and transfer switchgear accurately."
+      },
+      {
+        "title": "Solar + BESS + EV charging hubs",
+        "text": "Capture true diurnal facility load curves before pairing solar carports, stationary storage and commercial EV charging on one service."
+      },
+      {
+        "title": "Warehouses, retail & cold storage",
+        "text": "Record synchronized multi-point 15-minute CSVs across multi-meter strip centers, distribution centers and industrial facilities statewide."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Why do commercial solar and BESS projects need a 30-day NEC 220.87 load study if the utility has Green Button data?",
+        "answer": "Utility main-meter downloads often omit individual distribution feeders, house panels, power factor, phase imbalance or verified busbar/OCPD ratings needed for NEC 220.87 and NEC 705.12 plan check. When a building has multiple meters or you need subpanel-level data for a microgrid critical-load panel, calibrated 30-day PEL 103 logging delivers exact 15-minute per-phase CSVs."
+      },
+      {
+        "question": "Can you monitor existing solar PV backfeed alongside building demand?",
+        "answer": "Yes. Our Chauvin Arnoux PEL 103 loggers measure bidirectional active and reactive power per phase, and we can log the main service and existing solar feeder simultaneously so your engineer sees both gross building load and net utility demand."
+      },
+      {
+        "question": "What file formats do solar EPCs and interconnection engineers receive?",
+        "answer": "You receive gap-checked 30-day 15-minute CSV files (2,880 continuous intervals per point with Pacific timestamps and UTC offsets), peak kW/kVA/Amp summaries, phase balance tables and a clean PDF report ready for PE review and LADWP, SCE, SDG&E or PG&E submittals."
+      },
+      {
+        "question": "Can Shaffer Construction install the BESS or commercial switchboard work if an upgrade is needed?",
+        "answer": "Yes. Holding California CSLB #994593 (Class A General Engineering, Class B General Building and Class C-10 Electrical) and DIR #1000065014, we serve as both a white-label C-10 field metering partner and a licensed electrical contractor for permitted commercial work."
+      }
+    ]
+  },
+  {
+    "slug": "adu-electrification-los-angeles",
+    "regionName": "ADU & Whole-Home Electrification (Los Angeles & SoCal)",
+    "shortName": "ADU & Home Electrification",
+    "title": "ADU & Whole-Home Electrification Load Studies in Los Angeles | 30-Day NEC 220.87",
+    "description": "Licensed California C-10 30-day NEC 220.87 load studies in Los Angeles & SoCal to prove 100A/200A panel capacity for ADUs, heat pumps, induction & EV chargers—avoiding $12K–$45K upgrades.",
+    "eyebrow": "ADU & Whole-Home Electrification · CSLB #994593 (A, B & C-10)",
+    "h1": "Electrical load studies for ADUs & whole-home electrification in Los Angeles",
+    "answerCapsule": "Before spending $12,000 to $45,000+ on a residential 200A or 400A service upgrade, trenching or LADWP/SCE utility relocation for an ADU or all-electric remodel, a 30-day NEC/CEC 220.87 electrical load study proves what your existing 100A or 200A main panel actually draws. Shaffer Construction (CSLB #994593) records 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF documentation ready for LADBS and Southern California building plan check.",
+    "intro": "Adding a detached ADU, garage conversion, heat-pump HVAC, heat-pump water heater, induction range or Level 2 EV charger to a Los Angeles home? Nameplate load calculations often push an existing 100A or 200A panel over limit—triggering $12,000 to $45,000+ in utility service upgrades and months of LADWP or SCE spot delays. A 30-day NEC 220.87 measured load study frequently proves you already have the amps.",
+    "utilities": "LADWP, Southern California Edison (SCE), Pasadena (PWP), Glendale (GWP) & Burbank (BWP)",
+    "cities": "Los Angeles, Santa Monica, Culver City, Pasadena, Glendale, Burbank, Silver Lake, Echo Park, Studio City, Sherman Oaks, Encino, Beverly Hills, West Hollywood, Long Beach, South Bay, Orange County",
+    "utilityNote": "In Los Angeles, upgrading an underground residential service or relocating a meter-main to meet current LADWP EUSERC gas-clearance rules routinely costs $12,000 to $45,000+ and adds 4 to 12 months to an ADU permit. Proving low real-world existing demand on a 100A or 200A panel under NEC/CEC 220.87 is the fastest code-compliant way to avoid unnecessary utility trenching.",
+    "ahjHeading": "LADBS, LADWP & SoCal ADU electrification plan-check submittals",
+    "ahjIntro": "Homeowners, ADU architects and Title 24 energy consultants use 30-day measured load studies to clear residential electrical plan-check corrections without triggering an avoidable utility service upgrade.",
+    "matrixHeaders": [
+      "Permit / Utility Trigger",
+      "Why Nameplate Worksheets Fail",
+      "How a 30-Day NEC 220.87 Load Study Helps"
+    ],
+    "matrixRows": [
+      [
+        "Detached or Attached ADU / JADU on Existing 200A Service",
+        "Standard NEC 220.82 calculations stack full nameplate VA for main house HVAC, appliances and the new all-electric ADU simultaneously.",
+        "Documents real 30-day peak demand across both 120V legs (2,880 15-minute intervals) so your designer can prove (Peak × 1.25) + ADU Load fits on the existing 200A panel."
+      ],
+      [
+        "Whole-Home Electrification (Heat Pump + Induction + EV) on 100A/200A",
+        "Swapping gas furnaces, water heaters and stoves to all-electric alongside a Level 2 Tesla, ChargePoint or Autel EV charger trips standard calc limits.",
+        "Proves true household diversity—most Los Angeles homes peak well below 40–60A—often allowing full electrification without a $12K–$45K utility upgrade."
+      ],
+      [
+        "Avoiding LADWP / SCE Underground Trenching & Meter Relocation",
+        "Triggering a 400A or relocated 200A service invokes modern EUSERC 3-foot gas-meter clearances, sidewalk trenching and long utility spot queues.",
+        "Keeping the existing safe UL-listed service rating avoids utility redesigns and lets your ADU or remodel clear LADBS or local building plan check faster."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Hazardous panel check before running a 30-day study",
+        "text": "A 30-day load study only makes sense on a safe, code-compliant existing panel. If your home still has a Zinsco, GTE Sylvania or Federal Pacific (FPE Stab-Lok) panel, insurers and inspectors require panel replacement regardless of load—we inspect the existing main upfront so you never spend money metering a panel that must be replaced."
+      },
+      {
+        "title": "Built for LA ADU architects, homeowners & MEP designers",
+        "text": "Our licensed C-10 technicians install compact non-intrusive loggers cleanly inside your existing residential panel on Day 1 with minimal disruption, return on Day 30 and deliver a clear PDF peak summary plus raw 15-minute CSV ready for your architect, electrical engineer or LADBS plan checker."
+      }
+    ],
+    "sectors": [
+      {
+        "title": "Backyard ADUs & garage conversions",
+        "text": "Prove existing 200A main service headroom before paying for a 400A service upgrade or separate LADWP/SCE utility meter drop."
+      },
+      {
+        "title": "Heat-pump HVAC & water heaters",
+        "text": "Verify real 100A or 200A residential panel capacity before replacing gas furnaces, AC condensers and tank water heaters."
+      },
+      {
+        "title": "Induction ranges & kitchen remodels",
+        "text": "Document actual household peak amps before adding 40A–50A induction cooktops, wall ovens and all-electric kitchen circuits."
+      },
+      {
+        "title": "Level 2 EV chargers & load sharing",
+        "text": "Measure true overnight spare capacity for Tesla, ChargePoint and Autel home EV chargers alongside new ADU or heat-pump loads."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can a 30-day NEC 220.87 load study really save $12,000 to $45,000 on an LA ADU project?",
+        "answer": "Often yes. In Los Angeles, upgrading an underground 200A service to 400A or relocating a meter to clear LADWP gas-line setbacks regularly runs $12,000 to $45,000+ in trenching, concrete, switchgear and utility fees. Because most homes actually draw far less than nameplate calculations assume, a 30-day measured load study frequently proves the existing service can legally feed the new ADU."
+      },
+      {
+        "question": "Will LADBS, Santa Monica, Pasadena or other SoCal cities accept a 30-day residential load study?",
+        "answer": "NEC/CEC 220.87 explicitly allows a 30-day continuous 15-minute recorded maximum demand study to determine existing loads on an existing electrical service. We deliver gap-checked 15-minute CSV data (2,880 intervals), peak timestamps per leg and a PDF summary formatted for your architect, engineer or local plan reviewer."
+      },
+      {
+        "question": "Does a 30-day residential load study shut off power to my house?",
+        "answer": "Only a brief safety check if needed—installations typically take under an hour on Day 1 using non-intrusive current clamps inside your main panel, and your home operates completely normally throughout the 30-day recording window."
+      },
+      {
+        "question": "What if my 100A panel truly is maxed out or is a Zinsco/Federal Pacific panel?",
+        "answer": "Before you spend money on a 30-day study, we verify your existing panel brand, bus rating and proposed ADU/electrification load. If a 200A or 400A panel upgrade is genuinely required, Shaffer Construction (CSLB #994593 Class A, B & C-10) can permit and perform the upgrade cleanly in-house."
+      }
+    ]
   }
 ]
