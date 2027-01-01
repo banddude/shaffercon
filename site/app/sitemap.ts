@@ -85,6 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: baseUrl + path, lastModified: path.startsWith(STUDY_URL) && (regions.some(r => `${STUDY_URL}${r.slug}/` === path) || utilities.some(u => `${STUDY_URL}${u.slug}/` === path) || verticals.some(v => `${STUDY_URL}${v.slug}/` === path)) ? '2026-12-31' : revision(path), changeFrequency: 'monthly' as const, priority: 0.9,
     })),
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/pel-control/privacy/`, lastModified: latestRevision, changeFrequency: 'yearly', priority: 0.3 },
   );
 
   for (const path of ['/games/', '/games/day-shift/', '/games/night-shift/']) {

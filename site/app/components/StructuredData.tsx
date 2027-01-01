@@ -50,6 +50,7 @@ export function LocalBusinessSchema({
     "https://www.facebook.com/shaffercon",
     "https://www.instagram.com/shafferconstructioninc",
     "https://www.linkedin.com/company/shaffer-construction",
+    "https://www.youtube.com/@shaffercon",
     "https://www.yelp.com/biz/shaffer-construction-los-angeles",
     "https://maps.google.com/?cid=10835714058578151631",
     "https://www.buildzoom.com/contractor/shaffer-construction-inc-ca",

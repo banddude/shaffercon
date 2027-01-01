@@ -219,6 +219,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public
 * Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/
 * Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles
+* YouTube: https://www.youtube.com/@shaffercon
 
 ## Services and experience
 
@@ -324,6 +325,7 @@ const fullSections = [
   `* Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public`,
   `* Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/`,
   `* Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles`,
+  `* YouTube: https://www.youtube.com/@shaffercon`,
   ``,
   `## Entity Summary`,
   ``,
