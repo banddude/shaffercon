@@ -129,6 +129,49 @@
       {
         "question": "Do you work alongside Ventura County MEP engineers and general contractors?",
         "answer": "Yes. We frequently act as the dedicated C-10 field-metering partner for MEP engineers, architects and commercial GCs—handling electrical room access, logger installation, data verification and clean CSV handoff."
+      },
+      {
+        "question": "Why does Ventura County plan check reject 12 months of monthly SCE utility bills?",
+        "answer": "Monthly SCE bills only show total kWh energy over 720 hours and hide 15-minute peak kW demand spikes. Under NEC 220.87 and the 2025 California Electrical Code, AHJs require either 12 continuous months of 15-minute utility interval data for the exact panel or a calibrated 30-day continuous logger recording."
+      },
+      {
+        "question": "Do you also perform electrical panel upgrades in Ventura County?",
+        "answer": "Outside Greater Los Angeles, Shaffer Construction mobilizes strictly for 30-day NEC 220.87 electrical load studies and white-label C-10 field metering—leaving electrical construction or PE stamping to your local contractor or engineer of record."
+      }
+    ],
+    "answerCapsule": "A Ventura County 30-day NEC 220.87 / 2025 California Electrical Code (CEC) load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers across Ventura, Oxnard, Camarillo, Thousand Oaks and Simi Valley for 2,880 continuous 15-minute intervals and delivers gap-checked CSV and PDF submittals for SCE and local city plan checks.",
+    "ahjHeading": "Ventura County SCE Green Button vs. 30-day logger & AHJ submittals",
+    "ahjIntro": "Ventura County jurisdictions (City of Ventura, Oxnard, Thousand Oaks, Camarillo, Simi Valley, Moorpark, Ojai and County of Ventura) enforce NEC 220.87 / 2025 CEC when commercial TIs, agricultural cold storage or EV chargers tap existing SCE services.",
+    "matrixHeaders": [
+      "Jurisdiction / Utility",
+      "Cities & Corridors",
+      "Key Submittal & Field Deliverable Notes"
+    ],
+    "matrixRows": [
+      [
+        "Southern California Edison (SCE)",
+        "Oxnard, Camarillo, Thousand Oaks, Ventura, Simi Valley, Moorpark, Ojai, Santa Paula",
+        "SCE Green Button 15-min CSV only works for a full 12-month continuous history on the exact meter; 30-day PEL 103 logging proves tenant feeder and phase-by-phase L1/L2/L3 headroom."
+      ],
+      [
+        "City of Thousand Oaks / Westlake Village / Simi Valley",
+        "Commercial retail, medical offices, HOA garages, estate ADUs",
+        "Requires gap-checked 15-minute demand table, peak timestamp and 125% calculation summary formatted for plan-check review."
+      ],
+      [
+        "Oxnard Plain / Camarillo / Santa Paula Industrial",
+        "Cold storage, packing houses, warehouses, EV fleet depots",
+        "30-day continuous recording captures multi-shift refrigeration and conveyor peaks without waiting 6–12+ months for an SCE transformer upgrade."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Avoiding 6–12 month SCE service extension queues",
+        "text": "Under CPUC energization queues, upgrading a 400A or 800A SCE commercial service in Ventura County frequently stalls tenant move-ins for months. Verified 30-day PEL 103 demand data paired with NEC 625.42 load management often clears permits on existing switchgear."
+      },
+      {
+        "title": "Dedicated C-10 field metering across Ventura County",
+        "text": "Shaffer Construction mobilizes from Los Angeles strictly for 30-day NEC 220.87 electrical load studies across Ventura County—requiring just two site trips (day-one logger install and day-30 removal) and delivering clean CSV/PDF files directly to your electrical engineer of record."
       }
     ]
   },
@@ -272,6 +315,49 @@
       {
         "question": "Do you coordinate directly with San Diego MEP engineers?",
         "answer": "Yes. We provide clean 15-minute interval CSV exports, peak demand timestamps and gap checks so your San Diego electrical engineer has verifiable field data ready for City of San Diego DSD or county plan check."
+      },
+      {
+        "question": "Can we use SDG&E Green Button CSV data instead of a 30-day logger in San Diego?",
+        "answer": "Only if your SDG&E commercial meter provides 12 continuous months of 15-minute interval data matching the exact panel/feeder being permitted, under current occupancy, with no solar PV or battery export masking true demand. Check your file in our free Green Button NEC 220.87 calculator or schedule a 30-day PEL 103 study when gaps or solar exist."
+      },
+      {
+        "question": "Do you partner white-label with San Diego MEP engineering firms?",
+        "answer": "Yes. San Diego MEP and electrical engineers use our C-10 team strictly for licensed electrical-room access, calibrated PEL 103 installation, phase verification and clean CSV handoff while their firm retains all PE stamping and engineering scope."
+      }
+    ],
+    "answerCapsule": "In San Diego County, a 30-day NEC 220.87 / 2025 California Electrical Code (CEC) electrical load study proves existing switchboard or panel headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers across San Diego, Carlsbad, Chula Vista, La Jolla, Sorrento Valley and Escondido for 2,880 continuous 15-minute intervals formatted for SDG&E and San Diego DSD plan check.",
+    "ahjHeading": "San Diego DSD, SDG&E Green Button vs. 30-day logger & PE handoff",
+    "ahjIntro": "San Diego Development Services Department (DSD), Carlsbad, Chula Vista, Oceanside, Escondido and San Diego County require verified 15-minute demand proof before approving commercial EV chargers, biotech labs, ADUs or tenant improvements on existing SDG&E switchgear.",
+    "matrixHeaders": [
+      "Authority / Utility",
+      "Key Corridors Covered",
+      "Submittal & Field Metering Notes"
+    ],
+    "matrixRows": [
+      [
+        "SDG&E Commercial & Multifamily Services",
+        "Downtown San Diego, Sorrento Valley, UTC, Miramar, Kearny Mesa, Chula Vista",
+        "SDG&E Green Button CSVs do not isolate tenant subpanels or measure true load behind solar PV/BESS; 30-day PEL 103 logging delivers clean 3-phase data."
+      ],
+      [
+        "San Diego DSD & North County AHJs",
+        "San Diego, Carlsbad, Encinitas, Oceanside, San Marcos, Vista, Escondido",
+        "2,880 continuous 15-minute intervals with peak kW/Amp timestamp, calibration details and 125% NEC 220.87 calculation sheet for PE or C-10 submittal."
+      ],
+      [
+        "Coastal vs. Inland Seasonal Demand",
+        "La Jolla / Del Mar coastal vs. El Cajon / Escondido / Poway inland",
+        "Inland San Diego cooling peaks require verifying seasonal representation per NEC 220.87 so plan check does not kick back shoulder-month logs."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Biotech, commercial EV fleets & hospitality across San Diego",
+        "text": "Sorrento Valley labs, Miramar warehouses and Mission Valley / coastal hospitality properties frequently face $75,000–$250,000+ SDG&E switchgear upgrades on paper. A 30-day PEL 103 study proves real building load profiles in five weeks with zero prolonged downtime."
+      },
+      {
+        "title": "Transparent 2-trip mobilization for San Diego 30-day load studies",
+        "text": "Because a 30-day NEC 220.87 study requires only an install visit and a day-30 removal visit, our Los Angeles C-10 metering team routinely mobilizes across San Diego County strictly for 30-day electrical load studies (panel/electrical construction stays local to Greater LA)."
       }
     ]
   },
@@ -317,6 +403,49 @@
       {
         "question": "How quickly can you schedule a 30-day logger install in Palm Springs or Palm Desert?",
         "answer": "Send the site address, panel IDs and access hours. Once scope and pricing are approved, we coordinate mobilization cleanly for day-one installation and day-thirty removal."
+      },
+      {
+        "question": "How does extreme Palm Springs summer heat affect NEC 220.87 seasonal requirements?",
+        "answer": "NEC 220.87 requires the 30-day recording window to reflect the larger of heating or cooling demand. In Palm Springs and the Coachella Valley, summer cooling is the controlling peak; if logging occurs outside peak summer, your electrical engineer can pair our 30-day PEL 103 dataset with HVAC nameplate or seasonal adjustment documentation."
+      },
+      {
+        "question": "Do you support both SCE and IID properties in the Coachella Valley?",
+        "answer": "Yes. Our calibrated AEMC PEL 103 30-day datasets and NEC 220.87 peak summaries serve commercial, hospitality and HOA sites in both SCE (Palm Springs, Rancho Mirage, Cathedral City) and IID (La Quinta, Indio, Coachella) territories."
+      }
+    ],
+    "answerCapsule": "In Palm Springs and the Coachella Valley, a 30-day NEC 220.87 / 2025 CEC electrical load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers across Palm Springs, Palm Desert, Indio, La Quinta and Coachella for 2,880 continuous 15-minute intervals formatted for SCE, Imperial Irrigation District (IID) and valley AHJs.",
+    "ahjHeading": "Coachella Valley SCE vs. IID territory & extreme desert HVAC peaks",
+    "ahjIntro": "Coachella Valley projects straddle Southern California Edison (west valley) and Imperial Irrigation District (east valley), where extreme summer cooling loads make accurate NEC 220.87 documentation essential.",
+    "matrixHeaders": [
+      "Serving Utility",
+      "Coachella Valley Cities",
+      "Load Study & Submittal Considerations"
+    ],
+    "matrixRows": [
+      [
+        "Southern California Edison (SCE)",
+        "Palm Springs, Cathedral City, Desert Hot Springs, Rancho Mirage, Palm Desert (west)",
+        "30-day 15-minute PEL 103 recording verifies actual hospitality, HOA and retail demand before entering SCE ESR service-upgrade queues."
+      ],
+      [
+        "Imperial Irrigation District (IID)",
+        "Indio, La Quinta, Coachella, Bermuda Dunes, Thousand Palms, eastern Palm Desert",
+        "IID commercial/resort service upgrades involve separate utility engineering reviews; 30-day C-10 metering documents spare existing capacity cleanly."
+      ],
+      [
+        "Desert HVAC & EV Charging Peaking",
+        "Boutique hotels, resorts, country clubs, commercial strips",
+        "Captures real afternoon A/C peak vs. overnight EV charging valleys so engineers can size NEC 625.42 load-managed EV chargers without upgrading switchgear."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Hospitality, resorts & HOA EV charging without switchgear shutdowns",
+        "text": "Coachella Valley hotels, country clubs and multifamily HOAs often run near-empty overnight when EV chargers draw power—meaning a 30-day continuous 15-minute profile paired with load management routinely avoids $80,000–$200,000+ service changes."
+      },
+      {
+        "title": "2-trip C-10 load study mobilization across the Coachella Valley",
+        "text": "Shaffer Construction mobilizes from Los Angeles across the Coachella Valley strictly for 30-day NEC 220.87 electrical load studies (day-one logger install + day-30 removal, clear travel fee quoted upfront)."
       }
     ]
   },
@@ -538,6 +667,49 @@
       {
         "question": "Can you monitor wineries or multi-panel commercial properties simultaneously?",
         "answer": "Yes. Send your one-line diagram or panel list so we can deploy concurrent loggers across main switchboards and sub-feeders during active operating cycles."
+      },
+      {
+        "question": "Can a 30-day load study help a Temecula winery or commercial plaza add EV chargers without upgrading SCE service?",
+        "answer": "Frequently yes. Measuring actual 15-minute demand for 30 days often uncovers generous spare capacity on existing 400A–800A services—especially when paired with NEC 625.42 EV load management—saving months of SCE coordination."
+      },
+      {
+        "question": "What deliverables do Temecula and Murrieta building departments receive?",
+        "answer": "You receive a gap-checked 2,880-interval 15-minute CSV, peak demand timestamp summary across all phases, NEC 220.87 (125%) headroom worksheet, meter/panel photos and calibration details ready for city plan check or your PE."
+      }
+    ],
+    "answerCapsule": "In Temecula, Murrieta and Southwest Riverside County, a 30-day NEC 220.87 / 2025 CEC electrical load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) installs calibrated AEMC PEL 103 loggers across Temecula, Murrieta, Menifee, Lake Elsinore and Wine Country for 2,880 continuous 15-minute intervals aligned with SCE and local city plan checks.",
+    "ahjHeading": "Southwest Riverside SCE submittals for wineries, medical & retail",
+    "ahjIntro": "Temecula, Murrieta, Menifee, Wildomar and Lake Elsinore are booming corridors for wineries, medical clinics, retail centers and EV charging—where 30-day NEC 220.87 logging avoids long SCE upgrade waits.",
+    "matrixHeaders": [
+      "Jurisdiction / Sector",
+      "Primary Areas",
+      "Load Study & Submittal Focus"
+    ],
+    "matrixRows": [
+      [
+        "Southern California Edison (SCE)",
+        "Temecula, Murrieta, Menifee, Lake Elsinore, Wildomar, Fallbrook corridor",
+        "30-day 15-minute PEL 103 recording verifies existing 200A–1200A panel headroom prior to SCE ESR applications."
+      ],
+      [
+        "Temecula Valley Wineries & Hospitality",
+        "Rancho California Rd & De Portola wine country estates, tasting rooms, event venues",
+        "Profiles chiller, commercial kitchen, event lighting and visitor EV charger peaks without disrupting weekend hospitality operations."
+      ],
+      [
+        "Medical Clinics & Commercial TIs",
+        "Murrieta medical campuses, Old Town Temecula retail, I-15 / I-215 business parks",
+        "Gap-checked 15-minute CSV + PDF summary ready for City of Temecula, Murrieta or Riverside County Building & Safety plan check."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Proving spare capacity for commercial TIs & winery electrification",
+        "text": "Nameplate schedules on tasting-room refrigeration, commercial kitchens and HVAC units routinely overstate true coincident demand by 40%–60%. Thirty days of calibrated 15-minute logging documents real maximum demand under NEC 220.87."
+      },
+      {
+        "title": "Fast 2-trip C-10 mobilization along I-15 / I-215",
+        "text": "Our Los Angeles C-10 field team mobilizes directly to Temecula and Murrieta strictly for 30-day NEC 220.87 electrical load studies, delivering PE-ready CSVs and PDF summaries with zero competing construction scope."
       }
     ]
   },
@@ -583,6 +755,49 @@
       {
         "question": "How does a 30-day load study help High Desert fleet and warehouse operators?",
         "answer": "Measured NEC 220.87 peak demand frequently reveals substantial spare capacity on existing switchboards, letting owners deploy EV chargers or production equipment without a $100k+ SCE upgrade."
+      },
+      {
+        "question": "Can you monitor 277/480V 3-phase industrial switchboards up to 2000A in Lancaster, Palmdale and Victorville?",
+        "answer": "Yes. Our AEMC PEL 103 power quality loggers use flexible Rogowski current sensors sized for large 400A–2000A+ 480V 3-phase commercial and industrial switchboards without shutting down main busbars for extended periods."
+      },
+      {
+        "question": "Do you handle electrical construction in the High Desert?",
+        "answer": "Outside Greater Los Angeles, we mobilize strictly for 30-day NEC 220.87 electrical load studies and white-label C-10 field metering, handing clean datasets directly to your local contractor or engineer of record."
+      }
+    ],
+    "answerCapsule": "In the Antelope Valley and High Desert (Lancaster, Palmdale, Victorville, Hesperia and Apple Valley), a 30-day NEC 220.87 / 2025 CEC electrical load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers for 2,880 continuous 15-minute intervals formatted for SCE, LA County and San Bernardino County industrial permits.",
+    "ahjHeading": "Antelope Valley & Victor Valley industrial, aerospace & logistics permitting",
+    "ahjIntro": "Aerospace hangars, logistics warehouses along I-15 and SR-14, and commercial EV fleet depots in Lancaster, Palmdale, Victorville, Hesperia and Adelanto rely on 30-day NEC 220.87 metering to verify 480V switchboard headroom.",
+    "matrixHeaders": [
+      "Corridor / Utility",
+      "Cities Served",
+      "Load Study & Submittal Focus"
+    ],
+    "matrixRows": [
+      [
+        "Antelope Valley (SCE / LA County & Cities)",
+        "Lancaster, Palmdale, Quartz Hill, Rosamond",
+        "480V 3-phase PEL 103 logging for aerospace shops, solar/BESS microgrids, industrial TIs and municipal plan checks."
+      ],
+      [
+        "Victor Valley / I-15 Logistics (SCE / SB County)",
+        "Victorville, Hesperia, Apple Valley, Adelanto, Barstow",
+        "Multi-shift warehouse, cold-storage and commercial EV fleet demand profiling aligned with SCE ESR and SB County EZ Online Permitting."
+      ],
+      [
+        "Extreme Seasonal Temperature Swings",
+        "High Desert summer cooling & winter heating",
+        "Continuous 15-minute logging verifies real HVAC peak loads across hot afternoons and cold desert nights per NEC 220.87."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "480V aerospace, manufacturing & I-15 EV fleet depots",
+        "text": "High Desert industrial switchgear upgrades can exceed $150,000–$300,000 and take over a year in SCE queues. A 30-day calibrated PEL 103 study confirms real 3-phase demand, power factor and phase balance before ordering gear."
+      },
+      {
+        "title": "Straightforward 2-trip mobilization from Los Angeles",
+        "text": "Shaffer Construction mobilizes up SR-14 and I-15 strictly for 30-day NEC 220.87 electrical load studies—handling C-10 electrical room safety, logger installation, day-30 retrieval and PE-ready data exports."
       }
     ]
   },
@@ -628,6 +843,49 @@
       {
         "question": "Can a 30-day load study help avoid a PG&E service upgrade?",
         "answer": "Often yes. When real measured demand leaves adequate headroom under NEC 220.87 (especially paired with NEC 625.42 load management for EV chargers), owners frequently avoid long PG&E upgrade queues."
+      },
+      {
+        "question": "Does PG&E Green Button data work for an NEC 220.87 permit in San Luis Obispo or Paso Robles?",
+        "answer": "Only when your PG&E commercial meter provides 12 continuous months of 15-minute interval data for the exact panel under current use with no solar PV or battery export distorting the meter. You can test your PG&E CSV free in our Green Button NEC 220.87 calculator, or hire us for a 30-day PEL 103 field study."
+      },
+      {
+        "question": "Do you offer electrical installation or panel swaps in San Luis Obispo County?",
+        "answer": "No—panel swaps and electrical construction are strictly local to Greater Los Angeles. Across San Luis Obispo County and the Central Coast, we mobilize strictly for 30-day NEC 220.87 electrical load studies."
+      }
+    ],
+    "answerCapsule": "In San Luis Obispo County (San Luis Obispo, Paso Robles, Atascadero, Arroyo Grande and Pismo Beach), a 30-day NEC 220.87 / 2025 California Electrical Code (CEC) load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers for 2,880 continuous 15-minute intervals formatted for PG&E and Central Coast city/county plan checks.",
+    "ahjHeading": "Central Coast PG&E Green Button vs. 30-day logger for wineries & hospitality",
+    "ahjIntro": "San Luis Obispo, Paso Robles, Atascadero and Five Cities operate in PG&E territory, where multi-month PG&E service extension lead times make 30-day NEC 220.87 logging critical for wineries, hotels and commercial TIs.",
+    "matrixHeaders": [
+      "Territory / Utility",
+      "Cities & Corridors",
+      "Submittal & Field Metering Notes"
+    ],
+    "matrixRows": [
+      [
+        "PG&E (San Luis Obispo County)",
+        "San Luis Obispo, Paso Robles, Atascadero, Arroyo Grande, Pismo Beach, Morro Bay, Templeton",
+        "PG&E Green Button exports often omit subpanel loads or show hourly-only residential data; 30-day PEL 103 logging delivers true 15-minute 3-phase proof."
+      ],
+      [
+        "Paso Robles & Edna Valley Wineries / Ag",
+        "Winery production, cold storage, crush pads, hospitality tasting rooms",
+        "Profiles real refrigeration, pump and hospitality EV charger peaks so owners avoid costly rural PG&E transformer upgrades."
+      ],
+      [
+        "City & County of SLO Plan Check",
+        "Downtown SLO retail, Cal Poly-adjacent multifamily, coastal hotels",
+        "Gap-checked 15-minute CSV, peak timestamp and NEC 220.87 (125%) summary ready for city/county review or PE stamping."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "Beating PG&E Central Coast service-upgrade backlogs",
+        "text": "PG&E commercial and agricultural service upgrades on the Central Coast routinely carry 9–18 month engineering timelines. Verifying actual 30-day peak demand under NEC 220.87 frequently clears EV chargers, heat pumps and winery equipment on existing transformers."
+      },
+      {
+        "title": "Statewide 2-trip load study mobilization",
+        "text": "Based in Los Angeles, our C-10 metering team mobilizes up US-101 to San Luis Obispo and Paso Robles strictly for 30-day NEC 220.87 electrical load studies (travel/mobilization quoted clearly upfront)."
       }
     ]
   },
@@ -673,6 +931,49 @@
       {
         "question": "Can you monitor multiple refrigeration or production panels at the same time?",
         "answer": "Yes. Send your one-line diagram and equipment list so we can schedule concurrent multi-point logging across every required service or feeder."
+      },
+      {
+        "question": "Why hire a dedicated C-10 field-metering team for a Fresno or Visalia load study?",
+        "answer": "Many Central Valley electrical contractors do not own calibrated 3-phase power quality loggers or maintain clean 15-minute CSV/PDF NEC 220.87 reporting pipelines. We handle install, day-30 removal and gap-checked data handoff so your PE or local contractor can permit smoothly."
+      },
+      {
+        "question": "Can we check our existing PG&E 15-minute Green Button CSV before booking a 30-day study?",
+        "answer": "Yes—drop your PG&E CSV into our free browser-side California Green Button NEC 220.87 Calculator (/tools/green-button-load-study-calculator/) to check 125% headroom and spot any hourly, gap or solar/BESS rejection flags immediately."
+      }
+    ],
+    "answerCapsule": "In Fresno and the Central Valley (Fresno, Clovis, Visalia, Madera, Merced and Tulare), a 30-day NEC 220.87 / 2025 California Electrical Code (CEC) electrical load study proves existing 480V switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers for 2,880 continuous 15-minute intervals formatted for PG&E, SCE and Central Valley AHJs.",
+    "ahjHeading": "Central Valley PG&E / SCE cold storage, food processing & EV fleet studies",
+    "ahjIntro": "Fresno, Clovis, Madera, Visalia and Tulare span PG&E (north/central) and SCE (parts of Tulare/Kings), with massive refrigeration, food-processing and SR-99 logistics loads where avoiding a utility substation or transformer upgrade saves hundreds of thousands of dollars.",
+    "matrixHeaders": [
+      "Serving Utility / Corridor",
+      "Cities & Hubs",
+      "Load Study & Submittal Notes"
+    ],
+    "matrixRows": [
+      [
+        "PG&E (Fresno, Clovis, Madera, Merced)",
+        "SR-99 logistics parks, food-processing plants, cold storage, medical campuses",
+        "Proves actual 3-phase 480V switchboard headroom under 2025 CEC / NEC 220.87 before entering PG&E's commercial energization queue."
+      ],
+      [
+        "SCE (Visalia / Tulare / Southern Valley)",
+        "Agricultural packing houses, dairies, cold storage, EV truck depots",
+        "Gap-checked 15-minute interval CSV and phase-current profile formatted for SCE ESR and local building departments."
+      ],
+      [
+        "Central Valley Summer Cooling & Refrigeration Peaks",
+        "Triple-digit summer ambient conditions",
+        "Documents true 15-minute coincident peaks across chillers, compressors and HVAC to satisfy strict AHJ seasonal-peak review."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "High-capacity 480V cold storage & ag processing metering",
+        "text": "Food-processing and cold-storage switchboards frequently look overloaded on connected-horsepower schedules even though compressors cycle asynchronously. A 30-day PEL 103 study records true coincident kW, kVA, power factor and phase balance."
+      },
+      {
+        "title": "Statewide 2-trip C-10 load study mobilization",
+        "text": "Shaffer Construction mobilizes up I-5 / SR-99 from Los Angeles strictly for commercial and industrial 30-day NEC 220.87 electrical load studies across Fresno and the Central Valley (mobilization fee quoted transparently upfront)."
       }
     ]
   },
@@ -718,6 +1019,53 @@
       {
         "question": "Can you coordinate multi-location load studies across Northern and Southern California?",
         "answer": "Yes. Multi-site commercial operators and MEP firms can use one standardized PEL 103 field-metering team and CSV format statewide."
+      },
+      {
+        "question": "Does Shaffer Construction travel to San Jose and the Bay Area for 30-day electrical load studies?",
+        "answer": "Yes. Because a 30-day NEC 220.87 study requires only two scheduled trips (install and day-30 removal), we mobilize statewide across the Bay Area and Silicon Valley strictly for 30-day electrical load studies on commercial buildings, biotech/industrial campuses, EV depots and multifamily HOAs."
+      },
+      {
+        "question": "Why do Bay Area AHJs reject PG&E Green Button files under NEC 220.87?",
+        "answer": "Common rejection reasons in San Jose, San Francisco and Oakland include 60-minute hourly exports instead of 15-minute intervals, fewer than 12 continuous months under current occupancy, behind-the-meter solar PV or battery storage masking true building load, or trying to apply a whole-building PG&E meter to a specific tenant subpanel."
+      },
+      {
+        "question": "Do you partner white-label with Bay Area MEP engineering firms and EV developers?",
+        "answer": "Yes. Because we do not bid general electrical construction or panel swaps in Northern California, Bay Area MEP firms, EV charging developers and general contractors use our C-10 team strictly as a non-competing field-metering partner."
+      }
+    ],
+    "answerCapsule": "In the San Francisco Bay Area and Silicon Valley (San Jose, San Francisco, Oakland, Santa Clara, Palo Alto, Fremont and Sunnyvale), a 30-day NEC 220.87 / 2025 California Electrical Code (CEC) load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers statewide for 2,880 continuous 15-minute intervals formatted for PG&E, Silicon Valley Power (SVP), CPAU and Bay Area AHJs.",
+    "ahjHeading": "Bay Area PG&E Green Button vs. 30-day logger, SVP & municipal utilities",
+    "ahjIntro": "Bay Area commercial TIs, biotech labs, data centers, EV fleet depots and all-electric retrofits face some of California's longest PG&E energization backlogs—making verified 30-day NEC 220.87 headroom proof worth $100,000–$500,000+ in avoided switchgear and utility delays.",
+    "matrixHeaders": [
+      "Serving Utility",
+      "Bay Area Cities Covered",
+      "Green Button vs. 30-Day Field Logger Notes"
+    ],
+    "matrixRows": [
+      [
+        "Pacific Gas & Electric (PG&E)",
+        "San Jose, San Francisco, Oakland, Fremont, Sunnyvale, Mountain View, Redwood City, San Mateo, Walnut Creek, Pleasanton",
+        "PG&E Green Button fails plan check whenever data is 60-min hourly, <12 months, masked by solar/BESS, or on an unmetered tenant feeder; 30-day PEL 103 logging provides gap-checked 15-minute 3-phase proof."
+      ],
+      [
+        "Silicon Valley Power (SVP)",
+        "City of Santa Clara (data centers, industrial campuses, EV hubs)",
+        "Delivers calibrated 3-phase 480V 15-minute interval CSV + NEC 220.87 (125%) summary for City of Santa Clara Building Division & PE review."
+      ],
+      [
+        "City of Palo Alto Utilities (CPAU) & Alameda Municipal Power",
+        "Palo Alto, Alameda (commercial electrification, heat pumps, EV charging)",
+        "Proves existing panel capacity under 2025 California Electrical Code without waiting on municipal transformer upgrades."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "PG&E Green Button check first, 30-day PEL 103 logging when PG&E data falls short",
+        "text": "Before paying for a field study, drop your PG&E CSV into our free Green Button NEC 220.87 Calculator (/tools/green-button-load-study-calculator/). When PG&E records are missing, hourly-only, disrupted by vacancy or behind solar/BESS, our C-10 crew mobilizes calibrated AEMC PEL 103 loggers to capture clean 15-minute phase-by-phase data."
+      },
+      {
+        "title": "Statewide 2-trip load study mobilization for Bay Area commercial & MEP projects",
+        "text": "Shaffer Construction is headquartered in Los Angeles and mobilizes statewide to San Jose, San Francisco, Oakland and Silicon Valley strictly for commercial, industrial and multifamily 30-day NEC 220.87 electrical load studies (transparent mobilization quoted upfront; zero competing Bay Area electrical construction)."
       }
     ]
   },
@@ -763,6 +1111,49 @@
       {
         "question": "How do we request a Sacramento multi-point load study quote?",
         "answer": "Send the site address, number of switchboards or panels to monitor and target schedule—we confirm access requirements, dates and fixed pricing upfront."
+      },
+      {
+        "question": "Can I use SMUD interval data instead of a 30-day load study in Sacramento?",
+        "answer": "If SMUD provides 12 continuous months of verified 15-minute interval data for the exact service panel under current occupancy with no solar PV or battery export masking load, test it in our free Green Button NEC 220.87 Calculator. When data is hourly, gapped, solar-masked or on an unmetered feeder, a 30-day PEL 103 field study satisfies NEC 220.87."
+      },
+      {
+        "question": "Does Shaffer Construction travel to Sacramento for 30-day electrical load studies?",
+        "answer": "Yes. We mobilize statewide across California—including Sacramento, Elk Grove, Roseville, Folsom and West Sacramento—strictly for 30-day NEC 220.87 electrical load studies on commercial buildings, EV charging depots, medical offices and HOAs (travel/mobilization quoted upfront)."
+      }
+    ],
+    "answerCapsule": "In Sacramento and the Capital Region (Sacramento, Elk Grove, Roseville, Folsom, Rancho Cordova, Davis and West Sacramento), a 30-day NEC 220.87 / 2025 California Electrical Code (CEC) load study proves existing switchboard headroom using (Peak Demand × 1.25) + New Load ≤ Service Rating. Shaffer Construction (CSLB #994593) mobilizes calibrated AEMC PEL 103 loggers statewide for 2,880 continuous 15-minute intervals formatted for SMUD, Roseville Electric, PG&E and local AHJs.",
+    "ahjHeading": "Sacramento SMUD, Roseville Electric & PG&E load study submittals",
+    "ahjIntro": "Greater Sacramento spans three electric utilities—SMUD, Roseville Electric and PG&E—plus strict summer cooling peak enforcement under the 2025 California Electrical Code (Title 24, Part 3).",
+    "matrixHeaders": [
+      "Serving Utility",
+      "Capital Region Cities",
+      "Interval Data vs. 30-Day Field Logger Notes"
+    ],
+    "matrixRows": [
+      [
+        "SMUD (Sacramento Municipal Utility District)",
+        "Sacramento, Elk Grove, Folsom, Rancho Cordova, Citrus Heights, Carmichael, Fair Oaks",
+        "SMUD My Account exports vary by rate class (some hourly-only) and do not isolate tenant subpanels or loads behind solar/BESS; 30-day PEL 103 logging delivers clean 15-minute 3-phase proof."
+      ],
+      [
+        "Roseville Electric",
+        "City of Roseville (commercial retail, medical, data/tech, EV charging)",
+        "2,880 continuous 15-minute intervals with peak kW/Amp timestamp and NEC 220.87 (125%) summary for City of Roseville plan review."
+      ],
+      [
+        "PG&E (Yolo & Placer Surroundings)",
+        "West Sacramento, Davis, Woodland, Rocklin, Lincoln, Auburn",
+        "Verifies existing 400A–1200A commercial switchboard headroom to avoid multi-month PG&E service extension delays."
+      ]
+    ],
+    "localNotes": [
+      {
+        "title": "2025 California Electrical Code (CEC) & Sacramento summer HVAC peaks",
+        "text": "Because Sacramento regularly hits 100°F+ in summer, building departments scrutinize whether a 30-day load study reflects peak cooling loads. Our clean 15-minute CSV + phase-current summary gives your electrical engineer exact peak data for code-compliant submittals."
+      },
+      {
+        "title": "Statewide 2-trip load study mobilization (zero local construction conflict)",
+        "text": "From our Los Angeles headquarters, Shaffer Construction mobilizes statewide to Sacramento, Roseville, Folsom and West Sacramento strictly for commercial and multifamily 30-day NEC 220.87 load studies—never competing with local Northern California electrical contractors on construction scope."
       }
     ]
   }

@@ -138,14 +138,14 @@ export default async function ToolPage({ params }: Props) {
             <div className={s.cta}>
               <h2>{slug === 'compare-electrical-rebuild-bids' ? 'Need an electrical rebuild estimate in Los Angeles?' :
                 slug === 'load-study-checker' ? 'Need someone to review your records in LA?' :
-                slug === 'nec-220-87-checker' ? 'Need a 30-day NEC 220.87 load study in California?' :
+                slug === 'nec-220-87-checker' || slug === 'green-button-load-study-calculator' ? 'Need a 30-day NEC 220.87 load study anywhere in California?' :
                 slug === 'hazardous-panel-checker' ? 'Need a Zinsco, FPE or hazardous panel replaced in LA?' :
                 slug === 'compare-ev-charger-quotes' ? 'Want a second EV installation quote in LA?' :
                 'Planning a project in Los Angeles?'}</h2>
               <p>
                 {slug === 'compare-electrical-rebuild-bids' ? 'Include your plan date, project area and whether you need temporary power, permanent wiring or both.' :
                   slug === 'load-study-checker' ? 'Tell us which equipment you plan to add and what the reviewer asked for. Keep account numbers off your request.' :
-                  slug === 'nec-220-87-checker' ? 'We install calibrated 30-day power loggers (AEMC PEL 103 & Hioki 3169-20) across Southern & Central California and deliver AHJ-ready CSV and PDF reports.' :
+                  slug === 'nec-220-87-checker' || slug === 'green-button-load-study-calculator' ? 'We deploy calibrated 30-day power loggers (AEMC PEL 103 & Hioki 3169-20) statewide across California—from Los Angeles, OC, IE and San Diego to Bay Area and Sacramento—and deliver AHJ-ready CSV and PDF reports.' :
                   slug === 'hazardous-panel-checker' ? 'We replace Zinsco, Federal Pacific Stab-Lok, Challenger, Pushmatic and fuse boxes with UL-listed 200A/400A panels, full permits and insurance documentation.' :
                   slug === 'compare-ev-charger-quotes' ? 'Tell us your daily mileage, where you park and what else you plan to electrify. We can price the work for your home.' :
                   t.service==='precon' ? 'Get help with electrical estimating, marked takeoffs and contractor shop drawings.' :

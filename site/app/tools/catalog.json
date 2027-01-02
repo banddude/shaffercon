@@ -371,11 +371,41 @@
       ]
     ],
     "related": [
+      "green-button-load-study-calculator",
       "load-study-checker",
       "interval-data-analyzer",
       "electrical-load-letter-template",
-      "ev-charger-capacity",
-      "electrical-permits"
+      "ev-charger-capacity"
+    ]
+  },
+  {
+    "slug": "green-button-load-study-calculator",
+    "title": "California Green Button CSV to NEC 220.87 load study calculator",
+    "group": "EV & load studies",
+    "description": "Drop a PG&E, SCE, LADWP, SDG&E or SMUD 15-minute Green Button CSV to calculate 125% NEC 220.87 / 2025 CEC headroom and flag plan-check rejection risks.",
+    "question": "When can California utility Green Button data replace a 30-day field load study?",
+    "answer": "Under NEC 220.87 and the 2025 California Electrical Code, utility Green Button interval data can establish existing maximum demand only when it covers 12 continuous months of 15-minute intervals for the exact service or feeder under normal occupancy without solar PV or battery export masking true load. When utility exports are hourly (60-minute), shorter than 12 months, gapped, or missing on a tenant panel, a licensed C-10 contractor performs a continuous 30-day recording.",
+    "service": "load-study",
+    "sources": [
+      [
+        "PG&E Share My Data / Green Button overview",
+        "https://www.pge.com/en/account/manage-your-account/share-my-data.html"
+      ],
+      [
+        "NFPA 70 (NEC) Article 220.87",
+        "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70"
+      ],
+      [
+        "California Building Standards Commission Title 24",
+        "https://www.dgs.ca.gov/BSC/Codes"
+      ]
+    ],
+    "related": [
+      "nec-220-87-checker",
+      "interval-data-analyzer",
+      "load-study-checker",
+      "electrical-load-letter-template",
+      "ev-charger-capacity"
     ]
   },
   {

@@ -24,7 +24,43 @@ const { dwelling, drop, wireOptions, fill, chargePlan } = pureModule('math');
 const { panels } = pureModule('panels');
 const { studyReview, compareQuotes, rebuildComparison } = pureModule('decisionLogic');
 const { evaluateNec22087 } = pureModule('nec22087Logic');
+const { parseGreenButtonCsv, evaluateGreenButtonLoadStudy } = pureModule('greenButtonLogic');
 const { evaluateHazardousPanel, brandProfiles } = pureModule('hazardousPanelLogic');
+
+const sampleGbCsv = [
+  'Name,Example Commercial',
+  'TYPE,DATE,START TIME,END TIME,USAGE (kWh),UNITS',
+  'Electric usage,2026-07-01,14:00,14:14,15.0,kWh',
+  'Electric usage,2026-07-01,14:15,14:29,20.0,kWh',
+  'Electric usage,2026-07-31,14:30,14:44,18.0,kWh',
+].join('\n');
+const gbParsed = parseGreenButtonCsv(sampleGbCsv);
+assert.ok(gbParsed && gbParsed.rowsParsed === 3);
+assert.equal(gbParsed.intervalMinutes, 15);
+assert.equal(gbParsed.valueMode, 'kwh-converted');
+assert.ok(Math.abs(gbParsed.peakKw - 80) < 1e-6);
+const gbEval = evaluateGreenButtonLoadStudy({
+  utility: 'pge',
+  serviceAmps: 400,
+  phase: '3p-208',
+  peakKw: gbParsed.peakKw,
+  newLoadValue: 28.8,
+  newLoadUnit: 'kw',
+  hasSolarOrBess: false,
+  csvSummary: gbParsed,
+});
+assert.ok(gbEval && gbEval.passesMath && gbEval.headroomKw > 0);
+const gbSolar = evaluateGreenButtonLoadStudy({
+  utility: 'smud',
+  serviceAmps: 400,
+  phase: '3p-208',
+  peakKw: 80,
+  newLoadValue: 20,
+  newLoadUnit: 'kw',
+  hasSolarOrBess: true,
+  csvSummary: gbParsed,
+});
+assert.ok(gbSolar && gbSolar.needsPhysicalStudy && gbSolar.rejectionFlags.some((f) => /solar/i.test(f)));
 
 const necBase = evaluateNec22087({
   propertyType: 'commercial',

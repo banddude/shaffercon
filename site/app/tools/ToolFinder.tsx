@@ -12,6 +12,7 @@ type Tool = { title: string; description: string; slug: string };
 const alternateNames: Record<string, string> = {
   'load-study-checker': 'utility bill meter 30 day monitoring building peak demand logger',
   'nec-220-87-checker': 'nec 220 87 125 percent headroom eligibility permit ladbs sce sdge 30 day load study avoid service upgrade',
+  'green-button-load-study-calculator': 'pge sce ladwp sdge smud green button csv xml 15 minute interval nec 220 87 2025 cec peak demand headroom calculator',
   'hazardous-panel-checker': 'zinsco federal pacific fpe stab lok challenger pushmatic bryant fuse box insurance non renewal escrow fire hazard',
   'electrical-load-calculator': 'house dwelling service size amps residential calculation',
   'interval-data-analyzer': 'utility meter data logger 30 day 15 minute demand peak PEL spreadsheet',

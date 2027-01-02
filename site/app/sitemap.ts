@@ -76,6 +76,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...Object.values(trades).map(({slug}) => ({url: baseUrl+'/'+slug+'/', lastModified:revision('/'+slug+'/'), changeFrequency:'monthly' as const, priority:0.9})),
     { url: `${baseUrl}/electrical-services/zinsco-panel-replacement-los-angeles/`, lastModified: latestRevision, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/electrical-services/federal-pacific-panel-replacement-los-angeles/`, lastModified: latestRevision, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/challenger-panel-replacement-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/pushmatic-split-bus-panel-replacement-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}/electrical-services/insurance-panel-replacement-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/commercial-switchgear-upgrade-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.9 },
     ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
       url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
     })),
