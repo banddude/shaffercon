@@ -225,6 +225,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/
 * Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles
 * YouTube: https://www.youtube.com/@shaffercon
+* LinkedIn Official Company Page: https://www.linkedin.com/company/shaffercon/
 
 ## Services and experience
 
@@ -333,6 +334,7 @@ const fullSections = [
   `* Nextdoor Official Business Page: https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/`,
   `* Yelp Business Profile: https://www.yelp.com/biz/shaffer-construction-los-angeles`,
   `* YouTube: https://www.youtube.com/@shaffercon`,
+  `* LinkedIn Official Company Page: https://www.linkedin.com/company/shaffercon/`,
   ``,
   `## Entity Summary`,
   ``,
