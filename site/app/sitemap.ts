@@ -80,6 +80,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/electrical-services/pushmatic-split-bus-panel-replacement-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.85 },
     { url: `${baseUrl}/electrical-services/insurance-panel-replacement-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/electrical-services/commercial-switchgear-upgrade-los-angeles/`, lastModified: '2027-01-01', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/multifamily-meter-bank-upgrades-los-angeles/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/fire-rebuild-400a-temporary-power-los-angeles/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/electrical-services/battery-backup-transfer-switch-los-angeles/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.85 },
     ...[hub, ...tools.map(tool => url(tool.slug))].map(path => ({
       url: baseUrl + path, lastModified: published, changeFrequency: 'monthly' as const, priority: 0.8,
     })),
@@ -90,6 +93,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${baseUrl}/precon/`, lastModified: studyRevision, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/power-quality-harmonic-studies/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/commercial-ev-make-ready-los-angeles/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/public-works-prevailing-wage-electrical-los-angeles/`, lastModified: '2027-01-02', changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/pel-control/`, lastModified: latestRevision, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${baseUrl}/pel-control/privacy/`, lastModified: latestRevision, changeFrequency: 'yearly', priority: 0.3 },
   );
