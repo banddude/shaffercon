@@ -10,10 +10,6 @@ const services = [
   { label: "Electrical load studies", href: STUDY_URL },
   { label: "Commercial electrical", href: "/commercial-service/" },
   { label: "Panel upgrades", href: "/electrical-services/panel-upgrades/" },
-  { label: "Zinsco panel replacement", href: "/electrical-services/zinsco-panel-replacement-los-angeles/" },
-  { label: "Federal Pacific (Stab-Lok)", href: "/electrical-services/federal-pacific-panel-replacement-los-angeles/" },
-  { label: "Challenger panel replacement", href: "/electrical-services/challenger-panel-replacement-los-angeles/" },
-  { label: "Pushmatic & split-bus panels", href: "/electrical-services/pushmatic-split-bus-panel-replacement-los-angeles/" },
   { label: "Insurance panel replacement", href: "/electrical-services/insurance-panel-replacement-los-angeles/" },
   { label: "Commercial switchgear upgrades", href: "/electrical-services/commercial-switchgear-upgrade-los-angeles/" },
   { label: "House rewiring", href: "/house-rewiring/" },
@@ -28,14 +24,13 @@ const services = [
 const resources = [
   { label: "Free electrical tools", href: "/tools/" },
   { label: "NEC 220.87 load study checker", href: "/tools/nec-220-87-checker/" },
-  { label: "Green Button NEC 220.87 calculator", href: "/tools/green-button-load-study-calculator/" },
+  { label: "Green Button CSV calculator", href: "/tools/green-button-load-study-calculator/" },
   { label: "Hazardous panel checker", href: "/tools/hazardous-panel-checker/" },
   { label: "Electrician arcade", href: "/games/" },
   { label: "Load study case studies", href: "/electrical-load-studies/case-studies/" },
   { label: "Altadena rebuilds", href: "/service-areas/altadena/#rebuild" },
   { label: "Pacific Palisades rebuilds", href: "/service-areas/pacific-palisades/#rebuild" },
   { label: "For engineers", href: ENGINEER_URL },
-  { label: "For realtors", href: "/realtors/" },
   { label: "Service areas", href: "/service-areas/" },
   { label: "Industry insights", href: "/industry-insights/" },
   { label: "About Shaffer", href: "/about-us/" },
@@ -63,8 +58,6 @@ const POPULAR_AREA_SERVICES: { href: string; label: string }[] = [
   { href: "/service-areas/glendale/residential-electrical-panel-upgrades/", label: "Panel Upgrades in Glendale" },
   { href: "/service-areas/culver-city/residential-ev-charger-installation/", label: "EV Charger Installation in Culver City" },
   { href: "/service-areas/sherman-oaks/", label: "Electrician in Sherman Oaks" },
-  { href: "/service-areas/highland-park/residential-electrical-safety-inspections/", label: "Safety Inspections in Highland Park" },
-  { href: "/service-areas/venice/residential-lighting-installation-retrofitting/", label: "Lighting Installation in Venice" },
 ];
 
 function FooterLinks({ items }: { items: { label: string, href: string }[] }) {
