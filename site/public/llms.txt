@@ -106,6 +106,9 @@ Source: generated from the current Shaffer Construction database and industry in
 * [HOA EV charging planner](https://shaffercon.com/tools/hoa-ev-charging/): Compare shared parking chargers with assigned ports, split project costs and save a board discussion sheet for your association.
 * [Do I need a load study?](https://shaffercon.com/tools/load-study-checker/): Check whether your utility records cover the right equipment. Get four questions to ask before paying for a 30-day electrical load study.
 * [NEC 220.87 electrical load study eligibility & permit checker](https://shaffercon.com/tools/nec-220-87-checker/): Check if your California building qualifies for a 30-day NEC 220.87 load study to add EV chargers, HVAC, kitchens or ADUs without a $30k–$250k+ main service upgrade.
+* [California Green Button CSV to NEC 220.87 load study calculator](https://shaffercon.com/tools/green-button-load-study-calculator/): Drop a PG&E, SCE, LADWP, SDG&E or SMUD 15-minute Green Button CSV to calculate 125% NEC 220.87 / 2025 CEC headroom and flag plan-check rejection risks.
+* [California power quality, IEEE 519 harmonics & power factor checker](https://shaffercon.com/tools/power-quality-harmonics-checker/): Check IEEE 519-2022 voltage THD limits, switchboard kVA lost to low power factor, and what a 7–30 day calibrated AEMC PEL 103 power quality study isolates across California.
+* [California generator sizing, BESS peak-shaving & PEL 103 study estimator](https://shaffercon.com/tools/generator-demand-sizing-calculator/): Estimate NEC 702 standby generator kW/kVA sizing, commercial demand-charge peak-shaving exposure, and the right AEMC PEL 103 logging scope across California.
 * [Electrical load study CSV analyzer](https://shaffercon.com/tools/interval-data-analyzer/): Check peak demand and gaps in a meter CSV. Convert five-minute PEL 103 readings to 15-minute averages or compare 24 EV charging start times.
 * [Electrical load letter template and worksheet](https://shaffercon.com/tools/electrical-load-letter-template/): Organize existing and proposed electrical loads for utility review. Enter equipment, quantities and input ratings, or download the blank PDF.
 * [Electrical panel directory maker](https://shaffercon.com/tools/panel-directory/): Type circuit labels in breaker order. Print a fitted directory insert for a panel door or save a clean copy for your records.
@@ -143,6 +146,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 ## Recent Industry Insights
 
+* [Buying EV Chargers for 2027: Plan LA Power Rooms Now](https://shaffercon.com/industry-insights/2027-ev-charger-hardware-power-sharing-california-charging-targets-los-angeles-planning/): California wants 478,000 charging ports by 2030 as shared-power hardware arrives. See how Los Angeles owners can size electrical rooms for 2027 chargers.
 * [LADWP vs. SCE vs. SDG&E: 2026 California 30-Day NEC 220.87 Electrical Load Study Submittal Guide](https://shaffercon.com/industry-insights/ladwp-sce-sdge-30-day-electrical-load-study-submittal-guide/): 2026 California submittal guide for 30-day NEC 220.87 electrical load studies across LADWP/LADBS, SCE, SDG&E, PG&E and municipal utilities using PEL 103 metering.
 * [California Zinsco, Federal Pacific (FPE) & Challenger Panel Insurance Non-Renewal Guide (2026)](https://shaffercon.com/industry-insights/california-zinsco-federal-pacific-panel-insurance-non-renewal-guide/): Received a 30–60 day California insurance non-renewal notice for a Zinsco, Federal Pacific (FPE Stab-Lok), Challenger or Pushmatic panel? Identification, escrow and permit guide.
 * [How 30-Day NEC 220.87 Field Metering Avoids $100K+ Commercial Switchgear Upgrades in Southern California](https://shaffercon.com/industry-insights/how-30-day-nec-220-87-metering-avoids-commercial-switchgear-upgrades-california/): Anonymized engineering comparison of NEC 220.40 nameplate paper math vs. 30-day PEL 103 field metering across California EV fleet, restaurant and medical suites.
@@ -154,7 +158,6 @@ Source: generated from the current Shaffer Construction database and industry in
 * [Voltera's Coliseum EV Hub: Site Power Lessons for LA](https://shaffercon.com/industry-insights/voltera-los-angeles-coliseum-ev-fleet-hub-power-site-lessons-property-owners/): Voltera opened a 59-stall fleet charging hub near the LA Coliseum. See what its site rules teach Los Angeles owners about power, permits, and load studies.
 * [Rideshare Fast Charging Reaches the Uber App in Los Angeles](https://shaffercon.com/industry-insights/charge-with-uber-electrify-america-los-angeles-rideshare-charging-property-owner-planning/): Uber and Electrify America launched in-app charging in Los Angeles. See what rideshare charging demand means for property owners planning EV chargers.
 * [Michigan's 71 NEVI Sites: Charger Sizing Lessons for LA](https://shaffercon.com/industry-insights/michigan-nevi-round-3-71-sites-eve-100c-battery-charger-sizing-los-angeles-planning/): Michigan funded 71 NEVI fast-charging sites as a 36-second battery claim made news. See what real charger sizing means for Los Angeles property owners.
-* [EV Charger Fees and Apartment Access: LA Lessons](https://shaffercon.com/industry-insights/salt-lake-county-ev-charger-fees-multifamily-access-los-angeles-apartment-lessons/): Salt Lake County is ending free EV charging while Utah studies apartment access. See what California reports mean for Los Angeles owners planning chargers.
 
 ## Service Area Pages
 
@@ -187,7 +190,7 @@ Source: generated from the current Shaffer Construction database and industry in
 * Three license classifications under one contractor, C-10 Electrical, A General Engineering, and B General Building.
 * Direct owner accountability from Mike Shaffer.
 * Los Angeles based office on Larchmont Boulevard.
-* 880 neighborhood service pages, 22 location landing pages, and 377 industry insight articles.
+* 880 neighborhood service pages, 22 location landing pages, and 378 industry insight articles.
 * Public sitemap: https://shaffercon.com/sitemap.xml
 * Comprehensive LLM index: https://shaffercon.com/llms-full.txt
 
