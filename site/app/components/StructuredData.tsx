@@ -57,6 +57,7 @@ export function LocalBusinessSchema({
     "https://www.houzz.com/pro/mike-shaffer52/__public",
     "https://nextdoor.com/page/shaffer-construction-inc-los-angeles-ca/",
     "https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071",
+    "https://cleanenergyconnection.org/contractor/shaffer-construction-inc",
     "https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593",
   ];
 

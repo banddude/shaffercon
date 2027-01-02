@@ -218,6 +218,7 @@ Source: generated from the current Shaffer Construction database and industry in
 
 * California CSLB License #994593 (Class A, B & C-10): https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593
 * California DIR Public Works Registration: #1000065014
+* Clean Energy Connection Verified Contractor Profile: https://cleanenergyconnection.org/contractor/shaffer-construction-inc
 * Better Business Bureau (BBB A+ Rating): https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071
 * BuildZoom (Top 2% of California licensed contractors): https://www.buildzoom.com/contractor/shaffer-construction-inc-ca
 * Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public
@@ -325,6 +326,7 @@ const fullSections = [
   ``,
   `* California CSLB License #994593 (Class A, B & C-10): https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=994593`,
   `* California DIR Public Works Registration: #1000065014`,
+  `* Clean Energy Connection Verified Contractor Profile: https://cleanenergyconnection.org/contractor/shaffer-construction-inc`,
   `* Better Business Bureau (BBB A+ Rating): https://www.bbb.org/us/ca/los-angeles/profile/electrician/shaffer-construction-inc-1216-907071`,
   `* BuildZoom (Top 2% of California licensed contractors): https://www.buildzoom.com/contractor/shaffer-construction-inc-ca`,
   `* Houzz Official Profile: https://www.houzz.com/pro/mike-shaffer52/__public`,
