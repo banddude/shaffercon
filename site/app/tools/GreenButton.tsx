@@ -213,8 +213,8 @@ export function GreenButtonCalculator() {
           ['3p-208', '120/208V 3-Phase'],
           ['3p-480', '277/480V 3-Phase'],
         ])}
-        {field('manualPeakKw', 'Peak 15-min demand (kW)', 'kW')}
-        {field('newLoadValue', 'Planned new load', v.newLoadUnit === 'kw' ? 'kW' : 'A')}
+        {field('manualPeakKw', 'Peak 15-min demand (kW)', 0, 10000, 'any')}
+        {field('newLoadValue', v.newLoadUnit === 'kw' ? 'Planned new load (kW)' : 'Planned new load (A)', 0, 10000, 'any')}
         {pick('newLoadUnit', 'New load unit', [
           ['kw', 'Kilowatts (kW)'],
           ['amps', 'Amperes (A)'],
