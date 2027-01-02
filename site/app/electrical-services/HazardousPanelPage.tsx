@@ -5,6 +5,7 @@ import { getSiteConfig } from "@/lib/db";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import { ServiceSchema } from "@/app/components/schemas/ServiceSchema";
+import { YouTubeVideoSection, type YouTubeVideoItem } from "@/app/components/YouTubeEmbed";
 import JobProof from "@/app/_work/JobProof";
 import s from "./HazardousPanelPage.module.css";
 
@@ -30,6 +31,7 @@ export interface HazardousPanelServiceConfig {
   timelineSteps: Array<[string, string]>;
   faqs: Array<{ question: string; answer: string }>;
   siblingLink: { href: string; label: string };
+  videos?: YouTubeVideoItem[];
 }
 
 export default function HazardousPanelPage({ config }: { config: HazardousPanelServiceConfig }) {
@@ -118,6 +120,14 @@ export default function HazardousPanelPage({ config }: { config: HazardousPanelS
           </Link>
         </div>
       </section>
+
+      {config.videos && config.videos.length > 0 && (
+        <YouTubeVideoSection
+          eyebrow="Video walkthrough · @shaffercon"
+          heading="Watch our Los Angeles panel & load-study breakdown"
+          videos={config.videos}
+        />
+      )}
 
       <section id="insurance-checklist" className={s.band}>
         <div className={`sc-shell sc-section ${s.split}`}>

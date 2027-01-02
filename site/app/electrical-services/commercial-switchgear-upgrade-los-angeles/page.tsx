@@ -147,6 +147,18 @@ const config: HazardousPanelServiceConfig = {
     href: "/electrical-load-studies/",
     label: "30-day NEC 220.87 electrical load studies (statewide California)",
   },
+  videos: [
+    {
+      id: "dE7XTJSTcbs",
+      title: "Can LADWP or Edison Bills Replace an Electrical Load Study in LA?",
+      description:
+        "Before committing to a $100K+ commercial switchgear upgrade in Los Angeles, see which LADWP or SCE demand numbers qualify under NEC 220.87 and when a 30-day logger is required.",
+      thumbnailUrl: "https://shaffercon.com/images/field/metermain-960.webp",
+      uploadDate: "2027-01-02T09:54:49+00:00",
+      duration: "PT1M16S",
+      durationLabel: "1:16 · Utility bills vs. 30-day study",
+    },
+  ],
 };
 
 export default function CommercialSwitchgearUpgradePage() {

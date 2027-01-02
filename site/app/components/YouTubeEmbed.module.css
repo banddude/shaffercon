@@ -1,0 +1,62 @@
+.wrap {
+  margin-top: 1.75rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: clamp(1.35rem, 3vw, 2.25rem);
+  margin-top: 1.5rem;
+}
+.card {
+  border-top: 2px solid var(--primary);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--sc-ink);
+  overflow: hidden;
+  border: 1px solid var(--sc-border);
+}
+.frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.card h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--sc-ink);
+}
+.card p {
+  color: var(--sc-muted);
+  font-size: .96rem;
+  line-height: 1.62;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  font-size: .9rem;
+  font-weight: 750;
+}
+.meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: var(--sc-blue);
+  min-height: 44px;
+}
+.meta a:hover {
+  color: var(--sc-ink);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}

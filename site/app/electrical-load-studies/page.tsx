@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Building2, Factory, FileDown, House, Landmark, Plus } from "lucide-react";
 import { DemandProfile } from "@/app/components/DemandProfile";
+import { YouTubeVideoSection } from "@/app/components/YouTubeEmbed";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import JobProof from "@/app/_work/JobProof";
@@ -211,6 +212,34 @@ export default function LoadStudies() {
       <JobProof id="study" />
 
       <EngineerBand />
+      <YouTubeVideoSection
+        id="videos"
+        eyebrow="Watch · @shaffercon"
+        heading="Electrical load studies explained in 75 seconds"
+        intro="See how 30-day NEC 220.87 load monitoring works on Los Angeles apartment EV projects and why monthly LADWP or SCE kWh bills often fall short in plan check."
+        videos={[
+          {
+            id: "BkIzvO6PtMs",
+            title: "What Is an Electrical Load Study? EV Chargers in Los Angeles Apartments",
+            description:
+              "Which panel feeds the garage? See how continuous 30-day load monitoring profiles Los Angeles multifamily EV capacity under NEC 220.87 before ordering a switchgear upgrade.",
+            thumbnailUrl: "https://shaffercon.com/images/services/la-electrical-load-study.jpg",
+            uploadDate: "2027-01-02T09:51:23+00:00",
+            duration: "PT1M8S",
+            durationLabel: "1:08 · Load study walkthrough",
+          },
+          {
+            id: "dE7XTJSTcbs",
+            title: "Can LADWP or Edison Bills Replace an Electrical Load Study in LA?",
+            description:
+              "Find out when 12 months of LADWP or Southern California Edison 15-minute demand records qualify under NEC 220.87—and when plan check requires a calibrated 30-day logger.",
+            thumbnailUrl: "https://shaffercon.com/images/field/metermain-960.webp",
+            uploadDate: "2027-01-02T09:54:49+00:00",
+            duration: "PT1M16S",
+            durationLabel: "1:16 · Utility bills vs. 30-day study",
+          },
+        ]}
+      />
       <section id="questions" className={`sc-shell sc-section ${styles.questions}`}>
         <div>
           <p className="sc-eyebrow">Before you book</p>

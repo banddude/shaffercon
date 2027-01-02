@@ -147,6 +147,18 @@ const config: HazardousPanelServiceConfig = {
     href: "/electrical-services/zinsco-panel-replacement-los-angeles/",
     label: "Zinsco & GTE Sylvania panel replacement in Los Angeles",
   },
+  videos: [
+    {
+      id: "p386z992vmc",
+      title: "How to Identify Zinsco and Federal Pacific Stab-Lok Panels in Los Angeles",
+      description:
+        "Quick visual identification guide for California homeowners facing insurance non-renewal letters over Zinsco, GTE Sylvania or Federal Pacific Stab-Lok panels.",
+      thumbnailUrl: "https://shaffercon.com/images/field/panel-960.webp",
+      uploadDate: "2027-01-02T09:49:18+00:00",
+      duration: "PT1M20S",
+      durationLabel: "1:20 · Insurance panel ID guide",
+    },
+  ],
 };
 
 export default function InsurancePanelReplacementPage() {

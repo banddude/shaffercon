@@ -6,6 +6,7 @@ import { getSiteConfig } from "@/lib/db";
 import { BreadcrumbSchema } from "@/app/components/schemas/BreadcrumbSchema";
 import { FAQPageSchema } from "@/app/components/schemas/FAQPageSchema";
 import { ServiceSchema } from "@/app/components/schemas/ServiceSchema";
+import { YouTubeVideoSection } from "@/app/components/YouTubeEmbed";
 import s from "../HazardousPanelPage.module.css";
 
 const title = "Multifamily & HOA Multi-Meter Panel Bank Upgrades Los Angeles | C-10";
@@ -245,6 +246,23 @@ export default function MultifamilyMeterBankPage() {
           </p>
         </div>
       </section>
+
+      <YouTubeVideoSection
+        eyebrow="Watch · @shaffercon"
+        heading="See how apartment EV load studies work before upgrading a meter bank"
+        videos={[
+          {
+            id: "BkIzvO6PtMs",
+            title: "What Is an Electrical Load Study? EV Chargers in Los Angeles Apartments",
+            description:
+              "Which panel feeds the garage? See how continuous 30-day load monitoring proves real capacity on Los Angeles apartment and HOA buildings before replacing main switchgear.",
+            thumbnailUrl: "https://shaffercon.com/images/services/la-electrical-load-study.jpg",
+            uploadDate: "2027-01-02T09:51:23+00:00",
+            duration: "PT1M8S",
+            durationLabel: "1:08 · Apartment EV load study",
+          },
+        ]}
+      />
 
       <section id="questions" className={`sc-section ${s.band}`}>
         <div className={`sc-shell ${s.questions}`}>
