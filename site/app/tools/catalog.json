@@ -404,8 +404,38 @@
       "nec-220-87-checker",
       "interval-data-analyzer",
       "load-study-checker",
-      "electrical-load-letter-template",
-      "ev-charger-capacity"
+      "power-quality-harmonics-checker",
+      "electrical-load-letter-template"
+    ]
+  },
+  {
+    "slug": "power-quality-harmonics-checker",
+    "title": "California power quality, IEEE 519 harmonics & power factor checker",
+    "group": "EV & load studies",
+    "description": "Check IEEE 519-2022 voltage THD limits, switchboard kVA lost to low power factor, and what a 7–30 day calibrated AEMC PEL 103 power quality study isolates across California.",
+    "question": "When do I need a power quality & harmonic study instead of a standard electrical load study?",
+    "answer": "A standard NEC 220.87 load study proves whether an existing panel has spare amperage for new loads. A power quality and harmonic study diagnoses why equipment is already misbehaving—capturing H1–H50 voltage and current harmonics (IEEE 519), voltage sags, phase imbalance, neutral overheating, nuisance breaker trips and utility low power-factor penalties across 7 to 30 continuous days.",
+    "service": "load-study",
+    "sources": [
+      [
+        "IEEE 519 Harmonic Control Standard",
+        "https://standards.ieee.org/ieee/519/10738/"
+      ],
+      [
+        "LADWP commercial & industrial demand definitions",
+        "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"
+      ],
+      [
+        "AEMC PEL Control Panel",
+        "https://www.aemc.com/resources/PELCP.cfm"
+      ]
+    ],
+    "related": [
+      "nec-220-87-checker",
+      "green-button-load-study-calculator",
+      "interval-data-analyzer",
+      "load-study-checker",
+      "electrical-load-letter-template"
     ]
   },
   {

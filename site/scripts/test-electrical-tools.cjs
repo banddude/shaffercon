@@ -25,7 +25,31 @@ const { panels } = pureModule('panels');
 const { studyReview, compareQuotes, rebuildComparison } = pureModule('decisionLogic');
 const { evaluateNec22087 } = pureModule('nec22087Logic');
 const { parseGreenButtonCsv, evaluateGreenButtonLoadStudy } = pureModule('greenButtonLogic');
+const { evaluatePowerQuality } = pureModule('powerQualityLogic');
 const { evaluateHazardousPanel, brandProfiles } = pureModule('hazardousPanelLogic');
+
+const pqHigh = evaluatePowerQuality({
+  utility: 'ladwp',
+  facility: 'cnc-vfd',
+  symptom: 'nuisance-trips',
+  peakKw: 200,
+  powerFactor: 0.78,
+  thdVoltagePct: 9.2,
+  phaseVoltage: '480',
+});
+assert.ok(pqHigh && pqHigh.severity === 'High priority');
+assert.match(pqHigh.ieee519Status, /Exceeds IEEE 519/i);
+assert.ok(pqHigh.wastedKva > 40 && pqHigh.estMonthlyPfPenaltyHigh > 0);
+const pqBase = evaluatePowerQuality({
+  utility: 'pge',
+  facility: 'medical',
+  symptom: 'ieee-519-check',
+  peakKw: 100,
+  powerFactor: 0.96,
+  thdVoltagePct: 3.1,
+  phaseVoltage: '208',
+});
+assert.ok(pqBase && pqBase.severity === 'Baseline verification' && pqBase.estMonthlyPfPenaltyHigh === 0);
 
 const sampleGbCsv = [
   'Name,Example Commercial',

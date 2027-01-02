@@ -31,6 +31,7 @@ Shaffer Construction, Inc. is a Los Angeles electrical and general contractor sp
 ## Primary Pages
 
 * [Shaffer Construction Homepage](https://shaffercon.com/): Main overview for Los Angeles electrical contracting, EV charging, load studies, fire rebuilds, and facilities maintenance.
+* [California Power Quality & Harmonic Studies](https://shaffercon.com/power-quality-harmonic-studies/): Statewide calibrated AEMC PEL 103 monitoring for H1–H50 harmonics (IEEE 519), voltage sags, phase imbalance, neutral overheating, nuisance breaker trips and utility power-factor penalties.
 * [About Shaffer Construction](https://shaffercon.com/about-us/): Company background, owner information, licensing context, service values, and Los Angeles experience.
 * [Contact Shaffer Construction](https://shaffercon.com/contact-us/): Quote request form, phone, email, hours, and Los Angeles office information.
 * [Service Areas](https://shaffercon.com/service-areas/): Index of Los Angeles County communities served by Shaffer Construction.

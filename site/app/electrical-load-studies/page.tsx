@@ -235,6 +235,8 @@ export default function LoadStudies() {
           <div className={styles.guides}>
             <h3>Planning guides</h3>
             <Link href="/pel-control/" prefetch={false}>PEL Control iOS &amp; iPadOS app for AEMC PEL 103 loggers <ArrowUpRight size={17} /></Link>
+            <Link href="/power-quality-harmonic-studies/" prefetch={false}>California Power Quality &amp; IEEE 519 Harmonic Studies (H1–H50, PF &amp; sags) <ArrowUpRight size={17} /></Link>
+            <Link href="/tools/power-quality-harmonics-checker/" prefetch={false}>Free IEEE 519 Harmonics &amp; Power Factor Penalty Checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/nec-220-87-checker/" prefetch={false}>NEC 220.87 eligibility &amp; permit checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/green-button-load-study-calculator/" prefetch={false}>California Green Button CSV to NEC 220.87 calculator <ArrowUpRight size={17} /></Link>
             <Link href="/tools/electrical-load-letter-template/" prefetch={false}>Free load letter worksheet <ArrowUpRight size={17} /></Link>
