@@ -433,9 +433,39 @@
     "related": [
       "nec-220-87-checker",
       "green-button-load-study-calculator",
+      "generator-demand-sizing-calculator",
       "interval-data-analyzer",
-      "load-study-checker",
-      "electrical-load-letter-template"
+      "load-study-checker"
+    ]
+  },
+  {
+    "slug": "generator-demand-sizing-calculator",
+    "title": "California generator sizing, BESS peak-shaving & PEL 103 study estimator",
+    "group": "EV & load studies",
+    "description": "Estimate NEC 702 standby generator kW/kVA sizing, commercial demand-charge peak-shaving exposure, and the right AEMC PEL 103 logging scope across California.",
+    "question": "Why should I run a 14-to-30-day PEL 103 study before sizing a commercial standby generator or BESS?",
+    "answer": "Nameplate load schedules often oversize commercial standby generators by 40%–100%, wasting tens of thousands of dollars and causing diesel wet-stacking, while monthly utility kWh bills hide 15-minute peak kVA and power factor. Measuring real 3-phase kW, kVA, power factor and motor-start loading over 14–30 days gives generator dealers, BESS developers and electrical PEs exact NEC 702 / NEC 220.87 data.",
+    "service": "load-study",
+    "sources": [
+      [
+        "NFPA 70 (NEC) Article 702 & 220.87",
+        "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70"
+      ],
+      [
+        "LADWP commercial & industrial demand definitions",
+        "https://www.ladwp.com/account/customer-service/electric-rates/standard-commercial-industrial-rates"
+      ],
+      [
+        "AEMC PEL Control Panel",
+        "https://www.aemc.com/resources/PELCP.cfm"
+      ]
+    ],
+    "related": [
+      "nec-220-87-checker",
+      "green-button-load-study-calculator",
+      "power-quality-harmonics-checker",
+      "interval-data-analyzer",
+      "load-study-checker"
     ]
   },
   {

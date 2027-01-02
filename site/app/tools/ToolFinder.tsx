@@ -14,6 +14,7 @@ const alternateNames: Record<string, string> = {
   'nec-220-87-checker': 'nec 220 87 125 percent headroom eligibility permit ladbs sce sdge 30 day load study avoid service upgrade',
   'green-button-load-study-calculator': 'pge sce ladwp sdge smud green button csv xml 15 minute interval nec 220 87 2025 cec peak demand headroom calculator',
   'power-quality-harmonics-checker': 'power quality harmonics ieee 519 thd power factor penalty kvar nuisance breaker trip voltage sag neutral overheating pel 103 vfd studio mri',
+  'generator-demand-sizing-calculator': 'standby generator sizing nec 702 kva kw bess peak shaving demand charge bill dispute tenant allocation cre due diligence pel 103',
   'hazardous-panel-checker': 'zinsco federal pacific fpe stab lok challenger pushmatic bryant fuse box insurance non renewal escrow fire hazard',
   'electrical-load-calculator': 'house dwelling service size amps residential calculation',
   'interval-data-analyzer': 'utility meter data logger 30 day 15 minute demand peak PEL spreadsheet',

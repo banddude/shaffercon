@@ -138,6 +138,7 @@ export default async function ToolPage({ params }: Props) {
             <div className={s.cta}>
               <h2>{slug === 'compare-electrical-rebuild-bids' ? 'Need an electrical rebuild estimate in Los Angeles?' :
                 slug === 'load-study-checker' ? 'Need someone to review your records in LA?' :
+                slug === 'generator-demand-sizing-calculator' ? 'Need a calibrated PEL 103 generator sizing, bill-audit or CRE due-diligence study?' :
                 slug === 'power-quality-harmonics-checker' ? 'Need a calibrated PEL 103 power quality or harmonic study in California?' :
                 slug === 'nec-220-87-checker' || slug === 'green-button-load-study-calculator' ? 'Need a 30-day NEC 220.87 load study anywhere in California?' :
                 slug === 'hazardous-panel-checker' ? 'Need a Zinsco, FPE or hazardous panel replaced in LA?' :
@@ -146,6 +147,7 @@ export default async function ToolPage({ params }: Props) {
               <p>
                 {slug === 'compare-electrical-rebuild-bids' ? 'Include your plan date, project area and whether you need temporary power, permanent wiring or both.' :
                   slug === 'load-study-checker' ? 'Tell us which equipment you plan to add and what the reviewer asked for. Keep account numbers off your request.' :
+                  slug === 'generator-demand-sizing-calculator' ? 'We deploy calibrated AEMC PEL 103 loggers statewide across California for 7–30 day NEC 702 generator sizing, tenant bill audits, CRE due diligence and BESS peak-shaving profiles.' :
                   slug === 'power-quality-harmonics-checker' ? 'We deploy calibrated AEMC PEL 103 loggers statewide across California for 7–30 day H1–H50 harmonics, power factor, phase imbalance and voltage sag diagnostics.' :
                   slug === 'nec-220-87-checker' || slug === 'green-button-load-study-calculator' ? 'We deploy calibrated 30-day power loggers (AEMC PEL 103 & Hioki 3169-20) statewide across California—from Los Angeles, OC, IE and San Diego to Bay Area and Sacramento—and deliver AHJ-ready CSV and PDF reports.' :
                   slug === 'hazardous-panel-checker' ? 'We replace Zinsco, Federal Pacific Stab-Lok, Challenger, Pushmatic and fuse boxes with UL-listed 200A/400A panels, full permits and insurance documentation.' :

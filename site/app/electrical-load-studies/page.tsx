@@ -236,6 +236,11 @@ export default function LoadStudies() {
             <h3>Planning guides</h3>
             <Link href="/pel-control/" prefetch={false}>PEL Control iOS &amp; iPadOS app for AEMC PEL 103 loggers <ArrowUpRight size={17} /></Link>
             <Link href="/power-quality-harmonic-studies/" prefetch={false}>California Power Quality &amp; IEEE 519 Harmonic Studies (H1–H50, PF &amp; sags) <ArrowUpRight size={17} /></Link>
+            <Link href="/electrical-load-studies/generator-sizing-studies-california/" prefetch={false}>NEC 702 Standby Generator &amp; Microgrid Sizing Studies (California) <ArrowUpRight size={17} /></Link>
+            <Link href="/electrical-load-studies/tenant-submetering-bill-audit-california/" prefetch={false}>Commercial Utility Bill Dispute &amp; Tenant Allocation Audits <ArrowUpRight size={17} /></Link>
+            <Link href="/electrical-load-studies/cre-electrical-due-diligence-california/" prefetch={false}>CRE Pre-Purchase &amp; Pre-Lease Electrical Due Diligence Studies <ArrowUpRight size={17} /></Link>
+            <Link href="/electrical-load-studies/energy-audit-mv-logging-california/" prefetch={false}>Pre &amp; Post Energy Audit M&amp;V Electrical Logging (ESCOs &amp; Rebates) <ArrowUpRight size={17} /></Link>
+            <Link href="/tools/generator-demand-sizing-calculator/" prefetch={false}>Free Generator Sizing &amp; Demand-Charge Shaving Calculator <ArrowUpRight size={17} /></Link>
             <Link href="/tools/power-quality-harmonics-checker/" prefetch={false}>Free IEEE 519 Harmonics &amp; Power Factor Penalty Checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/nec-220-87-checker/" prefetch={false}>NEC 220.87 eligibility &amp; permit checker <ArrowUpRight size={17} /></Link>
             <Link href="/tools/green-button-load-study-calculator/" prefetch={false}>California Green Button CSV to NEC 220.87 calculator <ArrowUpRight size={17} /></Link>

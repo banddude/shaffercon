@@ -26,7 +26,27 @@ const { studyReview, compareQuotes, rebuildComparison } = pureModule('decisionLo
 const { evaluateNec22087 } = pureModule('nec22087Logic');
 const { parseGreenButtonCsv, evaluateGreenButtonLoadStudy } = pureModule('greenButtonLogic');
 const { evaluatePowerQuality } = pureModule('powerQualityLogic');
+const { evaluateGeneratorAndDemand } = pureModule('generatorSizingLogic');
 const { evaluateHazardousPanel, brandProfiles } = pureModule('hazardousPanelLogic');
+
+const genTest = evaluateGeneratorAndDemand({
+  utility: 'sce',
+  useCase: 'generator',
+  peakKw: 160,
+  powerFactor: 0.85,
+  largestMotorHp: 30,
+  demandChargePerKw: 28,
+});
+assert.ok(genTest && genTest.recommendedGenKw >= 200 && genTest.annualDemandChargeCost === 53760);
+const genPeak = evaluateGeneratorAndDemand({
+  utility: 'sdge',
+  useCase: 'peak-shaving',
+  peakKw: 250,
+  powerFactor: 0.9,
+  largestMotorHp: 0,
+  demandChargePerKw: 35,
+});
+assert.ok(genPeak && genPeak.estShavingSavingsHigh > genPeak.estShavingSavingsLow && genPeak.estShavingSavingsLow > 10000);
 
 const pqHigh = evaluatePowerQuality({
   utility: 'ladwp',

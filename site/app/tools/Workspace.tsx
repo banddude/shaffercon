@@ -10,6 +10,7 @@ import { StudyChecker, EVQuotes, RebuildQuotes } from './Decisions';
 import { Nec22087Checker } from './Nec22087';
 import { GreenButtonCalculator } from './GreenButton';
 import { PowerQualityChecker } from './PowerQuality';
+import { GeneratorDemandCalculator } from './GeneratorSizing';
 import { HazardousPanelChecker } from './HazardousPanel';
 import { Compare } from './Compare';
 import { LoadLetter } from './LoadLetter';
@@ -28,6 +29,7 @@ const components: Record<string, React.ComponentType> = {
   'nec-220-87-checker': Nec22087Checker,
   'green-button-load-study-calculator': GreenButtonCalculator,
   'power-quality-harmonics-checker': PowerQualityChecker,
+  'generator-demand-sizing-calculator': GeneratorDemandCalculator,
   'hazardous-panel-checker': HazardousPanelChecker,
   'compare-ev-charger-quotes': EVQuotes,
   'electrical-bid-checklist': BidChecklist,
@@ -68,6 +70,7 @@ const loadStudySlugs = new Set([
   'nec-220-87-checker',
   'green-button-load-study-calculator',
   'power-quality-harmonics-checker',
+  'generator-demand-sizing-calculator',
   'interval-data-analyzer',
   'electrical-load-letter-template',
   'hoa-ev-charging',
